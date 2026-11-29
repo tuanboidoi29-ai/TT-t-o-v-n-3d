@@ -933,7 +933,7 @@ module TranTuanNoiThat
             if back_part
               bx, by, bz, bw, bd, bh = back_part[:box]
               support_height = [@options['top_stop_width'].to_f, 1.0].max.mm
-              support_z = bz + (bh - support_height) * 0.5
+              support_z = bz - support_height
               parts << {
                 name: format('XA_GIUA_HAI_NGAN_KEO_%02d', index + 1),
                 box: [x_min, by, support_z, x_max - x_min, bd, support_height]
