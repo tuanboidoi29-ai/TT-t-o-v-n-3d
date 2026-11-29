@@ -4,7 +4,7 @@ module TranTuanNoiThat
     extend self
 
     DEFAULTS = {
-      'side_height' => 150.0, 'front_back_height' => 12.0, 'rail_gap' => 2.0,
+      'side_height' => 150.0, 'front_drop' => 12.0, 'rail_gap' => 2.0,
       'back_clearance' => 30.0,
       'division_mode' => 'count', 'max_size' => 300.0,
       'middle_stop' => false, 'top_stop' => false,
@@ -77,7 +77,7 @@ module TranTuanNoiThat
       numeric = DEFAULTS.select { |key, value| value.is_a?(Numeric) }.keys
       raise 'Các thông số kích thước không được âm.' if numeric.any? { |key| !data[key].finite? || data[key] < 0 }
       raise 'Độ dày tấm phải lớn hơn 0.' unless data['bottom_thickness'] > 0 && data['cabinet_bottom_thickness'] > 0 && data['side_thickness'] > 0
-      raise 'Chiều cao thanh phải lớn hơn 0.' unless data['side_height'] > 0 && data['front_back_height'] > 0
+      raise 'Chiều cao thanh phải lớn hơn 0.' unless data['side_height'] > 0
       data
     end
 
@@ -87,8 +87,8 @@ module TranTuanNoiThat
         <!doctype html><html><head><meta charset="UTF-8"><style>
         *{box-sizing:border-box}body{margin:0;background:#171717;color:#eee;font:14px Arial;padding:20px}h2{margin:0;color:#ff8a22}.sub{color:#999;margin:5px 0 16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field label{display:block;margin-bottom:5px;color:#ddd}.field input,.field select{width:100%;padding:9px;border:1px solid #444;border-radius:6px;background:#252525;color:#fff}.wide{grid-column:1/-1}.modes{display:flex;gap:16px;padding:8px;background:#222;border-radius:7px}button{width:100%;padding:12px;margin-top:18px;border:0;border-radius:7px;background:#f47b20;color:white;font-weight:bold;font-size:15px}#msg{height:20px;margin-top:9px;color:#67d78a}.quick-split{display:flex;gap:8px;margin:8px 0 12px}.quick-split button{flex:1;width:auto;margin:0;padding:9px 6px;font-size:13px;background:#1269c7;color:#fff;border:1px solid #58aaff;border-radius:7px;cursor:pointer}.quick-split button:hover{background:#2188f3}.note{color:#aaa;font-size:12px;margin-top:12px;line-height:1.4}
         </style><style id="tt-blue-white-theme">/*TT_BLUE_WHITE_THEME_v1*/:root{--bg:#06182d;--panel:#0b2748;--blue:#1677e8;--white:#f7fbff;--muted:#b9d8f5;--border:#2d6ea7}html,body{background:var(--bg)!important;color:var(--white)!important}body{font-family:Arial,"Segoe UI",sans-serif!important}h1,h2,h3,h4,h5,h6,label,legend,strong,b,.title,.name{color:#fff!important}p,.muted,.hint,.sub,.note,.help,.desc,.description,.small{color:var(--muted)!important}a{color:#8dccff!important}.top,.header,.head,.titlebar,.page-header,.app-header,.hero,.banner,.brand,.header-bar{background:linear-gradient(135deg,#0a4f9b,#147ce5)!important;color:#fff!important;border-color:#51a9ff!important}.panel,.card,.box,.section,.group,.pane,.sidebar,.content,.settings-card,.toolbar,.controls,.form-section,.block,.item,.row-card{background:var(--panel)!important;color:#fff!important;border-color:var(--border)!important}button,.btn,input[type=button],input[type=submit]{background:linear-gradient(180deg,#2188f3,#0c63be)!important;color:#fff!important;border:1px solid #53aaff!important;border-radius:7px!important}.primary,.go,.active,.selected,.danger,.warning,.secondary{background:#0f75dc!important;color:#fff!important;border-color:#68b8ff!important}input,select,textarea{background:#071d35!important;color:#fff!important;border:1px solid #3f7fb5!important;border-radius:6px!important}table{background:#09223f!important;color:#fff!important;border-color:#2c6595!important}th{background:#0e4f8d!important;color:#fff!important;border-color:#397caf!important}td{border-color:#244f74!important;color:#eaf5ff!important}tr:nth-child(even){background:#0a294a!important}tr:hover{background:#123d68!important}.badge,.pill,.tag,.chip{background:#0d5fae!important;color:#fff!important;border-color:#61b3ff!important}.ok,.success{color:#a9d9ff!important}.err,.error{color:#ffd9eb!important}hr{border-color:#2c628f!important}</style></head><body><h2>CÀI ĐẶT NGĂN KÉO</h2><div class="sub">TAB mở bảng này • thay đổi sẽ cập nhật preview</div><div class="grid">
-        <div class="field"><label>Chiều cao 3 hồi (trái, phải, sau) (mm)</label><input id="side_height" type="number" step="0.1"></div>
-        <div class="field"><label>Chiều cao hồi trước (mm)</label><input id="front_back_height" type="number" step="0.1"></div>
+        <div class="field"><label>Chiều cao 4 hồi (trái, phải, trước, sau) (mm)</label><input id="side_height" type="number" step="0.1"></div>
+        <div class="field"><label>Hạ thanh trước (mm)</label><input id="front_drop" type="number" step="0.1"></div>
         <div class="field"><label>Hở ray mỗi bên (mm)</label><input id="rail_gap" type="number" step="0.1"></div>
         <div class="field"><label>Cách hậu (mm)</label><input id="back_clearance" type="number" step="0.1"></div>
         <div class="field"><label>Cách chia</label><select id="division_mode"><option value="count">Số lượng cố định</option><option value="maximum">Kích thước tối đa mỗi khoang</option></select></div>
@@ -118,7 +118,7 @@ module TranTuanNoiThat
         document.getElementById('reverse_depth').checked=initial.reverse_depth===true||initial.reverse_depth==='true';
         function value(id){return document.getElementById(id).value}
         function quickSplit(count){document.getElementById('division_mode').value='count';document.getElementById('quantity').value=count;applyNow();notice('Đã chia nhanh '+count+' ngăn — preview đã cập nhật.',false)}
-        function applyNow(){const data={};['division_mode','max_size','stop_top_gap','stop_bottom_gap','side_height','front_back_height','rail_gap','back_clearance','quantity','front_gap','bottom_thickness','cabinet_bottom_thickness','side_thickness','fallback_depth'].forEach(k=>data[k]=value(k));['middle_stop','top_stop'].forEach(k=>data[k]=document.getElementById(k).checked);data.orientation=document.querySelector('input[name=orientation]:checked').value;data.bottom_mode=document.querySelector('input[name=bottom_mode]:checked').value;data.mark_contact=document.getElementById('mark_contact').checked;data.reverse_depth=document.getElementById('reverse_depth').checked;data.bottom_offset=value('bottom_offset');sketchup.apply(JSON.stringify(data))}
+        function applyNow(){const data={};['division_mode','max_size','stop_top_gap','stop_bottom_gap','side_height','front_drop','rail_gap','back_clearance','quantity','front_gap','bottom_thickness','cabinet_bottom_thickness','side_thickness','fallback_depth'].forEach(k=>data[k]=value(k));['middle_stop','top_stop'].forEach(k=>data[k]=document.getElementById(k).checked);data.orientation=document.querySelector('input[name=orientation]:checked').value;data.bottom_mode=document.querySelector('input[name=bottom_mode]:checked').value;data.mark_contact=document.getElementById('mark_contact').checked;data.reverse_depth=document.getElementById('reverse_depth').checked;data.bottom_offset=value('bottom_offset');sketchup.apply(JSON.stringify(data))}
         function syncContact(){const custom=document.querySelector('input[name=bottom_mode]:checked').value==='custom';const mark=document.getElementById('mark_contact');mark.disabled=!custom;if(!custom)mark.checked=false;applyNow()}
         document.querySelectorAll('input[name=bottom_mode]').forEach(el=>el.addEventListener('change',syncContact));
         document.getElementById('mark_contact').addEventListener('change',applyNow);
@@ -948,7 +948,8 @@ module TranTuanNoiThat
         # Hoi truoc dung chieu cao rieng, khong bi gioi han boi chieu cao tung tang chia.
         # Chi gioi han boi chieu cao long khoang thuc te.
         front_limit = [@span_v.to_f - bottom_t, 1.mm].max
-        front_h = [[@options['front_back_height'].mm, 1.mm].max, front_limit].min
+        front_drop = @options['front_drop'].mm
+        front_h = [side_h - front_drop, 1.mm].max
         back_h = side_h
         x0, x1 = sx0 + gap, sx1 - gap
         return [] if x1 - x0 <= thick * 2 || y1 - y0 <= thick * 2
