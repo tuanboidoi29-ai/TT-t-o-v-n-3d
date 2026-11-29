@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.431",
+  "version": "1.9.432",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "e6bb54d31f7c2e2efbdef92b9b828140449b18a061e213c352ae8a4f8dc2ac39"
+      "sha256": "a772a3e9e370b02c42a1246ac68e4dabb07283f009005267286f9325a413c723"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "63c744ec63ea598e6ce08c345c4f1c4e2d0d61c0010087956a499e1246a1acbb"
+      "sha256": "396abcc2741f6b4158edce511ca30724b8ddd1dc43cdcbc28987e54dce991d67"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "edf1f7e18e16eede3d2df5779e96a78229bed970e113b0f0d8f56518fd134482"
+      "sha256": "416ccf4840b2630bbde7728521fb24d160c7c4802dfda9ea7907cbfe83b7bb94"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.431: Sửa mối ghép toàn bộ thành ngăn kéo chữ L trái/phải. Thanh ngoài co theo góc L và các tấm đứng gặp nhau bằng mặt tiếp xúc đầy đủ, không hở/không chồng lấn."
+  "release_notes": "1.9.432: Chỉnh biên dạng tấm đáy L trái/phải theo đúng đường bao ngoài của các thanh bao và hai vách góc L; đáy phủ dưới toàn bộ bề dày thành, không thừa/hụt tại góc lõm."
 }
