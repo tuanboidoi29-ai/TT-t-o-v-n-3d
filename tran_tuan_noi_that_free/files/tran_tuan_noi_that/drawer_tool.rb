@@ -1154,11 +1154,25 @@ module TranTuanNoiThat
       def add_panel(parent, part)
         x, y, z, width, depth, height = part[:box]
         child = parent.entities.add_group
-        points = box_points(x, y, z, width, depth, height)
-        face = child.entities.add_face(points[0], points[1], points[2], points[3])
-        raise "Không tạo được #{part[:name]}." unless face && face.valid?
-        face.reverse! if face.normal.dot(@axis_v) < 0
-        face.pushpull(height)
+
+        if part[:bottom]
+          # DAY PHU: tao mat tren dung tai cao do canh duoi 4 thanh,
+          # sau do day vat lieu xuong duoi. Tranh sai so khi lay mat tren
+          # bang cach cong Z day + chieu day sau khi pushpull.
+          top_z = z + height
+          points = box_points(x, y, top_z, width, depth, 0)
+          face = child.entities.add_face(points[0], points[1], points[2], points[3])
+          raise "Không tạo được mặt trên tấm đáy #{part[:name]}." unless face && face.valid?
+          face.reverse! if face.normal.dot(@axis_v) < 0
+          face.pushpull(-height)
+        else
+          points = box_points(x, y, z, width, depth, height)
+          face = child.entities.add_face(points[0], points[1], points[2], points[3])
+          raise "Không tạo được #{part[:name]}." unless face && face.valid?
+          face.reverse! if face.normal.dot(@axis_v) < 0
+          face.pushpull(height)
+        end
+
         child.name = part[:name]
         child.set_attribute('ABF', 'is-board', true)
         child.set_attribute('TRẦN TUẤN NỘI THẤT', 'chi_tiet', part[:name])
