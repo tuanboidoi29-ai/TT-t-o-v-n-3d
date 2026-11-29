@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.428",
+  "version": "1.9.429",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "b3c78aeeeea015539994d83da7632d6eb25b84a9c720d2b9510b4484b78ba4a6"
+      "sha256": "d2327173093e0279ab2f62440b18dd67917be4605e5f2edee121e5c72c4966bd"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "63c3a578348fffd4faeaae7ec642dacf21e4ff9591f591f83a2e3fab0513e28f"
+      "sha256": "e53dd082a3e028f2ab656dd91868400b19624fd0edced766380a419b4d819813"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "52c7da619b7981f049c440b86dfa88ee3b7a040fe46a2d753e55c08e2f67bde8"
+      "sha256": "ff960ac099a515aa5b93587cc446910fd860fc8aa11f1850798fb70066f458b1"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.428: Hai mẫu ngăn kéo chữ L giữ nguyên 4 thanh bao ngoài như ngăn kéo thường; chỉ thêm 2 vách chữ L bên trong, đáy cắt theo biên dạng L và điều chỉnh rộng/sâu."
+  "release_notes": "1.9.429: Hoàn thiện mối ghép hai vách chữ L trái/phải: vách đứng bắt đầu lùi đúng một độ dày để mặt cạnh chạm mặt tấm ngang, không hở và không chồng lấn. Giữ nguyên bốn thanh bao ngoài."
 }
