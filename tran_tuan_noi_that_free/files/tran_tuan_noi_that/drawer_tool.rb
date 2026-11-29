@@ -932,9 +932,9 @@ module TranTuanNoiThat
             bx, by, bz, bw, bd, bh = back_part ? back_part[:box] : [x_min, y_max - thick, sz0, x_max - x_min, thick, @options['side_height'].mm]
             support_height = [@options['top_stop_width'].to_f, 1.0].max.mm
             support_height = [support_height, bh].min
-            # Xà nằm phía sau tấm hậu ngăn kéo, không chồng khít vào thể tích tấm hậu.
-            # Mép trên xà ở ngay dưới đường tâm chiều cao tấm hậu.
-            support_z = bz + (bh * 0.5) - support_height
+            # Xà chặn nằm ngay bên dưới mép dưới tấm hậu của ngăn kéo phía trên.
+            # Không đặt giữa chiều cao tấm hậu và không chồng vào tấm hậu.
+            support_z = bz - support_height
             support_y = by + bd
             support_depth = bd
             support_width = bw
