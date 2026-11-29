@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.390",
+  "version": "1.9.391",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.390: Thêm xà ngang giữa hai ngăn kéo xếp tầng, mặc định cao 50 mm, đặt giữa khoảng hở và nối từ hồi trái sang hồi phải.",
+  "notes": "1.9.391: Tự động tạo xà ngang giữa các ngăn kéo xếp tầng, không phụ thuộc checkbox chặn giữa cũ; rộng 50 mm theo thông số xà.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "9f5f6ac4d8cb3a85fdfafbbb973f9e9e28db5a8bfad31da57e2de82ffd3d86e0"
+      "sha256": "d9fa8c92aa50c3287ff8e425d9ea749b7335b463f849eb337cddcb1157c8e946"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "4a2439b2055c173590cd335deb7674f225a74179015d6981f67a6e4caabbf77e"
+      "sha256": "f45547de6e6ca0f6246c2ade2ebac32e4ca445969f60ea4271d50f060967c15d"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "60284c0469b8872615e5021dbbcbbe45c46ff8546944d91f9d0465d0526224c7"
+      "sha256": "bab81ef4c3c23f95c4fb137ec8b886e8473540fc8c156365fd43fba243c1f3d9"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.390: Thêm xà ngang giữa hai ngăn kéo xếp tầng, mặc định cao 50 mm, đặt giữa khoảng hở và nối từ hồi trái sang hồi phải."
+  "release_notes": "1.9.391: Tự động tạo xà ngang giữa các ngăn kéo xếp tầng, không phụ thuộc checkbox chặn giữa cũ; rộng 50 mm theo thông số xà."
 }
