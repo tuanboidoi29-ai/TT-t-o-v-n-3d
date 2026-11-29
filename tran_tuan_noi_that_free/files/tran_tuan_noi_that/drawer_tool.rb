@@ -1063,9 +1063,14 @@ module TranTuanNoiThat
           parts << {name: "THANH_SAU_PHAI#{tag}", box: [cx1,y1-thick,rail_z,right_w,thick,back_h]} if right_w > 0.1.mm
           # Ba tấm đứng bao quanh ba cạnh của góc chữ U, tạo thành hộc kỹ thuật lavabo.
           u_wall_h = side_h
-          parts << {name: "THANH_U_TRAI#{tag}", box: [cx0-thick,y1-clear_d,rail_z,thick,clear_d,u_wall_h]}
-          parts << {name: "THANH_U_PHAI#{tag}", box: [cx1,y1-clear_d,rail_z,thick,clear_d,u_wall_h]}
-          parts << {name: "THANH_U_TRONG#{tag}", box: [cx0,y1-clear_d-thick,rail_z,clear_w,thick,u_wall_h]}
+          # Ghép 3 tấm theo mối nối chạm cạnh, không chồng khối:
+          # hai vách bên dừng đúng tại mặt trong tấm ngang;
+          # tấm ngang chạy hết bề rộng ngoài của hai vách bên.
+          u_wall_h = side_h
+          u_inner_y = y1 - clear_d
+          parts << {name: "THANH_U_TRAI#{tag}", box: [cx0-thick,u_inner_y,rail_z,thick,clear_d,u_wall_h]}
+          parts << {name: "THANH_U_PHAI#{tag}", box: [cx1,u_inner_y,rail_z,thick,clear_d,u_wall_h]}
+          parts << {name: "THANH_U_TRONG#{tag}", box: [cx0-thick,u_inner_y-thick,rail_z,clear_w+thick*2,thick,u_wall_h]}
         end
         # QUY TAC DAY PHU:
         # - Mat tren tam day nam cung mat phang voi canh duoi ca 4 thanh.
