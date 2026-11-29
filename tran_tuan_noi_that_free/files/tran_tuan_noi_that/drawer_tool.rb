@@ -1156,23 +1156,15 @@ module TranTuanNoiThat
         child = parent.entities.add_group
 
         if part[:bottom]
-          # DAY PHU: tao mat tren dung tai cao do canh duoi cua ca 4 thanh,
-          # sau do day vat lieu xuong duoi. Khong tao khoi tu mat day len tren.
-          # z + height = rail_z, nen mat tren cua tam day tiep xuc truc tiep
-          # voi mat duoi 4 thanh; footprint X/Y van phu het khung 4 thanh.
-          # Dung CHUNG chinh xac cao do rail_z voi mat day cua 4 thanh.
-          # Khong tinh lai bang z + height de tranh sai so lam tron nho.
-          contact_z = part[:contact_z] || (z + height)
-          top_points = [
-            local_point(x, y, contact_z),
-            local_point(x + width, y, contact_z),
-            local_point(x + width, y + depth, contact_z),
-            local_point(x, y + depth, contact_z)
-          ]
-          face = child.entities.add_face(top_points)
-          raise "Không tạo được mặt tiếp xúc tấm đáy #{part[:name]}." unless face && face.valid?
+          # DAY PHU: dung cung cach tao mat va pushpull nhu 4 thanh.
+          # Mat day bat dau tai z = rail_z - bottom_t, pushpull len +height,
+          # nen mat tren ket thuc dung tai rail_z va tiep xuc mat duoi 4 thanh.
+          # Khong pushpull am tu mat tren de tranh loi mat/face trong SketchUp.
+          points = box_points(x, y, z, width, depth, height)
+          face = child.entities.add_face(points[0], points[1], points[2], points[3])
+          raise "Không tạo được mặt đáy #{part[:name]}." unless face && face.valid?
           face.reverse! if face.normal.dot(@axis_v) < 0
-          face.pushpull(-height)
+          face.pushpull(height)
         else
           points = box_points(x, y, z, width, depth, height)
           face = child.entities.add_face(points[0], points[1], points[2], points[3])
