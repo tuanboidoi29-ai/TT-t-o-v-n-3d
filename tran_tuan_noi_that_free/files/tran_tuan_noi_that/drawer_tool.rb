@@ -928,14 +928,18 @@ module TranTuanNoiThat
           # Tao xa giua cho moi cap ngan keo xep tang.
           # Xa dat phia sau, can theo tam chieu cao tam hau cua tang duoi.
           if !horizontal && !last
-            back_part = drawer.find { |part| part[:name].start_with?('THANH_SAU') }
-            bx, by, bz, bw, bd, bh = back_part ? back_part[:box] : [x_min, y_max - thick, sz0, x_max - x_min, thick, @options['side_height'].mm]
+            # Lấy tấm hậu của NGĂN KÉO PHÍA TRÊN (index + 1), không lấy tấm hậu ngăn dưới.
+            upper_z0 = z_min + slot * (index + 1)
+            upper_z1 = upper_z0 + slot
+            upper_drawer = parts_for_drawer(index + 1, x_min, x_max, y_min, y_max, upper_z0, upper_z1)
+            back_part = upper_drawer.find { |part| part[:name].start_with?('THANH_SAU') }
+            next unless back_part
+            bx, by, bz, bw, bd, bh = back_part[:box]
             support_height = [@options['top_stop_width'].to_f, 1.0].max.mm
             support_height = [support_height, bh].min
-            # Xà chặn nằm ngay bên dưới mép dưới tấm hậu của ngăn kéo phía trên.
-            # Không đặt giữa chiều cao tấm hậu và không chồng vào tấm hậu.
+            # Mép trên xà chạm ngay mép dưới tấm hậu ngăn kéo trên.
             support_z = bz - support_height
-            # Đưa xà về phía trước tấm hậu, nằm trong khoang ngăn kéo thay vì phía sau ngăn.
+            # Đặt xà về phía trước tấm hậu, trong khoang tủ; không ra sau ngăn kéo dưới.
             support_y = by - bd
             support_depth = bd
             support_width = bw
