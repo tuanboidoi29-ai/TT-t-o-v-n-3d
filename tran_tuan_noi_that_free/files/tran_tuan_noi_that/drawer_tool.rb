@@ -922,16 +922,14 @@ module TranTuanNoiThat
           add_stop = horizontal ? @options['top_stop'] : (last ? @options['top_stop'] : @options['middle_stop'])
           if add_stop
             top = drawer.reject{|part|part[:bottom]}.map{|part|part[:box][2]+part[:box][5]}.max
-            limit = if horizontal || last
-                      sz1
-                    else
-                      sz1
-                    end
+            # sz1 la bien tren cua khoang nhan dien; tru chieu day tam noc
+            # de xà chan nam ben duoi tam noc, khong dam xuyen vao tam.
+            top_inner_limit = sz1 - @options['cabinet_bottom_thickness'].mm
+            limit = top_inner_limit
             low = top + @options['stop_bottom_gap'].mm
-            # Thanh chặn trên luôn chạm mặt dưới tấm nóc; vẫn giữ nguyên
-            # thông số stop_top_gap để áp dụng cho các thanh chặn giữa.
             top_stop_bar = horizontal || last
-            high = top_stop_bar ? limit : limit - @options['stop_top_gap'].mm
+            # Xà chặn trên luôn chừa khe an toàn theo stop_top_gap.
+            high = limit - @options['stop_top_gap'].mm
             if high-low > 0.1.mm
               name = top_stop_bar ? 'CHAN_TREN' : 'CHAN_GIUA'
               parts << {name: format('%s_%02d',name,index+1), box: [sx0,y_min,low,sx1-sx0,thick,high-low]}
