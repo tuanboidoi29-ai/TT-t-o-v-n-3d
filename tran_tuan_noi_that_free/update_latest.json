@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.413",
+  "version": "1.9.414",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.413: Đáy phủ có mặt trên trùng chính xác mặt phẳng cạnh dưới của cả 4 thành; tấm đáy phủ theo biên ngoài khung. Đáy lọt giữ thông số co mép và nâng Z riêng.",
+  "notes": "1.9.414: Sửa tạo tấm đáy phủ bằng cách dựng mặt trên trực tiếp tại mặt phẳng cạnh dưới 4 thành, sau đó đùn tấm xuống dưới; phủ theo biên ngoài khung. Đáy lọt giữ quy tắc riêng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "edc1567fe4daa179a453190974178ce84bb387b24121e28a4b0ecb129f944b11"
+      "sha256": "dd272d19d39561eb2f41fbf3b1d16083fc37d694d5e0e96a2c38bbd7fc2068fc"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "a2ef4fba7e0903a3ae2aae18179d89e32af5978b5e7a0d136e2cf88cd6dc6524"
+      "sha256": "d528af956356a1244073fefc40eca3d24780c9e721f3ee8626e0294240b02e77"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "63ef7a8d30d0efc1bd1061c39f0846eef270599bed9735f525369bb8e901213c"
+      "sha256": "41d7564a1c5719c427743e4cde7a0b6d28e13ebd167542b47ba90bc9d6d79017"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
