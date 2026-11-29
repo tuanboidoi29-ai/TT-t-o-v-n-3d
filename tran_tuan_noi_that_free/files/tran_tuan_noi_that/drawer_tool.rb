@@ -945,7 +945,7 @@ module TranTuanNoiThat
         rail_z = z0 + bottom_t
         max_h = [z1 - rail_z, 1.mm].max
         side_h = [@options['side_height'].mm, max_h].min
-        front_h = [[@options['front_back_height'].mm, 1.mm].max, side_h].min
+        front_h = [[@options['front_back_height'].mm, 1.mm].max, max_h].min
         back_h = side_h
         x0, x1 = sx0 + gap, sx1 - gap
         return [] if x1 - x0 <= thick * 2 || y1 - y0 <= thick * 2
