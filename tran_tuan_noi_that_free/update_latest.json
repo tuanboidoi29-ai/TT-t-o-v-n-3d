@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.441",
+  "version": "1.9.442",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.441: ĐÁY LỌT tạo tiếp diện ABF trên Edge thật của các tấm tiếp xúc; không tạo Face/Group giả.",
+  "notes": "1.9.442: Sửa lỗi kiểm tra mặt chủ ABF: dùng Point3d.distance_to_plane(Face#plane), bỏ qua Face không hợp lệ.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "bd131305fa5025a56bf4029f73db52ee3c0ee0688034207bf418369ed5155540"
+      "sha256": "554520bd328ab4ff4e36fe4321652ccef2bfbee405ae6e4f5cc29be57ccc2650"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "8ae35862062541d588671ad79049ef09d8a431f36d88952cb40170d38a9bb47e"
+      "sha256": "276cfe4aefc6675d5aa93686ce9f23c68e769278d9c6935b0ac73192e8c7f49d"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "10f62230c8174012d34ca3e2b1cb53569166de3deb59fb054bb917c5518d3734"
+      "sha256": "e1a96f539ed936e058a4aeab86f97e1c6ff0cb057aaed47a9e5fa091ac0398c9"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
