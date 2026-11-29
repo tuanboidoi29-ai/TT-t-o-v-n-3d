@@ -1259,6 +1259,58 @@ module TranTuanNoiThat
             profiles << { rail_name: name, points: points } if points
           end
         end
+
+        # DAY LOT: danh dau moi cap tam thanh co mat tiep xuc thuc te,
+        # khong chi tiep dien giua day va 4 thanh. Dung giao nhau bounds
+        # theo tung truc va chi tao mat khi dien tich tiep xuc > tolerance.
+        rails.each_with_index do |a, index|
+          ax, ay, az, aw, ad, ah = a[:box]
+          rails[(index + 1)..-1].to_a.each do |b|
+            bx, by, bz, bw, bd, bh = b[:box]
+            points = nil
+            # Mat tiep xuc phap tu truc X.
+            y0, y1 = [ay, by].max, [ay + ad, by + bd].min
+            z0, z1 = [az, bz].max, [az + ah, bz + bh].min
+            if y1 - y0 > tolerance && z1 - z0 > tolerance
+              if (ax + aw - bx).abs <= tolerance
+                x = (ax + aw + bx) * 0.5
+                points = [local_point(x,y0,z0), local_point(x,y1,z0), local_point(x,y1,z1), local_point(x,y0,z1)]
+              elsif (bx + bw - ax).abs <= tolerance
+                x = (bx + bw + ax) * 0.5
+                points = [local_point(x,y0,z0), local_point(x,y0,z1), local_point(x,y1,z1), local_point(x,y1,z0)]
+              end
+            end
+            # Mat tiep xuc phap tu truc Y.
+            unless points
+              x0, x1 = [ax, bx].max, [ax + aw, bx + bw].min
+              z0, z1 = [az, bz].max, [az + ah, bz + bh].min
+              if x1 - x0 > tolerance && z1 - z0 > tolerance
+                if (ay + ad - by).abs <= tolerance
+                  y = (ay + ad + by) * 0.5
+                  points = [local_point(x0,y,z0), local_point(x0,y,z1), local_point(x1,y,z1), local_point(x1,y,z0)]
+                elsif (by + bd - ay).abs <= tolerance
+                  y = (by + bd + ay) * 0.5
+                  points = [local_point(x0,y,z0), local_point(x1,y,z0), local_point(x1,y,z1), local_point(x0,y,z1)]
+                end
+              end
+            end
+            # Mat tiep xuc tren/duoi (vi du thanh ngang cham thanh dung).
+            unless points
+              x0, x1 = [ax, bx].max, [ax + aw, bx + bw].min
+              y0, y1 = [ay, by].max, [ay + ad, by + bd].min
+              if x1 - x0 > tolerance && y1 - y0 > tolerance
+                if (az + ah - bz).abs <= tolerance
+                  z = (az + ah + bz) * 0.5
+                  points = [local_point(x0,y0,z), local_point(x1,y0,z), local_point(x1,y1,z), local_point(x0,y1,z)]
+                elsif (bz + bh - az).abs <= tolerance
+                  z = (bz + bh + az) * 0.5
+                  points = [local_point(x0,y0,z), local_point(x0,y1,z), local_point(x1,y1,z), local_point(x1,y0,z)]
+                end
+              end
+            end
+            profiles << { rail_name: a[:name], other_name: b[:name], points: points } if points
+          end
+        end
         profiles
       end
 
@@ -1277,13 +1329,17 @@ module TranTuanNoiThat
           next unless board && board.valid?
 
           points = profile[:points]
+          other_group = profile[:other_name] ? created_groups[profile[:other_name]] : bottom_group
+          next unless other_group && other_group.valid?
           intersect = board.entities.add_group
           intersect.name = '_ABF_Intersect'
           intersect.layer = tag
-          intersect.set_attribute('ABF', 'intersect-group-b-id', bottom_group.entityID)
+          intersect.set_attribute('ABF', 'intersect-group-b-id', other_group.entityID)
           intersect.set_attribute('ABF', 'intersect-offset', 0.0)
           intersect.set_attribute('ABF', 'is-intersect', true)
-          intersect.set_attribute('ABF', 'setting-name', 'khấu ranh ngăn kéo ')
+          intersect.set_attribute('ABF', 'setting-name', 'tiếp diện giao nhau ngăn kéo')
+          intersect.set_attribute('ABF', 'contact-board-a', profile[:rail_name].to_s)
+          intersect.set_attribute('ABF', 'contact-board-b', profile[:other_name].to_s.empty? ? 'TAM_DAY' : profile[:other_name].to_s)
 
           face = intersect.entities.add_face(points)
           raise "Không tạo được mặt rãnh ABF cho #{profile[:rail_name]}." unless face && face.valid?
