@@ -1111,10 +1111,20 @@ module TranTuanNoiThat
             parts << {name: "THANH_L_NGANG#{tag}", box: [nx+thick,ny-thick,rail_z,(x1-thick)-(nx+thick),thick,side_h]}
             outline = [[x0,y0],[x1,y0],[x1,ny],[nx+thick,ny],[nx+thick,y1],[x0,y1]]
           end
-          bx0, bx1 = x0, x1
-          by0, by1 = y0, y1
-          bottom_z = rail_z - bottom_t
-          parts << {name: "TAM_DAY#{tag}", polygon: outline, box: [bx0,by0,bottom_z,bx1-bx0,by1-by0,bottom_t], bottom: true, contact_z: rail_z}
+          # Bộ thông số đáy dùng chung cho mọi mẫu: thường, lavabo, L trái và L phải.
+          # Đáy lọt co đều theo thông số chung; độ nâng Z cũng lấy từ cùng một thiết lập.
+          bottom_inset = @options['back_type'] == 'inset' ? @options['back_inset'].to_f.mm : 0.mm
+          bottom_lift = @options['back_type'] == 'inset' ? @options['back_lift'].to_f.mm : 0.mm
+          bx0, bx1 = x0 + bottom_inset, x1 - bottom_inset
+          by0, by1 = y0 + bottom_inset, y1 - bottom_inset
+          bottom_z = rail_z - bottom_t + bottom_lift
+          if bx1 - bx0 > 0.1.mm && by1 - by0 > 0.1.mm
+            # Co biên dạng L theo cùng tỷ lệ X/Y để giữ nguyên góc lõm và hình dạng mẫu.
+            sx = (bx1 - bx0) / (x1 - x0)
+            sy = (by1 - by0) / (y1 - y0)
+            inset_outline = outline.map { |px, py| [bx0 + (px - x0) * sx, by0 + (py - y0) * sy] }
+            parts << {name: "TAM_DAY#{tag}", polygon: inset_outline, box: [bx0,by0,bottom_z,bx1-bx0,by1-by0,bottom_t], bottom: true, contact_z: rail_z}
+          end
           return parts
         end
 
