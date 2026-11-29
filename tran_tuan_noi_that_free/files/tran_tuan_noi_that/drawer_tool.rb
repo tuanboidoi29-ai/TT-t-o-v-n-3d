@@ -925,8 +925,9 @@ module TranTuanNoiThat
             parts << {name: format('VACH_CHIA_%02d',index+1), box: [sx1,y_min,z_min,thick,y_max,z_max-z_min]}
           end
           last = index == quantity-1
-          # Xà chặn giữa vẫn dùng khoảng trống giữa hai tầng và chỉ tạo khi bật.
-          if !horizontal && !last && @options['middle_stop']
+          # Tự động tạo xà ngang giữa mọi cặp ngăn kéo xếp tầng.
+          # Không phụ thuộc checkbox chặn giữa cũ để Preview luôn có xà.
+          if !horizontal && !last
             top = drawer.reject { |part| part[:bottom] }.map { |part| part[:box][2] + part[:box][5] }.max
             low = top + @options['stop_bottom_gap'].mm
             high = sz1 - top_panel_t - @options['stop_top_gap'].mm
