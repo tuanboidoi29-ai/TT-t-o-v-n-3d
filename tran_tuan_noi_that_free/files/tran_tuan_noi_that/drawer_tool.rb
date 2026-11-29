@@ -1068,7 +1068,7 @@ module TranTuanNoiThat
             parts[3][:box] = [nx-thick,y1-thick,rail_z,(x1-thick)-(nx-thick),thick,back_h] # thanh sau co theo góc L
             parts << {name: "THANH_L_DOC#{tag}", box: [nx-thick,ny,rail_z,thick,(y1-thick)-ny,side_h]}
             parts << {name: "THANH_L_NGANG#{tag}", box: [x0+thick,ny-thick,rail_z,nx-(x0+thick),thick,side_h]}
-            outline = [[x0,y0],[x1,y0],[x1,y1],[nx-thick,y1],[nx-thick,ny-thick],[x0,ny-thick]]
+            outline = [[x0,y0],[x1,y0],[x1,y1],[nx-thick,y1],[nx-thick,ny-thick],[x0+thick,ny-thick],[x0+thick,ny],[x0,ny]]
           else
             nx = x1 - notch_w
             ny = y1 - notch_d
@@ -1077,7 +1077,7 @@ module TranTuanNoiThat
             parts[3][:box] = [x0+thick,y1-thick,rail_z,(nx+thick)-(x0+thick),thick,back_h] # thanh sau co theo góc L
             parts << {name: "THANH_L_DOC#{tag}", box: [nx,ny,rail_z,thick,(y1-thick)-ny,side_h]}
             parts << {name: "THANH_L_NGANG#{tag}", box: [nx,ny-thick,rail_z,(x1-thick)-nx,thick,side_h]}
-            outline = [[x0,y0],[x1,y0],[x1,ny-thick],[nx+thick,ny-thick],[nx+thick,y1],[x0,y1]]
+            outline = [[x0,y0],[x1,y0],[x1,ny],[x1-thick,ny],[x1-thick,ny-thick],[nx+thick,ny-thick],[nx+thick,y1],[x0,y1]]
           end
           bx0, bx1 = x0, x1
           by0, by1 = y0, y1
