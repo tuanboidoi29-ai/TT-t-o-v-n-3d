@@ -1143,7 +1143,16 @@ module TranTuanNoiThat
           suffix = quantity == 1 ? '' : format('_%02d', index + 1)
           parent.name = "NGAN_KEO#{suffix}"
           selected = parts.select do |part|
-            part[:name] == 'CHAN_TREN' ? index.zero? : part[:name].end_with?(suffix)
+            name = part[:name]
+            if name == 'CHAN_TREN'
+              index.zero?
+            elsif name.start_with?('XA_GIUA_HAI_NGAN_KEO_')
+              # Xà giữa được tạo cho cặp ngăn kéo index và index + 1.
+              # Gắn xà vào cụm ngăn kéo phía dưới để hình học thật trùng với preview.
+              name == format('XA_GIUA_HAI_NGAN_KEO_%02d', index + 1)
+            else
+              name.end_with?(suffix)
+            end
           end
           created_groups = {}
           selected.each { |part| created_groups[part[:name]] = add_panel(parent, part) }
