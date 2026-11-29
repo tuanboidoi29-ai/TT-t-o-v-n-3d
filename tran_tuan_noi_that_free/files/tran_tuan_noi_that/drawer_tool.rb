@@ -101,7 +101,7 @@ module TranTuanNoiThat
         <div class="field"><label>Cách hậu (mm)</label><input id="back_clearance" type="number" step="0.1"></div>
         <div class="field wide"><label>Kiểu lắp tấm đáy</label><select id="back_type"><option value="cover">Đáy phủ</option><option value="inset">Đáy lọt</option></select></div>
         <div class="field"><label>Co tấm đáy từ mép ngoài 4 hồi (mm)</label><input id="back_inset" type="number" min="0" step="0.1"></div>
-        <div class="field"><label>Độ nâng tấm đáy (mm)</label><input id="back_lift" type="number" min="0" step="0.1" disabled></div>
+        <div class="field"><label>Tịnh tiến tấm hậu lên theo trục Z (mm)</label><input id="back_lift" type="number" min="0" step="0.1"></div>
         <div class="field"><label>Độ dày tấm hậu (mm)</label><input id="back_thickness" type="number" min="0.1" step="0.1"></div>
         <div class="field wide"><label>Layer ABF tiếp diện hậu</label><input id="back_abf_layer" type="text" maxlength="80"></div>
         <div class="field"><label>Cách chia</label><select id="division_mode"><option value="count">Số lượng cố định</option><option value="maximum">Kích thước tối đa mỗi khoang</option></select></div>
@@ -1022,7 +1022,7 @@ module TranTuanNoiThat
         back_x = x0 + thick
         back_width = x1 - x0 - thick * 2
         back_height = side_h
-        back_z = rail_z
+        back_z = rail_z + @options['back_lift'].mm
         back_y = y1 - thick - back_t
         if back_width > 0.1.mm && back_height > 0.1.mm
           parts << { name: "TAM_HAU#{tag}", box: [back_x, back_y, back_z, back_width, back_t, back_height], back_panel: true }
