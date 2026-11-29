@@ -1065,6 +1065,7 @@ module TranTuanNoiThat
           parts << {name: "THANH_U_TRAI#{tag}", box: [cx0-thick,y1-clear_d,rail_z,thick,clear_d,u_wall_h]}
           parts << {name: "THANH_U_PHAI#{tag}", box: [cx1,y1-clear_d,rail_z,thick,clear_d,u_wall_h]}
           parts << {name: "THANH_U_TRONG#{tag}", box: [cx0,y1-clear_d-thick,rail_z,clear_w,thick,u_wall_h]}
+        end
         # QUY TAC DAY PHU:
         # - Mat tren tam day nam cung mat phang voi canh duoi ca 4 thanh.
         # - Tam day nam ben duoi va phu het bien ngoai khung 4 thanh.
