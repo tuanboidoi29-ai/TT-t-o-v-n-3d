@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.401",
+  "version": "1.9.402",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.401: Đưa xà chặn giữa ra phía trước, cùng mặt phẳng Y và chiều sâu với xà CHAN_TREN.",
+  "notes": "1.9.402: Xà giữa chừa khoảng cách dưới tấm hậu theo cài đặt Chặn cách dưới; chiều dài xà chạy từ mặt trong hồi trái đến mặt trong hồi phải, cùng mặt phẳng phía trước với xà trên.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "014b475fb2251866000f0d632936271615c28cc1758dab8a0d490bf94a0a3b06"
+      "sha256": "327eaa2f64d6053e11dbbd78b0ee3f485b28ae767ce89290a3b5501250042af3"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "9436a3cefcc584f1b42527cba4662a21bc1792783e3e802fdccfd27c03b99a6b"
+      "sha256": "fe1dc17a9f65beab1e95d90720fc75c33e8605abd99c4cc74cd1be7f8b2414e9"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "975ef9c5c50cb4ebdd247b0b0d5c920b6dbf3cccb2cd0fd9b82576688c88cadf"
+      "sha256": "6d742139cda4836411dcbc5b9940be68a1c7901a93d9215d5e5ebe4bcd1541cb"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.401: Đưa xà chặn giữa ra phía trước, cùng mặt phẳng Y và chiều sâu với xà CHAN_TREN."
+  "release_notes": "1.9.402: Xà giữa chừa khoảng cách dưới tấm hậu theo cài đặt Chặn cách dưới; chiều dài xà chạy từ mặt trong hồi trái đến mặt trong hồi phải, cùng mặt phẳng phía trước với xà trên."
 }
