@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "ccd53e23889e5319bc9d3a2bbfd69b659403b4b6e206aa61544e5461472d3771"
+      "sha256": "ab2e9f27102fbb39b00af0c869d465cbe04d09ac868bb1d1b9311f7c57b0d75f"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "7c33ac02a0912eb220c3b0e5067071c32891c736484681b92e5e7b4ea0d24e9d"
+      "sha256": "deed41785894799e43301942b89b63c38c54819170f49531ee7fb1185a076830"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "670213badce4607599fb545d9e487e4cbb5f91e3d9d51d29257ad0c252bad860"
+      "sha256": "c45a8abb359266d8e00993329893e3dff7d77ee52edcf3dff2e280d75befab2a"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.420: Tự động bật đánh dấu ABF khi chọn ĐÁY LỌT; chọn ĐÁY PHỦ thì tự tắt ABF. Trạng thái ABF được khóa đồng bộ theo kiểu đáy."
+  "release_notes": "1.9.421: Bổ sung THƯ VIỆN NGĂN KÉO gồm mẫu thường và mẫu lavabo. Mẫu lavabo khoét chữ U ở giữa phía sau trên tấm đáy và tấm hậu, có thể chỉnh rộng/sâu."
 }
