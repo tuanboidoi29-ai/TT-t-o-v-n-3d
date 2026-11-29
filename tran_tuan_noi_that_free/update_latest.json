@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.404",
+  "version": "1.9.405",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.404: Bổ sung loại hậu phủ/hậu lọt; co hậu, nâng hậu, độ dày hậu và dấu tiếp diện ABF tùy chỉnh Layer.",
+  "notes": "1.9.405: Sửa hậu lọt co từ mép ngoài cả 4 hồi; nâng hậu độc lập, không dịch chuyển hồi sau.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "14251cb5b06007cdd0d256e53a6a63da45276483074b318ba771d72d31e2f4c4"
+      "sha256": "9aa5a0a110d7f554b4d11a4c494d4bde095307c7fb25dabc194deb95eaf7ad3d"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
