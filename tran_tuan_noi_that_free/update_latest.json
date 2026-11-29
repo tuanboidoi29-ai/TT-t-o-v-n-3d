@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.435",
+  "version": "1.9.436",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "88f3d434fb914f6ba7889b7f5ad3c55598cdd278dc29524bfcfff0bbf6ad2694"
+      "sha256": "784fe7fcbfaa208862728236e8c31fa7fcab44410d5c3d17a73dc27c5b2dc101"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "8bab39d59a4cc7213b6638d434c40597d0ee2450a82039c9d9b1bcc82fd8c2e5"
+      "sha256": "e9450eae0e0c2a2004067de7fa0082f2b5c17390d781a25d0e27965d8b761402"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "b7ce89d7d5b4272394d4143764930741bef071430f639471ea0cd88aae520dac"
+      "sha256": "dc72e30bda96efdbbc6f3c4e8148e973a0cf38ec0049684292cd07590e0a549e"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.435: Sửa biên dạng đáy L trái/phải theo đường bao ngoài liên tục của cụm thành. Đáy phủ hết bề dày thanh ngang chữ L và các thanh bao, không bị thụt vào ở đoạn ngang."
+  "release_notes": "1.9.436: Mở rộng đường bao đáy L trái/phải đến mép ngoài của thanh ngang chữ L (y=ny), không dừng tại mép trong (y=ny-thick). Đáy phủ trọn chân thanh ngang."
 }
