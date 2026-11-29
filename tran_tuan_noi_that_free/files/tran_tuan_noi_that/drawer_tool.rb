@@ -16,6 +16,7 @@ module TranTuanNoiThat
       'side_thickness' => 17.5,
       'bottom_offset' => 10.0,
       'mark_contact' => false,
+      'scan_sibling_groups' => true,
       'reverse_depth' => false,
       'fallback_depth' => 500.0
     }.freeze
@@ -104,6 +105,7 @@ module TranTuanNoiThat
         <div class="field"><label>Dày thanh (mm)</label><input id="side_thickness" type="number" step="0.1"></div>
         <div class="field"><label>Cách đáy / nâng toàn bộ hộc kéo (mm)</label><input id="bottom_offset" type="number" min="0" step="0.1"></div>
         <div class="field wide"><label>Chiều sâu dự phòng khi không dò thấy hậu (mm)</label><input id="fallback_depth" type="number" step="0.1"></div>
+        <div class="field wide"><label><input id="scan_sibling_groups" type="checkbox"> Quét lòng tủ từ các Group/Component riêng lẻ (không cần Group cha)</label><div class="note">Bật để ghép các hồi, nóc, đáy và hậu nằm trong các Group/Component cùng cấp thành một khoang tủ ảo.</div></div>
         <div class="field wide"><label>Hướng tạo</label><div class="modes"><label><input type="radio" name="orientation" value="vertical"> Dọc</label><label><input type="radio" name="orientation" value="horizontal"> Ngang</label></div></div>
         <div class="field wide"><label>Hướng chiều sâu</label><div class="modes"><label><input id="reverse_depth" type="checkbox"> Đảo hướng ngăn kéo trước/sau</label></div></div>
         <div class="field wide"><label>Đánh dấu tiếp diện đáy</label><div class="modes"><label><input type="radio" name="bottom_mode" value="cover"> Không đánh dấu</label><label><input type="radio" name="bottom_mode" value="custom"> Cho phép đánh dấu ABF</label></div></div>
@@ -118,7 +120,7 @@ module TranTuanNoiThat
         document.getElementById('reverse_depth').checked=initial.reverse_depth===true||initial.reverse_depth==='true';
         function value(id){return document.getElementById(id).value}
         function quickSplit(count){document.getElementById('division_mode').value='count';document.getElementById('quantity').value=count;applyNow();notice('Đã chia nhanh '+count+' ngăn — preview đã cập nhật.',false)}
-        function applyNow(){const data={};['division_mode','max_size','stop_top_gap','stop_bottom_gap','side_height','front_drop','rail_gap','back_clearance','quantity','front_gap','bottom_thickness','cabinet_bottom_thickness','side_thickness','fallback_depth'].forEach(k=>data[k]=value(k));['middle_stop','top_stop'].forEach(k=>data[k]=document.getElementById(k).checked);data.orientation=document.querySelector('input[name=orientation]:checked').value;data.bottom_mode=document.querySelector('input[name=bottom_mode]:checked').value;data.mark_contact=document.getElementById('mark_contact').checked;data.reverse_depth=document.getElementById('reverse_depth').checked;data.bottom_offset=value('bottom_offset');sketchup.apply(JSON.stringify(data))}
+        function applyNow(){const data={};['division_mode','max_size','stop_top_gap','stop_bottom_gap','side_height','front_drop','rail_gap','back_clearance','quantity','front_gap','bottom_thickness','cabinet_bottom_thickness','side_thickness','fallback_depth'].forEach(k=>data[k]=value(k));['middle_stop','top_stop','scan_sibling_groups'].forEach(k=>data[k]=document.getElementById(k).checked);data.orientation=document.querySelector('input[name=orientation]:checked').value;data.bottom_mode=document.querySelector('input[name=bottom_mode]:checked').value;data.mark_contact=document.getElementById('mark_contact').checked;data.reverse_depth=document.getElementById('reverse_depth').checked;data.bottom_offset=value('bottom_offset');sketchup.apply(JSON.stringify(data))}
         function syncContact(){const custom=document.querySelector('input[name=bottom_mode]:checked').value==='custom';const mark=document.getElementById('mark_contact');mark.disabled=!custom;if(!custom)mark.checked=false;applyNow()}
         document.querySelectorAll('input[name=bottom_mode]').forEach(el=>el.addEventListener('change',syncContact));
         document.getElementById('mark_contact').addEventListener('change',applyNow);
@@ -473,56 +475,59 @@ module TranTuanNoiThat
         # Trường hợp tủ được dựng bằng các tấm Group/Component riêng cùng cấp,
         # không có Group cha: ghép bounds các tấm lân cận thành một khung khoang ảo.
         # Ray nhận diện phía dưới vẫn kiểm tra mặt thật nên không coi khung bao là hình học.
-        leaf = chain.last
-        sibling_entities = begin
-          parent = leaf && leaf.parent
-          parent if parent.is_a?(Sketchup::Entities)
-        rescue StandardError
-          nil
-        end
-        if sibling_entities
-          nearby = sibling_entities.to_a.select do |entity|
-            next false unless entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
-            next false unless entity.valid?
-            bounds = entity.bounds
-            next false unless bounds && !bounds.empty?
-            px = [[hit_point.x, bounds.min.x].max, bounds.max.x].min
-            py = [[hit_point.y, bounds.min.y].max, bounds.max.y].min
-            pz = [[hit_point.z, bounds.min.z].max, bounds.max.z].min
-            hit_point.distance(Geom::Point3d.new(px, py, pz)) <= 2500.mm
+        if @options['scan_sibling_groups']
+          leaf = chain.last
+          sibling_entities = begin
+            parent = leaf && leaf.parent
+            parent if parent.is_a?(Sketchup::Entities)
           rescue StandardError
-            false
+            nil
           end
-          if nearby.length >= 3
-            min_pt = Geom::Point3d.new(
-              nearby.map { |entity| entity.bounds.min.x }.min,
-              nearby.map { |entity| entity.bounds.min.y }.min,
-              nearby.map { |entity| entity.bounds.min.z }.min
-            )
-            max_pt = Geom::Point3d.new(
-              nearby.map { |entity| entity.bounds.max.x }.max,
-              nearby.map { |entity| entity.bounds.max.y }.max,
-              nearby.map { |entity| entity.bounds.max.z }.max
-            )
-            virtual_corners = (0..7).map do |index|
-              Geom::Point3d.new(
-                (index & 1).zero? ? min_pt.x : max_pt.x,
-                (index & 2).zero? ? min_pt.y : max_pt.y,
-                (index & 4).zero? ? min_pt.z : max_pt.z
+          if sibling_entities
+            nearby = sibling_entities.to_a.select do |entity|
+              next false unless entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
+              next false unless entity.valid?
+              bounds = entity.bounds
+              next false unless bounds && !bounds.empty?
+              px = [[hit_point.x, bounds.min.x].max, bounds.max.x].min
+              py = [[hit_point.y, bounds.min.y].max, bounds.max.y].min
+              pz = [[hit_point.z, bounds.min.z].max, bounds.max.z].min
+              hit_point.distance(Geom::Point3d.new(px, py, pz)) <= 2500.mm
+            rescue StandardError
+              false
+            end
+            if nearby.length >= 3
+              min_pt = Geom::Point3d.new(
+                nearby.map { |entity| entity.bounds.min.x }.min,
+                nearby.map { |entity| entity.bounds.min.y }.min,
+                nearby.map { |entity| entity.bounds.min.z }.min
               )
-            end
-            rel = virtual_corners.map { |point| hit_point.vector_to(point) }
-            us = rel.map { |vector| vector.dot(horizontal) }
-            vs = rel.map { |vector| vector.dot(vertical) }
-            ds = rel.map { |vector| vector.dot(depth_axis) }
-            width = us.max - us.min
-            height = vs.max - vs.min
-            depth = ds.max - ds.min
-            if width > 100.mm && height > 100.mm && depth > 100.mm &&
-               width <= 3000.mm && height <= 3000.mm && depth <= 3000.mm
-              candidates << [width * height * depth, nil, us.minmax, vs.minmax, ds.minmax]
+              max_pt = Geom::Point3d.new(
+                nearby.map { |entity| entity.bounds.max.x }.max,
+                nearby.map { |entity| entity.bounds.max.y }.max,
+                nearby.map { |entity| entity.bounds.max.z }.max
+              )
+              virtual_corners = (0..7).map do |index|
+                Geom::Point3d.new(
+                  (index & 1).zero? ? min_pt.x : max_pt.x,
+                  (index & 2).zero? ? min_pt.y : max_pt.y,
+                  (index & 4).zero? ? min_pt.z : max_pt.z
+                )
+              end
+              rel = virtual_corners.map { |point| hit_point.vector_to(point) }
+              us = rel.map { |vector| vector.dot(horizontal) }
+              vs = rel.map { |vector| vector.dot(vertical) }
+              ds = rel.map { |vector| vector.dot(depth_axis) }
+              width = us.max - us.min
+              height = vs.max - vs.min
+              depth = ds.max - ds.min
+              if width > 100.mm && height > 100.mm && depth > 100.mm &&
+                 width <= 3000.mm && height <= 3000.mm && depth <= 3000.mm
+                candidates << [width * height * depth, nil, us.minmax, vs.minmax, ds.minmax]
+              end
             end
           end
+  
         end
         # Thử lần lượt các Group/Component từ trong ra ngoài. Nếu Group nhỏ nhất
         # chỉ là vách/hậu hoặc khung phụ, tiếp tục thử Group cha thay vì bỏ cuộc.
