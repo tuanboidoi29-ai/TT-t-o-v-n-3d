@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.393",
+  "version": "1.9.394",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.393: Sửa kiểm tra phiên bản cập nhật; đồng bộ bootstrap, loader và SHA256. Xà giữa đặt phía sau, dưới tâm tấm hậu ngăn kéo.",
+  "notes": "1.9.394: Xà giữa đặt ngay bên dưới thanh hậu ngăn kéo; đồng bộ phiên bản và SHA256.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "ba288c9cc0ca43a0399319a71f5a2371e989762cdfc630c67cfce08160bb9751"
+      "sha256": "d758fa27ae4f575278a7bc14e7b93b5d5ff36eccc0b3f55e00a179747810af61"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "a6cb6440520153eee50bef5a09045abd827e74017ed193ab0b80b6e2e0810d47"
+      "sha256": "79a36a6680eb6fbef5fbeab4eeaa8c9920248c137c8ba9d34649c07dacf4b724"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "3c0c6f7da7755090015dfe497a5ee1f4cd032c44aea4c2687dbfbcdc97875aa5"
+      "sha256": "2cc6a375f5f4e7ca5630d1279afba4607976d171e863aff9b54eae984456e994"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
