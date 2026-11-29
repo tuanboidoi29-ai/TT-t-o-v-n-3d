@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.430",
+  "version": "1.9.431",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "0fa7985f2195d216820efdc36394c70f451683c8eb3cbfa30832d69f85910b65"
+      "sha256": "e6bb54d31f7c2e2efbdef92b9b828140449b18a061e213c352ae8a4f8dc2ac39"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "52b839d392e1b8b154f933e595fa3777b58b45184574a0c30b37002952bdef79"
+      "sha256": "63c744ec63ea598e6ce08c345c4f1c4e2d0d61c0010087956a499e1246a1acbb"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "d23f97e1293a91986319565c51e63926c4d07d4050b164c9533795f2893cfd14"
+      "sha256": "edf1f7e18e16eede3d2df5779e96a78229bed970e113b0f0d8f56518fd134482"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.430: Hai mẫu ngăn kéo chữ L giữ nguyên thanh trước và thanh phải; thanh trái (mẫu L trái) hoặc thanh phải (mẫu L phải) cùng thanh sau tự co theo rộng/sâu phần khoét. Hai vách trong tạo góc L."
+  "release_notes": "1.9.431: Sửa mối ghép toàn bộ thành ngăn kéo chữ L trái/phải. Thanh ngoài co theo góc L và các tấm đứng gặp nhau bằng mặt tiếp xúc đầy đủ, không hở/không chồng lấn."
 }
