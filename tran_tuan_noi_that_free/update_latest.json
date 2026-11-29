@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.388",
+  "version": "1.9.389",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.388: Chỉnh vị trí xà chặn trên bằng cách dò trực tiếp mặt dưới tấm nóc; mặt trên xà tiếp xúc đúng mặt dưới nóc, rộng mặc định 50 mm.",
+  "notes": "1.9.389: Xà chặn trên chạy hết bề rộng lọt lòng; hai cạnh trái/phải chạm trực tiếp mặt trong hai hồi tủ. Mặt trên xà tiếp xúc mặt dưới nóc theo tia dò mặt thật.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "7a7d4c2f11a2ea3ef64d74aa1fa29d8570a798555481be89d0bb4fac88c9a7f2"
+      "sha256": "19c7370aedca8bb9a90e6b768a21e2e5c9277d4cf17734e7d2ea6ffb65a10b4a"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "c47510d72e6ed7c286c35c0df4b8400e3689dd1e17bbccf22bf2f5930584c515"
+      "sha256": "5a3ec1da93ca2aacdf6e22ed72e5d19f5f738ec43d9ce4f883239763fd36384f"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "05ffb7809d748c8ed8e89499a5e2762ae882222de3d5f4f7e9d214866fc75635"
+      "sha256": "963ee8189c3d0bb7405ef1075e7f0d3a859d92d32709049e8da5755874c6b6cf"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.388: Chỉnh vị trí xà chặn trên bằng cách dò trực tiếp mặt dưới tấm nóc; mặt trên xà tiếp xúc đúng mặt dưới nóc, rộng mặc định 50 mm."
+  "release_notes": "1.9.389: Xà chặn trên chạy hết bề rộng lọt lòng; hai cạnh trái/phải chạm trực tiếp mặt trong hai hồi tủ. Mặt trên xà tiếp xúc mặt dưới nóc theo tia dò mặt thật."
 }
