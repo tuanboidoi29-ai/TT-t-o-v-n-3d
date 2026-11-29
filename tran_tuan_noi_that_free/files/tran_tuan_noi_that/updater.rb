@@ -379,6 +379,129 @@ module TranTuanNoiThat
       response.body
     end
 
+
+    PATCH_MANIFEST_URL = 'https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/patch_manifest.json'.freeze unless const_defined?(:PATCH_MANIFEST_URL, false)
+
+    def fetch_patch_manifest
+      data = JSON.parse(get(fresh_url(PATCH_MANIFEST_URL)))
+      raise 'Manifest bản vá không hợp lệ.' unless data.is_a?(Hash) && data['schema'] == 1 && data['patches'].is_a?(Array)
+      seen = []
+      data['patches'].each do |item|
+        raise 'Mục bản vá không hợp lệ.' unless item.is_a?(Hash)
+        path = safe_path(item['path'])
+        raise 'Thiếu SHA256 bản vá.' unless item['sha256'].to_s.match?(/\\A[0-9a-f]{64}\\z/)
+        raise 'Thiếu mã bản vá.' if item['id'].to_s.empty?
+        uri = URI.parse(item['url'].to_s)
+        prefix = '/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/'
+        raise 'URL bản vá không an toàn.' unless uri.is_a?(URI::HTTPS) && uri.host == 'raw.githubusercontent.com' && uri.path == prefix + path && uri.query.nil? && uri.fragment.nil?
+        raise 'Bản vá bị trùng đường dẫn.' if seen.include?(path)
+        seen << path
+      end
+      data
+    end
+
+    def check_patches(interactive = true)
+      return false if @patch_busy
+      @patch_busy = true
+      begin
+        manifest = fetch_patch_manifest
+        pending = manifest['patches'].select do |item|
+          target = install_path(item.fetch('path'))
+          !File.file?(target) || Digest::SHA256.file(target).hexdigest != item.fetch('sha256')
+        end
+        if pending.empty?
+          UI.messagebox('Các bản vá công cụ đang ở trạng thái mới nhất.') if interactive
+          return false
+        end
+        unless interactive
+          Sketchup.status_text = "TRẦN TUẤN: Có #{pending.length} bản vá công cụ."
+          return true
+        end
+        labels = pending.map { |item| "#{item['name'] || item['id']} (#{item['version'] || 'bản vá'})" }.join("\\n")
+        return false unless UI.messagebox("Có #{pending.length} bản vá công cụ:\\n#{labels}\\n\\nTải, xác minh SHA256, sao lưu và áp dụng ngay?", MB_YESNO) == IDYES
+        apply_patches(pending)
+      rescue StandardError => error
+        UI.messagebox("Không cập nhật được bản vá:\\n#{friendly_error(error)}") if interactive
+        puts("[TT Patch] #{error.class}: #{error.message}")
+        false
+      ensure
+        @patch_busy = false
+      end
+    end
+
+    def apply_patches(items)
+      stage = Dir.mktmpdir('tt_patch_')
+      backups = []
+      begin
+        items.each do |item|
+          relative = safe_path(item.fetch('path'))
+          bytes = download_verified(item.fetch('url'), item.fetch('sha256'), relative)
+          staged = File.join(stage, relative)
+          FileUtils.mkdir_p(File.dirname(staged))
+          File.binwrite(staged, bytes)
+        end
+        backup_root = File.join(TranTuanNoiThat::ROOT, 'backup', "patch_#{Time.now.strftime('%Y%m%d_%H%M%S')}_#{Process.pid}")
+        items.each do |item|
+          relative = safe_path(item.fetch('path'))
+          target = install_path(relative)
+          backup = File.join(backup_root, relative)
+          existed = File.file?(target)
+          if existed
+            FileUtils.mkdir_p(File.dirname(backup))
+            FileUtils.cp(target, backup)
+          end
+          backups << [target, backup, existed]
+          FileUtils.mkdir_p(File.dirname(target))
+          FileUtils.cp(File.join(stage, relative), target)
+        end
+        items.each do |item|
+          target = install_path(item.fetch('path'))
+          raise "SHA256 sau khi cài không khớp: #{item['path']}" unless Digest::SHA256.file(target).hexdigest == item.fetch('sha256')
+        end
+        # Chỉ nạp lại các module được vá; không đổi VERSION của toàn hệ thống.
+        items.each do |item|
+          relative = item.fetch('path')
+          next unless relative.match?(/\\Atran_tuan_noi_that\\/[a-z0-9_]+\\.rb\\z/)
+          load(install_path(relative))
+        end
+        append_update_history('patch', items)
+        UI.messagebox("Đã áp dụng #{items.length} bản vá công cụ.\\nĐã xác minh SHA256 và sao lưu bản cũ.\\nPhiên bản hệ thống vẫn là #{TranTuanNoiThat.current_version}.")
+        true
+      rescue StandardError, ScriptError => error
+        failures = []
+        backups.reverse_each do |target, backup, existed|
+          begin
+            existed ? FileUtils.cp(backup, target) : FileUtils.rm_f(target)
+          rescue StandardError => rollback_error
+            failures << rollback_error.message
+          end
+        end
+        append_update_history('patch_rollback', items, error.message) rescue nil
+        detail = failures.empty? ? 'Đã khôi phục các tệp cũ.' : "Lỗi khôi phục: #{failures.join('; ')}"
+        raise "#{error.message}\\n#{detail}"
+      ensure
+        FileUtils.remove_entry(stage) if stage && File.directory?(stage)
+      end
+    end
+
+    def append_update_history(kind, items, error = nil)
+      folder = File.join(TranTuanNoiThat::ROOT, 'data')
+      FileUtils.mkdir_p(folder)
+      path = File.join(folder, 'update_history.json')
+      rows = File.file?(path) ? JSON.parse(File.read(path, encoding: 'UTF-8')) : []
+      rows = [] unless rows.is_a?(Array)
+      rows << {
+        'time' => Time.now.strftime('%Y-%m-%d %H:%M:%S'),
+        'kind' => kind,
+        'system_version' => TranTuanNoiThat.current_version,
+        'items' => Array(items).map { |item| {'id' => item['id'], 'path' => item['path'], 'version' => item['version']} },
+        'error' => error.to_s
+      }
+      rows = rows.last(100)
+      File.write(path, JSON.pretty_generate(rows), mode: 'w:UTF-8')
+      true
+    end
+
     def friendly_error(error)
       case error
       when Net::OpenTimeout, Net::ReadTimeout
