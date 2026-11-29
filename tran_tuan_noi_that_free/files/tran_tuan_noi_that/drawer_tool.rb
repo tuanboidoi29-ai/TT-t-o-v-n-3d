@@ -1021,11 +1021,21 @@ module TranTuanNoiThat
         back_t = @options['back_thickness'].mm
         inset = @options['back_type'] == 'inset' ? @options['back_inset'].mm : 0.0
         lift = @options['back_lift'].mm
-        back_x = x0 + thick + inset
-        back_width = x1 - x0 - thick * 2 - inset * 2
-        back_z = rail_z + inset + lift
-        back_height = side_h - inset * 2
-        back_y = y1 - thick - back_t
+        if @options['back_type'] == 'cover'
+          # Hậu phủ che kín mặt ngoài thanh sau và phủ qua hai hồi.
+          back_x = x0
+          back_width = x1 - x0
+          back_z = rail_z
+          back_height = side_h
+          back_y = y1
+        else
+          # Hậu lọt nằm trong khung bốn hồi, co đều từ mép trong khung.
+          back_x = x0 + thick + inset
+          back_width = x1 - x0 - thick * 2 - inset * 2
+          back_z = rail_z + inset + lift
+          back_height = side_h - inset * 2
+          back_y = y1 - thick - back_t
+        end
         if back_width > 0.1.mm && back_height > 0.1.mm
           parts << { name: "TAM_HAU#{tag}", box: [back_x, back_y, back_z, back_width, back_t, back_height], back_panel: true }
         end
