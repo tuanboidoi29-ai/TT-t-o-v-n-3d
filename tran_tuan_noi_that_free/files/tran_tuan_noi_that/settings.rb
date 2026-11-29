@@ -46,6 +46,7 @@ module TranTuanNoiThat
         notify(error.message, 'error')
       end
       @dialog.add_action_callback('check_update') { |_ctx| TranTuanNoiThat::Updater.check(true) }
+      @dialog.add_action_callback('check_patches') { |_ctx| TranTuanNoiThat::Updater.check_patches(true) }
       @dialog.add_action_callback('reload') do |_ctx|
         ok = TranTuanNoiThat.reload_runtime
         notify(ok ? 'Đã nạp lại hệ thống.' : 'Nạp lại thất bại.', ok ? 'ok' : 'error')
