@@ -329,10 +329,24 @@ module TranTuanNoiThat
         parts.each do |part|
           points = box_points(*part[:box])
           view.drawing_color = part[:bottom] ? BOTTOM_COLOR : RAIL_COLOR
-          box_faces(points).each { |face| view.draw(GL_QUADS, face) }
-          view.drawing_color = EDGE_COLOR
-          view.line_width = 1
-          view.draw(GL_LINES, box_lines(points))
+          if part[:polygon]
+            base = part[:polygon].map { |x, y| local_point(x, y, part[:box][2]) }
+            top = part[:polygon].map { |x, y| local_point(x, y, part[:box][2] + part[:box][5]) }
+            view.draw(GL_POLYGON, base)
+            view.draw(GL_POLYGON, top.reverse)
+            side_faces = base.each_index.map { |i| [base[i], base[(i+1)%base.length], top[(i+1)%top.length], top[i]] }
+            side_faces.each { |face| view.draw(GL_QUADS, face) }
+            view.drawing_color = EDGE_COLOR
+            view.line_width = 1
+            view.draw(GL_LINE_LOOP, base)
+            view.draw(GL_LINE_LOOP, top)
+            side_faces.each { |face| view.draw(GL_LINES, [face[0],face[1],face[1],face[2],face[2],face[3],face[3],face[0]]) }
+          else
+            box_faces(points).each { |face| view.draw(GL_QUADS, face) }
+            view.drawing_color = EDGE_COLOR
+            view.line_width = 1
+            view.draw(GL_LINES, box_lines(points))
+          end
         end
         if @options['bottom_mode'] == 'custom' && @options['mark_contact']
           surfaces = contact_surfaces(parts)
@@ -1070,10 +1084,18 @@ module TranTuanNoiThat
             clear_d = [[@options['lavabo_notch_depth'].to_f.mm, 1.mm].max, by1-by0-0.2.mm].min
             cx0 = (bx0+bx1-clear_w)*0.5
             cx1 = cx0+clear_w
-            front_depth = (by1-clear_d)-by0
-            parts << {name: "TAM_DAY_TRUOC#{tag}", box: [bx0,by0,bottom_z,bx1-bx0,front_depth,bottom_t], bottom: true, contact_z: rail_z} if front_depth > 0.1.mm
-            parts << {name: "TAM_DAY_TRAI#{tag}", box: [bx0,by1-clear_d,bottom_z,cx0-bx0,clear_d,bottom_t], bottom: true, contact_z: rail_z} if cx0-bx0 > 0.1.mm
-            parts << {name: "TAM_DAY_PHAI#{tag}", box: [cx1,by1-clear_d,bottom_z,bx1-cx1,clear_d,bottom_t], bottom: true, contact_z: rail_z} if bx1-cx1 > 0.1.mm
+            # Một tấm đáy duy nhất dạng đa giác lõm chữ U, không chia thành ba mảnh.
+            # Mép đáy chạy sát theo mặt trong của hai hồi và hai đoạn thành sau.
+            outline = [
+              [bx0, by0], [bx1, by0], [bx1, by1],
+              [cx1, by1], [cx1, by1-clear_d],
+              [cx0, by1-clear_d], [cx0, by1], [bx0, by1]
+            ]
+            parts << {
+              name: "TAM_DAY#{tag}", polygon: outline,
+              box: [bx0, by0, bottom_z, bx1-bx0, by1-by0, bottom_t],
+              bottom: true, contact_z: rail_z
+            } if bx1-cx1 > 0.1.mm
           else
             parts << { name: "TAM_DAY#{tag}", box: [bx0, by0, bottom_z, bx1-bx0, by1-by0, bottom_t], bottom: true, contact_z: rail_z }
           end
@@ -1201,8 +1223,13 @@ module TranTuanNoiThat
           # Mat day bat dau tai z = rail_z - bottom_t, pushpull len +height,
           # nen mat tren ket thuc dung tai rail_z va tiep xuc mat duoi 4 thanh.
           # Khong pushpull am tu mat tren de tranh loi mat/face trong SketchUp.
-          points = box_points(x, y, z, width, depth, height)
-          face = child.entities.add_face(points[0], points[1], points[2], points[3])
+          if part[:polygon]
+            outline = part[:polygon].map { |px, py| local_point(px, py, z) }
+            face = child.entities.add_face(outline)
+          else
+            points = box_points(x, y, z, width, depth, height)
+            face = child.entities.add_face(points[0], points[1], points[2], points[3])
+          end
           raise "Không tạo được mặt đáy #{part[:name]}." unless face && face.valid?
           face.reverse! if face.normal.dot(@axis_v) < 0
           face.pushpull(height)
