@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.386",
+  "version": "1.9.387",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.386: Bổ sung thông số rộng xà chặn trên mặc định 50 mm; đồng bộ phiên bản bootstrap và Extension Loader để cập nhật không lỗi.",
+  "notes": "1.9.387: Chỉnh thanh xà chặn trên: mặt trên thanh xà được neo trùng mặt dưới tấm nóc; chiều rộng mặc định 50 mm và điều chỉnh được.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "5f090605f305eeff34c86c10ae42cc6639667a7aeb242df58e2975ae1cfb123d"
+      "sha256": "322fa63ef88a5f195144296681ba8f4343e2cf5bbbd026965fcc128155652215"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "c3d665c1dfc8963880e105d1efd62711e948064e1f79eb31e2e3c29487bac2f8"
+      "sha256": "3a0898c3ffd866e7a4bf9525b625cf9641d406d3d5dcc261dc3970ca9cd2b4eb"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "176b38145a199b43341e8207494fdfa68c9b124628791d31108e6ceeb91b9c3a"
+      "sha256": "0dce679dc1bf932daa77b5e609070838ec8e9373a34f25bb1efdf32fdee8e63d"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.386: Bổ sung thông số điều chỉnh rộng thanh xà chặn trên, mặc định 50 mm; có thể thay đổi trong Cài đặt Ngăn Kéo và Preview cập nhật theo thông số."
+  "release_notes": "1.9.387: Chỉnh thanh xà chặn trên: mặt trên thanh xà được neo trùng mặt dưới tấm nóc; chiều rộng mặc định 50 mm và điều chỉnh được."
 }
