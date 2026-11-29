@@ -106,7 +106,7 @@ module TranTuanNoiThat
         <div class="field"><label>Hở ray mỗi bên (mm)</label><input id="rail_gap" type="number" step="0.1"></div>
         <div class="field"><label>Cách hậu (mm)</label><input id="back_clearance" type="number" step="0.1"></div>
         <div class="field wide"><label>THƯ VIỆN NGĂN KÉO</label><select id="drawer_type"><option value="standard">Ngăn kéo thường</option><option value="lavabo">Ngăn kéo lavabo - khoét chữ U phía sau</option></select></div>
-        <div class="field"><label>Rộng khoét chữ U lavabo (mm)</label><input id="lavabo_notch_width" type="number" min="1" step="1"></div>
+        <div class="field"><label>Rộng lòng góc U lavabo (mm)</label><input id="lavabo_notch_width" type="number" min="1" step="1"><div class="note">Điều chỉnh khoảng rộng giữa hai thành chữ U.</div></div>
         <div class="field"><label>Sâu khoét chữ U lavabo (mm)</label><input id="lavabo_notch_depth" type="number" min="1" step="1"></div>
         <div class="field wide"><label>Kiểu lắp tấm đáy</label><select id="back_type"><option value="cover">Đáy phủ</option><option value="inset">Đáy lọt</option></select></div>
         <div class="field"><label>Co tấm đáy từ mép ngoài 4 hồi (mm)</label><input id="back_inset" type="number" min="0" step="0.1"></div>
@@ -1060,7 +1060,11 @@ module TranTuanNoiThat
           right_w = (x1-thick)-cx1
           parts << {name: "THANH_SAU_TRAI#{tag}", box: [x0+thick,y1-thick,rail_z,left_w,thick,back_h]} if left_w > 0.1.mm
           parts << {name: "THANH_SAU_PHAI#{tag}", box: [cx1,y1-thick,rail_z,right_w,thick,back_h]} if right_w > 0.1.mm
-        end
+          # Ba tấm đứng bao quanh ba cạnh của góc chữ U, tạo thành hộc kỹ thuật lavabo.
+          u_wall_h = side_h
+          parts << {name: "THANH_U_TRAI#{tag}", box: [cx0-thick,y1-clear_d,rail_z,thick,clear_d,u_wall_h]}
+          parts << {name: "THANH_U_PHAI#{tag}", box: [cx1,y1-clear_d,rail_z,thick,clear_d,u_wall_h]}
+          parts << {name: "THANH_U_TRONG#{tag}", box: [cx0,y1-clear_d-thick,rail_z,clear_w,thick,u_wall_h]}
         # QUY TAC DAY PHU:
         # - Mat tren tam day nam cung mat phang voi canh duoi ca 4 thanh.
         # - Tam day nam ben duoi va phu het bien ngoai khung 4 thanh.
@@ -1095,7 +1099,7 @@ module TranTuanNoiThat
               name: "TAM_DAY#{tag}", polygon: outline,
               box: [bx0, by0, bottom_z, bx1-bx0, by1-by0, bottom_t],
               bottom: true, contact_z: rail_z
-            } if bx1-cx1 > 0.1.mm
+            } if bx1-bx0 > 0.1.mm && by1-by0 > 0.1.mm
           else
             parts << { name: "TAM_DAY#{tag}", box: [bx0, by0, bottom_z, bx1-bx0, by1-by0, bottom_t], bottom: true, contact_z: rail_z }
           end
