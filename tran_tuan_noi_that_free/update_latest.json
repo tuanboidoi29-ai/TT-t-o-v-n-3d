@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.424",
+  "version": "1.9.425",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "61f71bf2044bb853f984e965865ee64c61ebe7217cb5d8a97f9b486234e0c4b5"
+      "sha256": "0f8ed45f2331fa948506dc69a204dc3742a5cb626a8a6601f3fdfd654015c3aa"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "d1a602470d944aa7da38e836e64274df6227a0228ab70dc41c7ba8efde423a60"
+      "sha256": "fd29ed19469f11d7bfef9eb8fd468cdb6663f667e901df8db20755bdea56c914"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "44e02a8cb8463ce3b0f31310c4a4be6e341d9247ff83a2663c5b2f2e899d06f2"
+      "sha256": "df9f1034cdac6afc3d508bf52fa015a302e5b8fc79a502bc6982c0c76e9d8a3c"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.424: Điều chỉnh mối ghép 3 tấm bao góc U lavabo theo kiểu chạm cạnh, không chồng khối; hai vách bên gặp tấm ngang tại mặt tiếp giáp."
+  "release_notes": "1.9.425: Sửa hai đoạn thành sau lavabo: dừng tại mặt ngoài hai vách chữ U, chỉ tiếp xúc cạnh, không chồng lấn."
 }
