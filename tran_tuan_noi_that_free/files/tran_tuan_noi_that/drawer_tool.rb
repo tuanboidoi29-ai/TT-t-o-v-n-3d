@@ -7,7 +7,7 @@ module TranTuanNoiThat
       'side_height' => 150.0, 'front_drop' => 12.0, 'rail_gap' => 2.0,
       'back_clearance' => 30.0,
       'division_mode' => 'count', 'max_size' => 300.0,
-      'middle_stop' => false, 'top_stop' => false,
+      'middle_stop' => false, 'top_stop' => false, 'top_stop_width' => 50.0,
       'stop_top_gap' => 2.0, 'stop_bottom_gap' => 2.0,
       'quantity' => 3, 'orientation' => 'vertical',
       'front_gap' => 10.0, 'bottom_mode' => 'cover',
@@ -96,6 +96,7 @@ module TranTuanNoiThat
         <div class="field"><label>Kích thước khoang tối đa (mm)</label><input id="max_size" type="number" min="1" step="0.1"></div>
         <div class="field"><label><input id="middle_stop" type="checkbox"> Thêm chặn giữa các tầng</label></div>
         <div class="field"><label><input id="top_stop" type="checkbox"> Thêm chặn trên</label></div>
+        <div class="field"><label>Rộng thanh xà chặn trên (mm)</label><input id="top_stop_width" type="number" min="1" step="0.1"></div>
         <div class="field"><label>Chặn cách trên (mm)</label><input id="stop_top_gap" type="number" min="0" step="0.1"></div>
         <div class="field"><label>Chặn cách dưới (mm)</label><input id="stop_bottom_gap" type="number" min="0" step="0.1"></div>
         <div class="note wide">Ngang: chia các ngăn cạnh nhau, thêm vách dày bằng thành. Dọc: chia các tầng. Chặn đặt phía trước trong khoảng trống; cao = khoảng trống − cách trên − cách dưới.</div>
@@ -121,7 +122,7 @@ module TranTuanNoiThat
         document.getElementById('reverse_depth').checked=initial.reverse_depth===true||initial.reverse_depth==='true';
         function value(id){return document.getElementById(id).value}
         function quickSplit(count){document.getElementById('division_mode').value='count';document.getElementById('quantity').value=count;applyNow();notice('Đã chia nhanh '+count+' ngăn — preview đã cập nhật.',false)}
-        function applyNow(){const data={};['division_mode','max_size','stop_top_gap','stop_bottom_gap','side_height','front_drop','rail_gap','back_clearance','quantity','front_gap','bottom_thickness','cabinet_bottom_thickness','side_thickness','fallback_depth'].forEach(k=>data[k]=value(k));['middle_stop','top_stop','scan_sibling_groups'].forEach(k=>data[k]=document.getElementById(k).checked);data.orientation=document.querySelector('input[name=orientation]:checked').value;data.bottom_mode=document.querySelector('input[name=bottom_mode]:checked').value;data.mark_contact=document.getElementById('mark_contact').checked;data.reverse_depth=document.getElementById('reverse_depth').checked;data.bottom_offset=value('bottom_offset');sketchup.apply(JSON.stringify(data))}
+        function applyNow(){const data={};['division_mode','max_size','stop_top_gap','stop_bottom_gap','side_height','front_drop','rail_gap','back_clearance','quantity','front_gap','bottom_thickness','cabinet_bottom_thickness','side_thickness','fallback_depth','top_stop_width'].forEach(k=>data[k]=value(k));['middle_stop','top_stop','scan_sibling_groups'].forEach(k=>data[k]=document.getElementById(k).checked);data.orientation=document.querySelector('input[name=orientation]:checked').value;data.bottom_mode=document.querySelector('input[name=bottom_mode]:checked').value;data.mark_contact=document.getElementById('mark_contact').checked;data.reverse_depth=document.getElementById('reverse_depth').checked;data.bottom_offset=value('bottom_offset');sketchup.apply(JSON.stringify(data))}
         function syncContact(){const custom=document.querySelector('input[name=bottom_mode]:checked').value==='custom';const mark=document.getElementById('mark_contact');mark.disabled=!custom;if(!custom)mark.checked=false;applyNow()}
         document.querySelectorAll('input[name=bottom_mode]').forEach(el=>el.addEventListener('change',syncContact));
         document.getElementById('mark_contact').addEventListener('change',applyNow);
@@ -942,9 +943,10 @@ module TranTuanNoiThat
         if @options['top_stop']
           bar_x0 = x_min + thick
           bar_width = (x_max - x_min) - thick * 2
-          bar_z = z_max - thick
-          if bar_width > 0.1.mm && bar_z >= z_min
-            parts << { name: 'CHAN_TREN', box: [bar_x0, y_min, bar_z, bar_width, thick, thick] }
+          bar_height = @options['top_stop_width'].mm
+          bar_z = z_max - bar_height
+          if bar_width > 0.1.mm && bar_height > 0.1.mm && bar_z >= z_min
+            parts << { name: 'CHAN_TREN', box: [bar_x0, y_min, bar_z, bar_width, thick, bar_height] }
           end
         end
         parts
