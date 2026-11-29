@@ -1333,8 +1333,11 @@ module TranTuanNoiThat
           next unless points && points.length >= 4
 
           host_face = board.entities.grep(Sketchup::Face).select do |candidate|
-            points.all? { |point| candidate.distance_to_plane(point).abs <= 0.2.mm } &&
-              points.all? { |point| candidate.classify_point(point) != Sketchup::Face::PointOutside }
+            next false unless candidate && candidate.valid?
+            plane = candidate.plane
+            next false unless plane
+            points.all? { |point| point.distance_to_plane(plane).abs <= 0.2.mm } &&
+              points.all? { |point| candidate.valid? && candidate.classify_point(point) != Sketchup::Face::PointOutside }
           end.min_by(&:area)
           next unless host_face
 
