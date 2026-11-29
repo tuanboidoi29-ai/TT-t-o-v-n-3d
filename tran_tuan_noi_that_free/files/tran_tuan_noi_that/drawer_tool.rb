@@ -1024,7 +1024,7 @@ module TranTuanNoiThat
         bottom_lift = inset_mode ? @options['back_lift'].to_f.mm : 0.0
         bx0, bx1 = x0 + bottom_inset, x1 - bottom_inset
         by0, by1 = y0 + bottom_inset, y1 - bottom_inset
-        bottom_z = z0 + bottom_lift
+        bottom_z = inset_mode ? (rail_z - bottom_t + bottom_lift) : (rail_z - bottom_t)
         if bx1 - bx0 > 0.1.mm && by1 - by0 > 0.1.mm
           parts << { name: "TAM_DAY#{tag}", box: [bx0, by0, bottom_z, bx1-bx0, by1-by0, bottom_t], bottom: true }
         end
