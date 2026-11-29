@@ -925,20 +925,18 @@ module TranTuanNoiThat
             parts << {name: format('VACH_CHIA_%02d',index+1), box: [sx1,y_min,z_min,thick,y_max,z_max-z_min]}
           end
           last = index == quantity-1
-          # Xà đỡ đặt phía sau ngăn kéo, ngay dưới tâm chiều cao tấm hậu.
-          # Lấy trực tiếp vị trí/thông số thanh sau của ngăn kéo hiện tại,
-          # không đặt ở mép trước hoặc tại ranh giới hai tầng.
+          # Tao xa giua cho moi cap ngan keo xep tang.
+          # Xa dat phia sau, can theo tam chieu cao tam hau cua tang duoi.
           if !horizontal && !last
             back_part = drawer.find { |part| part[:name].start_with?('THANH_SAU') }
-            if back_part
-              bx, by, bz, bw, bd, bh = back_part[:box]
-              support_height = [@options['top_stop_width'].to_f, 1.0].max.mm
-              support_z = bz - support_height
-              parts << {
-                name: format('XA_GIUA_HAI_NGAN_KEO_%02d', index + 1),
-                box: [x_min, by, support_z, x_max - x_min, bd, support_height]
-              }
-            end
+            bx, by, bz, bw, bd, bh = back_part ? back_part[:box] : [x_min, y_max - thick, sz0, x_max - x_min, thick, @options['side_height'].mm]
+            support_height = [@options['top_stop_width'].to_f, 1.0].max.mm
+            support_height = [support_height, bh].min
+            support_z = bz + (bh - support_height) * 0.5
+            parts << {
+              name: format('XA_GIUA_HAI_NGAN_KEO_%02d', index + 1),
+              box: [x_min, by, support_z, x_max - x_min, bd, support_height]
+            }
           end
         end
         # Xà ngang nối hai hồi tủ, nằm ngay dưới nóc và phía trước ngăn kéo.
