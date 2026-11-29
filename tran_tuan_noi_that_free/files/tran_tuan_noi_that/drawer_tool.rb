@@ -919,7 +919,9 @@ module TranTuanNoiThat
             parts << {name: format('VACH_CHIA_%02d',index+1), box: [sx1,y_min,z_min,thick,y_max,z_max-z_min]}
           end
           last = index == quantity-1
-          # Luon tao xa chan ngang tren cung de khung ngan keo khong bi thieu thanh;\n          # tuy chon top_stop chi dieu khien cac xa chan bo sung o giua.\n          add_stop = horizontal || last || @options['middle_stop']
+          # Luon tao xa chan ngang tren cung de khung ngan keo khong bi thieu thanh.
+          # Tuy chon top_stop chi dieu khien cac xa chan bo sung o giua.
+          add_stop = horizontal || last || @options['middle_stop']
           if add_stop
             top = drawer.reject{|part|part[:bottom]}.map{|part|part[:box][2]+part[:box][5]}.max
             # sz1 la bien tren cua khoang nhan dien; tru chieu day tam noc
