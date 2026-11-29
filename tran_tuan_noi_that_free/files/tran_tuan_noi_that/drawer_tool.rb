@@ -101,7 +101,7 @@ module TranTuanNoiThat
         <div class="field"><label>Cách hậu (mm)</label><input id="back_clearance" type="number" step="0.1"></div>
         <div class="field wide"><label>Kiểu lắp tấm đáy</label><select id="back_type"><option value="cover">Đáy phủ</option><option value="inset">Đáy lọt</option></select></div>
         <div class="field"><label>Co tấm đáy từ mép ngoài 4 hồi (mm)</label><input id="back_inset" type="number" min="0" step="0.1"></div>
-        <div class="field"><label>Tịnh tiến tấm hậu lên theo trục Z (mm)</label><input id="back_lift" type="number" min="0" step="0.1"></div>
+        <div class="field"><label>Tịnh tiến tấm đáy lên theo trục Z (mm)</label><input id="back_lift" type="number" min="0" step="0.1"></div>
         <div class="field"><label>Độ dày tấm hậu (mm)</label><input id="back_thickness" type="number" min="0.1" step="0.1"></div>
         <div class="field wide"><label>Layer ABF tiếp diện hậu</label><input id="back_abf_layer" type="text" maxlength="80"></div>
         <div class="field"><label>Cách chia</label><select id="division_mode"><option value="count">Số lượng cố định</option><option value="maximum">Kích thước tối đa mỗi khoang</option></select></div>
@@ -1017,22 +1017,11 @@ module TranTuanNoiThat
           { name: "THANH_TRUOC#{tag}", box: [x0+thick, y0, rail_z, x1-x0-thick*2, thick, front_h] },
           { name: "THANH_SAU#{tag}", box: [x0+thick, y1-thick, rail_z, x1-x0-thick*2, thick, back_h] }
         ]
-        # Tấm hậu/thanh sau giữ nguyên hình học, không bị ảnh hưởng bởi chế độ đáy phủ/lọt.
-        back_t = @options['back_thickness'].mm
-        back_x = x0 + thick
-        back_width = x1 - x0 - thick * 2
-        back_height = side_h
-        back_z = rail_z + @options['back_lift'].mm
-        back_y = y1 - thick - back_t
-        if back_width > 0.1.mm && back_height > 0.1.mm
-          parts << { name: "TAM_HAU#{tag}", box: [back_x, back_y, back_z, back_width, back_t, back_height], back_panel: true }
-        end
-
         # Hậu lọt là chế độ lắp TẤM ĐÁY: co đều từ mép ngoài của bốn hồi.
         bottom_inset = @options['back_type'] == 'inset' ? @options['back_inset'].mm : 0.0
         bx0, bx1 = x0 + bottom_inset, x1 - bottom_inset
         by0, by1 = y0 + bottom_inset, y1 - bottom_inset
-        bottom_z = z0
+        bottom_z = z0 + @options['back_lift'].mm
         if bx1 - bx0 > 0.1.mm && by1 - by0 > 0.1.mm
           parts << { name: "TAM_DAY#{tag}", box: [bx0, by0, bottom_z, bx1-bx0, by1-by0, bottom_t], bottom: true }
         end
@@ -1149,51 +1138,6 @@ module TranTuanNoiThat
         end
       end
 
-      def add_back_panel_contacts(parts, created_groups)
-        back_part = parts.find { |part| part[:back_panel] }
-        return unless back_part
-        back_group = created_groups[back_part[:name]]
-        return unless back_group && back_group.valid?
-        layer_name = @options['back_abf_layer'].to_s.strip
-        layer_name = 'ABF_HAU_NK' if layer_name.empty?
-        layer = Sketchup.active_model.layers[layer_name] || Sketchup.active_model.layers.add(layer_name)
-        back_t_mm = @options['back_thickness'].to_f
-        %w[THANH_TRAI THANH_PHAI].each do |prefix|
-          pair = created_groups.find { |name, group| name.start_with?(prefix) && group && group.valid? }
-          next unless pair
-          side_group = pair[1]
-          side_group.set_attribute('ABF', 'hau_ngan_keo', true)
-          side_group.set_attribute('ABF', 'hau_do_sau_tiep_dien_mm', back_t_mm)
-          marker = side_group.entities.add_group
-          marker.name = '_ABF_Intersect_HAU'
-          marker.layer = layer
-          marker.set_attribute('ABF', 'intersect-group-b-id', back_group.entityID)
-          marker.set_attribute('ABF', 'intersect-offset', 0.0)
-          marker.set_attribute('ABF', 'is-intersect', true)
-          marker.set_attribute('ABF', 'setting-name', 'Tiếp diện hậu ngăn kéo')
-          marker.set_attribute('ABF', 'do_sau_tiep_dien_mm', back_t_mm)
-          marker.set_attribute('ABF', 'layer_name', layer_name)
-          marker.set_attribute('TRẦN TUẤN NỘI THẤT', 'loai', 'ABF_HAU_NGAN_KEO')
-          bx, by, bz, bw, bd, bh = back_part[:box]
-          x_face = prefix == 'THANH_TRAI' ? bx : bx + bw
-          inverse = side_group.transformation.inverse
-          contact_points = [
-            local_point(x_face, by, bz),
-            local_point(x_face, by, bz + bh),
-            local_point(x_face, by + bd, bz + bh),
-            local_point(x_face, by + bd, bz)
-          ].map { |point| point.transform(inverse) }
-          # Hình học dấu tiếp diện lưu trong Group ABF, kích thước chiều sâu theo độ dày hậu.
-          contact_face = marker.entities.add_face(contact_points)
-          if contact_face && contact_face.valid?
-            contact_face.layer = layer
-            contact_face.edges.each { |edge| edge.layer = layer }
-          end
-          back_group.set_attribute('ABF', 'is-board', true)
-          back_group.set_attribute('ABF', 'abf_layer', layer_name)
-          back_group.set_attribute('ABF', 'do_day_tam_hau_mm', back_t_mm)
-        end
-      end
 
       def add_panel(parent, part)
         x, y, z, width, depth, height = part[:box]
@@ -1240,7 +1184,6 @@ module TranTuanNoiThat
           created_groups = {}
           selected.each { |part| created_groups[part[:name]] = add_panel(parent, part) }
           add_contact_profiles(selected, created_groups, parent)
-          add_back_panel_contacts(selected, created_groups)
           parent.set_attribute('TRẦN TUẤN NỘI THẤT', 'stt', index + 1) if quantity > 1
           parent.set_attribute('TRẦN TUẤN NỘI THẤT', 'loai', 'NGAN_KEO')
         end
