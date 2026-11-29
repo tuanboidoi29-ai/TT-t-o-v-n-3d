@@ -1053,6 +1053,7 @@ module TranTuanNoiThat
         ]
         if @options['drawer_type'] == 'lavabo'
           clear_w = [[@options['lavabo_notch_width'].to_f.mm, thick].max, x1-x0-thick*2-0.2.mm].min
+          clear_d = [[@options['lavabo_notch_depth'].to_f.mm, 1.mm].max, y1-y0-thick*2-0.2.mm].min
           cx0 = (x0+x1-clear_w)*0.5
           cx1 = cx0+clear_w
           parts.reject! { |part| part[:name] == "THANH_SAU#{tag}" }
