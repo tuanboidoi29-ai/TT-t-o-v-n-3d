@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.412: Đáy phủ tính theo biên bao ngoài đủ 4 thanh. Sửa lại SHA256 manifest bằng thuật toán chuẩn, xác minh checksum.",
+  "notes": "1.9.412: Đáy phủ tính theo biên bao ngoài đủ 4 thanh; sửa SHA256 manifest bằng SHA-256 chuẩn.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "e06e74d2d6354294113c55e9d755dd5e43e971d83ea5cc695b5acdc47d0bc525"
+      "sha256": "4ea777779463c598591e6983ee6ce0c25832da8df75e7a5f4f843b8c22b0b51a"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "bde8e900686d2e1f647b8f2e40231877514908f82fa37a4acaaedb18b415a779"
+      "sha256": "4b9d858d7ddd832e8cd3190e8c645d0701f1c3d333a3604dfc977e08bebb0ac2"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -314,12 +314,12 @@
     {
       "path": "tran_tuan_noi_that/updater.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/updater.rb",
-      "sha256": "6055b7b18bbab5e3c9f29911c8e85254fc01436c693584adcbae351e6b4f6af2"
+      "sha256": "215f8281c7b44c038fc43cfbb0c92a51d4dc63e30ed8f199da3d6f3acec0493f"
     },
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "7df32ab59490d22fa0556cde79a122765f3b1cc1f6acade21814a29efc6376c6"
+      "sha256": "6c993e525a906ae03119e18f9759f558045fd6febf7dff22242c62b304b3353f"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
