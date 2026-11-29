@@ -1057,10 +1057,13 @@ module TranTuanNoiThat
           cx0 = (x0+x1-clear_w)*0.5
           cx1 = cx0+clear_w
           parts.reject! { |part| part[:name] == "THANH_SAU#{tag}" }
-          left_w = cx0-(x0+thick)
-          right_w = (x1-thick)-cx1
+          # Hai đoạn thành sau chỉ chạm mặt ngoài hai vách U, không lấn vào thể tích vách U.
+          left_end = cx0 - thick
+          right_start = cx1 + thick
+          left_w = left_end - (x0 + thick)
+          right_w = (x1 - thick) - right_start
           parts << {name: "THANH_SAU_TRAI#{tag}", box: [x0+thick,y1-thick,rail_z,left_w,thick,back_h]} if left_w > 0.1.mm
-          parts << {name: "THANH_SAU_PHAI#{tag}", box: [cx1,y1-thick,rail_z,right_w,thick,back_h]} if right_w > 0.1.mm
+          parts << {name: "THANH_SAU_PHAI#{tag}", box: [right_start,y1-thick,rail_z,right_w,thick,back_h]} if right_w > 0.1.mm
           # Ba tấm đứng bao quanh ba cạnh của góc chữ U, tạo thành hộc kỹ thuật lavabo.
           u_wall_h = side_h
           # Ghép 3 tấm theo mối nối chạm cạnh, không chồng khối:
