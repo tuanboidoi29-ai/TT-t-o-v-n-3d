@@ -933,9 +933,12 @@ module TranTuanNoiThat
             support_height = [@options['top_stop_width'].to_f, 1.0].max.mm
             support_height = [support_height, bh].min
             support_z = bz + (bh - support_height) * 0.5
+            # Dat xa o mat sau tam hau (khong trung khoi voi tam hau),
+            # giu cao do theo tam tam hau de xa nam ngay duoi tam hau.
+            support_y = by + bd
             parts << {
               name: format('XA_GIUA_HAI_NGAN_KEO_%02d', index + 1),
-              box: [x_min, by, support_z, x_max - x_min, bd, support_height]
+              box: [x_min, support_y, support_z, x_max - x_min, bd, support_height]
             }
           end
         end
