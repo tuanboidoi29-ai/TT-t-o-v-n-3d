@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.416",
+  "version": "1.9.417",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.416: Sửa ĐÁY PHỦ dựng khối kín trực tiếp bằng 8 đỉnh/6 mặt; mặt trên trùng cao độ cạnh dưới 4 thành, đáy phủ ngoài toàn bộ khung. ĐÁY LỌT giữ thông số co và nâng riêng.",
+  "notes": "1.9.417: Sửa ĐÁY PHỦ: dựng mặt trên tấm đáy đúng cao độ mặt dưới 4 thành rồi đẩy khối xuống dưới; giữ nguyên phủ bì 4 cạnh và không thay đổi ĐÁY LỌT.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "7ae290d7a7f2f78a0e411cf30fce670894b170475f472a56179225ca66f1297a"
+      "sha256": "145d1245beb026f88570ba4c4391f3c05292d40c79bed51b49ad8072741288b9"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "0ab2885a79c23968bbb90123edd63168d2cb55d14e890e27d1e6872f005932fa"
+      "sha256": "488739daee0356a390c39ea53f29b6d0d6a109f1cf50a8b985f7d7a4d40dd9ea"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.410: Đáy phủ đặt mặt trên trùng mặt dưới 4 thành ngăn kéo; Đáy lọt mới áp dụng co mép và nâng Z."
+  "release_notes": "1.9.417: Sửa ĐÁY PHỦ: dựng mặt trên tấm đáy đúng cao độ mặt dưới 4 thành rồi đẩy khối xuống dưới; giữ nguyên phủ bì 4 cạnh và không thay đổi ĐÁY LỌT."
 }
