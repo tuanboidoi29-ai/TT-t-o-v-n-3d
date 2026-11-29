@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.400",
+  "version": "1.9.401",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.400: Xà chặn được định vị theo tấm hậu của ngăn kéo phía trên (index + 1), đặt ngay dưới mép dưới tấm hậu và ở phía trước, trong khoang tủ; không lấy tọa độ tấm hậu ngăn dưới.",
+  "notes": "1.9.401: Đưa xà chặn giữa ra phía trước, cùng mặt phẳng Y và chiều sâu với xà CHAN_TREN.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "ab750303432414a360da9af2b595455316283c44aabeacb86ca670ccd02c5cb3"
+      "sha256": "014b475fb2251866000f0d632936271615c28cc1758dab8a0d490bf94a0a3b06"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "13d986ed38cf21b9a51f7144a1e02c842c81ed651b47dba71bb31cfb9cf18dbc"
+      "sha256": "9436a3cefcc584f1b42527cba4662a21bc1792783e3e802fdccfd27c03b99a6b"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "188bedae01992cdea5f4332e1bce967cd7b2cee6676abfc6d7bea21373d4738c"
+      "sha256": "975ef9c5c50cb4ebdd247b0b0d5c920b6dbf3cccb2cd0fd9b82576688c88cadf"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.400: Xà chặn được định vị theo tấm hậu của ngăn kéo phía trên (index + 1), đặt ngay dưới mép dưới tấm hậu và ở phía trước, trong khoang tủ; không lấy tọa độ tấm hậu ngăn dưới."
+  "release_notes": "1.9.401: Đưa xà chặn giữa ra phía trước, cùng mặt phẳng Y và chiều sâu với xà CHAN_TREN."
 }
