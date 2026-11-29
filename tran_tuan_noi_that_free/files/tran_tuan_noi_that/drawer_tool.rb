@@ -1063,13 +1063,13 @@ module TranTuanNoiThat
           if @options['drawer_type'] == 'l_left'
             nx = x0 + notch_w
             ny = y1 - notch_d
-            parts << {name: "THANH_L_DOC#{tag}", box: [nx-thick,ny,rail_z,thick,(y1-thick)-ny,side_h]}
+            parts << {name: "THANH_L_DOC#{tag}", box: [nx-thick,ny-thick,rail_z,thick,(y1-thick)-(ny-thick),side_h]}
             parts << {name: "THANH_L_NGANG#{tag}", box: [x0+thick,ny-thick,rail_z,(nx-thick)-(x0+thick),thick,side_h]}
             outline = [[x0,y0],[x1,y0],[x1,y1],[nx,y1],[nx,ny],[x0,ny]]
           else
             nx = x1 - notch_w
             ny = y1 - notch_d
-            parts << {name: "THANH_L_DOC#{tag}", box: [nx,ny,rail_z,thick,(y1-thick)-ny,side_h]}
+            parts << {name: "THANH_L_DOC#{tag}", box: [nx,ny-thick,rail_z,thick,(y1-thick)-(ny-thick),side_h]}
             parts << {name: "THANH_L_NGANG#{tag}", box: [nx+thick,ny-thick,rail_z,(x1-thick)-(nx+thick),thick,side_h]}
             outline = [[x0,y0],[x1,y0],[x1,ny],[nx,ny],[nx,y1],[x0,y1]]
           end
