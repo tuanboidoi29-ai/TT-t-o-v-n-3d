@@ -1017,21 +1017,16 @@ module TranTuanNoiThat
           { name: "THANH_TRUOC#{tag}", box: [x0+thick, y0, rail_z, x1-x0-thick*2, thick, front_h] },
           { name: "THANH_SAU#{tag}", box: [x0+thick, y1-thick, rail_z, x1-x0-thick*2, thick, back_h] }
         ]
-        # QUY TAC LAP TAM DAY:
-        # - DAY PHU: lay bien bao ngoai thuc te tu hop cua ca 4 thanh,
-        #   khong lay kich thuoc long/loc long; mat tren day trung mat duoi thanh.
-        # - DAY LOT: chi ap dung co mep (back_inset) va nang Z (back_lift).
+        # QUY TAC DAY PHU:
+        # - Mat tren tam day nam cung mat phang voi canh duoi ca 4 thanh.
+        # - Tam day nam ben duoi va phu het bien ngoai khung 4 thanh.
+        # - Do 4 thanh deu bat dau tai rail_z, mat tren day phai co Z = rail_z.
+        # DAY LOT moi ap dung back_inset va back_lift rieng.
         cover_mode = @options['back_type'] == 'cover'
         if cover_mode
-          rail_parts = parts.select { |part| part[:name].start_with?('THANH_') }
-          rail_boxes = rail_parts.map { |part| part[:box] }
-          # Bien ngoai cua 4 thanh: trai, phai, truoc va sau.
-          bx0 = rail_boxes.map { |box| box[0] }.min
-          by0 = rail_boxes.map { |box| box[1] }.min
-          bx1 = rail_boxes.map { |box| box[0] + box[3] }.max
-          by1 = rail_boxes.map { |box| box[1] + box[4] }.max
-          # Mat tren tam day cham dung mat duoi cua 4 thanh.
-          bottom_z = rail_boxes.map { |box| box[2] }.min - bottom_t
+          bx0, bx1 = x0, x1
+          by0, by1 = y0, y1
+          bottom_z = rail_z - bottom_t
         else
           bottom_inset = @options['back_inset'].to_f.mm
           bottom_lift = @options['back_lift'].to_f.mm
