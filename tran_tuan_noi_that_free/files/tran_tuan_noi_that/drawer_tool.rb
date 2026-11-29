@@ -21,7 +21,9 @@ module TranTuanNoiThat
       'fallback_depth' => 500.0,
       'back_type' => 'inset', 'back_inset' => 5.0,
       'back_lift' => 10.0, 'back_thickness' => 9.0,
-      'back_abf_layer' => 'ABF_HAU_NK'
+      'back_abf_layer' => 'ABF_HAU_NK',
+      'drawer_type' => 'standard', 'lavabo_notch_width' => 120.0,
+      'lavabo_notch_depth' => 100.0
     }.freeze
 
     def activate
@@ -78,6 +80,7 @@ module TranTuanNoiThat
       data['bottom_mode'] = raw['bottom_mode'].to_s == 'custom' ? 'custom' : 'cover'
       data['division_mode'] = raw['division_mode'] == 'maximum' ? 'maximum' : 'count'
       data['back_type'] = raw['back_type'].to_s == 'cover' ? 'cover' : 'inset'
+      data['drawer_type'] = raw['drawer_type'].to_s == 'lavabo' ? 'lavabo' : 'standard'
       # Tu dong bat ABF khi chon DAY LOT; DAY PHU thi tat hoan toan ABF.
       data['bottom_mode'] = data['back_type'] == 'inset' ? 'custom' : 'cover'
       data['mark_contact'] = data['back_type'] == 'inset'
@@ -102,6 +105,9 @@ module TranTuanNoiThat
         <div class="field"><label>Hạ thanh trước (mm)</label><input id="front_drop" type="number" step="0.1"></div>
         <div class="field"><label>Hở ray mỗi bên (mm)</label><input id="rail_gap" type="number" step="0.1"></div>
         <div class="field"><label>Cách hậu (mm)</label><input id="back_clearance" type="number" step="0.1"></div>
+        <div class="field wide"><label>THƯ VIỆN NGĂN KÉO</label><select id="drawer_type"><option value="standard">Ngăn kéo thường</option><option value="lavabo">Ngăn kéo lavabo - khoét chữ U phía sau</option></select></div>
+        <div class="field"><label>Rộng khoét chữ U lavabo (mm)</label><input id="lavabo_notch_width" type="number" min="1" step="1"></div>
+        <div class="field"><label>Sâu khoét chữ U lavabo (mm)</label><input id="lavabo_notch_depth" type="number" min="1" step="1"></div>
         <div class="field wide"><label>Kiểu lắp tấm đáy</label><select id="back_type"><option value="cover">Đáy phủ</option><option value="inset">Đáy lọt</option></select></div>
         <div class="field"><label>Co tấm đáy từ mép ngoài 4 hồi (mm)</label><input id="back_inset" type="number" min="0" step="0.1"></div>
         <div class="field"><label>Tịnh tiến tấm đáy lên theo trục Z (mm)</label><input id="back_lift" type="number" min="0" step="0.1"></div>
@@ -137,7 +143,7 @@ module TranTuanNoiThat
         document.getElementById('reverse_depth').checked=initial.reverse_depth===true||initial.reverse_depth==='true';
         function value(id){return document.getElementById(id).value}
         function quickSplit(count){document.getElementById('division_mode').value='count';document.getElementById('quantity').value=count;applyNow();notice('Đã chia nhanh '+count+' ngăn — preview đã cập nhật.',false)}
-        function applyNow(){const data={};['division_mode','max_size','stop_top_gap','stop_bottom_gap','side_height','front_drop','rail_gap','back_clearance','quantity','front_gap','bottom_thickness','cabinet_bottom_thickness','side_thickness','fallback_depth','top_stop_width','back_type','back_inset','back_lift','back_thickness','back_abf_layer'].forEach(k=>data[k]=value(k));['middle_stop','top_stop','scan_sibling_groups'].forEach(k=>data[k]=document.getElementById(k).checked);data.orientation=document.querySelector('input[name=orientation]:checked').value;data.bottom_mode=document.querySelector('input[name=bottom_mode]:checked').value;data.mark_contact=document.getElementById('mark_contact').checked;data.reverse_depth=document.getElementById('reverse_depth').checked;data.bottom_offset=value('bottom_offset');sketchup.apply(JSON.stringify(data))}
+        function applyNow(){const data={};['division_mode','max_size','stop_top_gap','stop_bottom_gap','side_height','front_drop','rail_gap','back_clearance','quantity','front_gap','bottom_thickness','cabinet_bottom_thickness','side_thickness','fallback_depth','top_stop_width','back_type','back_inset','back_lift','back_thickness','back_abf_layer','drawer_type','lavabo_notch_width','lavabo_notch_depth'].forEach(k=>data[k]=value(k));['middle_stop','top_stop','scan_sibling_groups'].forEach(k=>data[k]=document.getElementById(k).checked);data.orientation=document.querySelector('input[name=orientation]:checked').value;data.bottom_mode=document.querySelector('input[name=bottom_mode]:checked').value;data.mark_contact=document.getElementById('mark_contact').checked;data.reverse_depth=document.getElementById('reverse_depth').checked;data.bottom_offset=value('bottom_offset');sketchup.apply(JSON.stringify(data))}
         // ABF tu dong chi hoat dong khi chon DAY LOT.
         function syncBottomType(){
           const inset=document.getElementById('back_type').value==='inset';
@@ -1031,6 +1037,16 @@ module TranTuanNoiThat
           { name: "THANH_TRUOC#{tag}", box: [x0+thick, y0, rail_z, x1-x0-thick*2, thick, front_h] },
           { name: "THANH_SAU#{tag}", box: [x0+thick, y1-thick, rail_z, x1-x0-thick*2, thick, back_h] }
         ]
+        if @options['drawer_type'] == 'lavabo'
+          clear_w = [[@options['lavabo_notch_width'].to_f.mm, thick].max, x1-x0-thick*2-0.2.mm].min
+          cx0 = (x0+x1-clear_w)*0.5
+          cx1 = cx0+clear_w
+          parts.reject! { |part| part[:name] == "THANH_SAU#{tag}" }
+          left_w = cx0-(x0+thick)
+          right_w = (x1-thick)-cx1
+          parts << {name: "THANH_SAU_TRAI#{tag}", box: [x0+thick,y1-thick,rail_z,left_w,thick,back_h]} if left_w > 0.1.mm
+          parts << {name: "THANH_SAU_PHAI#{tag}", box: [cx1,y1-thick,rail_z,right_w,thick,back_h]} if right_w > 0.1.mm
+        end
         # QUY TAC DAY PHU:
         # - Mat tren tam day nam cung mat phang voi canh duoi ca 4 thanh.
         # - Tam day nam ben duoi va phu het bien ngoai khung 4 thanh.
@@ -1049,7 +1065,18 @@ module TranTuanNoiThat
           bottom_z = rail_z - bottom_t + bottom_lift
         end
         if bx1 - bx0 > 0.1.mm && by1 - by0 > 0.1.mm
-          parts << { name: "TAM_DAY#{tag}", box: [bx0, by0, bottom_z, bx1-bx0, by1-by0, bottom_t], bottom: true, contact_z: rail_z }
+          if @options['drawer_type'] == 'lavabo'
+            clear_w = [[@options['lavabo_notch_width'].to_f.mm, thick].max, bx1-bx0-0.2.mm].min
+            clear_d = [[@options['lavabo_notch_depth'].to_f.mm, 1.mm].max, by1-by0-0.2.mm].min
+            cx0 = (bx0+bx1-clear_w)*0.5
+            cx1 = cx0+clear_w
+            front_depth = (by1-clear_d)-by0
+            parts << {name: "TAM_DAY_TRUOC#{tag}", box: [bx0,by0,bottom_z,bx1-bx0,front_depth,bottom_t], bottom: true, contact_z: rail_z} if front_depth > 0.1.mm
+            parts << {name: "TAM_DAY_TRAI#{tag}", box: [bx0,by1-clear_d,bottom_z,cx0-bx0,clear_d,bottom_t], bottom: true, contact_z: rail_z} if cx0-bx0 > 0.1.mm
+            parts << {name: "TAM_DAY_PHAI#{tag}", box: [cx1,by1-clear_d,bottom_z,bx1-cx1,clear_d,bottom_t], bottom: true, contact_z: rail_z} if bx1-cx1 > 0.1.mm
+          else
+            parts << { name: "TAM_DAY#{tag}", box: [bx0, by0, bottom_z, bx1-bx0, by1-by0, bottom_t], bottom: true, contact_z: rail_z }
+          end
         end
         parts
       end
