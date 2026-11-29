@@ -891,6 +891,7 @@ module TranTuanNoiThat
         z_min, z_max = [0, @span_v].minmax
         horizontal = @options['orientation'] == 'horizontal'
         thick = @options['side_thickness'].mm
+        top_panel_t = @options['cabinet_bottom_thickness'].mm
         length = horizontal ? x_max-x_min : z_max-z_min
         divider = horizontal ? thick : 0.0
         quantity = if @options['division_mode'] == 'maximum'
@@ -923,20 +924,6 @@ module TranTuanNoiThat
             parts << {name: format('VACH_CHIA_%02d',index+1), box: [sx1,y_min,z_min,thick,y_max,z_max-z_min]}
           end
           last = index == quantity-1
-          # Xà chặn trên là chi tiết độc lập với thân ngăn kéo.
-          # Đặt theo cao độ nóc lòng tủ, không theo cao độ hồi/tầng chia,
-          # và chạy hết bề rộng khoang để không bị lọt vào trong hồi.
-          top_panel_t = @options['cabinet_bottom_thickness'].mm
-          if @options['top_stop'] && (horizontal || last)
-            bar_z = z_max - top_panel_t - thick
-            bar_width = x_max - x_min
-            if bar_z >= z_min && bar_width > 0.1.mm
-              parts << {
-                name: format('CHAN_TREN_%02d', index + 1),
-                box: [x_min, y_min, bar_z, bar_width, thick, thick]
-              }
-            end
-          end
           # Xà chặn giữa vẫn dùng khoảng trống giữa hai tầng và chỉ tạo khi bật.
           if !horizontal && !last && @options['middle_stop']
             top = drawer.reject { |part| part[:bottom] }.map { |part| part[:box][2] + part[:box][5] }.max
@@ -948,6 +935,16 @@ module TranTuanNoiThat
                 box: [sx0, y_min, low, sx1 - sx0, thick, high - low]
               }
             end
+          end
+        end
+        # Xà ngang nối hai hồi tủ, nằm ngay dưới nóc và phía trước ngăn kéo.
+        # Kích thước lọt lòng để hai đầu xà chạm mặt trong của hai hồi.
+        if @options['top_stop']
+          bar_x0 = x_min + thick
+          bar_width = (x_max - x_min) - thick * 2
+          bar_z = z_max - thick
+          if bar_width > 0.1.mm && bar_z >= z_min
+            parts << { name: 'CHAN_TREN', box: [bar_x0, y_min, bar_z, bar_width, thick, thick] }
           end
         end
         parts
@@ -1123,7 +1120,9 @@ module TranTuanNoiThat
           parent = model.active_entities.add_group
           suffix = quantity == 1 ? '' : format('_%02d', index + 1)
           parent.name = "NGAN_KEO#{suffix}"
-          selected = parts.select { |part| part[:name].end_with?(suffix) }
+          selected = parts.select do |part|
+            part[:name] == 'CHAN_TREN' ? index.zero? : part[:name].end_with?(suffix)
+          end
           created_groups = {}
           selected.each { |part| created_groups[part[:name]] = add_panel(parent, part) }
           add_contact_profiles(selected, created_groups, parent)
