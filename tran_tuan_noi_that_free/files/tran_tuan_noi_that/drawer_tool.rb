@@ -1066,7 +1066,7 @@ module TranTuanNoiThat
             # Các tấm ghép chạm mặt trên toàn bề dày, không hở và không chồng khối.
             parts[0][:box] = [x0,y0,rail_z,thick,ny-y0,side_h] # thanh trái co theo góc L
             parts[3][:box] = [nx-thick,y1-thick,rail_z,(x1-thick)-(nx-thick),thick,back_h] # thanh sau co theo góc L
-            parts << {name: "THANH_L_DOC#{tag}", box: [nx-thick,ny,rail_z,thick,(y1-thick)-ny,side_h]}
+            parts << {name: "THANH_L_DOC#{tag}", box: [nx-thick,ny-thick,rail_z,thick,(y1-thick)-(ny-thick),side_h]}
             parts << {name: "THANH_L_NGANG#{tag}", box: [x0+thick,ny-thick,rail_z,(nx-thick)-(x0+thick),thick,side_h]}
             outline = [[x0,y0],[x1,y0],[x1,y1],[nx-thick,y1],[nx-thick,ny],[x0,ny]]
           else
@@ -1075,7 +1075,7 @@ module TranTuanNoiThat
             # Đối xứng mẫu L trái: các mặt ghép chạm kín, không hở và không chồng khối.
             parts[1][:box] = [x1-thick,y0,rail_z,thick,ny-y0,side_h] # thanh phải co theo góc L
             parts[3][:box] = [x0+thick,y1-thick,rail_z,(nx+thick)-(x0+thick),thick,back_h] # thanh sau co theo góc L
-            parts << {name: "THANH_L_DOC#{tag}", box: [nx,ny,rail_z,thick,(y1-thick)-ny,side_h]}
+            parts << {name: "THANH_L_DOC#{tag}", box: [nx,ny-thick,rail_z,thick,(y1-thick)-(ny-thick),side_h]}
             parts << {name: "THANH_L_NGANG#{tag}", box: [nx+thick,ny-thick,rail_z,(x1-thick)-(nx+thick),thick,side_h]}
             outline = [[x0,y0],[x1,y0],[x1,ny],[nx+thick,ny],[nx+thick,y1],[x0,y1]]
           end
