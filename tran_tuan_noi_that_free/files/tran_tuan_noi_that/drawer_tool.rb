@@ -944,7 +944,10 @@ module TranTuanNoiThat
           bar_x0 = x_min + thick
           bar_width = (x_max - x_min) - thick * 2
           bar_height = @options['top_stop_width'].mm
-          bar_z = z_max - bar_height
+          # Neo mặt trên xà đúng vào mặt dưới tấm nóc (z_max).
+          # Từ mặt chuẩn này đo xuống đúng chiều rộng/chiều cao xà đã cài.
+          bar_top = z_max
+          bar_z = bar_top - bar_height
           if bar_width > 0.1.mm && bar_height > 0.1.mm && bar_z >= z_min
             parts << { name: 'CHAN_TREN', box: [bar_x0, y_min, bar_z, bar_width, thick, bar_height] }
           end
