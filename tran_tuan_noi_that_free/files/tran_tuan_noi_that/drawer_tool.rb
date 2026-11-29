@@ -937,14 +937,15 @@ module TranTuanNoiThat
             bx, by, bz, bw, bd, bh = back_part[:box]
             support_height = [@options['top_stop_width'].to_f, 1.0].max.mm
             support_height = [support_height, bh].min
-            # Mép trên xà chạm ngay mép dưới tấm hậu ngăn kéo trên.
-            support_z = bz - support_height
-            # Đưa xà ra cùng mặt phẳng phía trước với xà CHAN_TREN.
-            # CHAN_TREN dùng y_min và chiều sâu bằng độ dày ván hồi.
+            # Chừa khoảng cách từ mặt dưới tấm hậu theo thông số "Chặn cách dưới".
+            support_gap = [@options['stop_bottom_gap'].to_f, 0.0].max.mm
+            support_z = bz - support_gap - support_height
+            # Cùng mặt phẳng phía trước với xà CHAN_TREN.
             support_y = y_min
             support_depth = thick
-            support_width = bw
-            support_x = bx + (bw - support_width) * 0.5
+            # Hai đầu xà chạm đúng mặt trong hồi trái/phải của tủ.
+            support_x = x_min
+            support_width = x_max - x_min
             if support_width > 0.1.mm && support_height > 0.1.mm && support_depth > 0.1.mm
               parts << {
                 name: format('XA_GIUA_HAI_NGAN_KEO_%02d', index + 1),
