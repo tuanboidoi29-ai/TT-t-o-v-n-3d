@@ -935,7 +935,8 @@ module TranTuanNoiThat
             # Xà chặn nằm ngay bên dưới mép dưới tấm hậu của ngăn kéo phía trên.
             # Không đặt giữa chiều cao tấm hậu và không chồng vào tấm hậu.
             support_z = bz - support_height
-            support_y = by + bd
+            # Đưa xà về phía trước tấm hậu, nằm trong khoang ngăn kéo thay vì phía sau ngăn.
+            support_y = by - bd
             support_depth = bd
             support_width = bw
             support_x = bx + (bw - support_width) * 0.5
