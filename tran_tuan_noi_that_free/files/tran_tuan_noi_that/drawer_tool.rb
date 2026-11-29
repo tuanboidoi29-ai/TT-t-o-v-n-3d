@@ -100,20 +100,36 @@ module TranTuanNoiThat
       json = JSON.generate(values)
       <<~HTML
         <!doctype html><html><head><meta charset="UTF-8"><style>
-        *{box-sizing:border-box}body{margin:0;background:#171717;color:#eee;font:14px Arial;padding:20px}h2{margin:0;color:#ff8a22}.sub{color:#999;margin:5px 0 16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field label{display:block;margin-bottom:5px;color:#ddd}.field input,.field select{width:100%;padding:9px;border:1px solid #444;border-radius:6px;background:#252525;color:#fff}.wide{grid-column:1/-1}.modes{display:flex;gap:16px;padding:8px;background:#222;border-radius:7px}button{width:100%;padding:12px;margin-top:18px;border:0;border-radius:7px;background:#f47b20;color:white;font-weight:bold;font-size:15px}#msg{height:20px;margin-top:9px;color:#67d78a}.quick-split{display:flex;gap:8px;margin:8px 0 12px}.quick-split button{flex:1;width:auto;margin:0;padding:9px 6px;font-size:13px;background:#1269c7;color:#fff;border:1px solid #58aaff;border-radius:7px;cursor:pointer}.quick-split button:hover{background:#2188f3}.note{color:#aaa;font-size:12px;margin-top:12px;line-height:1.4}
+        *{box-sizing:border-box}body{margin:0;background:#171717;color:#eee;font:14px Arial;padding:20px}h2{margin:0;color:#ff8a22}.sub{color:#999;margin:5px 0 16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field label{display:block;margin-bottom:5px;color:#ddd}.field input,.field select{width:100%;padding:9px;border:1px solid #444;border-radius:6px;background:#252525;color:#fff}.wide{grid-column:1/-1}.modes{display:flex;gap:16px;padding:8px;background:#222;border-radius:7px}button{width:100%;padding:12px;margin-top:18px;border:0;border-radius:7px;background:#f47b20;color:white;font-weight:bold;font-size:15px}#msg{height:20px;margin-top:9px;color:#67d78a}.quick-split{display:flex;gap:8px;margin:8px 0 12px}.quick-split button{flex:1;width:auto;margin:0;padding:9px 6px;font-size:13px;background:#1269c7;color:#fff;border:1px solid #58aaff;border-radius:7px;cursor:pointer}.quick-split button:hover{background:#2188f3}.note{color:#aaa;font-size:12px;margin-top:12px;line-height:1.4}.workspace{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;align-items:start}.library{background:#0b2748;border:1px solid #2d6ea7;border-radius:10px;padding:10px;position:sticky;top:8px}.library h3,.params h3{margin:0 0 10px;font-size:14px;color:#fff}.lib-item{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 10px;border:1px solid #2d6ea7;border-radius:8px;background:#09213d;color:#eaf5ff;cursor:pointer;font-weight:600}.lib-item.active{background:#1269c7;border-color:#8dccff}.params{min-width:0}.type-fields{display:none}.type-fields.active{display:block}.bottom-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bottom-choice button{margin:0;padding:10px 6px;background:#09213d!important;border:1px solid #397caf!important}.bottom-choice button.active{background:#1269c7!important;border-color:#8dccff!important}.section-card{border:1px solid #2d6ea7;border-radius:9px;padding:12px;margin:10px 0;background:#0b2748}.section-card h3{margin:0 0 10px}.hidden{display:none!important}@media(max-width:680px){.workspace{grid-template-columns:1fr}.library{position:static}.library-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lib-item{margin:0}}
         </style><style id="tt-blue-white-theme">/*TT_BLUE_WHITE_THEME_v1*/:root{--bg:#06182d;--panel:#0b2748;--blue:#1677e8;--white:#f7fbff;--muted:#b9d8f5;--border:#2d6ea7}html,body{background:var(--bg)!important;color:var(--white)!important}body{font-family:Arial,"Segoe UI",sans-serif!important}h1,h2,h3,h4,h5,h6,label,legend,strong,b,.title,.name{color:#fff!important}p,.muted,.hint,.sub,.note,.help,.desc,.description,.small{color:var(--muted)!important}a{color:#8dccff!important}.top,.header,.head,.titlebar,.page-header,.app-header,.hero,.banner,.brand,.header-bar{background:linear-gradient(135deg,#0a4f9b,#147ce5)!important;color:#fff!important;border-color:#51a9ff!important}.panel,.card,.box,.section,.group,.pane,.sidebar,.content,.settings-card,.toolbar,.controls,.form-section,.block,.item,.row-card{background:var(--panel)!important;color:#fff!important;border-color:var(--border)!important}button,.btn,input[type=button],input[type=submit]{background:linear-gradient(180deg,#2188f3,#0c63be)!important;color:#fff!important;border:1px solid #53aaff!important;border-radius:7px!important}.primary,.go,.active,.selected,.danger,.warning,.secondary{background:#0f75dc!important;color:#fff!important;border-color:#68b8ff!important}input,select,textarea{background:#071d35!important;color:#fff!important;border:1px solid #3f7fb5!important;border-radius:6px!important}table{background:#09223f!important;color:#fff!important;border-color:#2c6595!important}th{background:#0e4f8d!important;color:#fff!important;border-color:#397caf!important}td{border-color:#244f74!important;color:#eaf5ff!important}tr:nth-child(even){background:#0a294a!important}tr:hover{background:#123d68!important}.badge,.pill,.tag,.chip{background:#0d5fae!important;color:#fff!important;border-color:#61b3ff!important}.ok,.success{color:#a9d9ff!important}.err,.error{color:#ffd9eb!important}hr{border-color:#2c628f!important}</style></head><body><h2>CÀI ĐẶT NGĂN KÉO</h2><div class="sub">TAB mở bảng này • thay đổi sẽ cập nhật preview</div><div class="grid">
         <div class="field"><label>Chiều cao 4 hồi (trái, phải, trước, sau) (mm)</label><input id="side_height" type="number" step="0.1"></div>
         <div class="field"><label>Hạ thanh trước (mm)</label><input id="front_drop" type="number" step="0.1"></div>
         <div class="field"><label>Hở ray mỗi bên (mm)</label><input id="rail_gap" type="number" step="0.1"></div>
         <div class="field"><label>Cách hậu (mm)</label><input id="back_clearance" type="number" step="0.1"></div>
-        <div class="field wide"><label>THƯ VIỆN NGĂN KÉO</label><select id="drawer_type"><option value="standard">Ngăn kéo thường</option><option value="lavabo">Ngăn kéo lavabo - khoét chữ U phía sau</option><option value="l_left">Ngăn kéo chữ L trái</option><option value="l_right">Ngăn kéo chữ L phải</option></select></div>
-        <div class="field"><label>Rộng phần khoét chữ L (mm)</label><input id="l_notch_width" type="number" min="1" step="1"></div>
-        <div class="field"><label>Sâu phần khoét chữ L (mm)</label><input id="l_notch_depth" type="number" min="1" step="1"></div>
-        <div class="field"><label>Rộng lòng góc U lavabo (mm)</label><input id="lavabo_notch_width" type="number" min="1" step="1"><div class="note">Điều chỉnh khoảng rộng giữa hai thành chữ U.</div></div>
-        <div class="field"><label>Sâu khoét chữ U lavabo (mm)</label><input id="lavabo_notch_depth" type="number" min="1" step="1"></div>
-        <div class="field wide"><label>Kiểu lắp tấm đáy</label><select id="back_type"><option value="cover">Đáy phủ</option><option value="inset">Đáy lọt</option></select></div>
-        <div class="field"><label>Co tấm đáy từ mép ngoài 4 hồi (mm)</label><input id="back_inset" type="number" min="0" step="0.1"></div>
-        <div class="field"><label>Tịnh tiến tấm đáy lên theo trục Z (mm)</label><input id="back_lift" type="number" min="0" step="0.1"></div>
+        <div class="workspace wide">
+          <aside class="library"><h3>THƯ VIỆN NGĂN KÉO</h3><div class="library-list">
+            <button type="button" class="lib-item" data-drawer="standard">Ngăn kéo thường</button>
+            <button type="button" class="lib-item" data-drawer="lavabo">Ngăn kéo lavabo</button>
+            <button type="button" class="lib-item" data-drawer="l_left">Ngăn kéo chữ L trái</button>
+            <button type="button" class="lib-item" data-drawer="l_right">Ngăn kéo chữ L phải</button>
+          </div><div class="note">Chọn mẫu để hiện đúng thông số.</div></aside>
+          <div class="params">
+            <div class="section-card"><h3 id="selected-title">THÔNG SỐ MẪU NGĂN KÉO</h3><input id="drawer_type" type="hidden">
+              <div class="grid">
+                <div class="field type-fields type-l"><label>Rộng phần khoét chữ L (mm)</label><input id="l_notch_width" type="number" min="1" step="1"></div>
+                <div class="field type-fields type-l"><label>Sâu phần khoét chữ L (mm)</label><input id="l_notch_depth" type="number" min="1" step="1"></div>
+                <div class="field type-fields type-lavabo"><label>Rộng lòng góc U lavabo (mm)</label><input id="lavabo_notch_width" type="number" min="1" step="1"><div class="note">Điều chỉnh khoảng rộng giữa hai thành chữ U.</div></div>
+                <div class="field type-fields type-lavabo"><label>Sâu khoét chữ U lavabo (mm)</label><input id="lavabo_notch_depth" type="number" min="1" step="1"></div>
+              </div>
+            </div>
+            <div class="section-card"><h3>TÙY CHỈNH KIỂU ĐÁY</h3>
+              <div class="bottom-choice"><button type="button" id="bottom-cover-btn">ĐÁY PHỦ</button><button type="button" id="bottom-inset-btn">ĐÁY LỌT</button></div>
+              <div class="grid" style="margin-top:10px">
+                <div class="field"><label>Co tấm đáy từ mép ngoài 4 hồi (mm)</label><input id="back_inset" type="number" min="0" step="0.1"></div>
+                <div class="field"><label>Tịnh tiến tấm đáy lên theo trục Z (mm)</label><input id="back_lift" type="number" min="0" step="0.1"></div>
+              </div><select id="back_type" class="hidden"><option value="cover">Đáy phủ</option><option value="inset">Đáy lọt</option></select>
+            </div>
+        <div class="hidden"><!-- bottom controls moved to library workspace --></div>
         <div class="field"><label>Độ dày tấm hậu (mm)</label><input id="back_thickness" type="number" min="0.1" step="0.1"></div>
         <div class="field wide"><label>Layer ABF tiếp diện hậu</label><input id="back_abf_layer" type="text" maxlength="80"></div>
         <div class="field"><label>Cách chia</label><select id="division_mode"><option value="count">Số lượng cố định</option><option value="maximum">Kích thước tối đa mỗi khoang</option></select></div>
@@ -136,6 +152,8 @@ module TranTuanNoiThat
         <div class="field wide"><label>Hướng chiều sâu</label><div class="modes"><label><input id="reverse_depth" type="checkbox"> Đảo hướng ngăn kéo trước/sau</label></div></div>
         <div class="field wide"><label>Đánh dấu tiếp diện đáy</label><div class="modes"><label><input type="radio" name="bottom_mode" value="cover"> Không đánh dấu</label><label><input type="radio" name="bottom_mode" value="custom"> Cho phép đánh dấu ABF</label></div></div>
         <div class="field wide"><label>Đánh dấu tiếp diện</label><div class="modes"><label><input id="mark_contact" type="checkbox"> Đánh dấu biên thanh giao nhau với tấm đáy</label></div></div></div>
+          </div>
+        </div>
         </div><button onclick="applyNow()">ÁP DỤNG - CẬP NHẬT PREVIEW</button><div id="msg"></div><div class="note">Mặt trên tấm đáy khoang tủ là mốc chuẩn. Cách đáy sẽ tịnh tiến toàn bộ hộc kéo lên theo phương đứng, giữ nguyên kích thước và khoảng cách giữa các tấm. Click trong model sau khi chỉnh xong để tạo thật.</div>
         <script>
         const initial=#{json};
@@ -144,6 +162,20 @@ module TranTuanNoiThat
         document.querySelector(`input[name=bottom_mode][value="${initial.bottom_mode}"]`).checked=true;
         document.getElementById('mark_contact').checked=initial.mark_contact===true||initial.mark_contact==='true';
         document.getElementById('reverse_depth').checked=initial.reverse_depth===true||initial.reverse_depth==='true';
+        const drawerNames={standard:'NGĂN KÉO THƯỜNG',lavabo:'NGĂN KÉO LAVABO',l_left:'NGĂN KÉO CHỮ L TRÁI',l_right:'NGĂN KÉO CHỮ L PHẢI'};
+        function selectDrawer(type,apply=true){
+          document.getElementById('drawer_type').value=type;
+          document.querySelectorAll('.lib-item').forEach(b=>b.classList.toggle('active',b.dataset.drawer===type));
+          document.querySelectorAll('.type-fields').forEach(el=>el.classList.toggle('active',(type==='lavabo'&&el.classList.contains('type-lavabo'))||((type==='l_left'||type==='l_right')&&el.classList.contains('type-l'))));
+          document.getElementById('selected-title').textContent=drawerNames[type]+' - THÔNG SỐ';
+          if(apply)applyNow();
+        }
+        document.querySelectorAll('.lib-item').forEach(b=>b.addEventListener('click',()=>selectDrawer(b.dataset.drawer,true)));
+        selectDrawer(initial.drawer_type||'standard',false);
+        function syncBottomButtons(){const inset=document.getElementById('back_type').value==='inset';document.getElementById('bottom-cover-btn').classList.toggle('active',!inset);document.getElementById('bottom-inset-btn').classList.toggle('active',inset)}
+        document.getElementById('bottom-cover-btn').addEventListener('click',()=>{document.getElementById('back_type').value='cover';syncBottomButtons();syncBottomType()});
+        document.getElementById('bottom-inset-btn').addEventListener('click',()=>{document.getElementById('back_type').value='inset';syncBottomButtons();syncBottomType()});
+        syncBottomButtons();
         function value(id){return document.getElementById(id).value}
         function quickSplit(count){document.getElementById('division_mode').value='count';document.getElementById('quantity').value=count;applyNow();notice('Đã chia nhanh '+count+' ngăn — preview đã cập nhật.',false)}
         function applyNow(){const data={};['division_mode','max_size','stop_top_gap','stop_bottom_gap','side_height','front_drop','rail_gap','back_clearance','quantity','front_gap','bottom_thickness','cabinet_bottom_thickness','side_thickness','fallback_depth','top_stop_width','back_type','back_inset','back_lift','back_thickness','back_abf_layer','drawer_type','lavabo_notch_width','lavabo_notch_depth','l_notch_width','l_notch_depth'].forEach(k=>data[k]=value(k));['middle_stop','top_stop','scan_sibling_groups'].forEach(k=>data[k]=document.getElementById(k).checked);data.orientation=document.querySelector('input[name=orientation]:checked').value;data.bottom_mode=document.querySelector('input[name=bottom_mode]:checked').value;data.mark_contact=document.getElementById('mark_contact').checked;data.reverse_depth=document.getElementById('reverse_depth').checked;data.bottom_offset=value('bottom_offset');sketchup.apply(JSON.stringify(data))}
