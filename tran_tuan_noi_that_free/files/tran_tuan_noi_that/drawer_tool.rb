@@ -102,6 +102,7 @@ module TranTuanNoiThat
 <div class="field"><label>Số lượng ngăn kéo</label><input id="quantity" type="number" min="1" max="50" step="1"></div>
         <div class="field"><label>Hở thanh trước (mm)</label><input id="front_gap" type="number" step="0.1"></div>
         <div class="field"><label>Dày tấm đáy ngăn kéo (mm)</label><input id="bottom_thickness" type="number" min="1" step="0.1"></div>
+        <div class="field"><label>Dày đáy khoang tủ (mm)</label><input id="cabinet_bottom_thickness" type="number" min="1" step="0.1"></div>
         <div class="field"><label>Dày thanh (mm)</label><input id="side_thickness" type="number" step="0.1"></div>
         <div class="field"><label>Cách đáy / nâng toàn bộ hộc kéo (mm)</label><input id="bottom_offset" type="number" min="0" step="0.1"></div>
         <div class="field wide"><label>Chiều sâu dự phòng khi không dò thấy hậu (mm)</label><input id="fallback_depth" type="number" step="0.1"></div>
