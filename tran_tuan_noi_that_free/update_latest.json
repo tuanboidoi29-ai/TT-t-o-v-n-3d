@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.417: Sửa ĐÁY PHỦ: dựng mặt trên tấm đáy đúng cao độ mặt dưới 4 thành rồi đẩy khối xuống dưới; giữ nguyên phủ bì 4 cạnh và không thay đổi ĐÁY LỌT.",
+  "notes": "1.9.417: Sửa ĐÁY PHỦ: tạo mặt trên tấm đáy đúng cao độ mặt dưới 4 thành rồi đẩy khối xuống dưới; giữ nguyên phủ bì 4 cạnh và không thay đổi ĐÁY LỌT.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "145d1245beb026f88570ba4c4391f3c05292d40c79bed51b49ad8072741288b9"
+      "sha256": "e1d9391b5168dff4db689ef88a5b016c53eb76a211ff0a9e7545a0b7d4944015"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "488739daee0356a390c39ea53f29b6d0d6a109f1cf50a8b985f7d7a4d40dd9ea"
+      "sha256": "43036d533e3ba1f9067dea0fafe534b5cd17db9d25cb41b4025da6a74cbd0a33"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.417: Sửa ĐÁY PHỦ: dựng mặt trên tấm đáy đúng cao độ mặt dưới 4 thành rồi đẩy khối xuống dưới; giữ nguyên phủ bì 4 cạnh và không thay đổi ĐÁY LỌT."
+  "release_notes": "1.9.417: Sửa ĐÁY PHỦ: tạo mặt trên tấm đáy đúng cao độ mặt dưới 4 thành rồi đẩy khối xuống dưới; giữ nguyên phủ bì 4 cạnh và không thay đổi ĐÁY LỌT."
 }
