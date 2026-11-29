@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.419",
+  "version": "1.9.420",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.419: Khôi phục cách tạo mặt tấm đáy bằng pushpull dương giống 4 thành; mặt trên kết thúc đúng cao độ mặt dưới 4 thành, tránh lỗi mặt/face do pushpull âm.",
+  "notes": "1.9.420: Tự động bật đánh dấu ABF khi chọn ĐÁY LỌT; chọn ĐÁY PHỦ thì tự tắt ABF. Trạng thái ABF được khóa đồng bộ theo kiểu đáy.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "a3e110bf132a16cd149981827089ea9aac0d2b807341a225e11fc4e344a6ec18"
+      "sha256": "ccd53e23889e5319bc9d3a2bbfd69b659403b4b6e206aa61544e5461472d3771"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "7f0d96ceaa4d183b1fcb85d45f72a01d60266ee525ba600f539ab2d3e2fe8a37"
+      "sha256": "7c33ac02a0912eb220c3b0e5067071c32891c736484681b92e5e7b4ea0d24e9d"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "2940281393a380ceedc6c7cde8a61f06c3fcf1b669be0957e2fe8d33f0d5c124"
+      "sha256": "670213badce4607599fb545d9e487e4cbb5f91e3d9d51d29257ad0c252bad860"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.419: Khôi phục cách tạo mặt tấm đáy bằng pushpull dương giống 4 thành; mặt trên kết thúc đúng cao độ mặt dưới 4 thành, tránh lỗi mặt/face do pushpull âm."
+  "release_notes": "1.9.420: Tự động bật đánh dấu ABF khi chọn ĐÁY LỌT; chọn ĐÁY PHỦ thì tự tắt ABF. Trạng thái ABF được khóa đồng bộ theo kiểu đáy."
 }
