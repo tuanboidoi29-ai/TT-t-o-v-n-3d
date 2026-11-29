@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.440",
+  "version": "1.9.441",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.440: Khi chọn ĐÁY LỌT, tự động đánh dấu ABF_ cho toàn bộ các tiếp diện có mặt tiếp xúc thực tế giữa các tấm ngăn kéo; ĐÁY PHỦ tự tắt.",
+  "notes": "1.9.441: ĐÁY LỌT tạo tiếp diện ABF trên Edge thật của các tấm tiếp xúc; không tạo Face/Group giả.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "3dd118b8d9eabbed98e0898f61e86b532a89eacb5fcff4d86a9504123421fb1b"
+      "sha256": "bd131305fa5025a56bf4029f73db52ee3c0ee0688034207bf418369ed5155540"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "c6af0df1a6b229cce7ca6aeaddb2d93734228b59154a768f4c26189cbffc747f"
+      "sha256": "8ae35862062541d588671ad79049ef09d8a431f36d88952cb40170d38a9bb47e"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "db6b96696dc518bb79e4052d51870dfa8f031d95b8df29db69d5d517fbfdd02c"
+      "sha256": "10f62230c8174012d34ca3e2b1cb53569166de3deb59fb054bb917c5518d3734"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
