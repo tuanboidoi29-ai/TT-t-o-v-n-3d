@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.396",
+  "version": "1.9.397",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.396: Sửa tạo hình xà giữa: xà được gắn vào cụm ngăn kéo tương ứng, đảm bảo hình học thực tế xuất hiện đúng như preview.",
+  "notes": "1.9.397: Sửa vị trí và tạo hình xà giữa ngăn kéo; xà nằm phía sau tấm hậu, mép trên ngay dưới tâm chiều cao tấm hậu, không chồng khít vào tấm hậu.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "51d2a6f48ecf1b03544de55866a1c1f7f2fe75a0f816fcd9660602b37e4bbb9e"
+      "sha256": "76da5db6b26c242772b7e4397f49c9282a1c4a49ebc3b9aa55e8821b3be21c6f"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "3d80155159db73d365b03d3f598ced1c9e9e08bfb0eec0d44864acf84ed0c5f3"
+      "sha256": "77bf6226d4207917b72bbaa17355ec784b64cb6eb35cf779d02afcc5e6fd4802"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "cc9f410cd589c01e14070f254c9a2150e4853935e298c8e6123bc3eecb528285"
+      "sha256": "aecfb8af82eb69111cf26075ef399885577043f87494c06de4f3a6192c2c3d2b"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.396: Sửa tạo hình xà giữa: xà được gắn vào cụm ngăn kéo tương ứng, đảm bảo hình học thực tế xuất hiện đúng như preview."
+  "release_notes": "1.9.397: Sửa vị trí và tạo hình xà giữa ngăn kéo; xà nằm phía sau tấm hậu, mép trên ngay dưới tâm chiều cao tấm hậu, không chồng khít vào tấm hậu."
 }
