@@ -78,6 +78,9 @@ module TranTuanNoiThat
       data['bottom_mode'] = raw['bottom_mode'].to_s == 'custom' ? 'custom' : 'cover'
       data['division_mode'] = raw['division_mode'] == 'maximum' ? 'maximum' : 'count'
       data['back_type'] = raw['back_type'].to_s == 'cover' ? 'cover' : 'inset'
+      # Tu dong bat ABF khi chon DAY LOT; DAY PHU thi tat hoan toan ABF.
+      data['bottom_mode'] = data['back_type'] == 'inset' ? 'custom' : 'cover'
+      data['mark_contact'] = data['back_type'] == 'inset'
       data['back_abf_layer'] = raw['back_abf_layer'].to_s.strip
       data['back_abf_layer'] = 'ABF_HAU_NK' if data['back_abf_layer'].empty?
       raise 'Kích thước tối đa phải lớn hơn 0.' unless data['max_size'].finite? && data['max_size'] > 0
@@ -135,15 +138,26 @@ module TranTuanNoiThat
         function value(id){return document.getElementById(id).value}
         function quickSplit(count){document.getElementById('division_mode').value='count';document.getElementById('quantity').value=count;applyNow();notice('Đã chia nhanh '+count+' ngăn — preview đã cập nhật.',false)}
         function applyNow(){const data={};['division_mode','max_size','stop_top_gap','stop_bottom_gap','side_height','front_drop','rail_gap','back_clearance','quantity','front_gap','bottom_thickness','cabinet_bottom_thickness','side_thickness','fallback_depth','top_stop_width','back_type','back_inset','back_lift','back_thickness','back_abf_layer'].forEach(k=>data[k]=value(k));['middle_stop','top_stop','scan_sibling_groups'].forEach(k=>data[k]=document.getElementById(k).checked);data.orientation=document.querySelector('input[name=orientation]:checked').value;data.bottom_mode=document.querySelector('input[name=bottom_mode]:checked').value;data.mark_contact=document.getElementById('mark_contact').checked;data.reverse_depth=document.getElementById('reverse_depth').checked;data.bottom_offset=value('bottom_offset');sketchup.apply(JSON.stringify(data))}
-        function syncContact(){const custom=document.querySelector('input[name=bottom_mode]:checked').value==='custom';const mark=document.getElementById('mark_contact');mark.disabled=!custom;if(!custom)mark.checked=false;applyNow()}
-        document.querySelectorAll('input[name=bottom_mode]').forEach(el=>el.addEventListener('change',syncContact));
-        document.getElementById('mark_contact').addEventListener('change',applyNow);
+        // ABF tu dong chi hoat dong khi chon DAY LOT.
+        function syncBottomType(){
+          const inset=document.getElementById('back_type').value==='inset';
+          document.querySelector('input[name=bottom_mode][value="'+(inset?'custom':'cover')+'"]').checked=true;
+          const mark=document.getElementById('mark_contact');
+          mark.checked=inset;
+          mark.disabled=true;
+          applyNow();
+        }
+        document.getElementById('back_type').addEventListener('change',syncBottomType);
+        document.getElementById('mark_contact').disabled=true;
         document.getElementById('reverse_depth').addEventListener('change',applyNow);
         // Cập nhật Preview ngay khi bật/tắt các thanh xà, không chờ bấm nút áp dụng.
         document.getElementById('top_stop').addEventListener('change',applyNow);
         document.getElementById('middle_stop').addEventListener('change',applyNow);
-        document.getElementById('mark_contact').disabled=initial.bottom_mode!=='custom';
-        if(initial.bottom_mode!=='custom')document.getElementById('mark_contact').checked=false;
+        // Trạng thái ABF luôn đồng bộ theo lựa chọn ĐÁY LỌT / ĐÁY PHỦ.
+        const insetInitial=initial.back_type==='inset';
+        document.querySelector('input[name=bottom_mode][value="'+(insetInitial?'custom':'cover')+'"]').checked=true;
+        document.getElementById('mark_contact').checked=insetInitial;
+        document.getElementById('mark_contact').disabled=true;
         function notice(text,bad){const e=document.getElementById('msg');e.textContent=text;e.style.color=bad?'#ff6767':'#67d78a'}
         </script></body></html>
       HTML
