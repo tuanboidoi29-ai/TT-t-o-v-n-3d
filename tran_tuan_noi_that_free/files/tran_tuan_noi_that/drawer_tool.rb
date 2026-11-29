@@ -1061,26 +1061,28 @@ module TranTuanNoiThat
             nx = x0 + notch_w
             ny = y1 - notch_d
             # L trái: bỏ góc sau-trái; các cạnh bao chạy quanh đúng biên dạng L.
+            # Sáu tấm bao chữ L trái, ghép chạm cạnh; không có thể tích giao nhau.
             parts = [
-              {name: "THANH_TRAI#{tag}", box: [x0,y0,rail_z,thick,y1-notch_d-y0,side_h]},
-              {name: "THANH_PHAI#{tag}", box: [x1-thick,y0,rail_z,thick,y1-y0,side_h]},
-              {name: "THANH_TRUOC#{tag}", box: [x0+thick,y0,rail_z,x1-x0-thick*2,thick,front_h]},
+              {name: "THANH_TRAI#{tag}", box: [x0,y0+thick,rail_z,thick,ny-y0-2*thick,side_h]},
+              {name: "THANH_PHAI#{tag}", box: [x1-thick,y0+thick,rail_z,thick,y1-y0-2*thick,side_h]},
+              {name: "THANH_TRUOC#{tag}", box: [x0+thick,y0,rail_z,x1-x0-2*thick,thick,front_h]},
               {name: "THANH_SAU#{tag}", box: [nx,y1-thick,rail_z,x1-nx-thick,thick,back_h]},
-              {name: "THANH_L_TRONG#{tag}", box: [nx-thick,ny,rail_z,thick,notch_d-thick,side_h]},
-              {name: "THANH_L_NGANG#{tag}", box: [x0,ny-thick,rail_z,notch_w,thick,side_h]}
+              {name: "THANH_L_TRONG#{tag}", box: [nx-thick,ny,rail_z,thick,y1-ny-thick,side_h]},
+              {name: "THANH_L_NGANG#{tag}", box: [x0,ny-thick,rail_z,nx-x0-thick,thick,side_h]}
             ]
             outline = [[x0,y0],[x1,y0],[x1,y1],[nx,y1],[nx,ny],[x0,ny]]
           else
             nx = x1 - notch_w
             ny = y1 - notch_d
             # L phải: bỏ góc sau-phải; các cạnh bao chạy quanh đúng biên dạng L.
+            # Sáu tấm bao chữ L phải, ghép chạm cạnh; không có thể tích giao nhau.
             parts = [
-              {name: "THANH_TRAI#{tag}", box: [x0,y0,rail_z,thick,y1-y0,side_h]},
-              {name: "THANH_PHAI#{tag}", box: [x1-thick,y0,rail_z,thick,y1-notch_d-y0,side_h]},
-              {name: "THANH_TRUOC#{tag}", box: [x0+thick,y0,rail_z,x1-x0-thick*2,thick,front_h]},
-              {name: "THANH_SAU#{tag}", box: [x0+thick,y1-thick,rail_z,nx-x0-thick,thick,back_h]},
-              {name: "THANH_L_TRONG#{tag}", box: [nx,ny,rail_z,thick,notch_d-thick,side_h]},
-              {name: "THANH_L_NGANG#{tag}", box: [nx,ny-thick,rail_z,notch_w,thick,side_h]}
+              {name: "THANH_TRAI#{tag}", box: [x0,y0+thick,rail_z,thick,y1-y0-2*thick,side_h]},
+              {name: "THANH_PHAI#{tag}", box: [x1-thick,y0+thick,rail_z,thick,ny-y0-2*thick,side_h]},
+              {name: "THANH_TRUOC#{tag}", box: [x0+thick,y0,rail_z,x1-x0-2*thick,thick,front_h]},
+              {name: "THANH_SAU#{tag}", box: [x0+thick,y1-thick,rail_z,nx-x0-2*thick,thick,back_h]},
+              {name: "THANH_L_TRONG#{tag}", box: [nx-thick,ny,rail_z,thick,y1-ny-thick,side_h]},
+              {name: "THANH_L_NGANG#{tag}", box: [nx,ny-thick,rail_z,x1-nx-thick,thick,side_h]}
             ]
             outline = [[x0,y0],[x1,y0],[x1,ny],[nx,ny],[nx,y1],[x0,y1]]
           end
