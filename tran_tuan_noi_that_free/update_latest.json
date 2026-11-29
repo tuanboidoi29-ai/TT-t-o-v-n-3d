@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.392",
+  "version": "1.9.393",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.392: Sửa lỗi không hiện xà giữa. Xà ngang được tạo trực tiếp tại ranh giới giữa từng cặp ngăn kéo xếp tầng, cao mặc định 50 mm, nối hết hai hồi.",
+  "notes": "1.9.393: Đặt xà giữa phía sau ngăn kéo, ngay dưới tâm chiều cao tấm hậu.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "62b1c3935ea723479b0e9aaa5c9cf838de0cf2188b4a48a6159109f6fabc781f"
+      "sha256": "a6cb6440520153eee50bef5a09045abd827e74017ed193ab0b80b6e2e0810d47"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
