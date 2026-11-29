@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.411",
+  "version": "1.9.412",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.411: Sửa Đáy phủ tính theo biên bao ngoài thực tế của đủ 4 thanh ngăn kéo; mặt trên đáy trùng mặt dưới 4 thanh. Đáy lọt giữ riêng thông số co mép và nâng Z.",
+  "notes": "1.9.412: Sửa Đáy phủ lấy biên bao ngoài thực tế đủ 4 thanh; đồng bộ SHA256 updater/bootstrap/extension và tăng chẩn đoán cập nhật.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -314,7 +314,7 @@
     {
       "path": "tran_tuan_noi_that/updater.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/updater.rb",
-      "sha256": "215f8281c7b44c038fc43cfbb0c92a51d4dc63e30ed8f199da3d6f3acec0493f"
+      "sha256": "6055b7b18bbab5e3c9f29911c8e85254fc01436c693584adcbae351e6b4f6af2"
     },
     {
       "path": "TranTuanNoiThat.rb",
