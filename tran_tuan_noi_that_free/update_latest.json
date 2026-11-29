@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.384: Lưu bộ quy tắc ngăn kéo mặc định vào thiết lập SketchUp: dày hồi 17,5 mm; tấm trước/sau cao 12 mm; đáy 9 mm; khe trái/phải/trên/dưới 2 mm; nâng hộc 10 mm. Các thông số được giữ lại cho lần sử dụng sau. Bỏ trường tùy chỉnh độ dày đáy khoang; nút CHIA /2, /3, /4 hiển thị trong vùng làm việc.",
+  "notes": "1.9.384: Lưu bộ quy tắc ngăn kéo mặc định vào thiết lập SketchUp. Bộ chia nhanh /2, /3, /4 được tách khỏi vùng hình học và bố trí cố định ở giữa mép trên vùng làm việc.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "e00cc5312618cd263aad73e7bf37d07183f5ba308bb1920367a6706420131be8"
+      "sha256": "19b2ccb9ff5a2c6b44e29a061aa99f821dd7a230007aa1e0ef32afa588564945"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
