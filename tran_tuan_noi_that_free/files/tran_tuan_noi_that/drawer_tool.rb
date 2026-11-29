@@ -1035,7 +1035,7 @@ module TranTuanNoiThat
           bottom_z = rail_z - bottom_t + bottom_lift
         end
         if bx1 - bx0 > 0.1.mm && by1 - by0 > 0.1.mm
-          parts << { name: "TAM_DAY#{tag}", box: [bx0, by0, bottom_z, bx1-bx0, by1-by0, bottom_t], bottom: true }
+          parts << { name: "TAM_DAY#{tag}", box: [bx0, by0, bottom_z, bx1-bx0, by1-by0, bottom_t], bottom: true, contact_z: rail_z }
         end
         parts
       end
@@ -1160,10 +1160,17 @@ module TranTuanNoiThat
           # sau do day vat lieu xuong duoi. Khong tao khoi tu mat day len tren.
           # z + height = rail_z, nen mat tren cua tam day tiep xuc truc tiep
           # voi mat duoi 4 thanh; footprint X/Y van phu het khung 4 thanh.
-          points = box_points(x, y, z, width, depth, height)
-          top_points = [points[4], points[5], points[6], points[7]]
+          # Dung CHUNG chinh xac cao do rail_z voi mat day cua 4 thanh.
+          # Khong tinh lai bang z + height de tranh sai so lam tron nho.
+          contact_z = part[:contact_z] || (z + height)
+          top_points = [
+            local_point(x, y, contact_z),
+            local_point(x + width, y, contact_z),
+            local_point(x + width, y + depth, contact_z),
+            local_point(x, y + depth, contact_z)
+          ]
           face = child.entities.add_face(top_points)
-          raise "Không tạo được mặt trên tấm đáy #{part[:name]}." unless face && face.valid?
+          raise "Không tạo được mặt tiếp xúc tấm đáy #{part[:name]}." unless face && face.valid?
           face.reverse! if face.normal.dot(@axis_v) < 0
           face.pushpull(-height)
         else
