@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.417",
+  "version": "1.9.418",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.417: Sửa ĐÁY PHỦ: tạo mặt trên tấm đáy đúng cao độ mặt dưới 4 thành rồi đẩy khối xuống dưới; giữ nguyên phủ bì 4 cạnh và không thay đổi ĐÁY LỌT.",
+  "notes": "1.9.418: ĐÁY PHỦ dùng chung chính xác cao độ tiếp xúc với mặt đáy 4 thành; mặt trên tấm đáy trùng mặt dưới 4 thành, khối đáy đẩy xuống dưới. Giữ nguyên phủ bì và ĐÁY LỌT.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "666d6c6e01320f2b38acb016d6f6aab82fb50ae6626e070c656066d7947f775a"
+      "sha256": "bc10e59f8cb2c3e856a940c170a1c91d119ffc46b7cc758a98bc0e1881e12cf9"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "e1d9391b5168dff4db689ef88a5b016c53eb76a211ff0a9e7545a0b7d4944015"
+      "sha256": "169deffd9c566aaa2bc6a4d4772d529d3f1e02a6239cba6cdaf5dad3f770e9de"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "43036d533e3ba1f9067dea0fafe534b5cd17db9d25cb41b4025da6a74cbd0a33"
+      "sha256": "ae2d7393e77ede118832c841b05e5558fbebbacc17778fb59ce1dab8835bafad"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.417: Sửa ĐÁY PHỦ: tạo mặt trên tấm đáy đúng cao độ mặt dưới 4 thành rồi đẩy khối xuống dưới; giữ nguyên phủ bì 4 cạnh và không thay đổi ĐÁY LỌT."
+  "release_notes": "1.9.418: ĐÁY PHỦ dùng chung chính xác cao độ tiếp xúc với mặt đáy 4 thành; mặt trên tấm đáy trùng mặt dưới 4 thành, khối đáy đẩy xuống dưới. Giữ nguyên phủ bì và ĐÁY LỌT."
 }
