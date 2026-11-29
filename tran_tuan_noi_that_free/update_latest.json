@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.398",
+  "version": "1.9.399",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.398: Đặt xà chặn ngang ngay bên dưới mép dưới tấm hậu của ngăn kéo phía trên; xà nằm phía sau tấm hậu và là chi tiết riêng.",
+  "notes": "1.9.399: Đảo vị trí xà chặn từ phía sau về phía trước tấm hậu ngăn kéo trên; giữ cao độ ngay dưới mép dưới tấm hậu.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "e6b022c148cd9bef98bbdb994048ac41fb5ac753809cfaaf0d6344fd61aeccd3"
+      "sha256": "375a43b9063a4237826c30c6aa39390a090a9d70400176af7a6a41ad55a47bfb"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "b9d3b6525a8ca1308f76da56de42fed915c1061d6cad157fbb5492c6396ce6ce"
+      "sha256": "50c003ba4929f4b9feca8dea7faa5897912b991f62dd3182faf931804a842a09"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "4b322c9ae04ef95283feddf091d5645630ffaec3d341d5a17954ed18a322972e"
+      "sha256": "ab46dca254ac23ae8d65a36873d5cfd7c2cad3f14cf78c7512946e951e50a681"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.398: Đặt xà chặn ngang ngay bên dưới mép dưới tấm hậu của ngăn kéo phía trên; xà nằm phía sau tấm hậu và là chi tiết riêng."
+  "release_notes": "1.9.399: Đảo vị trí xà chặn từ phía sau về phía trước tấm hậu ngăn kéo trên; giữ cao độ ngay dưới mép dưới tấm hậu."
 }
