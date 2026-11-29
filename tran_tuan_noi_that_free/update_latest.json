@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.409: Chỉ áp dụng co mép 4 hồi và tịnh tiến Z cho TAM_DAY khi chọn Đáy lọt; Đáy phủ giữ nguyên kích thước và cao độ.",
+  "notes": "1.9.410: Đồng bộ quy tắc Đáy phủ nằm dưới 4 thanh, mặt trên đáy trùng mặt dưới 4 thanh và phủ đúng mép ngoài; Đáy lọt giữ thông số co mép và nâng Z riêng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "4bf9610c4917293bc3bea87fd1bc619e41b0a572bf52503df3f44b59c677ee18"
+      "sha256": "63d27ef0a0360757309a21c7ec36bfba0539b3d677bb61c96fc9fe058933dce0"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
