@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.426",
+  "version": "1.9.427",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "25b0f272a6d17903aa7e66c665d264e0688e12ed81cf36ae3330657b06776ddb"
+      "sha256": "ec88c9ea8b5a11f07f78b215eb508c4a9541428917bf76e81c03f3b35ef8a725"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "6dfe0946dfadff79b777c9f6e6f85f53890c43a330c526025c8913dd0801d693"
+      "sha256": "3c77eff8e5835905d0f0afad363bd04962e012d0f85fb5b83452008ddc99c30b"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "2458871b9c82690a89c9bbded8bc13a17aa526ea5d8409d51363d7ece305f66e"
+      "sha256": "351aec2541b1fb92518d8b9bc3d103a7f2101cf027e87ee82c66f7d98570aed4"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.426: Thư viện thêm hai mẫu ngăn kéo chữ L trái và chữ L phải; tùy chỉnh rộng/sâu phần khoét, preview và đáy liền khối theo biên dạng L."
+  "release_notes": "1.9.427: Chỉnh lại mối ghép các tấm bao của hai mẫu ngăn kéo chữ L trái/phải. Sáu tấm được chia chiều dài để chỉ chạm cạnh, không chồng lấn."
 }
