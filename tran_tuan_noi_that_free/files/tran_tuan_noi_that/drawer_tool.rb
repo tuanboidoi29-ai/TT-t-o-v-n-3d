@@ -18,7 +18,10 @@ module TranTuanNoiThat
       'mark_contact' => false,
       'scan_sibling_groups' => true,
       'reverse_depth' => false,
-      'fallback_depth' => 500.0
+      'fallback_depth' => 500.0,
+      'back_type' => 'inset', 'back_inset' => 5.0,
+      'back_lift' => 10.0, 'back_thickness' => 9.0,
+      'back_abf_layer' => 'ABF_HAU_NK'
     }.freeze
 
     def activate
@@ -74,11 +77,15 @@ module TranTuanNoiThat
       data['orientation'] = raw['orientation'].to_s == 'horizontal' ? 'horizontal' : 'vertical'
       data['bottom_mode'] = raw['bottom_mode'].to_s == 'custom' ? 'custom' : 'cover'
       data['division_mode'] = raw['division_mode'] == 'maximum' ? 'maximum' : 'count'
+      data['back_type'] = raw['back_type'].to_s == 'cover' ? 'cover' : 'inset'
+      data['back_abf_layer'] = raw['back_abf_layer'].to_s.strip
+      data['back_abf_layer'] = 'ABF_HAU_NK' if data['back_abf_layer'].empty?
       raise 'Kích thước tối đa phải lớn hơn 0.' unless data['max_size'].finite? && data['max_size'] > 0
       numeric = DEFAULTS.select { |key, value| value.is_a?(Numeric) }.keys
       raise 'Các thông số kích thước không được âm.' if numeric.any? { |key| !data[key].finite? || data[key] < 0 }
       raise 'Độ dày tấm phải lớn hơn 0.' unless data['bottom_thickness'] > 0 && data['cabinet_bottom_thickness'] > 0 && data['side_thickness'] > 0
       raise 'Chiều cao thanh phải lớn hơn 0.' unless data['side_height'] > 0
+      raise 'Độ dày tấm hậu phải lớn hơn 0.' unless data['back_thickness'] > 0
       data
     end
 
@@ -92,6 +99,11 @@ module TranTuanNoiThat
         <div class="field"><label>Hạ thanh trước (mm)</label><input id="front_drop" type="number" step="0.1"></div>
         <div class="field"><label>Hở ray mỗi bên (mm)</label><input id="rail_gap" type="number" step="0.1"></div>
         <div class="field"><label>Cách hậu (mm)</label><input id="back_clearance" type="number" step="0.1"></div>
+        <div class="field wide"><label>Loại hậu ngăn kéo</label><select id="back_type"><option value="cover">Hậu phủ</option><option value="inset">Hậu lọt</option></select></div>
+        <div class="field"><label>Co hậu từ mép ngoài 4 hồi (mm)</label><input id="back_inset" type="number" min="0" step="0.1"></div>
+        <div class="field"><label>Tịnh tiến hậu lên (mm)</label><input id="back_lift" type="number" min="0" step="0.1"></div>
+        <div class="field"><label>Độ dày tấm hậu (mm)</label><input id="back_thickness" type="number" min="0.1" step="0.1"></div>
+        <div class="field wide"><label>Layer ABF tiếp diện hậu</label><input id="back_abf_layer" type="text" maxlength="80"></div>
         <div class="field"><label>Cách chia</label><select id="division_mode"><option value="count">Số lượng cố định</option><option value="maximum">Kích thước tối đa mỗi khoang</option></select></div>
         <div class="field"><label>Kích thước khoang tối đa (mm)</label><input id="max_size" type="number" min="1" step="0.1"></div>
         <div class="field"><label><input id="middle_stop" type="checkbox"> Thêm chặn giữa các tầng</label></div>
@@ -122,7 +134,7 @@ module TranTuanNoiThat
         document.getElementById('reverse_depth').checked=initial.reverse_depth===true||initial.reverse_depth==='true';
         function value(id){return document.getElementById(id).value}
         function quickSplit(count){document.getElementById('division_mode').value='count';document.getElementById('quantity').value=count;applyNow();notice('Đã chia nhanh '+count+' ngăn — preview đã cập nhật.',false)}
-        function applyNow(){const data={};['division_mode','max_size','stop_top_gap','stop_bottom_gap','side_height','front_drop','rail_gap','back_clearance','quantity','front_gap','bottom_thickness','cabinet_bottom_thickness','side_thickness','fallback_depth','top_stop_width'].forEach(k=>data[k]=value(k));['middle_stop','top_stop','scan_sibling_groups'].forEach(k=>data[k]=document.getElementById(k).checked);data.orientation=document.querySelector('input[name=orientation]:checked').value;data.bottom_mode=document.querySelector('input[name=bottom_mode]:checked').value;data.mark_contact=document.getElementById('mark_contact').checked;data.reverse_depth=document.getElementById('reverse_depth').checked;data.bottom_offset=value('bottom_offset');sketchup.apply(JSON.stringify(data))}
+        function applyNow(){const data={};['division_mode','max_size','stop_top_gap','stop_bottom_gap','side_height','front_drop','rail_gap','back_clearance','quantity','front_gap','bottom_thickness','cabinet_bottom_thickness','side_thickness','fallback_depth','top_stop_width','back_type','back_inset','back_lift','back_thickness','back_abf_layer'].forEach(k=>data[k]=value(k));['middle_stop','top_stop','scan_sibling_groups'].forEach(k=>data[k]=document.getElementById(k).checked);data.orientation=document.querySelector('input[name=orientation]:checked').value;data.bottom_mode=document.querySelector('input[name=bottom_mode]:checked').value;data.mark_contact=document.getElementById('mark_contact').checked;data.reverse_depth=document.getElementById('reverse_depth').checked;data.bottom_offset=value('bottom_offset');sketchup.apply(JSON.stringify(data))}
         function syncContact(){const custom=document.querySelector('input[name=bottom_mode]:checked').value==='custom';const mark=document.getElementById('mark_contact');mark.disabled=!custom;if(!custom)mark.checked=false;applyNow()}
         document.querySelectorAll('input[name=bottom_mode]').forEach(el=>el.addEventListener('change',syncContact));
         document.getElementById('mark_contact').addEventListener('change',applyNow);
@@ -1005,6 +1017,18 @@ module TranTuanNoiThat
           { name: "THANH_TRUOC#{tag}", box: [x0+thick, y0, rail_z, x1-x0-thick*2, thick, front_h] },
           { name: "THANH_SAU#{tag}", box: [x0+thick, y1-thick, rail_z, x1-x0-thick*2, thick, back_h] }
         ]
+        # Tấm hậu độc lập; hậu lọt co đều từ mép ngoài của bốn hồi, không cắt vát góc.
+        back_t = @options['back_thickness'].mm
+        inset = @options['back_type'] == 'inset' ? @options['back_inset'].mm : 0.0
+        lift = @options['back_lift'].mm
+        back_x = x0 + thick + inset
+        back_width = x1 - x0 - thick * 2 - inset * 2
+        back_z = rail_z + inset + lift
+        back_height = side_h - inset * 2
+        back_y = y1 - thick - back_t
+        if back_width > 0.1.mm && back_height > 0.1.mm
+          parts << { name: "TAM_HAU#{tag}", box: [back_x, back_y, back_z, back_width, back_t, back_height], back_panel: true }
+        end
         cover_bottom = @options['bottom_mode'] == 'cover'
         inset = 0.0
         bx0, bx1 = x0 + inset, x1 - inset
@@ -1126,6 +1150,37 @@ module TranTuanNoiThat
         end
       end
 
+      def add_back_panel_contacts(parts, created_groups)
+        back_part = parts.find { |part| part[:back_panel] }
+        return unless back_part
+        back_group = created_groups[back_part[:name]]
+        return unless back_group && back_group.valid?
+        layer_name = @options['back_abf_layer'].to_s.strip
+        layer_name = 'ABF_HAU_NK' if layer_name.empty?
+        layer = Sketchup.active_model.layers[layer_name] || Sketchup.active_model.layers.add(layer_name)
+        back_t_mm = @options['back_thickness'].to_f
+        %w[THANH_TRAI THANH_PHAI].each do |prefix|
+          pair = created_groups.find { |name, group| name.start_with?(prefix) && group && group.valid? }
+          next unless pair
+          side_group = pair[1]
+          side_group.set_attribute('ABF', 'hau_ngan_keo', true)
+          side_group.set_attribute('ABF', 'hau_do_sau_tiep_dien_mm', back_t_mm)
+          marker = side_group.entities.add_group
+          marker.name = '_ABF_Intersect_HAU'
+          marker.layer = layer
+          marker.set_attribute('ABF', 'intersect-group-b-id', back_group.entityID)
+          marker.set_attribute('ABF', 'intersect-offset', 0.0)
+          marker.set_attribute('ABF', 'is-intersect', true)
+          marker.set_attribute('ABF', 'setting-name', 'Tiếp diện hậu ngăn kéo')
+          marker.set_attribute('ABF', 'do_sau_tiep_dien_mm', back_t_mm)
+          marker.set_attribute('ABF', 'layer_name', layer_name)
+          marker.set_attribute('TRẦN TUẤN NỘI THẤT', 'loai', 'ABF_HAU_NGAN_KEO')
+          back_group.set_attribute('ABF', 'is-board', true)
+          back_group.set_attribute('ABF', 'abf_layer', layer_name)
+          back_group.set_attribute('ABF', 'do_day_tam_hau_mm', back_t_mm)
+        end
+      end
+
       def add_panel(parent, part)
         x, y, z, width, depth, height = part[:box]
         child = parent.entities.add_group
@@ -1171,6 +1226,7 @@ module TranTuanNoiThat
           created_groups = {}
           selected.each { |part| created_groups[part[:name]] = add_panel(parent, part) }
           add_contact_profiles(selected, created_groups, parent)
+          add_back_panel_contacts(selected, created_groups)
           parent.set_attribute('TRẦN TUẤN NỘI THẤT', 'stt', index + 1) if quantity > 1
           parent.set_attribute('TRẦN TUẤN NỘI THẤT', 'loai', 'NGAN_KEO')
         end
