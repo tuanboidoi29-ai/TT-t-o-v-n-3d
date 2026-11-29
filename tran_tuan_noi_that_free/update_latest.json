@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.438",
+  "version": "1.9.439",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "5b45c29fd59044d0a38062bf3f33cc1e653b3ef4dae9eedf1e1310b78dde9fae"
+      "sha256": "68d6b9e5c7ee4887df56c1d0eee911979062d0afb2a9d01d3861479c2881e0bb"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "093001d6270970d8934e460dc534da9e90ced1ea60f75ecd40aa4202e63e5c47"
+      "sha256": "11e6a736bf2736680c1fa73cfc8465d665ba0a2d03a4c4e4f780860d3359918d"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "996eef083bc474e94bc0ce6c95da62b2570bee8e0ec57eadc76c5e8bfb4b82e0"
+      "sha256": "f85433c4df0b4b9dcae34cf43efc862a4b6bc0f02582ff162040a74b696459d6"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.438: Đưa thư viện ngăn kéo lên vùng làm việc trong cửa sổ cài đặt. Chọn 4 mẫu để hiện thông số riêng; bổ sung lựa chọn kiểu đáy phủ/đáy lọt dạng nút, giữ nguyên logic hình học đã duyệt."
+  "release_notes": "1.9.439: Dùng chung bộ tùy chỉnh đáy lọt (co từ mép ngoài và nâng Z) cho toàn bộ thư viện. Bổ sung áp dụng hai thông số đáy chung cho nhánh ngăn kéo chữ L; các mẫu khác tiếp tục dùng cùng cấu hình chung."
 }
