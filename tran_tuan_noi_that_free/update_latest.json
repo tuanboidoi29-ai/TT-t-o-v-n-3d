@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.386: Bổ sung thông số điều chỉnh rộng thanh xà chặn trên, mặc định 50 mm; có thể thay đổi trong Cài đặt Ngăn Kéo và Preview cập nhật theo thông số.",
+  "notes": "1.9.386: Bổ sung thông số rộng xà chặn trên mặc định 50 mm; đồng bộ phiên bản bootstrap và Extension Loader để cập nhật không lỗi.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "ab558fdc6bc533b0cd504e4e48d5d82ba334176572d01c39d3d23869ab21808a"
+      "sha256": "5f090605f305eeff34c86c10ae42cc6639667a7aeb242df58e2975ae1cfb123d"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "c5ac35a1f0764e225e09993f7cdb3d672985e6a2d8442e88b6617cef343004e6"
+      "sha256": "176b38145a199b43341e8207494fdfa68c9b124628791d31108e6ceeb91b9c3a"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
