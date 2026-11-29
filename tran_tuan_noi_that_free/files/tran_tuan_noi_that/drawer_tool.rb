@@ -1156,15 +1156,14 @@ module TranTuanNoiThat
         child = parent.entities.add_group
 
         if part[:bottom]
-          # DAY PHU: tao mat tren dung tai cao do canh duoi 4 thanh,
-          # sau do day vat lieu xuong duoi. Tranh sai so khi lay mat tren
-          # bang cach cong Z day + chieu day sau khi pushpull.
-          top_z = z + height
-          points = box_points(x, y, top_z, width, depth, 0)
+          # DAY PHU: mat day duoi dat tai rail_z - do day tam.
+          # Dung mat day duoi lam mat goc va pushpull len dung rail_z.
+          # Vi mat tren cua 4 thanh nam tai rail_z, day se nam hoan toan ben duoi.
+          points = box_points(x, y, z, width, depth, 0)
           face = child.entities.add_face(points[0], points[1], points[2], points[3])
-          raise "Không tạo được mặt trên tấm đáy #{part[:name]}." unless face && face.valid?
+          raise "Không tạo được mặt dưới tấm đáy #{part[:name]}." unless face && face.valid?
           face.reverse! if face.normal.dot(@axis_v) < 0
-          face.pushpull(-height)
+          face.pushpull(height)
         else
           points = box_points(x, y, z, width, depth, height)
           face = child.entities.add_face(points[0], points[1], points[2], points[3])
