@@ -1017,14 +1017,22 @@ module TranTuanNoiThat
           { name: "THANH_TRUOC#{tag}", box: [x0+thick, y0, rail_z, x1-x0-thick*2, thick, front_h] },
           { name: "THANH_SAU#{tag}", box: [x0+thick, y1-thick, rail_z, x1-x0-thick*2, thick, back_h] }
         ]
-        # Chỉ áp dụng co mép và nâng Z khi chọn ĐÁY LỌT.
-        # Chọn ĐÁY PHỦ thì tấm đáy giữ nguyên kích thước và cao độ gốc.
-        inset_mode = @options['back_type'] == 'inset'
-        bottom_inset = inset_mode ? @options['back_inset'].to_f.mm : 0.0
-        bottom_lift = inset_mode ? @options['back_lift'].to_f.mm : 0.0
-        bx0, bx1 = x0 + bottom_inset, x1 - bottom_inset
-        by0, by1 = y0 + bottom_inset, y1 - bottom_inset
-        bottom_z = inset_mode ? (rail_z - bottom_t + bottom_lift) : (rail_z - bottom_t)
+        # QUY TAC LAP TAM DAY:
+        # - DAY PHU: tam day nam ben duoi ca 4 thanh; mat tren day trung mat duoi
+        #   cua 4 thanh; kich thuoc day dung dung mep ngoai cua khung 4 thanh.
+        # - DAY LOT: moi ap dung co mep (back_inset) va nang Z (back_lift).
+        cover_mode = @options['back_type'] == 'cover'
+        if cover_mode
+          bx0, bx1 = x0, x1
+          by0, by1 = y0, y1
+          bottom_z = rail_z - bottom_t
+        else
+          bottom_inset = @options['back_inset'].to_f.mm
+          bottom_lift = @options['back_lift'].to_f.mm
+          bx0, bx1 = x0 + bottom_inset, x1 - bottom_inset
+          by0, by1 = y0 + bottom_inset, y1 - bottom_inset
+          bottom_z = rail_z - bottom_t + bottom_lift
+        end
         if bx1 - bx0 > 0.1.mm && by1 - by0 > 0.1.mm
           parts << { name: "TAM_DAY#{tag}", box: [bx0, by0, bottom_z, bx1-bx0, by1-by0, bottom_t], bottom: true }
         end
