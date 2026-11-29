@@ -1029,9 +1029,10 @@ module TranTuanNoiThat
           back_height = side_h
           back_y = y1
         else
-          # Hậu lọt nằm trong khung bốn hồi, co đều từ mép trong khung.
-          back_x = x0 + thick + inset
-          back_width = x1 - x0 - thick * 2 - inset * 2
+          # Hậu lọt co từ mép NGOÀI của khung 4 hồi (trái, phải, trước, sau).
+          # Chỉ thay đổi kích thước/vị trí tấm hậu; tuyệt đối không dịch chuyển thanh hồi sau.
+          back_x = x0 + inset
+          back_width = x1 - x0 - inset * 2
           back_z = rail_z + inset + lift
           back_height = side_h - inset * 2
           back_y = y1 - thick - back_t
