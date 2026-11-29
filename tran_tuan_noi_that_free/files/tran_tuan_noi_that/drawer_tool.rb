@@ -1315,51 +1315,67 @@ module TranTuanNoiThat
       end
 
       def add_contact_profiles(parts, created_groups, _parent)
-        return unless @options['bottom_mode'] == 'custom' && @options['mark_contact']
+        return unless @options['back_type'] == 'inset' || (@options['bottom_mode'] == 'custom' && @options['mark_contact'])
 
         model = Sketchup.active_model
-        tag = model.layers['ABF_KHAU_RANH_NK'] || model.layers.add('ABF_KHAU_RANH_NK')
+        untagged = model.layers[0]
         thickness_mm = @options['bottom_thickness'].to_f
         bottom_pair = created_groups.find { |name, group| name.start_with?('TAM_DAY') && group && group.valid? }
         bottom_group = bottom_pair && bottom_pair[1]
-        raise 'Không tìm thấy Group tấm đáy để liên kết rãnh ABF.' unless bottom_group
+        raise 'Không tìm thấy Group tấm đáy để liên kết tiếp diện ABF.' unless bottom_group
 
+        marked_pairs = 0
         contact_profiles(parts).each do |profile|
           board = created_groups[profile[:rail_name]]
-          next unless board && board.valid?
-
-          points = profile[:points]
           other_group = profile[:other_name] ? created_groups[profile[:other_name]] : bottom_group
-          next unless other_group && other_group.valid?
-          intersect = board.entities.add_group
-          intersect.name = '_ABF_Intersect'
-          intersect.layer = tag
-          intersect.set_attribute('ABF', 'intersect-group-b-id', other_group.entityID)
-          intersect.set_attribute('ABF', 'intersect-offset', 0.0)
-          intersect.set_attribute('ABF', 'is-intersect', true)
-          intersect.set_attribute('ABF', 'setting-name', 'tiếp diện giao nhau ngăn kéo')
-          intersect.set_attribute('ABF', 'contact-board-a', profile[:rail_name].to_s)
-          intersect.set_attribute('ABF', 'contact-board-b', profile[:other_name].to_s.empty? ? 'TAM_DAY' : profile[:other_name].to_s)
+          next unless board && board.valid? && other_group && other_group.valid?
+          points = profile[:points]
+          next unless points && points.length >= 4
 
-          face = intersect.entities.add_face(points)
-          raise "Không tạo được mặt rãnh ABF cho #{profile[:rail_name]}." unless face && face.valid?
-          face.layer = tag
-          face.edges.each { |edge| edge.layer = tag }
-
-          # ABF cần biết đúng mặt gia công để giữ vòng biên khi Flatten/Nesting.
           host_face = board.entities.grep(Sketchup::Face).select do |candidate|
-            points.all? { |point| point.distance_to_plane(candidate.plane).abs <= 0.2.mm }
-          end.max_by(&:area)
-          host_face.set_attribute('ABF', 'is-cnced-face', true) if host_face
+            points.all? { |point| candidate.distance_to_plane(point).abs <= 0.2.mm } &&
+              points.all? { |point| candidate.classify_point(point) != Sketchup::Face::PointOutside }
+          end.min_by(&:area)
+          next unless host_face
 
+          # Luu tiep dien tren Edge that cua tam; khong tao Face/Group gia.
+          edges = points.each_with_index.map do |point, index|
+            nxt = points[(index + 1) % points.length]
+            edge = board.entities.add_line(point, nxt)
+            raise "Không tạo được cạnh tiếp diện ABF cho #{profile[:rail_name]}." unless edge && edge.valid?
+            edge.find_faces
+            edge
+          end
+          unless edges.all? { |edge| edge.valid? && edge.faces.length == 2 }
+            raise "Tiếp diện ABF của #{profile[:rail_name]} chưa nằm trên topology mặt tấm (cần cạnh có 2 Face)."
+          end
+
+          edges.each do |edge|
+            edge.layer = untagged if untagged
+            edge.hidden = false
+            edge.soft = false
+            edge.smooth = false
+            edge.set_attribute('ABF', 'is-cutting-lines', true)
+            edge.set_attribute('ABF', 'is-intersect', true)
+            edge.set_attribute('ABF', 'intersect-group-b-id', other_group.entityID)
+            edge.set_attribute('ABF', 'intersect-offset', 0.0)
+            edge.set_attribute('ABF', 'contact-board-a', profile[:rail_name].to_s)
+            edge.set_attribute('ABF', 'contact-board-b', profile[:other_name].to_s.empty? ? 'TAM_DAY' : profile[:other_name].to_s)
+            edge.set_attribute('ABF', 'setting-name', 'tiếp diện giao nhau ngăn kéo')
+          end
+
+          host_face.set_attribute('ABF', 'is-cnced-face', true)
           board.set_attribute('ABF', 'is-board', true)
           board.set_attribute('ABF', 'ranham_nk', true)
           board.set_attribute('ABF', 'ranham_nk_do_day_mm', thickness_mm)
           board.set_attribute('TRẦN TUẤN NỘI THẤT', 'co_tiep_dien_tam_day', true)
           board.set_attribute('TRẦN TUẤN NỘI THẤT', 'do_day_tiep_dien_mm', thickness_mm)
+          other_group.set_attribute('ABF', 'is-board', true)
+          other_group.set_attribute('ABF', 'has-contact-interface', true)
+          marked_pairs += 1
         end
+        raise 'Không tìm thấy tiếp diện ABF hợp lệ giữa các tấm. Kiểm tra lại vị trí tiếp xúc của các thanh.' if marked_pairs.zero?
       end
-
 
       def add_panel(parent, part)
         x, y, z, width, depth, height = part[:box]
