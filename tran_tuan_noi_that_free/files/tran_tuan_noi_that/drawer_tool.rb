@@ -931,10 +931,14 @@ module TranTuanNoiThat
             low = top + @options['stop_bottom_gap'].mm
             high = sz1 - top_panel_t - @options['stop_top_gap'].mm
             if high - low > 0.1.mm
+              # Xà ngang giữa hai ngăn kéo: cao 50 mm theo phương đứng,
+              # đặt giữa khoảng hở hai tầng và nối kín hai hồi tủ.
+              middle_height = [@options['top_stop_width'].mm, high - low].min
+              middle_z = low + (high - low - middle_height) * 0.5
               parts << {
-                name: format('CHAN_GIUA_%02d', index + 1),
-                box: [sx0, y_min, low, sx1 - sx0, thick, high - low]
-              }
+                name: format('XA_GIUA_HAI_NGAN_KEO_%02d', index + 1),
+                box: [x_min, y_min, middle_z, x_max - x_min, thick, middle_height]
+              } if middle_height > 0.1.mm
             end
           end
         end
