@@ -225,6 +225,7 @@ module TranTuanNoiThat
         raise 'Không nạp được Updater mới.' unless TranTuanNoiThat.const_defined?(:Updater, false)
 
         TranTuanNoiThat.save_setting('installed_version', manifest['version'])
+        append_update_history('release', manifest['files'])
         TranTuanNoiThat.instance_variable_set(:@restart_required, false)
         UI.messagebox(
           "Đã cập nhật và NẠP NGAY phiên bản #{manifest['version']} trong SketchUp đang mở.\n" \
