@@ -919,22 +919,29 @@ module TranTuanNoiThat
             parts << {name: format('VACH_CHIA_%02d',index+1), box: [sx1,y_min,z_min,thick,y_max,z_max-z_min]}
           end
           last = index == quantity-1
-          # Luon tao xa chan ngang tren cung de khung ngan keo khong bi thieu thanh.
-          # Tuy chon top_stop chi dieu khien cac xa chan bo sung o giua.
-          add_stop = horizontal || last || @options['middle_stop']
-          if add_stop
-            top = drawer.reject{|part|part[:bottom]}.map{|part|part[:box][2]+part[:box][5]}.max
-            # sz1 la bien tren cua khoang nhan dien; tru chieu day tam noc
-            # de xà chan nam ben duoi tam noc, khong dam xuyen vao tam.
-            top_inner_limit = sz1 - @options['cabinet_bottom_thickness'].mm
-            limit = top_inner_limit
+          # Xà trên là một tấm ngang có chiều cao cố định, đặt ngay dưới nóc.
+          # Không lấy hiệu khoảng trống giữa đỉnh hồi và nóc làm chiều cao xà,
+          # vì hồi cao gần kín khoang sẽ khiến xà có chiều cao bằng 0 và biến mất.
+          top_panel_t = @options['cabinet_bottom_thickness'].mm
+          if @options['top_stop'] && (horizontal || last)
+            bar_z = sz1 - top_panel_t - thick
+            if bar_z >= sz0 && sx1 - sx0 > 0.1.mm
+              parts << {
+                name: format('CHAN_TREN_%02d', index + 1),
+                box: [sx0, y_min, bar_z, sx1 - sx0, thick, thick]
+              }
+            end
+          end
+          # Xà chặn giữa vẫn dùng khoảng trống giữa hai tầng và chỉ tạo khi bật.
+          if !horizontal && !last && @options['middle_stop']
+            top = drawer.reject { |part| part[:bottom] }.map { |part| part[:box][2] + part[:box][5] }.max
             low = top + @options['stop_bottom_gap'].mm
-            top_stop_bar = horizontal || last
-            # Xà chặn trên luôn chừa khe an toàn theo stop_top_gap.
-            high = limit - @options['stop_top_gap'].mm
-            if high-low > 0.1.mm
-              name = top_stop_bar ? 'CHAN_TREN' : 'CHAN_GIUA'
-              parts << {name: format('%s_%02d',name,index+1), box: [sx0,y_min,low,sx1-sx0,thick,high-low]}
+            high = sz1 - top_panel_t - @options['stop_top_gap'].mm
+            if high - low > 0.1.mm
+              parts << {
+                name: format('CHAN_GIUA_%02d', index + 1),
+                box: [sx0, y_min, low, sx1 - sx0, thick, high - low]
+              }
             end
           end
         end
