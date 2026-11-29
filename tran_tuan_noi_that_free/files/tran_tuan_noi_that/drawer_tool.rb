@@ -125,6 +125,9 @@ module TranTuanNoiThat
         document.querySelectorAll('input[name=bottom_mode]').forEach(el=>el.addEventListener('change',syncContact));
         document.getElementById('mark_contact').addEventListener('change',applyNow);
         document.getElementById('reverse_depth').addEventListener('change',applyNow);
+        // Cập nhật Preview ngay khi bật/tắt các thanh xà, không chờ bấm nút áp dụng.
+        document.getElementById('top_stop').addEventListener('change',applyNow);
+        document.getElementById('middle_stop').addEventListener('change',applyNow);
         document.getElementById('mark_contact').disabled=initial.bottom_mode!=='custom';
         if(initial.bottom_mode!=='custom')document.getElementById('mark_contact').checked=false;
         function notice(text,bad){const e=document.getElementById('msg');e.textContent=text;e.style.color=bad?'#ff6767':'#67d78a'}
