@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.425",
+  "version": "1.9.426",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "0f8ed45f2331fa948506dc69a204dc3742a5cb626a8a6601f3fdfd654015c3aa"
+      "sha256": "25b0f272a6d17903aa7e66c665d264e0688e12ed81cf36ae3330657b06776ddb"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "fd29ed19469f11d7bfef9eb8fd468cdb6663f667e901df8db20755bdea56c914"
+      "sha256": "6dfe0946dfadff79b777c9f6e6f85f53890c43a330c526025c8913dd0801d693"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "df9f1034cdac6afc3d508bf52fa015a302e5b8fc79a502bc6982c0c76e9d8a3c"
+      "sha256": "2458871b9c82690a89c9bbded8bc13a17aa526ea5d8409d51363d7ece305f66e"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.425: Sửa hai đoạn thành sau lavabo: dừng tại mặt ngoài hai vách chữ U, chỉ tiếp xúc cạnh, không chồng lấn."
+  "release_notes": "1.9.426: Thư viện thêm hai mẫu ngăn kéo chữ L trái và chữ L phải; tùy chỉnh rộng/sâu phần khoét, preview và đáy liền khối theo biên dạng L."
 }
