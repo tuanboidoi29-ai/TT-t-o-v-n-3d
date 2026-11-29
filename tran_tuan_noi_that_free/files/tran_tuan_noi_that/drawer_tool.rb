@@ -944,12 +944,18 @@ module TranTuanNoiThat
           bar_x0 = x_min + thick
           bar_width = (x_max - x_min) - thick * 2
           bar_height = @options['top_stop_width'].mm
-          # Neo mặt trên xà đúng vào mặt dưới tấm nóc (z_max).
-          # Từ mặt chuẩn này đo xuống đúng chiều rộng/chiều cao xà đã cài.
-          bar_top = z_max
-          bar_z = bar_top - bar_height
-          if bar_width > 0.1.mm && bar_height > 0.1.mm && bar_z >= z_min
-            parts << { name: 'CHAN_TREN', box: [bar_x0, y_min, bar_z, bar_width, thick, bar_height] }
+          # Dò trực tiếp mặt dưới tấm nóc bằng tia trong lòng khoang.
+          # Không dùng bounds của Group làm cao độ chuẩn vì bounds có thể dư khe.
+          probe = local_point((x_min + x_max) * 0.5, y_min + thick * 0.5, (z_min + z_max) * 0.5)
+          roof_hit = recognition_ray(probe, @axis_v, 1)
+          if recognition_parallel?(roof_hit, @axis_v)
+            bar_top = @origin.vector_to(roof_hit[:point]).dot(@axis_v)
+            bar_z = bar_top - bar_height
+            if bar_width > 0.1.mm && bar_height > 0.1.mm && bar_z >= z_min
+              parts << { name: 'CHAN_TREN', box: [bar_x0, y_min, bar_z, bar_width, thick, bar_height] }
+            end
+          else
+            puts '[TT Drawer] Không dò được mặt dưới tấm nóc tại vị trí xà chặn trên.'
           end
         end
         parts
