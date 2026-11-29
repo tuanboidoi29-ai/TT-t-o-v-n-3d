@@ -923,16 +923,17 @@ module TranTuanNoiThat
             parts << {name: format('VACH_CHIA_%02d',index+1), box: [sx1,y_min,z_min,thick,y_max,z_max-z_min]}
           end
           last = index == quantity-1
-          # Xà trên là một tấm ngang có chiều cao cố định, đặt ngay dưới nóc.
-          # Không lấy hiệu khoảng trống giữa đỉnh hồi và nóc làm chiều cao xà,
-          # vì hồi cao gần kín khoang sẽ khiến xà có chiều cao bằng 0 và biến mất.
+          # Xà chặn trên là chi tiết độc lập với thân ngăn kéo.
+          # Đặt theo cao độ nóc lòng tủ, không theo cao độ hồi/tầng chia,
+          # và chạy hết bề rộng khoang để không bị lọt vào trong hồi.
           top_panel_t = @options['cabinet_bottom_thickness'].mm
           if @options['top_stop'] && (horizontal || last)
-            bar_z = sz1 - top_panel_t - thick
-            if bar_z >= sz0 && sx1 - sx0 > 0.1.mm
+            bar_z = z_max - top_panel_t - thick
+            bar_width = x_max - x_min
+            if bar_z >= z_min && bar_width > 0.1.mm
               parts << {
                 name: format('CHAN_TREN_%02d', index + 1),
-                box: [sx0, y_min, bar_z, sx1 - sx0, thick, thick]
+                box: [x_min, y_min, bar_z, bar_width, thick, thick]
               }
             end
           end
