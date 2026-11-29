@@ -1176,13 +1176,12 @@ module TranTuanNoiThat
           marker.set_attribute('ABF', 'layer_name', layer_name)
           marker.set_attribute('TRẦN TUẤN NỘI THẤT', 'loai', 'ABF_HAU_NGAN_KEO')
           bx, by, bz, bw, bd, bh = back_part[:box]
-          side_box = side_group.bounds
-          x_face = prefix == 'THANH_TRAI' ? side_box.max.x : side_box.min.x
+          x_face = prefix == 'THANH_TRAI' ? bx : bx + bw
           contact_points = [
-            local_point(bx, by, bz),
-            local_point(bx, by, bz + bh),
-            local_point(bx, by + bd, bz + bh),
-            local_point(bx, by + bd, bz)
+            local_point(x_face, by, bz),
+            local_point(x_face, by, bz + bh),
+            local_point(x_face, by + bd, bz + bh),
+            local_point(x_face, by + bd, bz)
           ]
           # Hình học dấu tiếp diện lưu trong Group ABF, kích thước chiều sâu theo độ dày hậu.
           contact_face = marker.entities.add_face(contact_points)
