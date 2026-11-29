@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.384",
+  "version": "1.9.385",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.384: Lưu bộ quy tắc ngăn kéo mặc định vào thiết lập SketchUp. Bộ chia nhanh /2, /3, /4 được tách khỏi vùng hình học và bố trí cố định ở giữa mép trên vùng làm việc. Cập nhật quy tắc: chiều cao 4 hồi dùng chung; thông số Hạ thanh trước làm giảm chiều cao thanh trước đúng số mm nhập. Bổ sung chế độ quét lòng tủ từ các Group/Component riêng lẻ cùng cấp, không cần Group cha; tùy chọn mặc định bật.",
+  "notes": "1.9.385: Bổ sung tùy chọn quét lòng tủ từ các Group/Component riêng lẻ cùng cấp, không cần Group cha (mặc định bật). Chiều cao 4 hồi dùng chung; Hạ thanh trước làm giảm chiều cao thanh trước theo số mm nhập.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "585b20b3e25f04e64c2d9f4bb57e69cc6e2623096d1b74b7a2cb4681384e2423"
+      "sha256": "ab558fdc6bc533b0cd504e4e48d5d82ba334176572d01c39d3d23869ab21808a"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "fd45a4bb94bdcfd3dc8fe4b4b59202d202e429c5a2848b514e5e99cba38ac168"
+      "sha256": "c5ac35a1f0764e225e09993f7cdb3d672985e6a2d8442e88b6617cef343004e6"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
