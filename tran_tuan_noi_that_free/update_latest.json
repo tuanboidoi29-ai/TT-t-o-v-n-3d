@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.408",
+  "version": "1.9.409",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.408: Bỏ TAM_HAU tạo thừa; giữ THANH_SAU; tịnh tiến trục Z áp dụng cho TAM_DAY.",
+  "notes": "1.9.409: Chỉ áp dụng co mép 4 hồi và tịnh tiến Z cho TAM_DAY khi chọn Đáy lọt; Đáy phủ giữ nguyên kích thước và cao độ.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "fce99ce7e26f3a127630d1a82b208e1bb2f2f1889395a61a1e793684c57eacf9"
+      "sha256": "589b5591eea18138835a566c18904fae1edf32c9444c7784870dcf37c49a4d16"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "b454a2c0dda7e4741f6a933bc9614e5eb3c88ad4298d47576bb7a66edd34de5e"
+      "sha256": "a023dc9a6d72f0a8d3a72aea7ed39d0887b0a096c8667a5c5197af9367168b3f"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "2a5ae53e49352552b8c7e4f11c2246b1f3caf934cdfbccecd4213306cef6898a"
+      "sha256": "76937cc497a6ed97398fcfca30d7404ba6203d78c88b9f4d1f094b9bf65df49f"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
