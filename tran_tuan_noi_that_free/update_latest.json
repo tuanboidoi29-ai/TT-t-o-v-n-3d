@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.403",
+  "version": "1.9.404",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.403: Tất cả ngăn kéo được tạo nằm trong một Group cha CUM_NGAN_KEO; mỗi ngăn kéo là một Group con riêng.",
+  "notes": "1.9.404: Bổ sung loại hậu phủ/hậu lọt; co hậu, nâng hậu, độ dày hậu và dấu tiếp diện ABF tùy chỉnh Layer.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "6229e9f2453c1cff75df214c2914a696affd2d8984c361fd10a53d41daf42e55"
+      "sha256": "730e5388645baed585c735586f92642b8eaf1f3039ad09a795eff2b0d17d6a74"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "e6bd2f9dd611a7d156c0151d99584af372105e020c1493d1a6dfb54bfa1866eb"
+      "sha256": "1de36e3e26706101e84b54acc00cd4be776dfa8be3e671a52b2f712bbdd03fe2"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "b4d3171918131137a7b58bb6cdca1f750bbd096f4b7c8a2fd589e3ad5edd5ed8"
+      "sha256": "cc2a84bb9c032c0290f58bb8d265c57b6ac734c1c3555a00b38d1efcec4ec350"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
