@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.429",
+  "version": "1.9.430",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "d2327173093e0279ab2f62440b18dd67917be4605e5f2edee121e5c72c4966bd"
+      "sha256": "0fa7985f2195d216820efdc36394c70f451683c8eb3cbfa30832d69f85910b65"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "e53dd082a3e028f2ab656dd91868400b19624fd0edced766380a419b4d819813"
+      "sha256": "52b839d392e1b8b154f933e595fa3777b58b45184574a0c30b37002952bdef79"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "ff960ac099a515aa5b93587cc446910fd860fc8aa11f1850798fb70066f458b1"
+      "sha256": "d23f97e1293a91986319565c51e63926c4d07d4050b164c9533795f2893cfd14"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.429: Hoàn thiện mối ghép hai vách chữ L trái/phải: vách đứng bắt đầu lùi đúng một độ dày để mặt cạnh chạm mặt tấm ngang, không hở và không chồng lấn. Giữ nguyên bốn thanh bao ngoài."
+  "release_notes": "1.9.430: Hai mẫu ngăn kéo chữ L giữ nguyên thanh trước và thanh phải; thanh trái (mẫu L trái) hoặc thanh phải (mẫu L phải) cùng thanh sau tự co theo rộng/sâu phần khoét. Hai vách trong tạo góc L."
 }
