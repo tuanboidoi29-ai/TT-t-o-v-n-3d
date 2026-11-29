@@ -322,11 +322,14 @@ module TranTuanNoiThat
         button_w = 76
         button_h = 30
         gap = 7
-        right = width - 18
-        top = height - 22
+        # Tách cụm chia nhanh khỏi vùng thao tác phía dưới và hình học model.
+        # Đặt cố định giữa mép trên viewport, không chạy theo con trỏ.
+        total_w = button_w * 3 + gap * 2
+        left = [(width - total_w) / 2.0, 12].max
+        top = 58
         [2, 3, 4].each_with_index.map do |count, index|
-          x1 = right - button_w - (button_w + gap) * (2 - index)
-          [count, x1, top - button_h, x1 + button_w, top]
+          x1 = left + (button_w + gap) * index
+          [count, x1, top, x1 + button_w, top + button_h]
         end
       rescue StandardError
         []
@@ -349,7 +352,7 @@ module TranTuanNoiThat
           view.draw_text(Geom::Point3d.new(x1 + 12, y1 + 8, 0), "CHIA /#{count}",
                          color: Sketchup::Color.new(255, 255, 255), size: 13, bold: true)
         end
-        view.draw_text(Geom::Point3d.new(view.vpwidth - 270, view.vpheight - 43, 0),
+        view.draw_text(Geom::Point3d.new([((view.vpwidth - 242) / 2.0), 12].max, 40, 0),
                        'CHIA NHANH NGĂN KÉO', color: Sketchup::Color.new(30, 145, 245), size: 12, bold: true)
       rescue StandardError => error
         puts "[TT Drawer quick split draw] #{error.class}: #{error.message}"
