@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.418",
+  "version": "1.9.419",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.418: ĐÁY PHỦ dùng chung chính xác cao độ tiếp xúc với mặt đáy 4 thành; mặt trên tấm đáy trùng mặt dưới 4 thành, khối đáy đẩy xuống dưới. Giữ nguyên phủ bì và ĐÁY LỌT.",
+  "notes": "1.9.419: Khôi phục cách tạo mặt tấm đáy bằng pushpull dương giống 4 thành; mặt trên kết thúc đúng cao độ mặt dưới 4 thành, tránh lỗi mặt/face do pushpull âm.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "bc10e59f8cb2c3e856a940c170a1c91d119ffc46b7cc758a98bc0e1881e12cf9"
+      "sha256": "a3e110bf132a16cd149981827089ea9aac0d2b807341a225e11fc4e344a6ec18"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "169deffd9c566aaa2bc6a4d4772d529d3f1e02a6239cba6cdaf5dad3f770e9de"
+      "sha256": "7f0d96ceaa4d183b1fcb85d45f72a01d60266ee525ba600f539ab2d3e2fe8a37"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "ae2d7393e77ede118832c841b05e5558fbebbacc17778fb59ce1dab8835bafad"
+      "sha256": "2940281393a380ceedc6c7cde8a61f06c3fcf1b669be0957e2fe8d33f0d5c124"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.418: ĐÁY PHỦ dùng chung chính xác cao độ tiếp xúc với mặt đáy 4 thành; mặt trên tấm đáy trùng mặt dưới 4 thành, khối đáy đẩy xuống dưới. Giữ nguyên phủ bì và ĐÁY LỌT."
+  "release_notes": "1.9.419: Khôi phục cách tạo mặt tấm đáy bằng pushpull dương giống 4 thành; mặt trên kết thúc đúng cao độ mặt dưới 4 thành, tránh lỗi mặt/face do pushpull âm."
 }
