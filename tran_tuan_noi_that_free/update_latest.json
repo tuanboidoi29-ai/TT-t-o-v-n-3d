@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.394",
+  "version": "1.9.396",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.394: Xà giữa đặt ngay bên dưới thanh hậu ngăn kéo; đồng bộ phiên bản và SHA256.",
+  "notes": "1.9.396: Sửa tạo hình xà giữa: xà được gắn vào cụm ngăn kéo tương ứng, đảm bảo hình học thực tế xuất hiện đúng như preview.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "79a36a6680eb6fbef5fbeab4eeaa8c9920248c137c8ba9d34649c07dacf4b724"
+      "sha256": "a4a55eb9e9adf380713f4c1073ad81de21fbfc8d2b5ad179f8504e87dcf94d7c"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.392: Sửa lỗi không hiện xà giữa. Xà ngang được tạo trực tiếp tại ranh giới giữa từng cặp ngăn kéo xếp tầng, cao mặc định 50 mm, nối hết hai hồi."
+  "release_notes": "1.9.396: Sửa tạo hình xà giữa: xà được gắn vào cụm ngăn kéo tương ứng, đảm bảo hình học thực tế xuất hiện đúng như preview."
 }
