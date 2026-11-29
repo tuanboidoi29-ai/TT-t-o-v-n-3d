@@ -925,22 +925,16 @@ module TranTuanNoiThat
             parts << {name: format('VACH_CHIA_%02d',index+1), box: [sx1,y_min,z_min,thick,y_max,z_max-z_min]}
           end
           last = index == quantity-1
-          # Tự động tạo xà ngang giữa mọi cặp ngăn kéo xếp tầng.
-          # Không phụ thuộc checkbox chặn giữa cũ để Preview luôn có xà.
+          # Luôn tạo xà ngang tại ranh giới giữa hai ngăn kéo xếp tầng.
+          # Đặt tâm xà đúng cao độ phân chia hai tầng để không phụ thuộc
+          # khoảng hở tính toán của thành ngăn kéo (có thể bằng 0).
           if !horizontal && !last
-            top = drawer.reject { |part| part[:bottom] }.map { |part| part[:box][2] + part[:box][5] }.max
-            low = top + @options['stop_bottom_gap'].mm
-            high = sz1 - top_panel_t - @options['stop_top_gap'].mm
-            if high - low > 0.1.mm
-              # Xà ngang giữa hai ngăn kéo: cao 50 mm theo phương đứng,
-              # đặt giữa khoảng hở hai tầng và nối kín hai hồi tủ.
-              middle_height = [@options['top_stop_width'].mm, high - low].min
-              middle_z = low + (high - low - middle_height) * 0.5
-              parts << {
-                name: format('XA_GIUA_HAI_NGAN_KEO_%02d', index + 1),
-                box: [x_min, y_min, middle_z, x_max - x_min, thick, middle_height]
-              } if middle_height > 0.1.mm
-            end
+            middle_height = [@options['top_stop_width'].to_f, 1.0].max.mm
+            middle_z = sz1 - middle_height * 0.5
+            parts << {
+              name: format('XA_GIUA_HAI_NGAN_KEO_%02d', index + 1),
+              box: [x_min, y_min, middle_z, x_max - x_min, thick, middle_height]
+            }
           end
         end
         # Xà ngang nối hai hồi tủ, nằm ngay dưới nóc và phía trước ngăn kéo.
