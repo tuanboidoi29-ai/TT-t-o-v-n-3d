@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.437",
+  "version": "1.9.438",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "6fd90fd808dba2ac7e23676693304b08749d1f88350bd33bbfa6e957922d0efd"
+      "sha256": "5b45c29fd59044d0a38062bf3f33cc1e653b3ef4dae9eedf1e1310b78dde9fae"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "1d67cb16e868300dcdb360eb78426693b1f13801cc2d6ed868ac11fe36eaee17"
+      "sha256": "093001d6270970d8934e460dc534da9e90ced1ea60f75ecd40aa4202e63e5c47"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "92f37d69cbaa684113dd14bbefb18417b58c4b5ed215042b21f5d032662b167b"
+      "sha256": "996eef083bc474e94bc0ce6c95da62b2570bee8e0ec57eadc76c5e8bfb4b82e0"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.437: Sửa mối ghép hai vách chữ L bên trong. Dời đầu vách đứng về trước một bề dày để mặt của vách đứng áp sát toàn bộ mặt đầu thanh ngang; áp dụng đối xứng L trái/phải."
+  "release_notes": "1.9.438: Đưa thư viện ngăn kéo lên vùng làm việc trong cửa sổ cài đặt. Chọn 4 mẫu để hiện thông số riêng; bổ sung lựa chọn kiểu đáy phủ/đáy lọt dạng nút, giữ nguyên logic hình học đã duyệt."
 }
