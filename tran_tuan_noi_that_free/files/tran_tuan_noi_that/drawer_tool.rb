@@ -1193,7 +1193,7 @@ module TranTuanNoiThat
             local_point(x_face, by, bz + bh),
             local_point(x_face, by + bd, bz + bh),
             local_point(x_face, by + bd, bz)
-          ].map { |point| inverse.transform(point) }
+          ].map { |point| point.transform(inverse) }
           # Hình học dấu tiếp diện lưu trong Group ABF, kích thước chiều sâu theo độ dày hậu.
           contact_face = marker.entities.add_face(contact_points)
           if contact_face && contact_face.valid?
