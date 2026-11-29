@@ -939,9 +939,10 @@ module TranTuanNoiThat
             support_height = [support_height, bh].min
             # Mép trên xà chạm ngay mép dưới tấm hậu ngăn kéo trên.
             support_z = bz - support_height
-            # Đặt xà về phía trước tấm hậu, trong khoang tủ; không ra sau ngăn kéo dưới.
-            support_y = by - bd
-            support_depth = bd
+            # Đưa xà ra cùng mặt phẳng phía trước với xà CHAN_TREN.
+            # CHAN_TREN dùng y_min và chiều sâu bằng độ dày ván hồi.
+            support_y = y_min
+            support_depth = thick
             support_width = bw
             support_x = bx + (bw - support_width) * 0.5
             if support_width > 0.1.mm && support_height > 0.1.mm && support_depth > 0.1.mm
