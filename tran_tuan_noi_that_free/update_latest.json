@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.384: Lưu bộ quy tắc ngăn kéo mặc định vào thiết lập SketchUp. Bộ chia nhanh /2, /3, /4 được tách khỏi vùng hình học và bố trí cố định ở giữa mép trên vùng làm việc.",
+  "notes": "1.9.384: Lưu bộ quy tắc ngăn kéo mặc định vào thiết lập SketchUp. Bộ chia nhanh /2, /3, /4 được tách khỏi vùng hình học và bố trí cố định ở giữa mép trên vùng làm việc. Cập nhật quy tắc: chiều cao 4 hồi dùng chung; thông số Hạ thanh trước làm giảm chiều cao thanh trước đúng số mm nhập.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "54125f107e6a7adad4d13b5bac5bb4bcce57c64ee4f9351eb6e819b8d6a15650"
+      "sha256": "ba89ee99d47cfdd05bab076aa7e65ce034dba15b240f95b966958c56cd6ccc61"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
