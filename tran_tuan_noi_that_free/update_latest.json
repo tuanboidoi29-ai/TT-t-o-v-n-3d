@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.412: Sửa Đáy phủ lấy biên bao ngoài thực tế đủ 4 thanh; đồng bộ SHA256 updater/bootstrap/extension và tăng chẩn đoán cập nhật.",
+  "notes": "1.9.412: Đáy phủ tính theo biên bao ngoài đủ 4 thanh. Sửa lại SHA256 manifest bằng thuật toán chuẩn, xác minh checksum.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
