@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "deed41785894799e43301942b89b63c38c54819170f49531ee7fb1185a076830"
+      "sha256": "3f9a2476ad4c6fe0172b934407b504eaad43f24899ffeb3e235943d39fbd0e0d"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.421: Bổ sung THƯ VIỆN NGĂN KÉO gồm mẫu thường và mẫu lavabo. Mẫu lavabo khoét chữ U ở giữa phía sau trên tấm đáy và tấm hậu, có thể chỉnh rộng/sâu."
+  "release_notes": "1.9.421: Thư viện ngăn kéo thường và lavabo. Mẫu lavabo dùng một tấm đáy liền khối khoét chữ U, các thành bao quanh khớp theo biên dạng."
 }
