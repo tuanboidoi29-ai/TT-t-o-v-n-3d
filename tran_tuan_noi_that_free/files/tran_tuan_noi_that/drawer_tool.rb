@@ -1156,14 +1156,23 @@ module TranTuanNoiThat
         child = parent.entities.add_group
 
         if part[:bottom]
-          # DAY PHU: mat day duoi dat tai rail_z - do day tam.
-          # Dung mat day duoi lam mat goc va pushpull len dung rail_z.
-          # Vi mat tren cua 4 thanh nam tai rail_z, day se nam hoan toan ben duoi.
-          points = box_points(x, y, z, width, depth, 0)
-          face = child.entities.add_face(points[0], points[1], points[2], points[3])
-          raise "Không tạo được mặt dưới tấm đáy #{part[:name]}." unless face && face.valid?
-          face.reverse! if face.normal.dot(@axis_v) < 0
-          face.pushpull(height)
+          # DAY PHU: tao truc tiep khoi hop kin tu 8 dinh, khong dung pushpull.
+          # Mat tren co cao do z + height = rail_z; mat tren tiep xuc canh duoi 4 thanh.
+          # Mat day duoi o z; pham vi X/Y phu het footprint ben ngoai cua 4 thanh.
+          points = box_points(x, y, z, width, depth, height)
+          faces = [
+            [[0, 3, 2, 1], @axis_v.reverse],
+            [[4, 5, 6, 7], @axis_v],
+            [[0, 1, 5, 4], @depth_axis.reverse],
+            [[1, 2, 6, 5], @axis_u],
+            [[2, 3, 7, 6], @depth_axis],
+            [[3, 0, 4, 7], @axis_u.reverse]
+          ]
+          faces.each do |indices, expected_normal|
+            face = child.entities.add_face(indices.map { |index| points[index] })
+            raise "Không tạo được mặt khối tấm đáy #{part[:name]}." unless face && face.valid?
+            face.reverse! if face.normal.dot(expected_normal) < 0
+          end
         else
           points = box_points(x, y, z, width, depth, height)
           face = child.entities.add_face(points[0], points[1], points[2], points[3])
