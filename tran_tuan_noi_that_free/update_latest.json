@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.421",
+  "version": "1.9.422",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "ab2e9f27102fbb39b00af0c869d465cbe04d09ac868bb1d1b9311f7c57b0d75f"
+      "sha256": "b1d6d9132a9d4197c9ce71eaf5e6e682af85f7ff4d97a4ded25458c6744919ea"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "dc3dc74f77e4d65ae865d3237e857dba476cd80827c75680eba82fd2b2f22b7e"
+      "sha256": "96348f778b99394bdfbba8406ef1b98a9c4b419381e9dac06931988854aec8e7"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "c45a8abb359266d8e00993329893e3dff7d77ee52edcf3dff2e280d75befab2a"
+      "sha256": "26725ad2afd2aad98aaaadac9cecb08d4b97b6a93200deae2c7f5ea2cafec5df"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.421: Thư viện ngăn kéo thường và lavabo. Mẫu lavabo có tấm đáy liền khối khoét chữ U, ba tấm đứng bao quanh góc U và thông số chỉnh rộng lòng chữ U."
+  "release_notes": "1.9.422: Sửa lỗi thiếu end gây SyntaxError khi nạp drawer_tool.rb; hoàn thiện 3 thành đứng bao góc U lavabo và thông số chỉnh rộng góc U."
 }
