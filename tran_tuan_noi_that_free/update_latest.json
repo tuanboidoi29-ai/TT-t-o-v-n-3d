@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.422",
+  "version": "1.9.423",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "b1d6d9132a9d4197c9ce71eaf5e6e682af85f7ff4d97a4ded25458c6744919ea"
+      "sha256": "7e600311299053d0fa7dca5010aab16b0f72631df9b540a7b69ebf14b8160039"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "96348f778b99394bdfbba8406ef1b98a9c4b419381e9dac06931988854aec8e7"
+      "sha256": "3e66a3ff7e5c3465b1c7bae808002d03ece32bfea150865a6e402672a1d8498f"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "26725ad2afd2aad98aaaadac9cecb08d4b97b6a93200deae2c7f5ea2cafec5df"
+      "sha256": "2b3aab3f88adb0a9b50bf224c1ae0e156b7e8f70ba7bc9ab5855b1a22362cc94"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.422: Sửa lỗi thiếu end gây SyntaxError khi nạp drawer_tool.rb; hoàn thiện 3 thành đứng bao góc U lavabo và thông số chỉnh rộng góc U."
+  "release_notes": "1.9.423: Sửa lỗi mẫu lavabo không hiện preview/không tạo ngăn kéo do thiếu biến clear_d khi dựng ba thành chữ U. Cập nhật phiên bản và SHA-256."
 }
