@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.406",
+  "version": "1.9.407",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.406: Chuyển chế độ hậu lọt sang co tấm đáy từ mép ngoài 4 hồi; giữ nguyên thanh trước/sau và tấm hậu.",
+  "notes": "1.9.407: Tịnh tiến riêng tấm hậu lên theo trục Z; chế độ đáy lọt tiếp tục co tấm đáy 5 mm từ mép ngoài 4 hồi.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "48284cb6fc9baf28745ce8c098fc579ce3927dc903ec701a88a9e0eb53bc0a14"
+      "sha256": "0d7b80391c6cf0e2916ac42a0749754234587f97f02f086a00a9c19424a0674c"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "9c2827febae6aad85de61192214ecc62168c5a464d880f193ab65b8b7964dbc7"
+      "sha256": "65bbee029d3552257c4d015c27aee9203216c404ddf391777e8467feafedfd33"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "563fb9808ca5a413174342fb2c2f850b4ac24ee4921e10abade831b42010d4ad"
+      "sha256": "e7330a916f3b3fcc946720dc30fe933d05801efdc57ead580e92356bb241ea86"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
