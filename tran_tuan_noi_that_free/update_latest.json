@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.405",
+  "version": "1.9.406",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.405: Sửa hậu lọt co từ mép ngoài cả 4 hồi; nâng hậu độc lập, không dịch chuyển hồi sau.",
+  "notes": "1.9.406: Chuyển chế độ hậu lọt sang co tấm đáy từ mép ngoài 4 hồi; giữ nguyên thanh trước/sau và tấm hậu.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "a931832bc95664c0bd555ab6e6fc44b492de06c7ca04cf2174a0f21c51bec3d0"
+      "sha256": "48284cb6fc9baf28745ce8c098fc579ce3927dc903ec701a88a9e0eb53bc0a14"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "9aa5a0a110d7f554b4d11a4c494d4bde095307c7fb25dabc194deb95eaf7ad3d"
+      "sha256": "9c2827febae6aad85de61192214ecc62168c5a464d880f193ab65b8b7964dbc7"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "d9313382d84a1cb3116688aa9382437bbd9abc67cfb06e8575d2c30cb4fd0ee3"
+      "sha256": "563fb9808ca5a413174342fb2c2f850b4ac24ee4921e10abade831b42010d4ad"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
