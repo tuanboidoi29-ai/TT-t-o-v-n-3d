@@ -932,14 +932,19 @@ module TranTuanNoiThat
             bx, by, bz, bw, bd, bh = back_part ? back_part[:box] : [x_min, y_max - thick, sz0, x_max - x_min, thick, @options['side_height'].mm]
             support_height = [@options['top_stop_width'].to_f, 1.0].max.mm
             support_height = [support_height, bh].min
-            support_z = bz + (bh - support_height) * 0.5
-            # Dat xa o mat sau tam hau (khong trung khoi voi tam hau),
-            # giu cao do theo tam tam hau de xa nam ngay duoi tam hau.
-            support_y = by + bd
-            parts << {
-              name: format('XA_GIUA_HAI_NGAN_KEO_%02d', index + 1),
-              box: [x_min, support_y, support_z, x_max - x_min, bd, support_height]
-            }
+            # Mat tren xa nam dung duoi duong tam cua tam hau.
+            # Dat xa cung mat phang chieu sau voi tam hau, tranh day xa ra ngoai long tu.
+            support_z = bz + (bh * 0.5) - support_height
+            support_y = by
+            support_depth = bd
+            support_width = [bw, x_max - x_min].min
+            support_x = bx + (bw - support_width) * 0.5
+            if support_width > 0.1.mm && support_height > 0.1.mm && support_depth > 0.1.mm
+              parts << {
+                name: format('XA_GIUA_HAI_NGAN_KEO_%02d', index + 1),
+                box: [support_x, support_y, support_z, support_width, support_depth, support_height]
+              }
+            end
           end
         end
         # Xà ngang nối hai hồi tủ, nằm ngay dưới nóc và phía trước ngăn kéo.
