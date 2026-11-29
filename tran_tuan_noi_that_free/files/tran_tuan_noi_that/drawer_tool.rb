@@ -941,8 +941,10 @@ module TranTuanNoiThat
         # Xà ngang nối hai hồi tủ, nằm ngay dưới nóc và phía trước ngăn kéo.
         # Kích thước lọt lòng để hai đầu xà chạm mặt trong của hai hồi.
         if @options['top_stop']
-          bar_x0 = x_min + thick
-          bar_width = (x_max - x_min) - thick * 2
+          # x_min/x_max là hai mặt trong của hồi trái/phải trong hệ tọa độ lòng tủ.
+          # Xà chạy hết bề rộng lọt lòng, hai cạnh đầu chạm trực tiếp hai hồi.
+          bar_x0 = x_min
+          bar_width = x_max - x_min
           bar_height = @options['top_stop_width'].mm
           # Dò trực tiếp mặt dưới tấm nóc bằng tia trong lòng khoang.
           # Không dùng bounds của Group làm cao độ chuẩn vì bounds có thể dư khe.
