@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.393: Đặt xà giữa phía sau ngăn kéo, ngay dưới tâm chiều cao tấm hậu.",
+  "notes": "1.9.393: Sửa kiểm tra phiên bản cập nhật; đồng bộ bootstrap, loader và SHA256. Xà giữa đặt phía sau, dưới tâm tấm hậu ngăn kéo.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "fdbc7bb44f67e1b1383beac8eb07c567e31096cb316c1281fad458890db7bb39"
+      "sha256": "a858f1509cf4735757b42d933a73de6788d295d2353800214d95d721e5e43ab9"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "3416e39b715a5af4f8933b7c496deee33c161a8f8814a95ff71f7088d4dbdef7"
+      "sha256": "afbc88b8ef5e67a5f6ea85c35a37f66f402a5637fe034a3f30666566c956531f"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
