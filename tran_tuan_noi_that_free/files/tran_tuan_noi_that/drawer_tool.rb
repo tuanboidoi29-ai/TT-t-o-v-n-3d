@@ -1146,8 +1146,14 @@ module TranTuanNoiThat
         parts = preview_parts
         raise 'Khoang quá nhỏ hoặc cần hơn 50 ngăn; hãy chỉnh thông số.' if parts.empty?
         quantity = @actual_quantity
+        # Gom toàn bộ các ngăn kéo vào một Group cha duy nhất.
+        drawer_collection = model.active_entities.add_group
+        drawer_collection.name = 'CUM_NGAN_KEO'
+        drawer_collection.set_attribute('TRẦN TUẤN NỘI THẤT', 'loai', 'CUM_NGAN_KEO')
+        drawer_collection.set_attribute('TRẦN TUẤN NỘI THẤT', 'so_luong', quantity)
         quantity.times do |index|
-          parent = model.active_entities.add_group
+          # Mỗi ngăn kéo là Group con bên trong Group cha.
+          parent = drawer_collection.entities.add_group
           suffix = quantity == 1 ? '' : format('_%02d', index + 1)
           parent.name = "NGAN_KEO#{suffix}"
           selected = parts.select do |part|
