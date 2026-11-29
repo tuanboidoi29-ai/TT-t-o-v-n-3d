@@ -1177,12 +1177,13 @@ module TranTuanNoiThat
           marker.set_attribute('TRẦN TUẤN NỘI THẤT', 'loai', 'ABF_HAU_NGAN_KEO')
           bx, by, bz, bw, bd, bh = back_part[:box]
           x_face = prefix == 'THANH_TRAI' ? bx : bx + bw
+          inverse = side_group.transformation.inverse
           contact_points = [
             local_point(x_face, by, bz),
             local_point(x_face, by, bz + bh),
             local_point(x_face, by + bd, bz + bh),
             local_point(x_face, by + bd, bz)
-          ]
+          ].map { |point| inverse.transform(point) }
           # Hình học dấu tiếp diện lưu trong Group ABF, kích thước chiều sâu theo độ dày hậu.
           contact_face = marker.entities.add_face(contact_points)
           if contact_face && contact_face.valid?
