@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.384: Bỏ trường tùy chỉnh độ dày đáy khoang khỏi hộp cài đặt; đưa nút CHIA /2, /3, /4 ra trực tiếp vùng làm việc SketchUp, bấm là đổi số lượng và cập nhật Preview.",
+  "notes": "1.9.384: Lưu bộ quy tắc ngăn kéo mặc định vào thiết lập SketchUp: dày hồi 17,5 mm; tấm trước/sau cao 12 mm; đáy 9 mm; khe trái/phải/trên/dưới 2 mm; nâng hộc 10 mm. Các thông số được giữ lại cho lần sử dụng sau. Bỏ trường tùy chỉnh độ dày đáy khoang; nút CHIA /2, /3, /4 hiển thị trong vùng làm việc.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
