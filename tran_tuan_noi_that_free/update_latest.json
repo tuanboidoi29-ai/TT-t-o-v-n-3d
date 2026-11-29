@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.423",
+  "version": "1.9.424",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "7e600311299053d0fa7dca5010aab16b0f72631df9b540a7b69ebf14b8160039"
+      "sha256": "61f71bf2044bb853f984e965865ee64c61ebe7217cb5d8a97f9b486234e0c4b5"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "3e66a3ff7e5c3465b1c7bae808002d03ece32bfea150865a6e402672a1d8498f"
+      "sha256": "d1a602470d944aa7da38e836e64274df6227a0228ab70dc41c7ba8efde423a60"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "2b3aab3f88adb0a9b50bf224c1ae0e156b7e8f70ba7bc9ab5855b1a22362cc94"
+      "sha256": "44e02a8cb8463ce3b0f31310c4a4be6e341d9247ff83a2663c5b2f2e899d06f2"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.423: Sửa lỗi mẫu lavabo không hiện preview/không tạo ngăn kéo do thiếu biến clear_d khi dựng ba thành chữ U. Cập nhật phiên bản và SHA-256."
+  "release_notes": "1.9.424: Điều chỉnh mối ghép 3 tấm bao góc U lavabo theo kiểu chạm cạnh, không chồng khối; hai vách bên gặp tấm ngang tại mặt tiếp giáp."
 }
