@@ -390,7 +390,7 @@ module TranTuanNoiThat
       data['patches'].each do |item|
         raise 'Mục bản vá không hợp lệ.' unless item.is_a?(Hash)
         path = safe_path(item['path'])
-        raise 'Thiếu SHA256 bản vá.' unless item['sha256'].to_s.match?(/\\A[0-9a-f]{64}\\z/)
+        raise 'Thiếu SHA256 bản vá.' unless item['sha256'].to_s.match?(/\A[0-9a-f]{64}\z/)
         raise 'Thiếu mã bản vá.' if item['id'].to_s.empty?
         uri = URI.parse(item['url'].to_s)
         prefix = '/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/'
@@ -462,7 +462,7 @@ module TranTuanNoiThat
         # Chỉ nạp lại các module được vá; không đổi VERSION của toàn hệ thống.
         items.each do |item|
           relative = item.fetch('path')
-          next unless relative.match?(/\\Atran_tuan_noi_that\\/[a-z0-9_]+\\.rb\\z/)
+          next unless relative.start_with?('tran_tuan_noi_that/') && relative.end_with?('.rb') && relative.count('/') == 1
           load(install_path(relative))
         end
         append_update_history('patch', items)
