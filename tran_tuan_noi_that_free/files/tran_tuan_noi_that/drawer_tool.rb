@@ -1175,6 +1175,21 @@ module TranTuanNoiThat
           marker.set_attribute('ABF', 'do_sau_tiep_dien_mm', back_t_mm)
           marker.set_attribute('ABF', 'layer_name', layer_name)
           marker.set_attribute('TRẦN TUẤN NỘI THẤT', 'loai', 'ABF_HAU_NGAN_KEO')
+          bx, by, bz, bw, bd, bh = back_part[:box]
+          side_box = side_group.bounds
+          x_face = prefix == 'THANH_TRAI' ? side_box.max.x : side_box.min.x
+          contact_points = [
+            local_point(bx, by, bz),
+            local_point(bx, by, bz + bh),
+            local_point(bx, by + bd, bz + bh),
+            local_point(bx, by + bd, bz)
+          ]
+          # Hình học dấu tiếp diện lưu trong Group ABF, kích thước chiều sâu theo độ dày hậu.
+          contact_face = marker.entities.add_face(contact_points)
+          if contact_face && contact_face.valid?
+            contact_face.layer = layer
+            contact_face.edges.each { |edge| edge.layer = layer }
+          end
           back_group.set_attribute('ABF', 'is-board', true)
           back_group.set_attribute('ABF', 'abf_layer', layer_name)
           back_group.set_attribute('ABF', 'do_day_tam_hau_mm', back_t_mm)
