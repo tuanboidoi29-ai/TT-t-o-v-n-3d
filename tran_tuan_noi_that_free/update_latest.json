@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.389",
+  "version": "1.9.390",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.389: Xà chặn trên chạy hết bề rộng lọt lòng; hai cạnh trái/phải chạm trực tiếp mặt trong hai hồi tủ. Mặt trên xà tiếp xúc mặt dưới nóc theo tia dò mặt thật.",
+  "notes": "1.9.390: Thêm xà ngang giữa hai ngăn kéo xếp tầng, mặc định cao 50 mm, đặt giữa khoảng hở và nối từ hồi trái sang hồi phải.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "19c7370aedca8bb9a90e6b768a21e2e5c9277d4cf17734e7d2ea6ffb65a10b4a"
+      "sha256": "9f5f6ac4d8cb3a85fdfafbbb973f9e9e28db5a8bfad31da57e2de82ffd3d86e0"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "5a3ec1da93ca2aacdf6e22ed72e5d19f5f738ec43d9ce4f883239763fd36384f"
+      "sha256": "4a2439b2055c173590cd335deb7674f225a74179015d6981f67a6e4caabbf77e"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "963ee8189c3d0bb7405ef1075e7f0d3a859d92d32709049e8da5755874c6b6cf"
+      "sha256": "60284c0469b8872615e5021dbbcbbe45c46ff8546944d91f9d0465d0526224c7"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -522,5 +522,5 @@
     "tran_tuan_noi_that/icons/edge_banding.svg",
     "tran_tuan_noi_that/icons/edge_band.svg"
   ],
-  "release_notes": "1.9.389: Xà chặn trên chạy hết bề rộng lọt lòng; hai cạnh trái/phải chạm trực tiếp mặt trong hai hồi tủ. Mặt trên xà tiếp xúc mặt dưới nóc theo tia dò mặt thật."
+  "release_notes": "1.9.390: Thêm xà ngang giữa hai ngăn kéo xếp tầng, mặc định cao 50 mm, đặt giữa khoảng hở và nối từ hồi trái sang hồi phải."
 }
