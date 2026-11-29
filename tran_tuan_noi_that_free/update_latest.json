@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.410",
+  "version": "1.9.411",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.410: Đồng bộ quy tắc Đáy phủ nằm dưới 4 thanh, mặt trên đáy trùng mặt dưới 4 thanh và phủ đúng mép ngoài; Đáy lọt giữ thông số co mép và nâng Z riêng.",
+  "notes": "1.9.411: Sửa Đáy phủ tính theo biên bao ngoài thực tế của đủ 4 thanh ngăn kéo; mặt trên đáy trùng mặt dưới 4 thanh. Đáy lọt giữ riêng thông số co mép và nâng Z.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "d8828b1c72b7c778a8d9b8aeeba54ac05cb7ba8f9cdd7c85ee454e993e5aa706"
+      "sha256": "653c2b451167dca258594b78652f3855558a00052c6f49736be57198a1e7ec36"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "63d27ef0a0360757309a21c7ec36bfba0539b3d677bb61c96fc9fe058933dce0"
+      "sha256": "bde8e900686d2e1f647b8f2e40231877514908f82fa37a4acaaedb18b415a779"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "078cb5ab8452fbc5cf6f19b29fb96c6312c30b8670ae3019149a31d46e17e537"
+      "sha256": "cf43b728b8d19f9933fc456a45b4a5fb4007b51881d2ddefb7232939cda47f05"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
