@@ -99,9 +99,9 @@ module TranTuanNoiThat
         <div class="field"><label>Hạ thanh trước (mm)</label><input id="front_drop" type="number" step="0.1"></div>
         <div class="field"><label>Hở ray mỗi bên (mm)</label><input id="rail_gap" type="number" step="0.1"></div>
         <div class="field"><label>Cách hậu (mm)</label><input id="back_clearance" type="number" step="0.1"></div>
-        <div class="field wide"><label>Loại hậu ngăn kéo</label><select id="back_type"><option value="cover">Hậu phủ</option><option value="inset">Hậu lọt</option></select></div>
-        <div class="field"><label>Co hậu từ mép ngoài 4 hồi (mm)</label><input id="back_inset" type="number" min="0" step="0.1"></div>
-        <div class="field"><label>Tịnh tiến hậu lên (mm)</label><input id="back_lift" type="number" min="0" step="0.1"></div>
+        <div class="field wide"><label>Kiểu lắp tấm đáy</label><select id="back_type"><option value="cover">Đáy phủ</option><option value="inset">Đáy lọt</option></select></div>
+        <div class="field"><label>Co tấm đáy từ mép ngoài 4 hồi (mm)</label><input id="back_inset" type="number" min="0" step="0.1"></div>
+        <div class="field"><label>Độ nâng tấm đáy (mm)</label><input id="back_lift" type="number" min="0" step="0.1" disabled></div>
         <div class="field"><label>Độ dày tấm hậu (mm)</label><input id="back_thickness" type="number" min="0.1" step="0.1"></div>
         <div class="field wide"><label>Layer ABF tiếp diện hậu</label><input id="back_abf_layer" type="text" maxlength="80"></div>
         <div class="field"><label>Cách chia</label><select id="division_mode"><option value="count">Số lượng cố định</option><option value="maximum">Kích thước tối đa mỗi khoang</option></select></div>
@@ -1017,37 +1017,25 @@ module TranTuanNoiThat
           { name: "THANH_TRUOC#{tag}", box: [x0+thick, y0, rail_z, x1-x0-thick*2, thick, front_h] },
           { name: "THANH_SAU#{tag}", box: [x0+thick, y1-thick, rail_z, x1-x0-thick*2, thick, back_h] }
         ]
-        # Tấm hậu độc lập; hậu lọt co đều từ mép ngoài của bốn hồi, không cắt vát góc.
+        # Tấm hậu/thanh sau giữ nguyên hình học, không bị ảnh hưởng bởi chế độ đáy phủ/lọt.
         back_t = @options['back_thickness'].mm
-        inset = @options['back_type'] == 'inset' ? @options['back_inset'].mm : 0.0
-        lift = @options['back_lift'].mm
-        if @options['back_type'] == 'cover'
-          # Hậu phủ che kín mặt ngoài thanh sau và phủ qua hai hồi.
-          back_x = x0
-          back_width = x1 - x0
-          back_z = rail_z
-          back_height = side_h
-          back_y = y1
-        else
-          # Hậu lọt co từ mép NGOÀI của khung 4 hồi (trái, phải, trước, sau).
-          # Chỉ thay đổi kích thước/vị trí tấm hậu; tuyệt đối không dịch chuyển thanh hồi sau.
-          back_x = x0 + inset
-          back_width = x1 - x0 - inset * 2
-          back_z = rail_z + inset + lift
-          back_height = side_h - inset * 2
-          back_y = y1 - thick - back_t
-        end
+        back_x = x0 + thick
+        back_width = x1 - x0 - thick * 2
+        back_height = side_h
+        back_z = rail_z
+        back_y = y1 - thick - back_t
         if back_width > 0.1.mm && back_height > 0.1.mm
           parts << { name: "TAM_HAU#{tag}", box: [back_x, back_y, back_z, back_width, back_t, back_height], back_panel: true }
         end
-        cover_bottom = @options['bottom_mode'] == 'cover'
-        inset = 0.0
-        bx0, bx1 = x0 + inset, x1 - inset
-        by0, by1 = y0 + inset, y1 - inset
-        # Chế độ phủ: mặt trên đáy chạm đúng mặt dưới 4 thanh và bốn cạnh
-        # trùng với mép ngoài của hệ thanh. Tịnh tiến chỉ áp dụng cho tùy chỉnh.
+
+        # Hậu lọt là chế độ lắp TẤM ĐÁY: co đều từ mép ngoài của bốn hồi.
+        bottom_inset = @options['back_type'] == 'inset' ? @options['back_inset'].mm : 0.0
+        bx0, bx1 = x0 + bottom_inset, x1 - bottom_inset
+        by0, by1 = y0 + bottom_inset, y1 - bottom_inset
         bottom_z = z0
-        parts << { name: "TAM_DAY#{tag}", box: [bx0, by0, bottom_z, bx1-bx0, by1-by0, bottom_t], bottom: true }
+        if bx1 - bx0 > 0.1.mm && by1 - by0 > 0.1.mm
+          parts << { name: "TAM_DAY#{tag}", box: [bx0, by0, bottom_z, bx1-bx0, by1-by0, bottom_t], bottom: true }
+        end
         parts
       end
 
