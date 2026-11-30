@@ -63,10 +63,17 @@ module TranTuanNoiThat
         view.line_width=3
         EDGES.each{|a,b|view.draw(GL_LINES,[corners[a],corners[b]])}
         a,b,c=@dimensions
-        view.draw_text(corners[4],"NGANG: #{a} mm   RỘNG: #{b} mm   DÀY: #{c} mm")
         name=@instance.name.to_s
         name=@instance.definition.name.to_s if name.empty?&&@instance.respond_to?(:definition)
-        view.draw_text(corners[0],"INSTANCE: #{name.empty? ? '(Chưa đặt tên)' : name}")
+        name='(Chưa đặt tên)' if name.empty?
+        x=16
+        y=20
+        line=20
+        view.drawing_color=Sketchup::Color.new(20,35,55)
+        view.draw_text(Geom::Point3d.new(x,y,0),"INSTANCE: #{name}",size:13,bold:true)
+        view.draw_text(Geom::Point3d.new(x,y+line,0),"NGANG: #{a} mm",size:13)
+        view.draw_text(Geom::Point3d.new(x,y+line*2,0),"RỘNG: #{b} mm",size:13)
+        view.draw_text(Geom::Point3d.new(x,y+line*3,0),"DÀY: #{c} mm",size:13)
       rescue StandardError
         nil
       end
