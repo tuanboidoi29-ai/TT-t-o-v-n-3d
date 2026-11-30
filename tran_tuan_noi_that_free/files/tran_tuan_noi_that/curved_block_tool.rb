@@ -10,7 +10,23 @@ module TranTuanNoiThat
    prompts=['Bán kính bo góc R (mm)','Dày tấm (mm)','Dày sườn (mm)','Rộng sườn (mm)','Số sườn dọc cung','Số sườn ngang','Chiều cao mặc định (mm)','Độ mịn cung','Tự tạo khấc âm/dương','Hiện Preview','Tên Group','Tag']
    vals=UI.inputbox(prompts,keys.map{|k|value(k)},['','','','','','','','','true|false','true|false','',''],'CÀI ĐẶT VẼ CỤC BO CONG')
    return false unless vals
-   keys.each_with_index{|k,i|v=(i==8||i==9)?vals[i].to_s=='true':((i<=7)?vals[i].to_f:vals[i].to_s);raise "Thông số #{prompts[i]} không hợp lệ" if i<=7&&v<=0;raise 'Số sườn từ 1 đến 20' if [4,5].include?(i)&&!v.to_i.between?(1,20);TranTuanNoiThat.save_setting("curved_block_#{k}",v)}
+    keys.each_with_index do |k, i|
+      if i == 8 || i == 9
+        v = vals[i].to_s == 'true'
+      elsif i <= 7
+        v = vals[i].to_f
+      else
+        v = vals[i].to_s
+      end
+
+      if i <= 7 && v <= 0
+        raise "Thông số #{prompts[i]} không hợp lệ"
+      end
+      if (i == 4 || i == 5) && !v.to_i.between?(1, 20)
+        raise 'Số sườn từ 1 đến 20'
+      end
+      TranTuanNoiThat.save_setting("curved_block_#{k}", v)
+    end
    true
   rescue=>e
    UI.messagebox("Cài đặt lỗi: #{e.message}");false
