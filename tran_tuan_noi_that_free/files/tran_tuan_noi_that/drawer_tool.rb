@@ -1364,17 +1364,10 @@ module TranTuanNoiThat
           end.min_by(&:area)
           next unless host_face
 
-          # Luu tiep dien tren Edge that cua tam; khong tao Face/Group gia.
-          edges = points.each_with_index.map do |point, index|
-            nxt = points[(index + 1) % points.length]
-            edge = board.entities.add_line(point, nxt)
-            raise "Không tạo được cạnh tiếp diện ABF cho #{profile[:rail_name]}." unless edge && edge.valid?
-            edge.find_faces
-            edge
-          end
-          unless edges.all? { |edge| edge.valid? && edge.faces.length == 2 }
-            raise "Tiếp diện ABF của #{profile[:rail_name]} chưa nằm trên topology mặt tấm (cần cạnh có 2 Face)."
-          end
+          # Dùng các Edge thật bao quanh mặt tiếp xúc đã nhận diện.
+          # Không ép Edge phải có đúng 2 Face: cạnh biên hợp lệ có thể chỉ thuộc 1 Face.
+          edges = host_face.edges.select { |edge| edge && edge.valid? }
+          next if edges.empty?
 
           edges.each do |edge|
             edge.layer = untagged if untagged
