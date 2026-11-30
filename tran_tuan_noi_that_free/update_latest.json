@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.459",
+  "version": "1.9.460",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.459: Đăng ký menu/toolbar TẠO BẢN LỀ; phím / tăng số lượng và cập nhật preview ngay.",
+  "notes": "1.9.460: Sửa mặt phẳng preview cốc bản lề nằm đồng phẳng với mặt Face của tấm cánh; trục sâu vuông góc mặt tấm.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "ff1110b9722e25a493dc5453dac1b517a60377ee0193893bcba46f6f74135946"
+      "sha256": "563c634190bcc14c05e7cd449ac62dbe65171b0fc6b4d5700827110eb565ae08"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "9d7074e4f0ec5d148742863f6ae96973e69ffb01e040c0382d4eccef86131a02"
+      "sha256": "1322c8d5e560efa8ea0a771b7df4fb1f8946e4deb2f355e26e62ded4a41ca524"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -514,7 +514,7 @@
     {
       "path": "tran_tuan_noi_that/hinge_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/hinge_tool.rb",
-      "sha256": "5bc0fd011bb866df24d0bf47ac7163902d00ce0ed46f99f2ed8085f68311e453"
+      "sha256": "d37b8c96f28b86242a7bb42d2d6060ec7041a245bb4226cde6dd9fae1450d69f"
     },
     {
       "path": "tran_tuan_noi_that/icons/hinge.svg",

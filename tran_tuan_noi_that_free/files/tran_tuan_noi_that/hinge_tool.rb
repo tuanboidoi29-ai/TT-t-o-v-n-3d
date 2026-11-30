@@ -80,7 +80,7 @@ module TranTuanNoiThat
         x,y,z=@axes;r=@s['cup_diameter'].to_f.mm/2.0;off=@s['edge_offset'].to_f.mm
         @points.each do |p|
           c=p.offset(y,off)
-          ring=(0..32).map{|i|ang=2*Math::PI*i/32.0;c.offset(x,Math.cos(ang)*r).offset(z,Math.sin(ang)*r)}
+          ring=(0..32).map{|i|ang=2*Math::PI*i/32.0;c.offset(x,Math.cos(ang)*r).offset(y,Math.sin(ang)*r)}
           view.drawing_color=Sketchup::Color.new(255,145,45);view.line_width=2;view.draw(GL_LINE_LOOP,ring)
         end
         view.draw_text(@points.first,"PREVIEW: #{@points.length} bản lề · Ø#{@s['cup_diameter']} mm")
