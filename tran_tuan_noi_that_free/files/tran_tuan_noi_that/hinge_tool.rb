@@ -5,7 +5,7 @@ module TranTuanNoiThat
   module HingeTool
     extend self
     KEY='TT_HINGE_SETTINGS'.freeze
-    DEFAULTS={'instance'=>'ABF_BANLE_A','tag'=>'BL_A','cup_type'=>'Bản lề bật thẳng','cup_diameter'=>35.0,'cup_depth'=>12.0,'edge_offset'=>5.0,'top_margin'=>100.0,'bottom_margin'=>100.0,'count'=>2}
+    DEFAULTS={'instance'=>'ABF_BANLE_A','tag'=>'BL_A','cup_type'=>'Bản lề bật thẳng','cup_diameter'=>35.0,'cup_depth'=>12.0,'edge_offset'=>4.0,'top_margin'=>100.0,'bottom_margin'=>100.0,'count'=>2}
     def settings
       saved=JSON.parse(TranTuanNoiThat.setting(KEY,'{}').to_s) rescue {}
       DEFAULTS.merge(saved)
@@ -30,7 +30,7 @@ module TranTuanNoiThat
       <label>Instance</label><input id="instance"><label>Layer / Tag</label><input id="tag">
       <label>Đường kính cốc (mm)</label><input id="cup_diameter" type="number">
       <label>Độ sâu cốc mô phỏng (mm)</label><input id="cup_depth" type="number">
-      <label>Khoảng cách tâm cốc tới mép (mm)</label><input id="edge_offset" type="number">
+      <label>Khoảng hở từ mép cánh đến mép ngoài cốc (mm)</label><input id="edge_offset" type="number">
       <label>Cách mép trên (mm)</label><input id="top_margin" type="number">
       <label>Cách mép dưới (mm)</label><input id="bottom_margin" type="number">
       <label>Số lượng bản lề</label><input id="count" type="number" min="1" max="20">
@@ -64,7 +64,21 @@ module TranTuanNoiThat
           vx=b-a;len=vx.length.to_mm;top=@s['top_margin'].to_f;bot=@s['bottom_margin'].to_f;usable=len-top-bot;next if usable<=0
           vx.normalize!
           normal=face.normal.transform(tr);normal.normalize!
-          vy=normal.cross(vx);vy.normalize!;vx=vy.cross(normal);vx.normalize!
+          midpoint=Geom::Point3d.new((a.x+b.x)/2.0,(a.y+b.y)/2.0,(a.z+b.z)/2.0)
+          verts=face.vertices.map{|v|v.position.transform(tr)}
+          centroid=Geom::Point3d.new(
+            verts.inject(0.0){|sum,p|sum+p.x}/verts.length,
+            verts.inject(0.0){|sum,p|sum+p.y}/verts.length,
+            verts.inject(0.0){|sum,p|sum+p.z}/verts.length
+          )
+          inward=centroid-midpoint
+          inward=inward-normal*inward.dot(normal)
+          inward=inward-vx*inward.dot(vx)
+          next if inward.length<1.0e-6
+          inward.normalize!
+          vy=inward
+          vx=vy.cross(normal);vx.normalize!
+          vy=normal.cross(vx);vy.normalize!
           n=[[@count,1].max,20].min
           @base_point=a;@edge_direction=vx;@usable_length=usable.mm;@top_margin=top.mm
           @points=(0...n).map{|j|a.offset(vx,top.mm+(n==1 ? usable.mm/2.0 : usable.mm*j.to_f/(n-1)))}
@@ -79,7 +93,7 @@ module TranTuanNoiThat
         return unless @points&&@axes
         x,y,z=@axes;r=@s['cup_diameter'].to_f.mm/2.0;off=@s['edge_offset'].to_f.mm
         @points.each do |p|
-          c=p.offset(y,off)
+          c=p.offset(y,off+r)
           ring=(0..32).map{|i|ang=2*Math::PI*i/32.0;c.offset(x,Math.cos(ang)*r).offset(y,Math.sin(ang)*r)}
           view.drawing_color=Sketchup::Color.new(255,145,45);view.line_width=2;view.draw(GL_LINE_LOOP,ring)
         end
@@ -93,7 +107,7 @@ module TranTuanNoiThat
         tag=model.layers[@s['tag']]||model.layers.add(@s['tag'])
         x,y,z=@axes
         @points.each_with_index do |p,i|
-          center=p.offset(y,@s['edge_offset'].to_f.mm)
+          center=p.offset(y,@s['edge_offset'].to_f.mm+@s['cup_diameter'].to_f.mm/2.0)
           g=model.active_entities.add_group;g.name="#{@s['instance']}_#{i+1}";g.layer=tag
           g.set_attribute('TT_HINGE','instance',@s['instance']);g.set_attribute('TT_HINGE','type',@s['cup_type']);g.set_attribute('TT_HINGE','index',i+1)
           g.transformation=Geom::Transformation.axes(center,x,y,z)
