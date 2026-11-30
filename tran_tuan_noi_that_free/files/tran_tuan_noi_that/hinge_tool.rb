@@ -51,63 +51,65 @@ module TranTuanNoiThat
         @s=HingeTool.settings
         @count=@s['count'].to_i
         @edge=@points=@axes=nil
-        Sketchup.status_text='TẠO BẢN LỀ: Rê lên cạnh cánh tiếp giáp hồi · / tăng số lượng · Click đánh dấu · TAB cài đặt · ESC thoát.'
+        Sketchup.status_text='TẠO BẢN LỀ: Rê lên mặt cánh để tự nhận cạnh gần nhất · / tăng số lượng · Click đánh dấu · TAB cài đặt · ESC thoát.'
       end
       def onMouseMove(_f,x,y,view)
         ph=view.pick_helper
         ph.do_pick(x,y,10)
         @edge=@points=@axes=nil
-        found=nil
+        found=false
+
         ph.count.times do |i|
           path=ph.path_at(i)
           next unless path
+
+          # Tích lũy transform của toàn bộ Group/Component lồng nhau.
           tr=Geom::Transformation.new
-          path.each{|item|tr=tr*item.transformation if item.respond_to?(:transformation)}
+          path.each do |item|
+            tr=tr*item.transformation if item.respond_to?(:transformation)
+          end
+
           face=path.reverse.find{|item|item.is_a?(Sketchup::Face)&&item.valid?}
-          edges=path.reverse.select{|item|item.is_a?(Sketchup::Edge)&&item.valid?}
-          if face
-            edges=face.edges if edges.empty?
-          elsif !edges.empty?
-            face=edges.first.faces.max_by{|f|f.area}
+          picked_edges=path.reverse.select{|item|item.is_a?(Sketchup::Edge)&&item.valid?}
+          unless face
+            face=picked_edges.flat_map{|e|e.faces}.select(&:valid?).max_by{|f|f.area}
           end
           next unless face&&face.valid?
-          # If the pick path only found a face, select its nearest edge in screen space.
-          if edges.empty?
-            ranked=face.edges.map do |e|
-              p1=view.screen_coords(e.start.position.transform(tr))
-              p2=view.screen_coords(e.end.position.transform(tr))
-              dx=p2.x-p1.x;dy=p2.y-p1.y
-              den=dx*dx+dy*dy
-              t=den<=0 ? 0.0 : [[((x-p1.x)*dx+(y-p1.y)*dy)/den,0.0].max,1.0].min
-              dist=Math.sqrt((x-(p1.x+t*dx))**2+(y-(p1.y+t*dy))**2)
-              [dist,e]
-            end
-            nearest=ranked.min_by{|item|item[0]}
-            next unless nearest&&nearest[0]<=12.0
-            edges=[nearest[1]]
-          end
-          edge=edges.min_by do |e|
+
+          # Luôn xét TẤT CẢ cạnh bao của mặt cánh. Không bắt buộc con trỏ
+          # phải nằm sát cạnh; chỉ cần PickHelper nhận ra mặt cánh.
+          ranked=face.edges.select(&:valid?).map do |e|
             p1=view.screen_coords(e.start.position.transform(tr))
             p2=view.screen_coords(e.end.position.transform(tr))
-            dx=p2.x-p1.x;dy=p2.y-p1.y;den=dx*dx+dy*dy
-            t=den<=0 ? 0.0 : [[((x-p1.x)*dx+(y-p1.y)*dy)/den,0.0].max,1.0].min
-            Math.sqrt((x-(p1.x+t*dx))**2+(y-(p1.y+t*dy))**2)
+            dx=p2.x-p1.x
+            dy=p2.y-p1.y
+            den=dx*dx+dy*dy
+            t=den<=0.0 ? 0.0 : [[((x-p1.x)*dx+(y-p1.y)*dy)/den,0.0].max,1.0].min
+            dist=Math.sqrt((x-(p1.x+t*dx))**2+(y-(p1.y+t*dy))**2)
+            [dist,e]
           end
-          next unless edge
+          nearest=ranked.min_by{|item|item[0]}
+          next unless nearest
+          edge=nearest[1]
+
           a=edge.start.position.transform(tr)
           b=edge.end.position.transform(tr)
-          vx=b-a
-          len=vx.length.to_mm
+          edge_axis=b-a
+          len=edge_axis.length.to_mm
+          next if len<=0.001
+
           top=@s['top_margin'].to_f
           bottom=@s['bottom_margin'].to_f
           usable=len-top-bottom
-          next if usable<=0
-          vx.normalize!
+          next if usable<=0.0
+
+          edge_axis.normalize!
           normal=face.normal.transform(tr)
           normal.normalize!
           midpoint=Geom::Point3d.new((a.x+b.x)/2.0,(a.y+b.y)/2.0,(a.z+b.z)/2.0)
           verts=face.vertices.map{|v|v.position.transform(tr)}
           next if verts.empty?
+
           centroid=Geom::Point3d.new(
             verts.inject(0.0){|sum,p|sum+p.x}/verts.length,
             verts.inject(0.0){|sum,p|sum+p.y}/verts.length,
@@ -115,32 +117,46 @@ module TranTuanNoiThat
           )
           inward=centroid-midpoint
           inward=inward-normal*inward.dot(normal)
-          inward=inward-vx*inward.dot(vx)
+          inward=inward-edge_axis*inward.dot(edge_axis)
           next if inward.length<1.0e-6
           inward.normalize!
-          vy=inward
-          vx=vy.cross(normal)
-          vx.normalize!
-          vy=normal.cross(vx)
-          vy.normalize!
+
+          # Bộ trục cục bộ vuông góc, giữ hướng đặt cốc vào phía trong mặt cánh.
+          axis_x=edge_axis.clone
+          axis_y=inward
+          axis_z=axis_x.cross(axis_y)
+          next if axis_z.length<1.0e-6
+          axis_z.normalize!
+          if axis_z.dot(normal)<0.0
+            axis_x.reverse!
+            axis_z.reverse!
+          end
+
           count=[[@count,1].max,20].min
           @base_point=a
-          @edge_direction=vx
+          @edge_direction=edge_axis
           @usable_length=usable.mm
           @top_margin=top.mm
-          @points=(0...count).map{|j|a.offset(vx,top.mm+(count==1 ? usable.mm/2.0 : usable.mm*j.to_f/(count-1)))}
-          @axes=[vx,vy,normal]
+          @points=(0...count).map do |j|
+            offset=top.mm+(count==1 ? usable.mm/2.0 : usable.mm*j.to_f/(count-1))
+            a.offset(edge_axis,offset)
+          end
+          @axes=[axis_x,axis_y,axis_z]
           @edge=edge
           found=true
           break
         end
+
         unless found
-          Sketchup.status_text='TẠO BẢN LỀ: Chưa bắt được cạnh. Rê sát đường cạnh của mặt cánh.'
+          Sketchup.status_text='TẠO BẢN LỀ: Đưa chuột lên mặt cánh để tự nhận cạnh gần nhất.'
+        else
+          Sketchup.status_text="TẠO BẢN LỀ: Đã nhận mặt cánh · #{@points.length} vị trí · Click để đánh dấu"
         end
         view.invalidate
       rescue StandardError=>err
         @edge=@points=@axes=nil
         Sketchup.status_text="TẠO BẢN LỀ: #{err.class}: #{err.message}"
+        view.invalidate
       end
 
       def draw(view)
@@ -159,8 +175,8 @@ module TranTuanNoiThat
         # Bắt buộc pick lại ngay tại tọa độ click để tránh dùng kết quả rê chuột cũ.
         onMouseMove(0,x,y,view)
         unless @points && @axes && @edge
-          Sketchup.status_text='TẠO BẢN LỀ: Không nhận được cạnh/mặt cánh tại vị trí click. Hãy rê đúng lên cạnh thuộc mặt cánh.'
-          UI.messagebox('Chưa nhận diện được cạnh cánh. Hãy rê chuột lên cạnh nằm trên mặt cánh tiếp giáp với hồi, đợi Preview hiện ra rồi click.')
+          Sketchup.status_text='TẠO BẢN LỀ: Không nhận được mặt cánh tại vị trí click. Hãy rê chuột lên mặt cánh.'
+          UI.messagebox('Chưa nhận diện được mặt cánh. Hãy rê chuột lên bề mặt tấm cánh, đợi Preview hiện ra rồi click.')
           return
         end
         model=Sketchup.active_model;model.start_operation('Đánh dấu bản lề',true)
