@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.442",
+  "version": "1.9.443",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.442: Sửa lỗi kiểm tra mặt chủ ABF: dùng Point3d.distance_to_plane(Face#plane), bỏ qua Face không hợp lệ.",
+  "notes": "1.9.443: Hỗ trợ gõ /2, /3, /4 khi con trỏ nằm trong khoang đã nhận diện; cập nhật preview ngay, Enter/click để tạo ngăn kéo.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "554520bd328ab4ff4e36fe4321652ccef2bfbee405ae6e4f5cc29be57ccc2650"
+      "sha256": "6eb70f4a1bc8c7940c7e02901fbbedad2ae5e3c0d0a32a2ed257d0aa4fb2304a"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "276cfe4aefc6675d5aa93686ce9f23c68e769278d9c6935b0ac73192e8c7f49d"
+      "sha256": "4e2c63ed5a4c6a08d010a16d018d472fd98d4263becb588a537dac504c67d151"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "e1a96f539ed936e058a4aeab86f97e1c6ff0cb057aaed47a9e5fa091ac0398c9"
+      "sha256": "246630590379879970983a3364d76e5f6af7592de022d66186ed08b6c751b711"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
