@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.464",
+  "version": "1.9.465",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.464: Sửa thông báo kiểm tra cập nhật thành 'phiên bản miễn phí mới nhất' để không gây hiểu nhầm là lỗi bản quyền.",
+  "notes": "1.9.465: Sửa TẠO BẢN LỀ: rê chuột lên bất kỳ vị trí nào trên mặt cánh để tự nhận diện cạnh gần nhất; bỏ giới hạn bắt cạnh 12 px; tính lại hệ trục và hướng đặt cốc; giữ hỗ trợ Group/Component lồng nhau và kiểm tra lại khi click.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -514,7 +514,7 @@
     {
       "path": "tran_tuan_noi_that/hinge_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/hinge_tool.rb",
-      "sha256": "fc5411a97cc400f42d8dc8a0c95a126e802005f536efac2bd6c6c2a0ce496c0b"
+      "sha256": "b27fe4b48408c827c53c914eac1e1e130f8373f24af9a4807014ff9dfd1cb854"
     },
     {
       "path": "tran_tuan_noi_that/icons/hinge.svg",
