@@ -55,10 +55,11 @@ module TranTuanNoiThat
       end
       def onMouseMove(_f,x,y,view)
         ph=view.pick_helper;ph.do_pick(x,y);@edge=@points=@axes=nil
+        candidates=[]
         ph.count.times do |i|
           path=ph.path_at(i);next unless path
           edge=path.reverse.find{|q|q.is_a?(Sketchup::Edge)&&q.valid?};next unless edge
-          face=edge.faces.first;next unless face
+          face=edge.faces.max_by{|f| f.area};next unless face && face.valid?
           tr=path.inject(Geom::Transformation.new){|a,q|q.respond_to?(:transformation) ? a*q.transformation : a}
           a=edge.start.position.transform(tr);b=edge.end.position.transform(tr)
           vx=b-a;len=vx.length.to_mm;top=@s['top_margin'].to_f;bot=@s['bottom_margin'].to_f;usable=len-top-bot;next if usable<=0
@@ -83,6 +84,7 @@ module TranTuanNoiThat
           @base_point=a;@edge_direction=vx;@usable_length=usable.mm;@top_margin=top.mm
           @points=(0...n).map{|j|a.offset(vx,top.mm+(n==1 ? usable.mm/2.0 : usable.mm*j.to_f/(n-1)))}
           @axes=[vx,vy,normal];@edge=edge
+          candidates << [edge,face,tr,a,b,vx,vy,normal]
           break
         end
         view.invalidate
@@ -101,8 +103,14 @@ module TranTuanNoiThat
       rescue StandardError
         nil
       end
-      def onLButtonDown(_f,_x,_y,view)
-        return UI.messagebox('Hãy chọn cạnh cánh tiếp giáp với hồi.') unless @points&&@axes
+      def onLButtonDown(_f,x,y,view)
+        # Bắt buộc pick lại ngay tại tọa độ click để tránh dùng kết quả rê chuột cũ.
+        onMouseMove(0,x,y,view)
+        unless @points && @axes && @edge
+          Sketchup.status_text='TẠO BẢN LỀ: Không nhận được cạnh/mặt cánh tại vị trí click. Hãy rê đúng lên cạnh thuộc mặt cánh.'
+          UI.messagebox('Chưa nhận diện được cạnh cánh. Hãy rê chuột lên cạnh nằm trên mặt cánh tiếp giáp với hồi, đợi Preview hiện ra rồi click.')
+          return
+        end
         model=Sketchup.active_model;model.start_operation('Đánh dấu bản lề',true)
         tag=model.layers[@s['tag']]||model.layers.add(@s['tag'])
         x,y,z=@axes
