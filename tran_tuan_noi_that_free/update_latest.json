@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.450",
+  "version": "1.9.451",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.450: Sửa bắt phím TAB bằng mã phím 9, đồng thời tương thích VK_TAB nếu SketchUp định nghĩa; TAB mở hộp cài đặt Vẽ Cục Bo Cong.",
+  "notes": "1.9.451: SHIFT chuyển đủ 4 góc bo; tấm bo là một panel cung 90° liền theo hình học, có mặt trong/ngoài và hai đầu kín; sườn đỡ phân bố theo cung. TAB giữ bảng thông số.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "87279fd95501f665b93e64a1467a89c4a09f282da807f96a460e53f5810fc941"
+      "sha256": "bd053a58d0db1ef4011988c907941b0e1ab9f59aeb6ed680512928208ee78c88"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "8d47ad8b7ce7718d77771b59683a7a71cbd37c4f7445e241b0ca171425141d1d"
+      "sha256": "09c880e267865d336726f4e1281a3f0bf2006d2ec94724ddaf60dc1f71528bb4"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -504,7 +504,7 @@
     {
       "path": "tran_tuan_noi_that/curved_block_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/curved_block_tool.rb",
-      "sha256": "e49b90d3155a82408fc6758a87dbe0a9cc3e644267459a6bfa80dcebdad98348"
+      "sha256": "9d1cb7562d3e98ec140978303de4d0611de3e822f2aac0e41a7973525146da57"
     },
     {
       "path": "tran_tuan_noi_that/icons/curved_block.svg",
