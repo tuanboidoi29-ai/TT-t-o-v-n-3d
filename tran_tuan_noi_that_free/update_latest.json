@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.446",
+  "version": "1.9.447",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.446: Vẽ Cục Bo Cong theo thao tác vẽ mặt đáy vuông/chữ nhật, chốt đáy rồi kéo lên theo trục Z.",
+  "notes": "1.9.447: Vẽ Cục Bo Cong theo mẫu tủ góc: bo một góc 90 độ, tạo tấm cong và sườn theo cung bo; kéo đáy rồi kéo cao theo trục Z.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "a1b68c02e82d657dfeb111a8077d9f7bd2a59a08eb6a38fdae0641893ca5bc86"
+      "sha256": "52249a329da3eca11e01328322a40f90421b0e1edf2efe3d663c98d67b018817"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "279918b0e755f48d4255de2f1d8f54ff727c8c9db9cd1a4e312247ca70c4a291"
+      "sha256": "c75f22cf15ce4982b6fb4eb6eef5b14e5d4216110ae94da2509f14f10d9f3dec"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -504,7 +504,7 @@
     {
       "path": "tran_tuan_noi_that/curved_block_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/curved_block_tool.rb",
-      "sha256": "acb58468326ba26093d358a5d05ab41eb33e41111b4a15eb4c3fa08029a61603"
+      "sha256": "eb3ffd337aec5b0ba20c2365b628f29e4cd7085227d48c7b2495f189c1d4b993"
     },
     {
       "path": "tran_tuan_noi_that/icons/curved_block.svg",
