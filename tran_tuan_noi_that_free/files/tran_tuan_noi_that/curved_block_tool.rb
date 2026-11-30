@@ -52,7 +52,17 @@ module TranTuanNoiThat
     v.invalidate
    rescue=>e;UI.messagebox("Vẽ Cục Bo Cong: #{e.class}: #{e.message}")
    end
-   def onKeyDown(k,r,f,v);if k==VK_SHIFT;@flip=!@flip;elsif k==VK_TAB;CurvedBlock.show_settings;elsif k==VK_ESCAPE;reset_tool;end;v.invalidate;end
+   def onKeyDown(k,r,f,v)
+    if k == VK_SHIFT
+     @flip = !@flip
+    elsif k == 9 || (defined?(VK_TAB) && k == VK_TAB)
+     CurvedBlock.show_settings
+     Sketchup.status_text = 'CÀI ĐẶT VẼ CỤC BO CONG: đã mở bảng thông số.'
+    elsif k == VK_ESCAPE
+     reset_tool
+    end
+    v.invalidate
+   end
    def onCancel(r,v);reset_tool;v.invalidate;end
    def reset_tool;@state=0;@p1=@base=@cursor=nil;@height=CurvedBlock.value('height').to_f.mm;end
    def rect(a,b);x1,x2=[a.x,b.x].minmax;y1,y2=[a.y,b.y].minmax;[Geom::Point3d.new(x1,y1,a.z),Geom::Point3d.new(x2,y1,a.z),Geom::Point3d.new(x2,y2,a.z),Geom::Point3d.new(x1,y2,a.z)];end
