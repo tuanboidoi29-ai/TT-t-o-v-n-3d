@@ -1,0 +1,1081 @@
+# encoding: UTF-8
+require 'sketchup.rb'
+require 'json'
+require 'fileutils'
+require 'tmpdir'
+require 'digest'
+require 'base64'
+
+module TranTuanNoiThat
+  ROOT = __dir__.freeze unless const_defined?(:ROOT, false)
+  NAME = 'TRẦN TUẤN NỘI THẤT'.freeze unless const_defined?(:NAME, false)
+  remove_const(:LOCKED_FEATURE_BASELINES) if const_defined?(:LOCKED_FEATURE_BASELINES, false)
+  LOCKED_FEATURE_BASELINES = {
+    'slat_wall_tool.rb' => {
+      version: '1.9.215',
+      sha256: '874eb8507efbf8e298e727cd7943908857895a873a434bbe4ed3b22c76be2081'
+    }
+  }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
+
+  remove_const(:VERSION) if const_defined?(:VERSION, false)
+  VERSION = '1.9.445'.freeze
+
+  class << self
+    def setting(key, default = nil)
+      Sketchup.read_default(NAME, key.to_s, default)
+    end
+
+    def save_setting(key, value)
+      Sketchup.write_default(NAME, key.to_s, value)
+    end
+
+    def current_version
+      VERSION.to_s
+    end
+
+    # Từ 1.9.284 không còn cơ chế bật/tắt từng tính năng.
+    # Giữ method để tương thích code cũ nhưng mọi tính năng luôn được bật.
+    def feature_enabled?(_feature = nil)
+      true
+    end
+
+    def feature_validation_proc(_feature = nil)
+      proc { MF_ENABLED }
+    end
+
+    # Load the included Ruby source explicitly, including when reloading.
+    # Ghi lại chính xác file/lỗi để updater không chỉ báo "nạp thất bại" chung chung.
+    def runtime_load(stem)
+      path = File.join(ROOT, stem.to_s + '.rb')
+      unless File.file?(path)
+        @last_runtime_error = "#{stem}: thiếu file #{path}"
+        return false
+      end
+
+      load(path)
+      true
+    rescue StandardError, ScriptError => error
+      @last_runtime_error = "#{stem}: #{error.class}: #{error.message}"
+      puts "[TT runtime_load #{stem}] #{error.class}: #{error.message}"
+      log_runtime_diagnostic('MODULE', @last_runtime_error) if respond_to?(:log_runtime_diagnostic)
+      false
+    end
+
+    def last_runtime_error
+      @last_runtime_error.to_s
+    end
+
+    def restart_required?
+      !!@restart_required
+    end
+
+    def refresh_feature_commands
+      # Xóa hiệu lực các validation proc cũ do cơ chế Bật/Tắt tính năng để lại.
+      # Chỉ chạm các command từng có feature flag; command đã gỡ vẫn giữ trạng thái riêng.
+      return false unless @toolbar
+
+      feature_titles = [
+        'Vẽ Ván',
+        'Tạo Khối BOX',
+        'Vẽ Ngăn Kéo',
+        'Bo Cong Khối',
+        'Co Giãn Khối MODE',
+        'Xoay Vân Ván',
+        'Xuất Layout'
+      ]
+
+      @toolbar.each do |item|
+        next unless item.is_a?(UI::Command)
+        next unless feature_titles.include?(item.tooltip.to_s)
+        item.set_validation_proc { MF_ENABLED }
+      end
+
+      # Đồng bộ dữ liệu cũ về true để các bản code cũ còn sống trong phiên
+      # cũng không thể làm mờ/tắt các công cụ này.
+      %w[board box drawer round stretch_mode grain layout_stats].each do |feature|
+        save_setting("feature_#{feature}", true)
+      end
+
+      true
+    rescue StandardError => error
+      puts "[TT refresh features] #{error.class}: #{error.message}"
+      false
+    end
+
+    def verify_locked_features
+      LOCKED_FEATURE_BASELINES.each do |filename, spec|
+        path = File.join(ROOT, filename)
+        raise "Thiếu file khóa #{filename}." unless File.file?(path)
+        actual = Digest::SHA256.file(path).hexdigest
+        expected = spec[:sha256].to_s
+        next if actual == expected
+        raise "Tính năng khóa #{filename} đã bị sửa ngoài chủ đích. Mong đợi #{spec[:version]} / #{expected[0,12]}, nhận #{actual[0,12]}."
+      end
+      true
+    end
+
+    def reset_layout_runtime
+      # Drop patched singleton methods and aliases before loading the 1.9.55 chain.
+      [:LayoutTechnical, :LayoutStats].each do |name|
+        next unless TranTuanNoiThat.const_defined?(name, false)
+        runtime = TranTuanNoiThat.const_get(name)
+        runtime.finish_preview(nil) if runtime.respond_to?(:finish_preview)
+        runtime.tt_cancel_preview_job if runtime.respond_to?(:tt_cancel_preview_job)
+        dialog = runtime.instance_variable_get(:@dialog)
+        dialog.close if dialog
+        TranTuanNoiThat.send(:remove_const, name)
+      end
+    end
+
+    # Lỗi khi đóng công cụ cũ không được phép chặn nạp các mô-đun mới.
+    def safe_cleanup(label)
+      yield
+      true
+    rescue StandardError, ScriptError => error
+      message = "#{label}: #{error.class}: #{error.message}"
+      (@runtime_warnings ||= []) << message
+      puts "[TT cleanup warning] #{message}"
+      log_runtime_diagnostic('CLEANUP', message) if respond_to?(:log_runtime_diagnostic)
+      false
+    end
+
+    def log_runtime_diagnostic(kind, message)
+      folder = File.join(ROOT, 'data')
+      FileUtils.mkdir_p(folder)
+      File.open(File.join(folder, 'runtime_diagnostics.log'), 'a:UTF-8') do |file|
+        file.puts("[#{Time.now.strftime('%Y-%m-%d %H:%M:%S')}] #{kind}: #{message}")
+      end
+      true
+    rescue StandardError => error
+      puts "[TT diagnostic log] #{error.class}: #{error.message}"
+      false
+    end
+
+    def reload_runtime
+      @runtime_load_errors = []
+      @runtime_warnings = []
+      @last_runtime_error = nil
+      safe_cleanup('Dọn ChatGPT cũ') { cleanup_retired_chatgpt }
+      safe_cleanup('Dọn dữ liệu kệ rượu cũ') { cleanup_retired_wine_rack_data }
+      safe_cleanup('Đóng CAD Walls') do
+        CadWalls.close if const_defined?(:CadWalls, false) && CadWalls.respond_to?(:close)
+      end
+      safe_cleanup('Đóng hộp thoại ĐỤC KHUNG') do
+        if const_defined?(:DucKhung, false)
+          dialog = DucKhung.instance_variable_get(:@dialog)
+          dialog.close if dialog && dialog.respond_to?(:close)
+          model = Sketchup.active_model
+          active_tool = model.tools.active_tool if model && model.respond_to?(:tools) && model.tools.respond_to?(:active_tool)
+          if active_tool && DucKhung.const_defined?(:Tool, false) && active_tool.is_a?(DucKhung.const_get(:Tool))
+            model.select_tool(nil)
+          end
+        end
+      end
+      safe_cleanup('Dọn công cụ LED/liên hệ cũ') { cleanup_retired_led_contact }
+      if const_defined?(:TamPro, false)
+        safe_cleanup('Xóa highlight TamPro') { TamPro.clear_highlight if TamPro.respond_to?(:clear_highlight) }
+        safe_cleanup('Đóng hộp thoại TamPro') do
+          dialog = TamPro.instance_variable_get(:@dialog_thickness)
+          dialog.close if dialog
+        end
+      end
+      safe_cleanup('Đặt lại Layout runtime') { reset_layout_runtime }
+      %w[
+        board_tool
+        duc_khung_tool
+        wine_rack
+        door_standard_tool
+        rename_ui
+        rename_tool
+        board_stats_tool
+        tam_pro
+        bao_gia_tool
+        scale_corner_lock
+        slat_wall_tool
+        box_tool
+        drawer_tool
+        round_tool
+        curved_block_tool
+        stretch_mode_tool
+        divide_boards
+        notch_tool
+        cut_block
+        wall_junctions
+        wall_block
+        cad_wall_engine
+        cad_walls_ui
+        cad_walls
+        door_open_mark
+        grain_tool
+        material_reset_tool
+        delete_faces_tool
+        grain_material_fix
+        grain_align_fix
+        grain_standard_2440_fix
+        grain_reload_v351_fix
+        dimension_tool
+        layout_stats_tool
+        layout_stats_v030_patch
+        layout_stats_v040_compat
+        layout_stats_v040_patch
+        layout_stats_v050_stable_preview
+        layout_stats_v060_compact_scope
+        layout_stats_v070_export_split
+        layout_stats_v080_five_pages
+        layout_stats_v081_cut_offset_fix
+        layout_stats_v090_technical_dim
+        layout_stats_v101_fast_pages
+        layout_stats_v110_layout_only_dim_dedupe
+        settings
+        model_export_tool
+        label_tool
+        grain_board_auto
+        updater
+        don_dim_line
+      ].each do |stem|
+        unless runtime_load(stem)
+          (@runtime_load_errors ||= []) << @last_runtime_error.to_s
+          puts "[TT skipped module] #{@last_runtime_error}"
+        end
+      end
+
+      begin
+        verify_locked_features
+      rescue StandardError, ScriptError => error
+        (@runtime_load_errors ||= []) << "Kiểm tra tính toàn vẹn: #{error.class}: #{error.message}"
+      end
+
+      %w[
+        round_smooth_fix
+        stretch_detail_fix
+        stretch_auto_scan_fix
+        stretch_auto_scope_fix
+        stretch_window_tool
+      ].each do |stem|
+        unless runtime_load(stem)
+          (@runtime_load_errors ||= []) << @last_runtime_error.to_s
+          puts "[TT skipped patch] #{@last_runtime_error}"
+        end
+      end
+
+      @last_runtime_error = (@runtime_load_errors || []).uniq.join("\n")
+      true
+    rescue StandardError, ScriptError => error
+      @last_runtime_error = "#{error.class}: #{error.message}" if @last_runtime_error.to_s.empty?
+      puts "[TT reload_runtime] #{@last_runtime_error}"
+      false
+    end
+
+    def cleanup_retired_led_contact
+      if const_defined?(:LedTool, false) || const_defined?(:ContactTool, false)
+        Sketchup.active_model.select_tool(nil)
+      end
+      [:LedTool, :ContactTool].each do |name|
+        next unless const_defined?(name, false)
+        runtime = const_get(name)
+        dialog = runtime.instance_variable_get(:@dialog)
+        dialog.close if dialog
+        remove_const(name)
+      end
+      [:@led_cmd, :@contact_cmd].each do |key|
+        cmd = instance_variable_get(key)
+        next unless cmd
+        cmd.set_validation_proc { MF_GRAYED }
+        cmd.status_bar_text = 'Đã gỡ công cụ. Mở lại SketchUp để xóa nút cũ.'
+      end
+      %w[led_tool.rb contact_tool.rb icons/led.svg icons/contact.svg].each do |path|
+        FileUtils.rm_f(File.join(ROOT, path))
+      end
+      %w[led_tool contact_tool].each do |folder|
+        FileUtils.rm_rf(File.join(ROOT, 'data', folder))
+      end
+      true
+    end
+
+    def cleanup_retired_chatgpt
+      begin
+        if const_defined?(:ChatGPTConnect, false)
+          runtime = const_get(:ChatGPTConnect)
+          runtime.close if runtime.respond_to?(:close)
+          remove_const(:ChatGPTConnect)
+        end
+
+        %w[
+          chatgpt_connect.rb
+          chatgpt_signin.rb
+          icons/chatgpt.svg
+        ].each { |relative| FileUtils.rm_f(File.join(ROOT, relative)) }
+
+        auth_root = ENV['LOCALAPPDATA'].to_s
+        unless auth_root.empty?
+          FileUtils.rm_f(File.join(auth_root, 'TranTuanNoiThat', 'chatgpt_auth.json'))
+        end
+        Sketchup.write_default(NAME, 'chatgpt_host_id', '')
+
+        if instance_variable_defined?(:@chatgpt_cmd) && @chatgpt_cmd
+          @chatgpt_cmd.tooltip = 'ChatGPT Connect (ĐÃ GỠ)'
+          @chatgpt_cmd.status_bar_text = 'Chức năng ChatGPT Connect đã được xóa. Mở lại SketchUp để toolbar làm sạch.'
+          @chatgpt_cmd.set_validation_proc { MF_GRAYED }
+        end
+      rescue StandardError => error
+        puts "[TT cleanup ChatGPT] #{error.class}: #{error.message}"
+      end
+      true
+    end
+
+    def cleanup_retired_wine_rack_data
+      begin
+        FileUtils.rm_f(File.join(ROOT, 'icons', 'wine_rack.svg'))
+
+        %w[
+          wine_kind
+          wine_thickness
+          wine_depth
+          wine_cell
+          wine_frame
+        ].each do |key|
+          Sketchup.write_default(NAME, key, '')
+        end
+      rescue StandardError => error
+        puts "[TT cleanup WineRack old data] #{error.class}: #{error.message}"
+      end
+      true
+    end
+
+    def cleanup_retired_library
+      # Dọn sạch Thư viện Nội thất đã gỡ ở 1.9.123.
+      begin
+        FileUtils.rm_rf(File.join(ROOT, 'library_cache'))
+        FileUtils.rm_f(File.join(ROOT, 'library_tool.rb'))
+        FileUtils.rm_f(File.join(ROOT, 'icons', 'library.svg'))
+
+        %w[
+          library_sources_json
+          library_auto_sync
+          library_local_folders_json
+        ].each do |key|
+          Sketchup.write_default(NAME, key, key == 'library_auto_sync' ? false : '[]')
+        end
+
+        if const_defined?(:LibraryTool, false)
+          remove_const(:LibraryTool)
+        end
+
+        if instance_variable_defined?(:@library_cmd) && @library_cmd
+          @library_cmd.tooltip = 'Thư Viện Nội Thất (ĐÃ GỠ)'
+          @library_cmd.status_bar_text = 'Chức năng Thư Viện Nội Thất đã được gỡ.'
+          @library_cmd.set_validation_proc { MF_GRAYED }
+        end
+      rescue StandardError => error
+        puts "[TT cleanup retired library] #{error.class}: #{error.message}"
+      end
+      true
+    end
+
+    def cleanup_retired_cabinet_door
+      begin
+        FileUtils.rm_f(File.join(ROOT, 'cabinet_door_tool.rb'))
+        FileUtils.rm_f(File.join(ROOT, 'icons', 'cabinet_door.svg'))
+
+        # Nếu toolbar cũ còn sống trong phiên hiện tại, biến chính command đó
+        # thành Tạo Cánh Chuẩn thay vì để lại icon chết.
+        if instance_variable_defined?(:@cabinet_door_cmd) && @cabinet_door_cmd
+          title = 'Tạo Cánh Chuẩn'
+          @cabinet_door_cmd.tooltip = title
+          @cabinet_door_cmd.status_bar_text = 'P1-P2 chéo tự do · chuột làm TÂM chia · / hoặc click chia · mũi tên khóa hướng · SHIFT Dọc/Ngang · CTRL Lọt/Phủ · TAB.'
+          @cabinet_door_cmd.menu_text = title if @cabinet_door_cmd.respond_to?(:menu_text=)
+          icon = File.join(ROOT, 'icons', 'door_standard.svg')
+          if File.file?(icon)
+            @cabinet_door_cmd.small_icon = icon
+            @cabinet_door_cmd.large_icon = icon
+          end
+        end
+      rescue StandardError => error
+        puts "[TT cleanup retired cabinet door] #{error.class}: #{error.message}"
+      end
+      true
+    end
+
+    def cleanup_retired_vector_image_cnc
+      begin
+        FileUtils.rm_f(File.join(ROOT, 'vector_cnc_tool.rb'))
+        FileUtils.rm_f(File.join(ROOT, 'icons', 'vector_cnc.svg'))
+        FileUtils.rm_rf(File.join(ROOT, 'data', 'vector_cnc'))
+
+        if const_defined?(:VectorCNC, false)
+          runtime = const_get(:VectorCNC)
+          dialog = runtime.instance_variable_get(:@dialog) if runtime.respond_to?(:instance_variable_get)
+          dialog.close if dialog
+          remove_const(:VectorCNC)
+        end
+
+        if instance_variable_defined?(:@vector_cnc_cmd) && @vector_cnc_cmd
+          @vector_cnc_cmd.tooltip = 'Chức năng CNC ảnh đã gỡ'
+          @vector_cnc_cmd.status_bar_text = 'VECTOR CNC / ẢNH CNC đã được xóa. Mở lại SketchUp để toolbar làm sạch hoàn toàn.'
+          @vector_cnc_cmd.set_validation_proc { MF_GRAYED }
+        end
+      rescue StandardError => error
+        puts "[TT cleanup retired vector/image CNC] #{error.class}: #{error.message}"
+      end
+      true
+    end
+
+    def cleanup_retired_cnc_profile
+      begin
+        FileUtils.rm_f(File.join(ROOT, 'cnc_profile_tool.rb'))
+        FileUtils.rm_f(File.join(ROOT, 'icons', 'cnc_profile.svg'))
+
+        if const_defined?(:CNCProfileTool, false)
+          runtime = const_get(:CNCProfileTool)
+          dialog = runtime.instance_variable_get(:@dialog) if runtime.respond_to?(:instance_variable_get)
+          dialog.close if dialog && dialog.respond_to?(:close)
+          remove_const(:CNCProfileTool)
+        end
+
+        if instance_variable_defined?(:@cnc_profile_cmd) && @cnc_profile_cmd
+          @cnc_profile_cmd.tooltip = 'Chức năng TẠO TIẾT DIỆN CNC đã gỡ'
+          @cnc_profile_cmd.status_bar_text = 'TẠO TIẾT DIỆN CNC đã được xóa khỏi TRẦN TUẤN NỘI THẤT. Mở lại SketchUp để toolbar/menu làm sạch hoàn toàn.'
+          @cnc_profile_cmd.set_validation_proc { MF_GRAYED }
+        end
+      rescue StandardError => error
+        puts "[TT cleanup retired CNC profile] #{error.class}: #{error.message}"
+      end
+      true
+    end
+
+    # Gỡ các công cụ đã ngừng phát triển; không đụng đến dữ liệu tem nhãn.
+    def cleanup_retired_cnc_ncstudio
+      begin
+        FileUtils.rm_f(File.join(ROOT, 'gcode_export_tool.rb'))
+        FileUtils.rm_f(File.join(ROOT, 'gcode_feature_scan.rb'))
+        FileUtils.rm_f(File.join(ROOT, 'icons', 'gcode_export.svg'))
+        if const_defined?(:GCodeExport, false)
+          runtime = const_get(:GCodeExport)
+          dialog = runtime.instance_variable_get(:@dialog) if runtime.respond_to?(:instance_variable_get)
+          dialog.close if dialog && dialog.respond_to?(:close)
+          remove_const(:GCodeExport)
+        end
+        if @gcode_export_cmd
+          @gcode_export_cmd.tooltip = 'TRẦN TUẤN · CNC NCStudio (ĐÃ GỠ)'
+          @gcode_export_cmd.status_bar_text = 'Công cụ CNC NCStudio đã được gỡ khỏi hệ thống.'
+          @gcode_export_cmd.set_validation_proc { MF_GRAYED }
+        end
+      rescue StandardError => error
+        puts "[TT cleanup CNC NCStudio] #{error.class}: #{error.message}"
+      end
+      true
+    end
+
+    def cleanup_retired_edge_banding
+      begin
+        %w[edge_banding_tool.rb edge_band_tool.rb icons/edge_banding.svg icons/edge_band.svg].each do |relative|
+          FileUtils.rm_f(File.join(ROOT, relative))
+        end
+        [:EdgeBandingTool, :EdgeBandTool].each do |name|
+          next unless const_defined?(name, false)
+          runtime = const_get(name)
+          dialog = runtime.instance_variable_get(:@dialog) if runtime.respond_to?(:instance_variable_get)
+          dialog.close if dialog && dialog.respond_to?(:close)
+          remove_const(name)
+        end
+        if @edge_banding_cmd
+          @edge_banding_cmd.tooltip = 'DÁN CẠNH (ĐÃ GỠ)'
+          @edge_banding_cmd.status_bar_text = 'Công cụ DÁN CẠNH đã được gỡ khỏi hệ thống.'
+          @edge_banding_cmd.set_validation_proc { MF_GRAYED }
+        end
+        if @edge_band_cmd
+          @edge_band_cmd.tooltip = 'DÁN CẠNH (ĐÃ GỠ)'
+          @edge_band_cmd.status_bar_text = 'Công cụ DÁN CẠNH đã được gỡ khỏi hệ thống.'
+          @edge_band_cmd.set_validation_proc { MF_GRAYED }
+        end
+      rescue StandardError => error
+        puts "[TT cleanup DÁN CẠNH] #{error.class}: #{error.message}"
+      end
+      true
+    end
+
+    def install_ui
+      cleanup_retired_chatgpt
+      cleanup_retired_wine_rack_data
+      cleanup_retired_library
+      cleanup_retired_cabinet_door
+      cleanup_retired_vector_image_cnc
+      cleanup_retired_cnc_profile
+      cleanup_retired_cnc_ncstudio
+      cleanup_retired_edge_banding
+      unless @ui_installed
+        @ui_installed = true
+        @main_menu = UI.menu('Extensions').add_submenu(NAME)
+        @toolbar = UI::Toolbar.new(NAME)
+        [
+          command('Vẽ Ván', 've_van.svg', 'P1/P2 xác định hướng tại P2; TAB theo Face; SHIFT mép/tâm/mép; nhập độ dày; click tạo', :board) { Board.activate },
+          command('Cài Đặt Chung', 'settings.svg', 'Mở cài đặt toàn hệ thống') { Settings.show },
+          command('Kiểm Tra Cập Nhật', 'update.svg', 'Kiểm tra và nạp phiên bản mới') { Updater.check(true) }
+        ].each do |cmd|
+          @main_menu.add_item(cmd)
+          @toolbar.add_item(cmd)
+        end
+      end
+
+      install_box_ui
+      install_drawer_ui
+      install_door_standard_ui
+      install_rename_ui
+      install_tam_pro_ui
+      install_bao_gia_ui
+      install_scale_corner_lock_ui
+      install_slat_wall_ui
+      install_round_ui
+      install_curved_block_ui
+      install_duc_khung_ui
+      install_stretch_mode_ui
+      install_grain_ui
+      install_material_reset_ui
+      install_delete_faces_ui
+      install_door_open_mark_ui
+      install_notch_ui
+      install_wine_rack_ui
+      install_cut_block_ui
+      install_wall_block_ui
+      install_cad_walls_ui
+      install_don_dim_line_ui
+      install_divide_boards_ui
+      install_layout_stats_ui
+      install_dimensions_ui
+      install_model_export_ui
+      install_label_tool_ui
+      refresh_feature_commands
+      @toolbar.restore if @toolbar
+      @toolbar.show if @toolbar
+      true
+    end
+
+    def install_label_tool_ui
+      return false unless defined?(TranTuanNoiThat::LabelTool)
+      @label_tool_cmd ||= command(
+        'THIẾT KẾ & IN TEM NHÃN',
+        'label.svg',
+        'Chọn Group/Component · lấy kích thước và dữ liệu cạnh dán · tạo QR · in tem'
+      ) { LabelTool.show }
+      add_feature_command_once(@label_tool_cmd, :label_tool_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI LabelTool] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_box_ui
+      return if @box_ui_installed
+      return unless defined?(TranTuanNoiThat::Box)
+      @box_ui_installed = true
+      cmd = command('Tạo Khối BOX', 'box.svg', 'Tạo BOX khối đặc/khung · SHIFT xoay 90° khi đặt', :box) { Box.show_dialog }
+      add_feature_command(cmd)
+    end
+
+    def install_drawer_ui
+      return if @drawer_ui_installed
+      return unless defined?(TranTuanNoiThat::Drawer)
+      @drawer_ui_installed = true
+      cmd = command('Vẽ Ngăn Kéo', 'drawer.svg', 'Vẽ ngăn kéo 5 tấm theo vùng P1/P2', :drawer) { Drawer.activate }
+      add_feature_command(cmd)
+    end
+
+    def install_door_standard_ui
+      return false unless defined?(TranTuanNoiThat::DoorStandard)
+
+      @cabinet_door_cmd ||= command(
+        'Tạo Cánh Chuẩn',
+        'door_standard.svg',
+        'P1-P2 chéo tự do · chia lồng từng cánh · đường cũ khóa giữ nguyên · SHIFT Dọc/Ngang · CTRL Lọt/Phủ · TAB cài đặt'
+      ) { DoorStandard.activate }
+
+      # Đồng bộ lại text/icon khi hot reload từ command Vẽ Cánh Tủ cũ.
+      @cabinet_door_cmd.tooltip = 'Tạo Cánh Chuẩn'
+      @cabinet_door_cmd.status_bar_text = 'P1-P2 chéo tự do · chia lồng từng cánh · đường cũ khóa giữ nguyên · SHIFT Dọc/Ngang · CTRL Lọt/Phủ · TAB cài đặt.'
+      @cabinet_door_cmd.menu_text = 'Tạo Cánh Chuẩn' if @cabinet_door_cmd.respond_to?(:menu_text=)
+      icon = File.join(ROOT, 'icons', 'door_standard.svg')
+      if File.file?(icon)
+        @cabinet_door_cmd.small_icon = icon
+        @cabinet_door_cmd.large_icon = icon
+      end
+
+      add_feature_command_once(@cabinet_door_cmd, :cabinet_door_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI DoorStandard] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_rename_ui
+      return false unless defined?(TranTuanNoiThat::RenameTool)
+      return false unless defined?(TranTuanNoiThat::BoardStatsTool)
+
+      # Nút cũ trước 1.9.260 đang trỏ RenameTool.show nhưng mang tên THỐNG KÊ VÁN.
+      # Giữ chính command đó và đổi đúng thành ĐỔI TÊN để hot-reload không tạo nút chết.
+      @rename_cmd ||= command(
+        'ĐỔI TÊN',
+        'tam_rename.svg',
+        'Đổi tên Group/Component và Tag/Layer · chọn một hoặc nhiều đối tượng'
+      ) { RenameTool.show }
+
+      @rename_cmd.tooltip = 'ĐỔI TÊN'
+      @rename_cmd.status_bar_text = 'Đổi tên Group/Component và Tag/Layer · hỗ trợ chọn nhiều đối tượng.'
+      @rename_cmd.menu_text = 'ĐỔI TÊN' if @rename_cmd.respond_to?(:menu_text=)
+      rename_icon = File.join(ROOT, 'icons', 'tam_rename.svg')
+      if File.file?(rename_icon)
+        @rename_cmd.small_icon = rename_icon
+        @rename_cmd.large_icon = rename_icon
+      end
+      add_feature_command_once(@rename_cmd, :rename_menu_installed)
+
+      @board_stats_cmd ||= command(
+        'THỐNG KÊ VÁN',
+        'board_stats.svg',
+        'Quét ván · Dài/Rộng/Dày · số lượng · diện tích · tìm tấm'
+      ) { BoardStatsTool.show }
+
+      @board_stats_cmd.tooltip = 'THỐNG KÊ VÁN'
+      @board_stats_cmd.status_bar_text = 'Quét ván · Dài/Rộng/Dày · số lượng · diện tích · tìm tấm.'
+      @board_stats_cmd.menu_text = 'THỐNG KÊ VÁN' if @board_stats_cmd.respond_to?(:menu_text=)
+      stats_icon = File.join(ROOT, 'icons', 'board_stats.svg')
+      if File.file?(stats_icon)
+        @board_stats_cmd.small_icon = stats_icon
+        @board_stats_cmd.large_icon = stats_icon
+      end
+      add_feature_command_once(@board_stats_cmd, :board_stats_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI Rename/BoardStats] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_tam_pro_ui
+      return false unless defined?(TranTuanNoiThat::TamPro)
+      # Gọi commands một lần để vô hiệu nút Đổi Tên cũ của TamPro khi hot-reload.
+      TamPro.commands if TamPro.respond_to?(:commands)
+      TamPro.add_menu_items(@main_menu)
+      TamPro.add_toolbar_items(@toolbar)
+      true
+    rescue StandardError => error
+      puts "[TT UI TamPro] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_bao_gia_ui
+      return false unless defined?(TranTuanNoiThat::BaoGiaTool)
+      @bao_gia_cmd ||= command(
+        'Bảng Báo Giá',
+        'bao_gia.svg',
+        'Lập báo giá · Lưu/Mở · QR VietQR · Xuất PDF · Chia sẻ Zalo'
+      ) { BaoGiaTool.show }
+      add_feature_command_once(@bao_gia_cmd, :bao_gia_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI BaoGia] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_scale_corner_lock_ui
+      return false unless defined?(TranTuanNoiThat::ScaleCornerLock)
+      @scale_corner_lock_cmd ||= command(
+        'KÉO MẶT FACE',
+        'scale_corner_lock.svg',
+        'Rà Face → preview kích thước mặt → tự khóa hướng theo Face → kéo bắt điểm → click 1 lần tạo'
+      ) { ScaleCornerLock.activate }
+
+      @scale_corner_lock_cmd.tooltip = 'KÉO MẶT FACE'
+      @scale_corner_lock_cmd.status_bar_text = 'Rà Face → sáng cam + kích thước mặt → tự khóa hướng → kéo Endpoint/Edge/Face/Inference → click 1 lần tạo.'
+      @scale_corner_lock_cmd.menu_text = 'KÉO MẶT FACE' if @scale_corner_lock_cmd.respond_to?(:menu_text=)
+      icon = File.join(ROOT, 'icons', 'scale_corner_lock.svg')
+      if File.file?(icon)
+        @scale_corner_lock_cmd.small_icon = icon
+        @scale_corner_lock_cmd.large_icon = icon
+      end
+
+      add_feature_command_once(@scale_corner_lock_cmd, :scale_corner_lock_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI KeoMatFace] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_slat_wall_ui
+      return false unless defined?(TranTuanNoiThat::SlatWall)
+      @slat_wall_cmd ||= command('Tạo Vách Lam', 'slat_wall.svg',
+        'Bắt Face hoặc hai góc · Preview lam · TAB thông số · SHIFT đổi hướng') { SlatWall.activate }
+      @slat_wall_cmd.status_bar_text = 'Bắt Face hoặc hai góc · Preview lam · TAB thông số · SHIFT đổi hướng'
+      add_feature_command_once(@slat_wall_cmd, :slat_wall_menu_installed)
+      true
+    end
+
+    def install_round_ui
+      return false unless defined?(TranTuanNoiThat::Round)
+      @round_ui_installed = true
+      @round_cmd ||= command('Bo Cong Khối', 'bo_cong.svg', 'Bo cung lồi/lõm; giữ 2 biên đầu/cuối', :round) { Round.activate }
+      add_feature_command_once(@round_cmd, :round_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI Round] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_curved_block_ui
+      return false unless defined?(TranTuanNoiThat::CurvedBlock)
+      @curved_block_cmd ||= command(
+        'Vẽ Cục Bo Cong',
+        'curved_block.svg',
+        'Tạo khối bo cong · P1/P2 xác định dây cung · click điểm vồng · SHIFT đảo bên · TAB cài đặt'
+      ) { CurvedBlock.activate }
+      add_feature_command_once(@curved_block_cmd, :curved_block_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI CurvedBlock] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_stretch_mode_ui
+      return false unless defined?(TranTuanNoiThat::StretchMode)
+      @stretch_mode_ui_installed = true
+      @stretch_mode_cmd ||= command('Co Giãn Khối MODE', 'stretch_mode.svg', 'AUTO QUÉT co/kéo khối; TAB đổi sang 3 ĐIỂM.', :stretch_mode) { StretchMode.activate }
+      add_feature_command_once(@stretch_mode_cmd, :stretch_mode_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI StretchMode] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_divide_boards_ui
+      return false unless defined?(TranTuanNoiThat::DivideBoards)
+      @divide_boards_cmd ||= command('Chia ván lọt lòng', 'divide_boards.svg', 'Chọn Face tấm mẫu; kéo hướng; /N chia đều khe; TAB mép/tâm/mép; click hoặc ENTER tạo.') { DivideBoards.activate }
+      add_feature_command_once(@divide_boards_cmd, :divide_boards_menu_installed)
+    end
+
+    def install_don_dim_line_ui
+      @don_dim_line_cmd ||= command('Dọn DIM / Line thừa', 'don_dim_line.svg', 'Dọn DIM trong Group/Component; tùy chọn nét rời; giữ cạnh tạo Face; một lần Undo.') { DonDimLine.run }
+      add_feature_command_once(@don_dim_line_cmd, :don_dim_line_menu_installed)
+    end
+
+    def install_cad_walls_ui
+      @cad_walls_cmd ||= command('Nhập CAD — Dựng tường', 'cad_walls.svg', 'Nhập DWG/DXF hoặc quét CAD đã chọn; lọc lớp, nhận diện nét tường, preview 3D rồi tạo khối.') { CadWalls.open }
+      add_feature_command_once(@cad_walls_cmd, :cad_walls_menu_installed)
+    end
+
+    def install_wall_block_ui
+      @wall_block_cmd ||= command('Vẽ Tường Khối', 'wall_block.svg', 'Nhập dày/cao; chọn P1, P2; TAB đổi giữa/trái/phải; vẽ nối tiếp.') { VeTuongKhoi.start_tool }
+      @merge_groups_cmd ||= command('Gộp Group thành 1 khối', 'merge_groups.svg', 'Chọn từ 2 Group; ưu tiên hợp nhất Solid, nếu không được thì gom thành một Group.') { VeTuongKhoi.merge_selected_groups }
+      add_feature_command_once(@wall_block_cmd, :wall_block_menu_installed)
+      add_feature_command_once(@merge_groups_cmd, :merge_groups_menu_installed)
+    end
+
+    def install_wine_rack_ui
+      return false unless defined?(TranTuanNoiThat::WineRack)
+
+      @wine_rack_cmd ||= command(
+        'KHẤU ÂM DƯƠNG',
+        'khau_am_duong.svg',
+        'Chọn/quét chọn nhiều Solid trước khi chạy lệnh hoặc CTRL+CLICK thêm/bớt · tự tìm các cặp giao nhau · khấu hàng loạt trong 1 Undo'
+      ) { WineRack.activate }
+
+      # Hot reload: đổi ngay tên/icon của command Vẽ Ô Rượu cũ.
+      @wine_rack_cmd.tooltip = 'KHẤU ÂM DƯƠNG'
+      @wine_rack_cmd.status_bar_text = 'Hỗ trợ chọn/quét chọn nhiều Group/Component Solid. 3+ tấm: tự tìm các cặp giao 3D và khấu hàng loạt trong 1 Undo. CTRL+CLICK thêm/bớt · TAB cài đặt · SHIFT đảo A/B.'
+      @wine_rack_cmd.menu_text = 'KHẤU ÂM DƯƠNG' if @wine_rack_cmd.respond_to?(:menu_text=)
+
+      icon = File.join(ROOT, 'icons', 'khau_am_duong.svg')
+      if File.file?(icon)
+        @wine_rack_cmd.small_icon = icon
+        @wine_rack_cmd.large_icon = icon
+      end
+
+      add_feature_command_once(@wine_rack_cmd, :wine_rack_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI KhauAmDuong] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_cut_block_ui
+      return false unless defined?(TranTuanNoiThat::CutBlock)
+      @cut_block_cmd ||= command('Cắt Khối', 'cut_block.svg', 'Quét chọn khối · preview mặt cắt · CLICK cắt ngay, giữ cả hai phần · mũi tên/TAB đổi trục') { CutBlock.activate }
+      @cut_block_cmd.status_bar_text = 'Quét chọn khối · preview mặt cắt · CLICK cắt ngay, giữ cả hai phần · mũi tên/TAB đổi trục'
+      add_feature_command_once(@cut_block_cmd, :cut_block_menu_installed)
+    end
+
+    def install_notch_ui
+      return false unless defined?(TranTuanNoiThat::NotchTool)
+      @notch_cmd ||= command('Khấu ván AUTO', 'notch.svg', 'Click khấu ngay; SHIFT đổi khuôn/tấm bị khấu; TAB lưu mở rộng biên và dao; hoàn tất chỉ beep.') { NotchTool.activate }
+      add_feature_command_once(@notch_cmd, :notch_menu_installed)
+    end
+
+    def install_material_reset_ui
+      return false unless defined?(TranTuanNoiThat::MaterialReset)
+
+      @material_reset_cmd ||= command(
+        'Xóa Vật Liệu → Mặc Định',
+        'reset_material.svg',
+        'Chọn Face / Group / Component → xóa Material mặt trước, mặt sau và bên trong → trả về Default Material · 1 Undo.'
+      ) { MaterialReset.run }
+
+      @material_reset_cmd.tooltip = 'Xóa Vật Liệu → Mặc Định'
+      @material_reset_cmd.status_bar_text = 'Chọn 1 hoặc nhiều Face/Group/Component rồi bấm: xóa vật liệu về mặc định, giữ nguyên hình học/Tag/Group.'
+      @material_reset_cmd.menu_text = 'Xóa Vật Liệu → Mặc Định' if @material_reset_cmd.respond_to?(:menu_text=)
+
+      add_feature_command_once(
+        @material_reset_cmd,
+        :material_reset_menu_installed
+      )
+      true
+    rescue StandardError => error
+      puts "[TT UI MaterialReset] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_delete_faces_ui
+      return false unless defined?(TranTuanNoiThat::DeleteFacesTool)
+
+      @delete_faces_cmd ||= command(
+        'XÓA FACE → GIỮ KHUNG',
+        'delete_faces.svg',
+        'Chọn/quét Face / Group / Component → xóa Face ngay → tự đóng thành GROUP KHUNG · phím tắt đề xuất: X · 1 Undo.'
+      ) { DeleteFacesTool.run }
+
+      @delete_faces_cmd.tooltip = 'XÓA FACE → GIỮ KHUNG'
+      @delete_faces_cmd.status_bar_text = 'Chọn/quét đối tượng → xóa Face ngay → mỗi đối tượng thành 1 GROUP KHUNG. Phím tắt đề xuất: X.'
+      @delete_faces_cmd.menu_text = 'XÓA FACE → GIỮ KHUNG' if @delete_faces_cmd.respond_to?(:menu_text=)
+
+      add_feature_command_once(
+        @delete_faces_cmd,
+        :delete_faces_menu_installed
+      )
+
+      # SketchUp 2022 đôi khi không index tốt menu Unicode/submenu vào Preferences > Shortcuts.
+      # Tạo một alias ASCII ở menu Extensions cấp ngoài để luôn tìm thấy.
+      @delete_faces_shortcut_cmd ||= UI::Command.new(
+        'TT - Xoa Face Giu Khung'
+      ) { DeleteFacesTool.run }
+
+      icon = File.join(ROOT, 'icons', 'delete_faces.svg')
+      @delete_faces_shortcut_cmd.small_icon = icon
+      @delete_faces_shortcut_cmd.large_icon = icon
+      @delete_faces_shortcut_cmd.tooltip = 'TT - Xoa Face Giu Khung'
+      @delete_faces_shortcut_cmd.status_bar_text = 'Shortcut alias cho XÓA FACE → GIỮ KHUNG. Gán phím X trong Preferences > Shortcuts.'
+
+      unless @delete_faces_shortcut_menu_installed
+        UI.menu('Extensions').add_item(@delete_faces_shortcut_cmd)
+        @delete_faces_shortcut_menu_installed = true
+      end
+
+      true
+    rescue StandardError => error
+      puts "[TT UI DeleteFaces] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_door_open_mark_ui
+      return false unless defined?(TranTuanNoiThat::DoorOpenMark)
+      @door_open_mark_cmd ||= command('Đánh dấu hướng mở cánh', 'door_open_mark.svg', 'Giữa tấm: X nét đứt. Gần cạnh: V đỉnh phía bản lề. Click tạo dấu.') { DoorOpenMark.activate }
+      add_feature_command_once(@door_open_mark_cmd, :door_open_mark_menu_installed)
+    end
+
+    def install_grain_ui
+      return false unless defined?(TranTuanNoiThat::Grain)
+      @grain_ui_installed = true
+      @grain_cmd ||= command(
+        'Xoay Vân Ván',
+        'grain.svg',
+        'Preview quét trước khi áp dụng · rule chi tiết · khổ theo vật liệu · UV đúng tỷ lệ · nạp nóng an toàn.',
+        :grain
+      ) { Grain.activate }
+      @grain_cmd.status_bar_text = 'Theo chiều dài từng tấm · UV 1220×2440 mm · TAB Tự động/Thủ công · A quét · ENTER áp dụng'
+      add_feature_command_once(@grain_cmd, :grain_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI Grain] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_duc_khung_ui
+      return false unless defined?(TranTuanNoiThat::DucKhung)
+      @duc_khung_cmd ||= command('BIÊN DẠNG MẪU', 'duc_khung.svg', 'Thư viện biên dạng khung, viền tròn và họa tiết trang trí · Preview trực tiếp trên Face.') { DucKhung.activate }
+      add_feature_command_once(@duc_khung_cmd, :duc_khung_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI DucKhung] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_gcode_export_ui
+      return false unless defined?(TranTuanNoiThat::GCodeExport)
+      @gcode_export_cmd ||= command(
+        'Xuất G-code NCStudio',
+        'gcode_export.svg',
+        'Quét Group/Component đã chọn · dao Ø6 mm mặc định · xem thông tin và xuất .NC'
+      ) { GCodeExport.run }
+      add_feature_command_once(@gcode_export_cmd, :gcode_export_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI G-code] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_model_export_ui
+      # Vô hiệu hóa nút Thư viện vật liệu cũ còn tồn tại trong phiên SketchUp đang mở.
+      @material_catalog_cmd.set_validation_proc { MF_GRAYED } if @material_catalog_cmd
+      return false unless defined?(TranTuanNoiThat::ModelExport)
+      @model_export_cmd ||= command(
+        'XUẤT BẢN VẼ LẮP ĐẶT',
+        'model_export.svg',
+        'Quét Group/Component, đồng bộ model lên Web và tạo QR riêng cho từng đối tượng'
+      ) { ModelExport.show }
+      # Đồng bộ cả command đã tồn tại trong phiên SketchUp khi nạp nóng.
+      @model_export_cmd.tooltip = 'XUẤT BẢN VẼ LẮP ĐẶT'
+      @model_export_cmd.menu_text = 'XUẤT BẢN VẼ LẮP ĐẶT' if @model_export_cmd.respond_to?(:menu_text=)
+      @model_export_cmd.status_bar_text = 'Quét Group/Component, đồng bộ model lên Web và tạo QR riêng cho từng đối tượng.'
+      icon = File.join(ROOT, 'icons', 'model_export.svg')
+      if File.file?(icon)
+        @model_export_cmd.small_icon = icon
+        @model_export_cmd.large_icon = icon
+      end
+      add_feature_command_once(@model_export_cmd, :model_export_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI ModelExport] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_dimensions_ui
+      # Existing sessions cannot remove toolbar/menu entries through SketchUp's API.
+      # Disable the retired command until the next SketchUp restart.
+      @dim_points_cmd.set_validation_proc { MF_GRAYED } if @dim_points_cmd
+      @dim_auto_cmd ||= command('DIM 2 điểm', 'dim_auto.svg', 'Mặc định DIM 2 điểm · TAB chuyển DIM đa điểm · ENTER tạo chuỗi DIM đa điểm.') { DetailDimensions.launch }
+      @dim_auto_cmd.tooltip = 'DIM 2 điểm'
+      @dim_auto_cmd.status_bar_text = 'DIM 2 điểm: di chuột tự nhận X/Y/Z theo Model Axis · bỏ guide phụ · tự bỏ qua vector 0 · TAB đổi DIM đa điểm.'
+      add_feature_command_once(@dim_auto_cmd, :dim_auto_menu_installed)
+    end
+
+    def install_layout_stats_ui
+      return false unless defined?(TranTuanNoiThat::LayoutStats)
+      @layout_stats_ui_installed = true
+      @layout_stats_cmd ||= command(
+        'Xuất Layout',
+        'layout_stats.svg',
+        'Xuất LayOut/PDF kỹ thuật. Thống kê ván dùng lệnh riêng.',
+        :layout_stats
+      ) { LayoutStats.show }
+      add_feature_command_once(@layout_stats_cmd, :layout_stats_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI LayoutStats] #{error.class}: #{error.message}"
+      false
+    end
+
+    def add_feature_command(cmd)
+      (@main_menu || UI.menu('Extensions')).add_item(cmd)
+      @toolbar.add_item(cmd) if @toolbar && !toolbar_has_command?(@toolbar, cmd.tooltip)
+      @toolbar.show if @toolbar
+    end
+
+    def add_feature_command_once(cmd, menu_flag)
+      unless instance_variable_get("@#{menu_flag}")
+        (@main_menu || UI.menu('Extensions')).add_item(cmd)
+        instance_variable_set("@#{menu_flag}", true)
+      end
+      if @toolbar && !toolbar_has_command?(@toolbar, cmd.tooltip)
+        @toolbar.add_item(cmd)
+      end
+      @toolbar.show if @toolbar
+    end
+
+    def toolbar_has_command?(toolbar, tooltip)
+      return false unless toolbar
+      @toolbar.each do |item|
+        next unless item.is_a?(UI::Command)
+        return true if item.tooltip.to_s == tooltip.to_s
+      end
+      false
+    rescue StandardError
+      false
+    end
+
+    def command(title, icon_name, description, feature = nil, &block)
+      cmd = UI::Command.new(title) { block.call }
+      icon = File.join(ROOT, 'icons', icon_name)
+      cmd.small_icon = icon
+      cmd.large_icon = icon
+      cmd.tooltip = title
+      cmd.status_bar_text = description
+
+      # Tham số feature chỉ giữ để tương thích chữ ký method cũ.
+      # Không còn khóa command theo Cài Đặt Chung.
+      cmd.set_validation_proc { MF_ENABLED } if feature
+      cmd
+    end
+
+    def boot
+      hot_reload = !!@booted_once
+      @runtime_load_errors = []
+      reload_runtime
+
+      # A single broken tool must never prevent the extension menu/toolbar from appearing.
+      begin
+        install_ui
+      rescue StandardError, ScriptError => error
+        @last_runtime_error = [@last_runtime_error, "UI: #{error.class}: #{error.message}"].reject(&:empty?).join("\n")
+        puts "[TT UI recovery] #{@last_runtime_error}"
+        install_recovery_ui
+      end
+
+      @booted_once = true
+      @restart_required = false
+
+      unless @startup_check_scheduled
+        @startup_check_scheduled = true
+        if defined?(Updater) && Updater.respond_to?(:check)
+          UI.start_timer(5.0, false) do
+            Updater.check(false) if setting('auto_update', true)
+          end
+        end
+      end
+
+      if !@last_runtime_error.to_s.empty?
+        UI.messagebox("TRẦN TUẤN NỘI THẤT đã khôi phục menu và thanh công cụ.\\nMột số mô-đun có lỗi và đã được bỏ qua để không làm mất toàn bộ giao diện.\\n\\n#{@last_runtime_error}")
+      elsif hot_reload
+        puts '[TT] Nạp nóng hoàn tất.'
+      end
+      true
+    rescue StandardError, ScriptError => error
+      @last_runtime_error = "#{error.class}: #{error.message}"
+      puts "[TT boot] #{@last_runtime_error}"
+      install_recovery_ui
+      @booted_once = true
+      true
+    end
+
+    def install_recovery_ui
+      @recovery_menu ||= UI.menu('Extensions').add_submenu(NAME)
+      @recovery_toolbar ||= UI::Toolbar.new(NAME)
+      unless @recovery_ui_installed
+        cmd = UI::Command.new('Mở Cài Đặt Chung') do
+          Settings.show if defined?(Settings) && Settings.respond_to?(:show)
+        end
+        icon = File.join(ROOT, 'icons', 'settings.svg')
+        cmd.small_icon = icon
+        cmd.large_icon = icon
+        cmd.tooltip = 'TRẦN TUẤN NỘI THẤT — Cài Đặt Chung'
+        @recovery_menu.add_item(cmd)
+        @recovery_toolbar.add_item(cmd)
+        @recovery_ui_installed = true
+      end
+      @recovery_toolbar.restore
+      @recovery_toolbar.show
+      true
+    rescue StandardError => error
+      puts "[TT recovery UI] #{error.class}: #{error.message}"
+      false
+    end
+  end
+end
+
+TranTuanNoiThat.boot
+
+# 1.9.350: refresh updater bootstrap after checksum recovery.
