@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.445",
+  "version": "1.9.446",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.445: Thêm công cụ Vẽ Cục Bo Cong riêng, có cài đặt bán kính, độ dày tấm cong, sườn, preview và đảo phía bằng SHIFT.",
+  "notes": "1.9.446: Vẽ Cục Bo Cong theo thao tác vẽ mặt đáy vuông/chữ nhật, chốt đáy rồi kéo lên theo trục Z.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "6fe15efb20eb113232a15beee498cfffb1f217b91136cb0d185e42362f7fb3c2"
+      "sha256": "1923ce5f928d448b3b909736a7fcef42b9ee7b9224f973379c39e32bb0c9da6d"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "e22e29ad797167b0c1946c56f65bb72797ad9c292b3ae18113cfb26ee9eff61d"
+      "sha256": "14f3f2f0ac02d09d215955b061557e24639c27aeb4af7952ac7b721b770a6938"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -504,7 +504,7 @@
     {
       "path": "tran_tuan_noi_that/curved_block_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/curved_block_tool.rb",
-      "sha256": "08500c1c717d848838e5d143e3cebc876cee4c8845a3086f6512eed1e2f84bb1"
+      "sha256": "269201ce5b412c987cbf6bdeae3a5d92a046bf46bae6dbfa3b09e148ed324e51"
     },
     {
       "path": "tran_tuan_noi_that/icons/curved_block.svg",
