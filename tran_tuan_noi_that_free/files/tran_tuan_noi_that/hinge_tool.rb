@@ -66,6 +66,7 @@ module TranTuanNoiThat
           normal=face.normal.transform(tr);normal.normalize!
           vy=normal.cross(vx);vy.normalize!;vx=vy.cross(normal);vx.normalize!
           n=[[@count,1].max,20].min
+          @base_point=a;@edge_direction=vx;@usable_length=usable.mm;@top_margin=top.mm
           @points=(0...n).map{|j|a.offset(vx,top.mm+(n==1 ? usable.mm/2.0 : usable.mm*j.to_f/(n-1)))}
           @axes=[vx,vy,normal];@edge=edge
           break
@@ -111,10 +112,9 @@ module TranTuanNoiThat
       def onKeyDown(key,_r,_f,view)
         if key==47 || key==191
           @count=[@count+1,20].min
-          # Cập nhật nhanh số vị trí preview theo cạnh đang rà.
-          if @edge
-            view.invalidate
-            Sketchup.status_text="TẠO BẢN LỀ: số lượng #{@count} · rê lại cạnh để cập nhật preview"
+          if @base_point && @edge_direction && @usable_length
+            @points=(0...@count).map{|j|@base_point.offset(@edge_direction,@top_margin+(@count==1 ? @usable_length/2.0 : @usable_length*j.to_f/(@count-1)))}
+            Sketchup.status_text="TẠO BẢN LỀ: preview #{@count} vị trí · Click để đánh dấu"
           end
         elsif key==VK_TAB
           HingeTool.show_settings;@s=HingeTool.settings;@count=@s['count'].to_i

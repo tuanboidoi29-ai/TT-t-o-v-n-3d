@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.458",
+  "version": "1.9.459",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.458: Thêm TẠO BẢN LỀ với thư viện 3 mẫu mô phỏng, bảng cài đặt HTML, preview vị trí và tạo dấu bản lề.",
+  "notes": "1.9.459: Đăng ký menu/toolbar TẠO BẢN LỀ; phím / tăng số lượng và cập nhật preview ngay.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "eacb2d5f9abc4085c63bdaf73e26c1a9020f97a5ba1b9baac56d600501e51293"
+      "sha256": "ff1110b9722e25a493dc5453dac1b517a60377ee0193893bcba46f6f74135946"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -514,7 +514,7 @@
     {
       "path": "tran_tuan_noi_that/hinge_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/hinge_tool.rb",
-      "sha256": "bf0c487b8d5239f98ab2ae60174cd2e6e27defbf80da432722bea2d994737b46"
+      "sha256": "5bc0fd011bb866df24d0bf47ac7163902d00ce0ed46f99f2ed8085f68311e453"
     },
     {
       "path": "tran_tuan_noi_that/icons/hinge.svg",
