@@ -18,7 +18,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.454'.freeze
+  VERSION = '1.9.455'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -544,7 +544,7 @@ module TranTuanNoiThat
       install_scale_corner_lock_ui
       install_slat_wall_ui
       install_round_ui
-      install_curved_block_ui
+      install_board_check_ui
       install_duc_khung_ui
       install_stretch_mode_ui
       install_grain_ui

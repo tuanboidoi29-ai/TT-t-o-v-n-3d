@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.454",
+  "version": "1.9.455",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.454: Hoàn tất thay nút Vẽ Cục Bo Cong bằng KIỂM TRA TẤM; sửa bootstrap gọi đúng menu/toolbar mới.",
+  "notes": "1.9.455: KIỂM TRA TẤM đã được nối vào luồng cài đặt menu và toolbar; gỡ mục Vẽ Cục Bo Cong.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "7586769d9c41539615853f6f38411058256697a8cc8358f3fb4e96d11911fa85"
+      "sha256": "b26bc613e14a98a9cf8e3b71cb651035317a140dec745be4318d71bb9c6848da"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "e0507854cd68507852aad9b26743f316ce2f9353866288e770655bb4c18e4ff4"
+      "sha256": "ee9a2ccc86cadea3f43f4def2bd7eb3cc9b590f51ee62006b32e1d1d44e8ad35"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
