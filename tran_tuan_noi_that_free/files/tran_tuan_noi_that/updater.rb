@@ -31,7 +31,7 @@ module TranTuanNoiThat
         pending_removals = removed_files_present(manifest)
         pending_removed_dirs = removed_dirs_present(manifest)
         if comparison < 0 || (comparison == 0 && pending_changes.empty? && pending_removals.empty? && pending_removed_dirs.empty?)
-          UI.messagebox("Đang dùng bản không bản quyền mới nhất: #{local}.") if interactive
+          UI.messagebox("Bạn đang dùng phiên bản miễn phí mới nhất: #{local}.") if interactive
           return false
         end
         # Automatic checks announce updates without silently replacing a running tool.

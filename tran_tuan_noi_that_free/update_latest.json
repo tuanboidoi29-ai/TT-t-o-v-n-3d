@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.463",
+  "version": "1.9.464",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.463: Mở rộng vùng bắt cạnh, hỗ trợ PickHelper bắt Face rồi chọn cạnh gần con trỏ; xử lý Group/Component lồng nhau.",
+  "notes": "1.9.464: Sửa thông báo kiểm tra cập nhật thành 'phiên bản miễn phí mới nhất' để không gây hiểu nhầm là lỗi bản quyền.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "9d11b0199645ffa507ae78a925cb6a7cf885992516acf88ec590003b9256b29f"
+      "sha256": "67bb6405bfe160c2030b84437a9627df7866dc0dcfaa5202f224fba846945f60"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -314,12 +314,12 @@
     {
       "path": "tran_tuan_noi_that/updater.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/updater.rb",
-      "sha256": "215f8281c7b44c038fc43cfbb0c92a51d4dc63e30ed8f199da3d6f3acec0493f"
+      "sha256": "0618cfdbcc67f50977af6791df001c8f690bfb14260d0708fcc8f18667d655bf"
     },
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "701c5aaf4584a6b85ef627826fd5c959b2b5798669cc5f8c2dc215d22df828dc"
+      "sha256": "112e302a54e526c8fd2c323223b243662fc8c425c149adc6105c56ebf4ea478d"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
