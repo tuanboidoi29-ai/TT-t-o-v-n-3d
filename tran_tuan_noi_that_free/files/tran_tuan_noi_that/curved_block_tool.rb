@@ -112,7 +112,7 @@ module TranTuanNoiThat
     # Sườn hướng tâm phân bố đều theo cung bo, dựng đứng và liên kết hai cánh.
     count=[[CurvedBlock.value('long_ribs').to_i,1].max,20].min
     (1..count).each do |i|
-     idx=(arc.length-1)*i.to_f/(count+1);p=arc[idx.floor].lerp(arc[[idx.ceil,arc.length-1].min],idx-idx.floor)
+     idx=(arc.length-1)*i.to_f/(count+1);p0=arc[idx.floor];p1=arc[[idx.ceil,arc.length-1].min];t=idx-idx.floor;p=Geom::Point3d.new(p0.x+(p1.x-p0.x)*t,p0.y+(p1.y-p0.y)*t,p0.z+(p1.z-p0.z)*t)
      radial=Geom::Vector3d.new(p.x-cx,p.y-cy,0);radial.length=[r-pt,1.mm].max
      inner=Geom::Point3d.new(cx,cy,@p1.z).offset(radial)
      tang=Geom::Vector3d.new(-radial.y,radial.x,0);tang.length=rt

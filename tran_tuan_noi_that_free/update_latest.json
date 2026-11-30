@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.448",
+  "version": "1.9.449",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.448: Sửa SyntaxError trong phần cài đặt Vẽ Cục Bo Cong; thay biểu thức ternary viết liền bằng nhánh if/elsif/else rõ ràng.",
+  "notes": "1.9.449: Sửa lỗi Point3d không có phương thức lerp; nội suy tọa độ XYZ thủ công khi đặt sườn theo cung bo.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "f27e649debd6a9a83549d9abcc3ed4d9900ba7cc9829d0fc7ea195a61dba8881"
+      "sha256": "c9822f9d8db7a1b2fa2fc3e894328191fc12740664939511388b107d99ac40e4"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "5f7c103d4fe54377e911efff4b23ed67d7f12eb62a8dfe7f8fe615bfde2c5caf"
+      "sha256": "243f2d25734cde66a49b43091d2e2d645b9b32a57a96f50f22b690f42445f144"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -504,7 +504,7 @@
     {
       "path": "tran_tuan_noi_that/curved_block_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/curved_block_tool.rb",
-      "sha256": "db993dbb91638a1fa123da86b44ea3596f67f272b07ea00933e987139bee61a2"
+      "sha256": "dae7d38d095ce9a1a6286293f2dbc33492af9300e0087d4fec6bd851434050ad"
     },
     {
       "path": "tran_tuan_noi_that/icons/curved_block.svg",
