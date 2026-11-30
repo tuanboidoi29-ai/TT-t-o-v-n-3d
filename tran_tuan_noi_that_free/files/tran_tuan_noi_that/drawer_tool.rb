@@ -347,13 +347,6 @@ module TranTuanNoiThat
             return
           end
         end
-        if [13, 10].include?(key.to_i) && @state.zero? && @auto_hover_ready && valid_front?
-          return UI.beep if preview_parts.empty?
-          create_drawers
-          reset
-          view.invalidate
-          return
-        end
         if key == TAB
           Drawer.show_settings(self)
           view.invalidate
