@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.443",
+  "version": "1.9.444",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.443: Hỗ trợ gõ /2, /3, /4 khi con trỏ nằm trong khoang đã nhận diện; cập nhật preview ngay, Enter/click để tạo ngăn kéo.",
+  "notes": "1.9.444: Sửa ABF: dùng Edge thật quanh mặt tiếp xúc, cho phép cạnh biên 1 Face hợp lệ; không tạo cạnh trùng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "6eb70f4a1bc8c7940c7e02901fbbedad2ae5e3c0d0a32a2ed257d0aa4fb2304a"
+      "sha256": "ca23b550150e5bfafe0da4dbca5621127da8d98da69cc6a43b3e813aac355887"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -39,7 +39,7 @@
     {
       "path": "tran_tuan_noi_that/drawer_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/drawer_tool.rb",
-      "sha256": "4e2c63ed5a4c6a08d010a16d018d472fd98d4263becb588a537dac504c67d151"
+      "sha256": "5aa66f7f87515f150309fb44937a291cba43a0808b339e5844c1b42d70033f3b"
     },
     {
       "path": "tran_tuan_noi_that/grain_align_fix.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "246630590379879970983a3364d76e5f6af7592de022d66186ed08b6c751b711"
+      "sha256": "808ffc15f4c328a2a0e0cbc9eb032b5405a9d3808ffaab300669a449e282d0d6"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
