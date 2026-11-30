@@ -57,26 +57,31 @@ module TranTuanNoiThat
         "KIỂM TRA TẤM | Instance: #{name} | Ngang: #{a} mm | Rộng: #{b} mm | Dày: #{c} mm"
       end
       def draw(view)
-        return unless @instance&&@instance.valid?&&@transform&&@dimensions
-        corners=(0..7).map{|i|@instance.definition.bounds.corner(i).transform(@transform)}
-        view.drawing_color=Sketchup::Color.new(0,150,255)
-        view.line_width=3
-        EDGES.each{|a,b|view.draw(GL_LINES,[corners[a],corners[b]])}
-        a,b,c=@dimensions
-        name=@instance.name.to_s
-        name=@instance.definition.name.to_s if name.empty?&&@instance.respond_to?(:definition)
-        name='(Chưa đặt tên)' if name.empty?
-        x=16
-        y=20
-        line=20
-        view.drawing_color=Sketchup::Color.new(20,35,55)
-        view.draw_text(Geom::Point3d.new(x,y,0),"INSTANCE: #{name}",size:13,bold:true)
-        view.draw_text(Geom::Point3d.new(x,y+line,0),"NGANG: #{a} mm",size:13)
-        view.draw_text(Geom::Point3d.new(x,y+line*2,0),"RỘNG: #{b} mm",size:13)
-        view.draw_text(Geom::Point3d.new(x,y+line*3,0),"DÀY: #{c} mm",size:13)
+        return unless @instance && @instance.valid? && @transform && @dimensions
+        bounds = @instance.definition.bounds
+        corners = (0..7).map { |i| bounds.corner(i).transform(@transform) }
+        view.drawing_color = Sketchup::Color.new(255, 175, 85, 85)
+        faces = [[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]]
+        faces.each { |ids| view.draw(GL_QUADS, ids.map { |i| corners[i] }) }
+        view.drawing_color = Sketchup::Color.new(235, 135, 45)
+        view.line_width = 2
+        EDGES.each { |a,b| view.draw(GL_LINES, [corners[a], corners[b]]) }
+        a,b,c = @dimensions
+        name = @instance.name.to_s
+        name = @instance.definition.name.to_s if name.empty? && @instance.respond_to?(:definition)
+        name = '(Chưa đặt tên)' if name.empty?
+        x = 16
+        y = 20
+        line = 20
+        view.drawing_color = Sketchup::Color.new(20, 35, 55)
+        view.draw_text(Geom::Point3d.new(x,y,0), "INSTANCE: #{name}", size: 13, bold: true)
+        view.draw_text(Geom::Point3d.new(x,y+line,0), "NGANG: #{a} mm", size: 13)
+        view.draw_text(Geom::Point3d.new(x,y+line*2,0), "RỘNG: #{b} mm", size: 13)
+        view.draw_text(Geom::Point3d.new(x,y+line*3,0), "DÀY: #{c} mm", size: 13)
       rescue StandardError
         nil
       end
+
       def onKeyDown(key,_repeat,_flags,view)
         if key==VK_ESCAPE
           Sketchup.status_text='Đã thoát KIỂM TRA TẤM.'

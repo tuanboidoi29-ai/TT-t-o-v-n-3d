@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.456",
+  "version": "1.9.457",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.456: Tách thông tin KIỂM TRA TẤM thành 4 dòng HUD riêng, tránh chữ chồng lấn.",
+  "notes": "1.9.457: Tô tấm đang kiểm tra màu cam nhạt, bỏ dấu X/đường chéo; giữ viền cam và HUD kích thước.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "9ecebe833d99a34458ba211ccce96e16eba9d96a0449dd92103c3f1ab89e557e"
+      "sha256": "ff5fc37259cc6bf4f3e8440cf7535102d42765e989476b222bb97fb9222680a6"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "a301cdc1f53ad4231c9114fd7c46296e4fe10555cdc9c435813c05061bff65cf"
+      "sha256": "a9561d01b35a6fa0c82386b8537037ca6d33d6a38199bc118f3b397305be8bfd"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -504,7 +504,7 @@
     {
       "path": "tran_tuan_noi_that/board_check_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/board_check_tool.rb",
-      "sha256": "3a7283ee3a7a79c55414625af3ca1add2ab9f5194bdde26619dae9a5d0e05969"
+      "sha256": "490e0b29945fd784094b64479d4a39c176109ed5295da6e7591e1f0db68db24a"
     },
     {
       "path": "tran_tuan_noi_that/icons/board_check.svg",
