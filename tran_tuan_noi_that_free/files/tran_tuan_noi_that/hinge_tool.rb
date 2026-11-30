@@ -54,19 +54,60 @@ module TranTuanNoiThat
         Sketchup.status_text='TẠO BẢN LỀ: Rê lên cạnh cánh tiếp giáp hồi · / tăng số lượng · Click đánh dấu · TAB cài đặt · ESC thoát.'
       end
       def onMouseMove(_f,x,y,view)
-        ph=view.pick_helper;ph.do_pick(x,y);@edge=@points=@axes=nil
-        candidates=[]
+        ph=view.pick_helper
+        ph.do_pick(x,y,10)
+        @edge=@points=@axes=nil
+        found=nil
         ph.count.times do |i|
-          path=ph.path_at(i);next unless path
-          edge=path.reverse.find{|q|q.is_a?(Sketchup::Edge)&&q.valid?};next unless edge
-          face=edge.faces.max_by{|f| f.area};next unless face && face.valid?
-          tr=path.inject(Geom::Transformation.new){|a,q|q.respond_to?(:transformation) ? a*q.transformation : a}
-          a=edge.start.position.transform(tr);b=edge.end.position.transform(tr)
-          vx=b-a;len=vx.length.to_mm;top=@s['top_margin'].to_f;bot=@s['bottom_margin'].to_f;usable=len-top-bot;next if usable<=0
+          path=ph.path_at(i)
+          next unless path
+          tr=Geom::Transformation.new
+          path.each{|item|tr=tr*item.transformation if item.respond_to?(:transformation)}
+          face=path.reverse.find{|item|item.is_a?(Sketchup::Face)&&item.valid?}
+          edges=path.reverse.select{|item|item.is_a?(Sketchup::Edge)&&item.valid?}
+          if face
+            edges=face.edges if edges.empty?
+          elsif !edges.empty?
+            face=edges.first.faces.max_by{|f|f.area}
+          end
+          next unless face&&face.valid?
+          # If the pick path only found a face, select its nearest edge in screen space.
+          if edges.empty?
+            ranked=face.edges.map do |e|
+              p1=view.screen_coords(e.start.position.transform(tr))
+              p2=view.screen_coords(e.end.position.transform(tr))
+              dx=p2.x-p1.x;dy=p2.y-p1.y
+              den=dx*dx+dy*dy
+              t=den<=0 ? 0.0 : [[((x-p1.x)*dx+(y-p1.y)*dy)/den,0.0].max,1.0].min
+              dist=Math.sqrt((x-(p1.x+t*dx))**2+(y-(p1.y+t*dy))**2)
+              [dist,e]
+            end
+            nearest=ranked.min_by{|item|item[0]}
+            next unless nearest&&nearest[0]<=12.0
+            edges=[nearest[1]]
+          end
+          edge=edges.min_by do |e|
+            p1=view.screen_coords(e.start.position.transform(tr))
+            p2=view.screen_coords(e.end.position.transform(tr))
+            dx=p2.x-p1.x;dy=p2.y-p1.y;den=dx*dx+dy*dy
+            t=den<=0 ? 0.0 : [[((x-p1.x)*dx+(y-p1.y)*dy)/den,0.0].max,1.0].min
+            Math.sqrt((x-(p1.x+t*dx))**2+(y-(p1.y+t*dy))**2)
+          end
+          next unless edge
+          a=edge.start.position.transform(tr)
+          b=edge.end.position.transform(tr)
+          vx=b-a
+          len=vx.length.to_mm
+          top=@s['top_margin'].to_f
+          bottom=@s['bottom_margin'].to_f
+          usable=len-top-bottom
+          next if usable<=0
           vx.normalize!
-          normal=face.normal.transform(tr);normal.normalize!
+          normal=face.normal.transform(tr)
+          normal.normalize!
           midpoint=Geom::Point3d.new((a.x+b.x)/2.0,(a.y+b.y)/2.0,(a.z+b.z)/2.0)
           verts=face.vertices.map{|v|v.position.transform(tr)}
+          next if verts.empty?
           centroid=Geom::Point3d.new(
             verts.inject(0.0){|sum,p|sum+p.x}/verts.length,
             verts.inject(0.0){|sum,p|sum+p.y}/verts.length,
@@ -78,19 +119,30 @@ module TranTuanNoiThat
           next if inward.length<1.0e-6
           inward.normalize!
           vy=inward
-          vx=vy.cross(normal);vx.normalize!
-          vy=normal.cross(vx);vy.normalize!
-          n=[[@count,1].max,20].min
-          @base_point=a;@edge_direction=vx;@usable_length=usable.mm;@top_margin=top.mm
-          @points=(0...n).map{|j|a.offset(vx,top.mm+(n==1 ? usable.mm/2.0 : usable.mm*j.to_f/(n-1)))}
-          @axes=[vx,vy,normal];@edge=edge
-          candidates << [edge,face,tr,a,b,vx,vy,normal]
+          vx=vy.cross(normal)
+          vx.normalize!
+          vy=normal.cross(vx)
+          vy.normalize!
+          count=[[@count,1].max,20].min
+          @base_point=a
+          @edge_direction=vx
+          @usable_length=usable.mm
+          @top_margin=top.mm
+          @points=(0...count).map{|j|a.offset(vx,top.mm+(count==1 ? usable.mm/2.0 : usable.mm*j.to_f/(count-1)))}
+          @axes=[vx,vy,normal]
+          @edge=edge
+          found=true
           break
+        end
+        unless found
+          Sketchup.status_text='TẠO BẢN LỀ: Chưa bắt được cạnh. Rê sát đường cạnh của mặt cánh.'
         end
         view.invalidate
       rescue StandardError=>err
-        Sketchup.status_text="TẠO BẢN LỀ: #{err.message}"
+        @edge=@points=@axes=nil
+        Sketchup.status_text="TẠO BẢN LỀ: #{err.class}: #{err.message}"
       end
+
       def draw(view)
         return unless @points&&@axes
         x,y,z=@axes;r=@s['cup_diameter'].to_f.mm/2.0;off=@s['edge_offset'].to_f.mm
