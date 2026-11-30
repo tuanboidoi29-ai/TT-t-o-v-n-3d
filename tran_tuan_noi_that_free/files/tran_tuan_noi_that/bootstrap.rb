@@ -18,7 +18,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.452'.freeze
+  VERSION = '1.9.453'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -151,6 +151,23 @@ module TranTuanNoiThat
       false
     end
 
+    def retire_curved_block_ui
+      model = Sketchup.active_model
+      model.select_tool(nil) if model && defined?(CurvedBlock::Tool) && model.tools.active_tool.is_a?(CurvedBlock::Tool)
+      if @curved_block_cmd
+        @curved_block_cmd.set_validation_proc { MF_GRAYED }
+        @curved_block_cmd.tooltip = 'Vẽ Cục Bo Cong (đã gỡ)'
+        @curved_block_cmd.status_bar_text = 'Chức năng đã gỡ. Khởi động lại SketchUp để làm sạch nút cũ.'
+      end
+      remove_const(:CurvedBlock) if const_defined?(:CurvedBlock, false)
+      FileUtils.rm_f(File.join(ROOT, 'curved_block_tool.rb'))
+      FileUtils.rm_f(File.join(ROOT, 'icons', 'curved_block.svg'))
+      true
+    rescue StandardError => error
+      puts "[TT retire CurvedBlock] #{error.class}: #{error.message}"
+      false
+    end
+
     def reload_runtime
       @runtime_load_errors = []
       @runtime_warnings = []
@@ -179,6 +196,7 @@ module TranTuanNoiThat
           dialog.close if dialog
         end
       end
+      safe_cleanup('Gỡ Vẽ Cục Bo Cong cũ') { retire_curved_block_ui }
       safe_cleanup('Đặt lại Layout runtime') { reset_layout_runtime }
       %w[
         board_tool
@@ -195,7 +213,7 @@ module TranTuanNoiThat
         box_tool
         drawer_tool
         round_tool
-        curved_block_tool
+        board_check_tool
         stretch_mode_tool
         divide_boards
         notch_tool
@@ -719,17 +737,16 @@ module TranTuanNoiThat
       false
     end
 
-    def install_curved_block_ui
-      return false unless defined?(TranTuanNoiThat::CurvedBlock)
-      @curved_block_cmd ||= command(
-        'Vẽ Cục Bo Cong',
-        'curved_block.svg',
-        'Tạo khối bo cong · P1/P2 xác định dây cung · click điểm vồng · SHIFT đảo bên · TAB cài đặt'
-      ) { CurvedBlock.activate }
-      add_feature_command_once(@curved_block_cmd, :curved_block_menu_installed)
+    def install_board_check_ui
+      return false unless defined?(TranTuanNoiThat::BoardCheckTool)
+      @board_check_cmd ||= command('KIỂM TRA TẤM', 'board_check.svg', 'Rê chuột qua từng tấm để xem ngang × rộng × dày và instance.') { BoardCheckTool.activate }
+      @board_check_cmd.tooltip = 'KIỂM TRA TẤM'
+      @board_check_cmd.menu_text = 'KIỂM TRA TẤM' if @board_check_cmd.respond_to?(:menu_text=)
+      @board_check_cmd.status_bar_text = 'Rê chuột lên tấm: tự nhận diện instance và hiển thị ngang, rộng, dày (mm). ESC để thoát.'
+      add_feature_command_once(@board_check_cmd, :board_check_menu_installed)
       true
     rescue StandardError => error
-      puts "[TT UI CurvedBlock] #{error.class}: #{error.message}"
+      puts "[TT UI BoardCheck] #{error.class}: #{error.message}"
       false
     end
 

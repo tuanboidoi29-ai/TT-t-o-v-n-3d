@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.452",
+  "version": "1.9.453",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.452: Khắc phục lỗi Points are not planar khi dựng tấm bo và sườn: chia các mặt tứ giác thành tam giác; giữ SHIFT 4 góc, tấm cung liền và TAB cài đặt.",
+  "notes": "1.9.453: Gỡ chức năng Vẽ Cục Bo Cong và icon; thêm KIỂM TRA TẤM có menu/toolbar/icon riêng. Rê chuột lên từng Group/Component dạng tấm để xem kích thước ngang, rộng, dày và tên instance.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "72285d07ecb20b201b33c3b17224fd79467de01642f5e1b6f49c55471a970658"
+      "sha256": "2e2648b71f672fa1e00f7a18d23affc0eca24928973fc1b9a3e2c307b5924659"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "30fe6d5d55ddcd1f987691ef2d0875341fc6d18956b936404710341632bd0287"
+      "sha256": "14891e703114aa5ffe378c147af025e49ae0d0242d328efd606eece5202836fb"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -502,14 +502,14 @@
       "sha256": "bd2cf704bb9730f4d3de9993d5edf89624e1032ab7d5edf3e3711aa7aa3e1d55"
     },
     {
-      "path": "tran_tuan_noi_that/curved_block_tool.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/curved_block_tool.rb",
-      "sha256": "e37cc9461f76c21401537ce4d5684e0862613d80e23aa0082850d92831b4ed9a"
+      "path": "tran_tuan_noi_that/board_check_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/board_check_tool.rb",
+      "sha256": "130fd83b6b339681a25032e6c0d5d72948b3b12535162b22530e69cc54ae9ecb"
     },
     {
-      "path": "tran_tuan_noi_that/icons/curved_block.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/curved_block.svg",
-      "sha256": "c2e0054b786dab53b73a16616ac8c0eb47ec2130e2fd356af353ee808d5c7405"
+      "path": "tran_tuan_noi_that/icons/board_check.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/board_check.svg",
+      "sha256": "08b627c64a8b71b0dc4a7bcdb10b6c96e8d0390099d824057469c516764b09a9"
     }
   ],
   "stretch_mode_version": "1.0.1",
