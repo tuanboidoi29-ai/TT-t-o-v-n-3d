@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.451",
+  "version": "1.9.452",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.451: SHIFT chuyển đủ 4 góc bo; tấm bo là một panel cung 90° liền theo hình học, có mặt trong/ngoài và hai đầu kín; sườn đỡ phân bố theo cung. TAB giữ bảng thông số.",
+  "notes": "1.9.452: Khắc phục lỗi Points are not planar khi dựng tấm bo và sườn: chia các mặt tứ giác thành tam giác; giữ SHIFT 4 góc, tấm cung liền và TAB cài đặt.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "0ea35ec5cfd1a3484acb076c32a7d8ac983199c17571b1d8b9640d3fd643abb7"
+      "sha256": "72285d07ecb20b201b33c3b17224fd79467de01642f5e1b6f49c55471a970658"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "875655179c070e3e792194c6d1001cc77be70fa4ed0d3e0e470069bfb5c3841f"
+      "sha256": "30fe6d5d55ddcd1f987691ef2d0875341fc6d18956b936404710341632bd0287"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -504,7 +504,7 @@
     {
       "path": "tran_tuan_noi_that/curved_block_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/curved_block_tool.rb",
-      "sha256": "fef0b9c95d8dd6043c64361b8667ade07c974215b5fee7295c268c3edf927542"
+      "sha256": "e37cc9461f76c21401537ce4d5684e0862613d80e23aa0082850d92831b4ed9a"
     },
     {
       "path": "tran_tuan_noi_that/icons/curved_block.svg",

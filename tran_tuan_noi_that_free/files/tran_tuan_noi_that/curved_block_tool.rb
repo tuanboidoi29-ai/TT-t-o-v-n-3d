@@ -82,17 +82,25 @@ module TranTuanNoiThat
         end
       rescue
       end
+      def add_triangle(e,a,b,c)
+        return if a.distance(b)<0.001 || b.distance(c)<0.001 || c.distance(a)<0.001
+        e.add_face(a,b,c)
+      end
+      def add_quad(e,a,b,c,d)
+        add_triangle(e,a,b,c)
+        add_triangle(e,a,c,d)
+      end
       def add_panel(e,o,i,h)
         ot=o.map{|p|p.offset(Z_AXIS,h)};it=i.map{|p|p.offset(Z_AXIS,h)}
         (0...o.length-1).each do |k|
           j=k+1
-          e.add_face(o[k],o[j],ot[j],ot[k])
-          e.add_face(i[j],i[k],it[k],it[j])
-          e.add_face(ot[k],ot[j],it[j],it[k])
-          e.add_face(o[k],i[k],i[j],o[j])
+          add_quad(e,o[k],o[j],ot[j],ot[k])
+          add_quad(e,i[j],i[k],it[k],it[j])
+          add_quad(e,ot[k],ot[j],it[j],it[k])
+          add_quad(e,o[k],i[k],i[j],o[j])
         end
-        e.add_face(o.first,ot.first,it.first,i.first)
-        e.add_face(o.last,i.last,it.last,ot.last)
+        add_quad(e,o.first,ot.first,it.first,i.first)
+        add_quad(e,o.last,i.last,it.last,ot.last)
       end
       def add_ribs(e,o,i,h)
         n=[[CurvedBlock.value('long_ribs').to_i,1].max,20].min
@@ -107,11 +115,11 @@ module TranTuanNoiThat
           radial=op-ip;radial.normalize!;radial.length=thick
           aa=a.offset(radial);bb=b.offset(radial);cc=c.offset(radial);dd=d.offset(radial)
           base=[a,b,c,d];back=[aa,bb,cc,dd]
-          base.each_with_index{|p,j|q=(j+1)%4;e.add_face(p,base[q],back[q],back[j])}
-          e.add_face(a,d,c,b);e.add_face(aa,bb,cc,dd)
+          base.each_with_index{|p,j|q=(j+1)%4;add_quad(e,p,base[q],back[q],back[j])}
+          add_quad(e,a,d,c,b);add_quad(e,aa,bb,cc,dd)
           top=base.map{|p|p.offset(Z_AXIS,h)};top2=back.map{|p|p.offset(Z_AXIS,h)}
-          top.each_with_index{|p,j|q=(j+1)%4;e.add_face(p,top[q],top2[q],top2[j])}
-          e.add_face(top[0],top[1],top[2],top[3]);e.add_face(top2[0],top2[3],top2[2],top2[1])
+          top.each_with_index{|p,j|q=(j+1)%4;add_quad(e,p,top[q],top2[q],top2[j])}
+          add_quad(e,top[0],top[1],top[2],top[3]);add_quad(e,top2[0],top2[3],top2[2],top2[1])
         end
       end
       def create_geometry
