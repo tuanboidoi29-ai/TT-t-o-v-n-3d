@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.457",
+  "version": "1.9.458",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.457: Tô tấm đang kiểm tra màu cam nhạt, bỏ dấu X/đường chéo; giữ viền cam và HUD kích thước.",
+  "notes": "1.9.458: Thêm TẠO BẢN LỀ với thư viện 3 mẫu mô phỏng, bảng cài đặt HTML, preview vị trí và tạo dấu bản lề.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "ff5fc37259cc6bf4f3e8440cf7535102d42765e989476b222bb97fb9222680a6"
+      "sha256": "eacb2d5f9abc4085c63bdaf73e26c1a9020f97a5ba1b9baac56d600501e51293"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "a9561d01b35a6fa0c82386b8537037ca6d33d6a38199bc118f3b397305be8bfd"
+      "sha256": "328af209e012833a0731a39d2a7cd731c7753b782624f590c031b551470bd7d8"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -510,6 +510,16 @@
       "path": "tran_tuan_noi_that/icons/board_check.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/board_check.svg",
       "sha256": "08b627c64a8b71b0dc4a7bcdb10b6c96e8d0390099d824057469c516764b09a9"
+    },
+    {
+      "path": "tran_tuan_noi_that/hinge_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/hinge_tool.rb",
+      "sha256": "bf0c487b8d5239f98ab2ae60174cd2e6e27defbf80da432722bea2d994737b46"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/hinge.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/hinge.svg",
+      "sha256": "65fd021a7aeebc56841a319a712dff1d248eeee328c2e4336b5af47024848e23"
     }
   ],
   "stretch_mode_version": "1.0.1",

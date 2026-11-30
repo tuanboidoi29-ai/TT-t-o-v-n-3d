@@ -1,0 +1,129 @@
+# encoding: UTF-8
+require 'sketchup.rb'
+require 'json'
+module TranTuanNoiThat
+  module HingeTool
+    extend self
+    KEY='TT_HINGE_SETTINGS'.freeze
+    DEFAULTS={'instance'=>'ABF_BANLE_A','tag'=>'BL_A','cup_type'=>'Bản lề bật thẳng','cup_diameter'=>35.0,'cup_depth'=>12.0,'edge_offset'=>5.0,'top_margin'=>100.0,'bottom_margin'=>100.0,'count'=>2}
+    def settings
+      saved=JSON.parse(TranTuanNoiThat.setting(KEY,'{}').to_s) rescue {}
+      DEFAULTS.merge(saved)
+    end
+    def save_settings(values)
+      s=settings.merge(values.transform_keys(&:to_s))
+      s['cup_diameter']=[[s['cup_diameter'].to_f,10].max,80].min
+      s['cup_depth']=[[s['cup_depth'].to_f,2].max,30].min
+      s['count']=[[s['count'].to_i,1].max,20].min
+      TranTuanNoiThat.save_setting(KEY,JSON.generate(s))
+      s
+    end
+    def show_settings
+      s=settings
+      html=<<~HTML
+      <!doctype html><html><meta charset="utf-8"><style>
+      body{font:14px Arial;background:#f3f5f8;padding:16px;color:#223}h2{color:#174f7a}
+      label{display:block;font-weight:bold;margin:10px 0 4px}input,select{width:100%;box-sizing:border-box;padding:8px;border:1px solid #bbc7d3;border-radius:5px}
+      button{margin-top:16px;padding:10px 18px;background:#1769aa;color:white;border:0;border-radius:5px}
+      </style><body><h2>CÀI ĐẶT TẠO BẢN LỀ</h2>
+      <label>Mẫu bản lề</label><select id="cup_type"><option>Bản lề bật thẳng</option><option>Bản lề cong vừa</option><option>Bản lề cong nhiều</option></select>
+      <label>Instance</label><input id="instance"><label>Layer / Tag</label><input id="tag">
+      <label>Đường kính cốc (mm)</label><input id="cup_diameter" type="number">
+      <label>Độ sâu cốc mô phỏng (mm)</label><input id="cup_depth" type="number">
+      <label>Khoảng cách tâm cốc tới mép (mm)</label><input id="edge_offset" type="number">
+      <label>Cách mép trên (mm)</label><input id="top_margin" type="number">
+      <label>Cách mép dưới (mm)</label><input id="bottom_margin" type="number">
+      <label>Số lượng bản lề</label><input id="count" type="number" min="1" max="20">
+      <button onclick="save()">LƯU MẪU / CÀI ĐẶT</button>
+      <script>const d=#{JSON.generate(s)};Object.keys(d).forEach(k=>{let e=document.getElementById(k);if(e)e.value=d[k]});
+      function save(){let v={};Object.keys(d).forEach(k=>{let e=document.getElementById(k);if(e)v[k]=e.value});sketchup.save(JSON.stringify(v));}</script>
+      </body></html>
+      HTML
+      dlg=UI::HtmlDialog.new(dialog_title:'CÀI ĐẶT TẠO BẢN LỀ',preferences_key:'TT_HINGE_SETTINGS',width:400,height:620,style:UI::HtmlDialog::STYLE_DIALOG)
+      dlg.set_html(html)
+      dlg.add_action_callback('save'){|_c,json|save_settings(JSON.parse(json));dlg.execute_script("alert('Đã lưu cài đặt bản lề')")}
+      dlg.show
+      @dialog=dlg
+    end
+    def activate;Sketchup.active_model.select_tool(Tool.new);end
+    class Tool
+      def activate
+        @s=HingeTool.settings
+        @count=@s['count'].to_i
+        @edge=@points=@axes=nil
+        Sketchup.status_text='TẠO BẢN LỀ: Rê lên cạnh cánh tiếp giáp hồi · / tăng số lượng · Click đánh dấu · TAB cài đặt · ESC thoát.'
+      end
+      def onMouseMove(_f,x,y,view)
+        ph=view.pick_helper;ph.do_pick(x,y);@edge=@points=@axes=nil
+        ph.count.times do |i|
+          path=ph.path_at(i);next unless path
+          edge=path.reverse.find{|q|q.is_a?(Sketchup::Edge)&&q.valid?};next unless edge
+          face=edge.faces.first;next unless face
+          tr=path.inject(Geom::Transformation.new){|a,q|q.respond_to?(:transformation) ? a*q.transformation : a}
+          a=edge.start.position.transform(tr);b=edge.end.position.transform(tr)
+          vx=b-a;len=vx.length.to_mm;top=@s['top_margin'].to_f;bot=@s['bottom_margin'].to_f;usable=len-top-bot;next if usable<=0
+          vx.normalize!
+          normal=face.normal.transform(tr);normal.normalize!
+          vy=normal.cross(vx);vy.normalize!;vx=vy.cross(normal);vx.normalize!
+          n=[[@count,1].max,20].min
+          @points=(0...n).map{|j|a.offset(vx,top.mm+(n==1 ? usable.mm/2.0 : usable.mm*j.to_f/(n-1)))}
+          @axes=[vx,vy,normal];@edge=edge
+          break
+        end
+        view.invalidate
+      rescue StandardError=>err
+        Sketchup.status_text="TẠO BẢN LỀ: #{err.message}"
+      end
+      def draw(view)
+        return unless @points&&@axes
+        x,y,z=@axes;r=@s['cup_diameter'].to_f.mm/2.0;off=@s['edge_offset'].to_f.mm
+        @points.each do |p|
+          c=p.offset(y,off)
+          ring=(0..32).map{|i|ang=2*Math::PI*i/32.0;c.offset(x,Math.cos(ang)*r).offset(z,Math.sin(ang)*r)}
+          view.drawing_color=Sketchup::Color.new(255,145,45);view.line_width=2;view.draw(GL_LINE_LOOP,ring)
+        end
+        view.draw_text(@points.first,"PREVIEW: #{@points.length} bản lề · Ø#{@s['cup_diameter']} mm")
+      rescue StandardError
+        nil
+      end
+      def onLButtonDown(_f,_x,_y,view)
+        return UI.messagebox('Hãy chọn cạnh cánh tiếp giáp với hồi.') unless @points&&@axes
+        model=Sketchup.active_model;model.start_operation('Đánh dấu bản lề',true)
+        tag=model.layers[@s['tag']]||model.layers.add(@s['tag'])
+        x,y,z=@axes
+        @points.each_with_index do |p,i|
+          center=p.offset(y,@s['edge_offset'].to_f.mm)
+          g=model.active_entities.add_group;g.name="#{@s['instance']}_#{i+1}";g.layer=tag
+          g.set_attribute('TT_HINGE','instance',@s['instance']);g.set_attribute('TT_HINGE','type',@s['cup_type']);g.set_attribute('TT_HINGE','index',i+1)
+          g.transformation=Geom::Transformation.axes(center,x,y,z)
+          radius=@s['cup_diameter'].to_f.mm/2
+          circle=g.entities.add_circle(ORIGIN,Z_AXIS,radius,32);f=g.entities.add_face(circle);f.pushpull(-@s['cup_depth'].to_f.mm) if f
+          g.entities.add_circle(ORIGIN,Z_AXIS,radius+2.mm,32)
+        end
+        model.set_attribute('TT_HINGE_STATS','last_count',@points.length)
+        model.commit_operation
+        UI.messagebox("Đã đánh dấu #{@points.length} bản lề · Tag #{@s['tag']}")
+        view.invalidate
+      rescue StandardError=>err
+        model.abort_operation if model
+        UI.messagebox("Lỗi tạo bản lề: #{err.message}")
+      end
+      def onKeyDown(key,_r,_f,view)
+        if key==47 || key==191
+          @count=[@count+1,20].min
+          # Cập nhật nhanh số vị trí preview theo cạnh đang rà.
+          if @edge
+            view.invalidate
+            Sketchup.status_text="TẠO BẢN LỀ: số lượng #{@count} · rê lại cạnh để cập nhật preview"
+          end
+        elsif key==VK_TAB
+          HingeTool.show_settings;@s=HingeTool.settings;@count=@s['count'].to_i
+        elsif key==VK_ESCAPE
+          Sketchup.active_model.select_tool(nil)
+        end
+        view.invalidate
+      end
+      def onCancel(_r,view);Sketchup.status_text='Đã thoát TẠO BẢN LỀ.';view.invalidate;end
+    end
+  end
+end
