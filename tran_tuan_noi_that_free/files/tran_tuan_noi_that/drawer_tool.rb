@@ -235,6 +235,7 @@ module TranTuanNoiThat
         @depth_axis = Y_AXIS
         @depth_length = @options['fallback_depth'].mm
         @auto_hover_ready = false
+        @quick_split_pending = false
         @auto_container = nil
         @cavity_origin = nil
         @cavity_span_v = nil
@@ -332,9 +333,24 @@ module TranTuanNoiThat
       end
 
       def onKeyDown(key, _repeat, _flags, view)
-        return unless key == TAB
-        Drawer.show_settings(self)
-        view.invalidate
+        # Nhập nhanh /2, /3, /4 khi con trỏ đang ở trong khoang đã nhận diện.
+        slash_key = [47, 191, 111].include?(key.to_i)
+        digit_map = {50 => 2, 51 => 3, 52 => 4, 98 => 2, 99 => 3, 100 => 4}
+        if @state.zero? && slash_key
+          @quick_split_pending = true
+          return
+        elsif @quick_split_pending
+          @quick_split_pending = false
+          count = digit_map[key.to_i]
+          if count && @auto_hover_ready && valid_front?
+            apply_quick_split_count(count, view)
+            return
+          end
+        end
+        if key == TAB
+          Drawer.show_settings(self)
+          view.invalidate
+        end
       end
 
       def onCancel(_reason, view)
@@ -452,14 +468,21 @@ module TranTuanNoiThat
         end
         return false unless rect
         count = rect[0]
+        apply_quick_split_count(count, view)
+        true
+      rescue StandardError => error
+        puts "[TT Drawer quick split] #{error.class}: #{error.message}"
+        UI.beep
+        true
+      end
+
+      def apply_quick_split_count(count, view)
+        count = [[count.to_i, 2].max, 4].min
         @options['division_mode'] = 'count'
         @options['quantity'] = count
         Drawer.save_settings(@options)
         view.invalidate
         status
-        true
-      rescue StandardError => error
-        puts "[TT Drawer quick split] #{error.class}: #{error.message}"
         UI.beep
         true
       end
