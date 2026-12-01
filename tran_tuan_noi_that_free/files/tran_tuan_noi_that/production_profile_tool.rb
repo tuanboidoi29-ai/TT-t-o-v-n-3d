@@ -98,6 +98,7 @@ module TranTuanNoiThat
         @edge = nil
         @world_tr = Geom::Transformation.new
         @offset = 0.0
+        @manual_offset = false
         @typed = ''
         @preview = []
         @ip = Sketchup::InputPoint.new
@@ -117,6 +118,7 @@ module TranTuanNoiThat
 
       def onMouseMove(flags, x, y, view)
         @mouse = [x, y]
+        @manual_offset = false
         pick_edge(view, x, y)
         update_preview(view, x, y)
         view.tooltip = @edge ? "Dịch biên dạng: #{@offset.to_mm.round(2)} mm · Click đặt · ESC thoát" : 'Rê chuột lên cạnh cần tạo biên dạng'
@@ -165,7 +167,8 @@ module TranTuanNoiThat
       def update_preview(view, x, y)
         @preview = []
         return unless @edge && @edge.valid?
-        a, b, tangent, side, normal, @offset = edge_frame(view, x, y)
+        a, b, tangent, side, normal, cursor_offset = edge_frame(view, x, y)
+        @offset = @manual_offset ? @offset : cursor_offset
         tr_inv = @world_tr.inverse
         local_points = @profile.map do |u, v|
           (a + side * @offset + side * u + normal * v).transform(tr_inv)
@@ -179,12 +182,12 @@ module TranTuanNoiThat
         a, b = @preview
         view.drawing_color = Sketchup::Color.new(255, 80, 170, 210)
         view.line_width = 2
-        a.each_with_index { |p, i| view.draw(GL_LINES, p, a[(i + 1) % a.length]) }
-        b.each_with_index { |p, i| view.draw(GL_LINES, p, b[(i + 1) % b.length]) }
-        a.each_with_index { |p, i| view.draw(GL_LINES, p, b[i]) }
+        a.each_with_index { |p, i| view.draw(GL_LINES, [p, a[(i + 1) % a.length]]) }
+        b.each_with_index { |p, i| view.draw(GL_LINES, [p, b[(i + 1) % b.length]]) }
+        a.each_with_index { |p, i| view.draw(GL_LINES, [p, b[i]]) }
         if @edge && @edge.valid?
           view.drawing_color = Sketchup::Color.new(255, 210, 70, 30)
-          view.draw(GL_LINES, @edge.start.position.transform(@world_tr), @edge.end.position.transform(@world_tr))
+          view.draw(GL_LINES, [@edge.start.position.transform(@world_tr), @edge.end.position.transform(@world_tr)])
         end
       end
 
@@ -203,6 +206,7 @@ module TranTuanNoiThat
         value = text.to_s.strip.downcase.sub(/\s*mm\z/, '').tr(',', '.')
         raise 'Khoảng cách phải là số hợp lệ.' unless value.match?(/\A-?\d+(?:\.\d+)?\z/)
         @offset = Float(value).mm
+        @manual_offset = true
         @typed = ''
         update_preview(view, *@mouse) if @mouse
         view.invalidate
