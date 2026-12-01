@@ -18,7 +18,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.466'.freeze
+  VERSION = '1.9.467'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -177,17 +177,7 @@ module TranTuanNoiThat
       safe_cleanup('Đóng CAD Walls') do
         CadWalls.close if const_defined?(:CadWalls, false) && CadWalls.respond_to?(:close)
       end
-      safe_cleanup('Đóng hộp thoại ĐỤC KHUNG') do
-        if const_defined?(:DucKhung, false)
-          dialog = DucKhung.instance_variable_get(:@dialog)
-          dialog.close if dialog && dialog.respond_to?(:close)
-          model = Sketchup.active_model
-          active_tool = model.tools.active_tool if model && model.respond_to?(:tools) && model.tools.respond_to?(:active_tool)
-          if active_tool && DucKhung.const_defined?(:Tool, false) && active_tool.is_a?(DucKhung.const_get(:Tool))
-            model.select_tool(nil)
-          end
-        end
-      end
+      safe_cleanup('Gỡ BIÊN DẠNG MẪU') { cleanup_retired_duc_khung }
       safe_cleanup('Dọn công cụ LED/liên hệ cũ') { cleanup_retired_led_contact }
       if const_defined?(:TamPro, false)
         safe_cleanup('Xóa highlight TamPro') { TamPro.clear_highlight if TamPro.respond_to?(:clear_highlight) }
@@ -200,7 +190,6 @@ module TranTuanNoiThat
       safe_cleanup('Đặt lại Layout runtime') { reset_layout_runtime }
       %w[
         board_tool
-        duc_khung_tool
         wine_rack
         door_standard_tool
         rename_ui
@@ -282,6 +271,32 @@ module TranTuanNoiThat
       @last_runtime_error = "#{error.class}: #{error.message}" if @last_runtime_error.to_s.empty?
       puts "[TT reload_runtime] #{@last_runtime_error}"
       false
+    end
+
+    def cleanup_retired_duc_khung
+      begin
+        if const_defined?(:DucKhung, false)
+          runtime = const_get(:DucKhung)
+          dialog = runtime.instance_variable_get(:@dialog)
+          dialog.close if dialog && dialog.respond_to?(:close)
+          model = Sketchup.active_model
+          active_tool = model.tools.active_tool if model && model.respond_to?(:tools) && model.tools.respond_to?(:active_tool)
+          if active_tool && runtime.const_defined?(:Tool, false) && active_tool.is_a?(runtime.const_get(:Tool))
+            model.select_tool(nil)
+          end
+          remove_const(:DucKhung)
+        end
+        if @duc_khung_cmd
+          @duc_khung_cmd.set_validation_proc { MF_GRAYED }
+          @duc_khung_cmd.tooltip = 'BIÊN DẠNG MẪU (ĐÃ GỠ)'
+          @duc_khung_cmd.status_bar_text = 'Chức năng BIÊN DẠNG MẪU đã được gỡ. Khởi động lại SketchUp để làm sạch nút cũ.'
+        end
+        FileUtils.rm_f(File.join(ROOT, 'duc_khung_tool.rb'))
+        FileUtils.rm_f(File.join(ROOT, 'icons', 'duc_khung.svg'))
+      rescue StandardError => error
+        puts "[TT retire DucKhung] #{error.class}: #{error.message}"
+      end
+      true
     end
 
     def cleanup_retired_led_contact
@@ -545,7 +560,6 @@ module TranTuanNoiThat
       install_slat_wall_ui
       install_round_ui
       install_board_check_ui
-      install_duc_khung_ui
       install_stretch_mode_ui
       install_grain_ui
       install_material_reset_ui
@@ -911,15 +925,6 @@ module TranTuanNoiThat
       false
     end
 
-    def install_duc_khung_ui
-      return false unless defined?(TranTuanNoiThat::DucKhung)
-      @duc_khung_cmd ||= command('BIÊN DẠNG MẪU', 'duc_khung.svg', 'Thư viện biên dạng khung, viền tròn và họa tiết trang trí · Preview trực tiếp trên Face.') { DucKhung.activate }
-      add_feature_command_once(@duc_khung_cmd, :duc_khung_menu_installed)
-      true
-    rescue StandardError => error
-      puts "[TT UI DucKhung] #{error.class}: #{error.message}"
-      false
-    end
 
     def install_gcode_export_ui
       return false unless defined?(TranTuanNoiThat::GCodeExport)
