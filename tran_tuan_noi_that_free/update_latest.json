@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.467",
+  "version": "1.9.468",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.467: Gỡ chức năng BIÊN DẠNG MẪU khỏi giao diện và gói cài đặt; tự đóng công cụ, vô hiệu hóa nút cũ và xóa file liên quan khi cập nhật.",
+  "notes": "1.9.468: Sửa đồng bộ SHA256 của TranTuanNoiThat.rb trong Manifest; bỏ kiểm tra bắt buộc module BIÊN DẠNG MẪU đã gỡ; đồng bộ Extension, Bootstrap và Updater.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "3016638c2de7a5916dd5efcd53a11a750e2bc9df6c9d747dbed47fc40dc03ad7"
+      "sha256": "72cd7ce7b8c6a0041900949d4041454b040282293ae852d76d9fa2cff9b42a79"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -314,12 +314,12 @@
     {
       "path": "tran_tuan_noi_that/updater.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/updater.rb",
-      "sha256": "0618cfdbcc67f50977af6791df001c8f690bfb14260d0708fcc8f18667d655bf"
+      "sha256": "8257a9577cb6cc47c343b375f387a3c0f6be67e2da774ddad72f20bd4ba808cd"
     },
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "5dadc2de2456d0d16d839a4d482c388d3d8a8e20f588ef6c882c2e418449c3c5"
+      "sha256": "2ca2418394faf2c37aa2d1148f87f728b5dcc79eb1b0baf4a22cca9570c8bb0f"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
