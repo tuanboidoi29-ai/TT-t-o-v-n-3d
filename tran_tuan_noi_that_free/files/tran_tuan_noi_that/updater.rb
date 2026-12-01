@@ -221,7 +221,6 @@ module TranTuanNoiThat
         raise "Bootstrap sau cập nhật đang ở #{loaded_version}, mong đợi #{manifest['version']}." unless loaded_version == manifest['version'].to_s
         runtime_error = TranTuanNoiThat.last_runtime_error.to_s
         raise "Nạp nóng gặp lỗi mô-đun: #{runtime_error}" unless runtime_error.empty?
-        raise 'Không nạp được module ĐỤC KHUNG.' unless TranTuanNoiThat.const_defined?(:DucKhung, false)
         raise 'Không nạp được Updater mới.' unless TranTuanNoiThat.const_defined?(:Updater, false)
 
         TranTuanNoiThat.save_setting('installed_version', manifest['version'])
