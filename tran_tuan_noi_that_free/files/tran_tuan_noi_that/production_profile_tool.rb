@@ -239,7 +239,8 @@ module TranTuanNoiThat
           face = ents.add_face(start_pts[i], start_pts[j], end_pts[j], end_pts[i])
           face.reverse! if face && face.normal.dot(normal) < 0
         end
-        group.name = @object_name
+        group.name = @instance_name
+        group.definition.name = @object_name if group.definition.respond_to?(:name=)
         group.set_attribute('TT_ProductionProfile', 'instance', @instance_name)
         group.set_attribute('TT_ProductionProfile', 'profile_name', @object_name)
         tag = model.layers[@tag_name] || model.layers.add(@tag_name)
