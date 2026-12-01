@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.470",
+  "version": "1.9.471",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.470: Thêm BIÊN DẠNG SẢN XUẤT: thư viện tiết diện 2D (tròn, bán nguyệt, bo 1/4, chữ nhật, tam giác), lưu mẫu từ Face, rê cạnh/kéo dịch, nhập khoảng cách Measurements, Preview 3D, đặt cấu kiện trong Group/Component chứa cạnh; Instance ABF_NAM_AM, Tag ABF_HA_NEN, tên MẪU MỚI.",
+  "notes": "1.9.471: Gộp BIÊN DẠNG SẢN XUẤT và Lưu mẫu vào một lệnh duy nhất. Trong hộp thoại có lựa chọn Tạo biên dạng hoặc Lưu Face 2D đang chọn vào thư viện.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "c3b076260e73f08e0cca462c0168d9d9b25efadcb676404d76846fc5d06ee80a"
+      "sha256": "291f6a1ad1a62bbc89d3a335e602767f7c23b38fd7b8766c2f8ebcd5d5b581aa"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "62d7bd9f97bffa2937876ab920160cee96dc787bd9beea7792e29a7236753b6d"
+      "sha256": "6bbc65233ef859b227871d328930c247e36100af7da279a65b8ffb58f02ac7e6"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -504,7 +504,7 @@
     {
       "path": "tran_tuan_noi_that/production_profile_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/production_profile_tool.rb",
-      "sha256": "e6706306599ddc7d0fcfaf2d0a279d84a1840e7c75871d8221fc0567d66eb1da"
+      "sha256": "f4b37e98966063d511a336b2200f3a884e56282559d9981776a3826b8c70a372"
     },
     {
       "path": "tran_tuan_noi_that/icons/production_profile.svg",
