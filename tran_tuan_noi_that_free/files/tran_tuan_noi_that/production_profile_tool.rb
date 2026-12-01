@@ -20,14 +20,19 @@ module TranTuanNoiThat
 
     def activate
       labels = PRESETS.keys + library.map { |p| p['name'].to_s }.reject(&:empty?)
+      actions = ['Tạo biên dạng trên cạnh', 'Lưu Face 2D đang chọn vào thư viện']
       chosen = UI.inputbox(
-        ['Thư viện biên dạng 2D', 'Rộng (mm)', 'Cao (mm)', 'Số đoạn cung', 'Tên Instance', 'Tag/Layer', 'Tên cấu kiện'],
-        [labels.first, 20.0, 20.0, 24, 'ABF_NAM_AM', 'ABF_HA_NEN', 'MẪU MỚI'],
-        [labels.join('|'), '', '', '', '', '', ''],
-        'BIÊN DẠNG SẢN XUẤT · Thiết lập tiết diện'
+        ['Thao tác', 'Thư viện biên dạng 2D', 'Rộng (mm)', 'Cao (mm)', 'Số đoạn cung', 'Tên Instance', 'Tag/Layer', 'Tên cấu kiện'],
+        [actions.first, labels.first, 20.0, 20.0, 24, 'ABF_NAM_AM', 'ABF_HA_NEN', 'MẪU MỚI'],
+        [actions.join('|'), labels.join('|'), '', '', '', '', '', ''],
+        'BIÊN DẠNG SẢN XUẤT · Thư viện và tạo hình'
       )
       return unless chosen
-      profile_name, width, height, segments, instance, tag, object_name = chosen
+      action, profile_name, width, height, segments, instance, tag, object_name = chosen
+      if action == actions.last
+        save_selected_profile
+        return
+      end
       @profile = resolve_profile(profile_name, width.to_f.mm, height.to_f.mm, segments.to_i)
       raise 'Biên dạng không hợp lệ.' unless @profile && @profile.length >= 3
       @instance_name = instance.to_s.strip.empty? ? 'ABF_NAM_AM' : instance.to_s.strip
