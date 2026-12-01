@@ -18,7 +18,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.469'.freeze
+  VERSION = '1.9.470'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -236,6 +236,7 @@ module TranTuanNoiThat
         settings
         model_export_tool
         label_tool
+        production_profile_tool
         grain_board_auto
         updater
         don_dim_line
@@ -579,6 +580,7 @@ module TranTuanNoiThat
       install_dimensions_ui
       install_model_export_ui
       install_label_tool_ui
+      install_production_profile_ui
       refresh_feature_commands
       @toolbar.restore if @toolbar
       @toolbar.show if @toolbar
@@ -928,6 +930,26 @@ module TranTuanNoiThat
       false
     end
 
+
+    def install_production_profile_ui
+      return false unless defined?(TranTuanNoiThat::ProductionProfile)
+      @production_profile_cmd ||= command(
+        'BIÊN DẠNG SẢN XUẤT',
+        'production_profile.svg',
+        'Chọn tiết diện 2D · rê cạnh · kéo dịch · nhập Measurements · Preview 3D · click đặt'
+      ) { ProductionProfile.activate }
+      @production_profile_save_cmd ||= command(
+        'Lưu Mẫu Biên Dạng Sản Xuất',
+        'production_profile.svg',
+        'Chọn một Face 2D rồi lưu vào thư viện biên dạng'
+      ) { ProductionProfile.save_selected_profile }
+      add_feature_command_once(@production_profile_cmd, :production_profile_menu_installed)
+      add_feature_command_once(@production_profile_save_cmd, :production_profile_save_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI ProductionProfile] #{error.class}: #{error.message}"
+      false
+    end
 
     def install_gcode_export_ui
       return false unless defined?(TranTuanNoiThat::GCodeExport)
