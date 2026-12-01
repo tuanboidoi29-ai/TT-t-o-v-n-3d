@@ -18,7 +18,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.465'.freeze
+  VERSION = '1.9.466'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -214,7 +214,6 @@ module TranTuanNoiThat
         drawer_tool
         round_tool
         board_check_tool
-        hinge_tool
         stretch_mode_tool
         divide_boards
         notch_tool
@@ -546,7 +545,6 @@ module TranTuanNoiThat
       install_slat_wall_ui
       install_round_ui
       install_board_check_ui
-      install_hinge_ui
       install_duc_khung_ui
       install_stretch_mode_ui
       install_grain_ui
@@ -568,18 +566,6 @@ module TranTuanNoiThat
       @toolbar.restore if @toolbar
       @toolbar.show if @toolbar
       true
-    end
-
-    def install_hinge_ui
-      return false unless defined?(TranTuanNoiThat::HingeTool)
-      @hinge_cmd ||= command('TẠO BẢN LỀ', 'hinge.svg', 'Rê lên cạnh cánh · / tăng số lượng · Click đánh dấu · TAB cài đặt') { HingeTool.activate }
-      @hinge_settings_cmd ||= command('Cài Đặt Tạo Bản Lề', 'hinge.svg', 'Thiết lập mẫu và kích thước bản lề') { HingeTool.show_settings }
-      add_feature_command_once(@hinge_cmd, :hinge_menu_installed)
-      add_feature_command_once(@hinge_settings_cmd, :hinge_settings_menu_installed)
-      true
-    rescue StandardError => error
-      puts "[TT UI Hinge] #{error.class}: #{error.message}"
-      false
     end
 
     def install_label_tool_ui
