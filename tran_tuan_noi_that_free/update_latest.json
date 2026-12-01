@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.465",
+  "version": "1.9.466",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.465: Sửa TẠO BẢN LỀ: rê chuột lên bất kỳ vị trí nào trên mặt cánh để tự nhận diện cạnh gần nhất; bỏ giới hạn bắt cạnh 12 px; tính lại hệ trục và hướng đặt cốc; giữ hỗ trợ Group/Component lồng nhau và kiểm tra lại khi click.",
+  "notes": "1.9.466: Gỡ hoàn toàn chức năng TẠO BẢN LỀ khỏi giao diện và gói cập nhật.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "11e3276ae8c9b27d3137c7323f6a7208a7bbd42ec02587e1ea975cad1d1bb603"
+      "sha256": "484a392ff0eccfc872f9e685caf5b400553d64b6566f8f5b1c8244a945e92244"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -510,16 +510,6 @@
       "path": "tran_tuan_noi_that/icons/board_check.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/board_check.svg",
       "sha256": "08b627c64a8b71b0dc4a7bcdb10b6c96e8d0390099d824057469c516764b09a9"
-    },
-    {
-      "path": "tran_tuan_noi_that/hinge_tool.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/hinge_tool.rb",
-      "sha256": "b27fe4b48408c827c53c914eac1e1e130f8373f24af9a4807014ff9dfd1cb854"
-    },
-    {
-      "path": "tran_tuan_noi_that/icons/hinge.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/hinge.svg",
-      "sha256": "65fd021a7aeebc56841a319a712dff1d248eeee328c2e4336b5af47024848e23"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -540,7 +530,9 @@
     "tran_tuan_noi_that/edge_banding_tool.rb",
     "tran_tuan_noi_that/edge_band_tool.rb",
     "tran_tuan_noi_that/icons/edge_banding.svg",
-    "tran_tuan_noi_that/icons/edge_band.svg"
+    "tran_tuan_noi_that/icons/edge_band.svg",
+    "tran_tuan_noi_that/hinge_tool.rb",
+    "tran_tuan_noi_that/icons/hinge.svg"
   ],
   "release_notes": [
     {
