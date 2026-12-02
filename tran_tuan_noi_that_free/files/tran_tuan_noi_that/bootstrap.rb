@@ -18,7 +18,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.477'.freeze
+  VERSION = '1.9.478'.freeze
 
   class << self
     def setting(key, default = nil)
