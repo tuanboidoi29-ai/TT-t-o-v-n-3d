@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.471",
+  "version": "1.9.472",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.471: Gộp BIÊN DẠNG SẢN XUẤT và Lưu mẫu vào một lệnh duy nhất. Trong hộp thoại có lựa chọn Tạo biên dạng hoặc Lưu Face 2D đang chọn vào thư viện.",
+  "notes": "1.9.472: Gỡ chức năng BIÊN DẠNG SẢN XUẤT khỏi giao diện và gói cài đặt.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "291f6a1ad1a62bbc89d3a335e602767f7c23b38fd7b8766c2f8ebcd5d5b581aa"
+      "sha256": "04b65f62aebafd5769595ac5e9d5b3d11087d1ba0b7ce0c5b5e8a31490330648"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "6bbc65233ef859b227871d328930c247e36100af7da279a65b8ffb58f02ac7e6"
+      "sha256": "cbec378ef06fbc94ad9ee5bfb987333383e4640ff8cee272b37c40b972d77e16"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -500,16 +500,6 @@
       "path": "tran_tuan_noi_that/icons/board_check.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/board_check.svg",
       "sha256": "08b627c64a8b71b0dc4a7bcdb10b6c96e8d0390099d824057469c516764b09a9"
-    },
-    {
-      "path": "tran_tuan_noi_that/production_profile_tool.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/production_profile_tool.rb",
-      "sha256": "f4b37e98966063d511a336b2200f3a884e56282559d9981776a3826b8c70a372"
-    },
-    {
-      "path": "tran_tuan_noi_that/icons/production_profile.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/production_profile.svg",
-      "sha256": "cc9b9ac1ac1dafddb13c82fc69d94dd86d8cee1384b7a800055795552f48b01a"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -534,7 +524,9 @@
     "tran_tuan_noi_that/hinge_tool.rb",
     "tran_tuan_noi_that/icons/hinge.svg",
     "tran_tuan_noi_that/duc_khung_tool.rb",
-    "tran_tuan_noi_that/icons/duc_khung.svg"
+    "tran_tuan_noi_that/icons/duc_khung.svg",
+    "tran_tuan_noi_that/production_profile_tool.rb",
+    "tran_tuan_noi_that/icons/production_profile.svg"
   ],
   "release_notes": [
     {
