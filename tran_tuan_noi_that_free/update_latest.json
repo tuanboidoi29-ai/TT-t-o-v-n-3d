@@ -512,16 +512,6 @@
       "sha256": "b570115fb9e0136cc49b9df44add0d1afaddb817ccadde0396f9402f05d40938"
     },
     {
-      "path": "tran_tuan_noi_that/library_templates.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/library_templates.rb",
-      "sha256": "2290056db8f8bf4b0720fad436df16a5c68cf8b80e176117d59dfdef5cd10b6a"
-    },
-    {
-      "path": "tran_tuan_noi_that/icons/library_templates.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/library_templates.svg",
-      "sha256": "b4879fa2162732ab938a53e3717e15d7907f03c1435c9740615d6552101e143b"
-    },
-    {
       "path": "tran_tuan_noi_that/tag_manager.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tag_manager.rb",
       "sha256": "bf46d5d334c26b09c151366c6824858fce35279926ebcb6acd086022655b34ac"
@@ -557,7 +547,9 @@
     "tran_tuan_noi_that/icons/duc_khung.svg",
     "tran_tuan_noi_that/production_profile_tool.rb",
     "tran_tuan_noi_that/icons/production_profile.svg",
-    "tran_tuan_noi_that/icons/push_block_fast.svg"
+    "tran_tuan_noi_that/icons/push_block_fast.svg",
+    "tran_tuan_noi_that/library_templates.rb",
+    "tran_tuan_noi_that/icons/library_templates.svg"
   ],
   "release_notes": [
     {
