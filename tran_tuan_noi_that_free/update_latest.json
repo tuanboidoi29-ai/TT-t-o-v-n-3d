@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.481",
+  "version": "1.9.482",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.481: Bổ sung icon riêng cho chức năng THƯ VIỆN MẪU 3D trên thanh công cụ.",
+  "notes": "1.9.482: Nâng cấp thư viện mẫu 3D với giao diện HTML xem hình mẫu, chỉnh kích thước và đặt Component bám theo con trỏ chuột.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "a360d1705033f4bd88cfeb3fb494b59ed07b39828eaeec660f60012209852681"
+      "sha256": "05e0f5d10e69886b50136cb948433017977e62b93a21c02e48f14e88cf10659f"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "b403c371991de89afcdd75548b17a99e15adfcac1b24f37a974c2de713eed68f"
+      "sha256": "b357664d6fac95d0bedf9d3aab357cd59520c4afc3eeea4dc9cb685398b30c9a"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -514,7 +514,7 @@
     {
       "path": "tran_tuan_noi_that/library_templates.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/library_templates.rb",
-      "sha256": "a23c1e27b4d577fa20309d8d9fdb725067691a8001cdc2ba49debd8779946e7a"
+      "sha256": "215fa2a18d36fea81def6ff15fb44f72dfa5eb0d19d89d7e80f362efa986257e"
     },
     {
       "path": "tran_tuan_noi_that/icons/library_templates.svg",
@@ -584,6 +584,15 @@
       "details": [
         "Thêm icon SVG riêng với biểu tượng các module/mẫu 3D.",
         "Đăng ký icon trong manifest để trình cập nhật tải đúng tài nguyên."
+      ]
+    },
+    {
+      "version": "1.9.482",
+      "title": "Thư viện mẫu 3D: xem trước HTML và đặt theo con trỏ",
+      "details": [
+        "Bổ sung khung hình xem trước mẫu và cập nhật theo kích thước rộng, cao, sâu.",
+        "Bấm ÁP DỤNG để chuyển sang công cụ đặt mẫu 3D bám theo con trỏ và điểm bắt dính SketchUp.",
+        "Click trái để xác nhận vị trí; nhấn ESC để hủy thao tác đặt."
       ]
     }
   ]
