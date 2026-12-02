@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.476",
+  "version": "1.9.477",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.476: PUSH hỗ trợ kéo bắt điểm SketchUp (Endpoint, Midpoint, Intersection, On Edge/Face) để xác định hướng và khoảng cách đẩy.",
+  "notes": "1.9.477: Hiển thị đường kích thước và nhãn PUSH THÊM theo khoảng cách đẩy/kéo đang preview.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "f60c1328d74e02a54a4531f8eadc91ee4e358b8404558d6c075e8d03bd3df07a"
+      "sha256": "cd26049c3c26835ffe2395a040761fecf7ec8381d44808c6381324fe448cf2cb"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "d1f5d224599b6ded39958b3e359407af044543ba515a6767953752ec709898f4"
+      "sha256": "cea6f544de460a85d094d72ec322408c355dad612fabaea39612f6b39865628c"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -504,7 +504,7 @@
     {
       "path": "tran_tuan_noi_that/push_block_fast_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/push_block_fast_tool.rb",
-      "sha256": "62d79177e8a51bb7160a98b4a49b27a3f32a6c07a4d937f51a43e5098419211e"
+      "sha256": "4d131af4993e7436be50e2c6b997d37ae3f80b9f1a12969544e29a7bb7fc5540"
     },
     {
       "path": "tran_tuan_noi_that/icons/push.svg",
