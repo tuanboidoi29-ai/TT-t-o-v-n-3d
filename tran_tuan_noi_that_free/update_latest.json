@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.484",
+  "version": "1.9.485",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.484: Khi đặt mẫu thư viện, hướng mặt trước của mẫu tự xoay theo pháp tuyến mặt đối tượng đang rê chuột, kể cả mặt nằm trong Group/Component lồng nhau.",
+  "notes": "1.9.485: Nhận diện chính xác mặt và đường dẫn Group/Component dưới con trỏ; hoàn thiện hình học 20 mẫu thiết bị điện với vỏ, mặt che bo góc, lỗ vít và chi tiết module.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "35c61e771314ce099827815bc7ab01a7ee63bd06aa37f74b3c01beef64f01d76"
+      "sha256": "dbb8623c505f9f8f5ef2f15fd9e771a384e7be6d1fdb01a15455f1d7f59cdeb5"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "e12b84af51bcf11a5dbe63cb66871fd2ee6c69cca1da73bfc520d1f5294352bd"
+      "sha256": "71a507a8a96940a1708566989f1fdcc4a22b9fb7daf72f208fef931300c1b0c7"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -514,7 +514,7 @@
     {
       "path": "tran_tuan_noi_that/library_templates.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/library_templates.rb",
-      "sha256": "f0a78187170f61c1c65dd5ba7821a9965b59c84ac5628da85f8cd3443f6c79e7"
+      "sha256": "2290056db8f8bf4b0720fad436df16a5c68cf8b80e176117d59dfdef5cd10b6a"
     },
     {
       "path": "tran_tuan_noi_that/icons/library_templates.svg",
@@ -610,6 +610,15 @@
         "Khi rê mẫu lên một mặt, trục mặt trước local +Z của mẫu tự xoay trùng pháp tuyến mặt đó.",
         "Tính hướng mặt qua transformation của InputPoint để hỗ trợ mặt trong Group/Component lồng nhau.",
         "Click trái xác nhận vị trí và hướng đã xem trước."
+      ]
+    },
+    {
+      "version": "1.9.485",
+      "title": "Nhận diện đúng mặt đối tượng và cải tiến hình học mẫu điện",
+      "details": [
+        "Dùng PickHelper lấy đúng Face dưới con trỏ và transformation của toàn bộ Group/Component cha.",
+        "Định vị mẫu trên mặt được rê chuột, hướng trục trước +Z theo pháp tuyến mặt; cập nhật liên tục cả khi rê vào mặt khác.",
+        "Cải tiến 20 mẫu điện: tách vỏ âm, mặt che bo góc, lỗ bắt vít, lỗ chân cắm/rãnh module và rocker công tắc."
       ]
     }
   ]
