@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.485",
+  "version": "1.9.486",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.485: Nhận diện chính xác mặt và đường dẫn Group/Component dưới con trỏ; hoàn thiện hình học 20 mẫu thiết bị điện với vỏ, mặt che bo góc, lỗ vít và chi tiết module.",
+  "notes": "1.9.486: Thay chức năng Thư viện mẫu 3D bằng GẮN TAGS. Quản lý danh sách Tags, tạo Tag, gắn Tag cho Group/Component đang chọn và tùy chọn gắn đệ quy cho cấu kiện lồng nhau.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -619,6 +619,15 @@
         "Dùng PickHelper lấy đúng Face dưới con trỏ và transformation của toàn bộ Group/Component cha.",
         "Định vị mẫu trên mặt được rê chuột, hướng trục trước +Z theo pháp tuyến mặt; cập nhật liên tục cả khi rê vào mặt khác.",
         "Cải tiến 20 mẫu điện: tách vỏ âm, mặt che bo góc, lỗ bắt vít, lỗ chân cắm/rãnh module và rocker công tắc."
+      ]
+    },
+    {
+      "version": "1.9.486",
+      "title": "Thay Thư viện mẫu 3D bằng GẮN TAGS",
+      "details": [
+        "Thay nút thanh công cụ THƯ VIỆN MẪU 3D thành GẮN TAGS với icon riêng.",
+        "Tạo Tag mới, gắn Tag cho nhiều Group/Component đang chọn, chọn Tag đã có và xem số đối tượng theo Tag.",
+        "Tùy chọn gắn cùng Tag cho các Group/Component lồng bên trong."
       ]
     }
   ]
