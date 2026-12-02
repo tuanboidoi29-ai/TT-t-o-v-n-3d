@@ -44,10 +44,12 @@ module TranTuanNoiThat
           commit
         elsif @face && @path
           @armed = true
+          @ip.pick(view, x, y)
+          @drag_origin = @ip.valid? ? @ip.position : @face.vertices.first.position.transform(path_transform(@path))
           @start_mouse = [x, y]
           @direction = 1.0
-          @distance = PREVIEW_DISTANCE
-          Sketchup.status_text = 'PUSH: kéo chuột ra ngoài để chọn hướng · nhập khoảng cách · Enter thực hiện · click xác nhận'
+          @distance = 0.0
+          Sketchup.status_text = 'PUSH: kéo chuột và bắt điểm (Endpoint/Midpoint/Intersection) để xác định hướng và khoảng cách · Enter thực hiện'
         end
         view.invalidate
       end
@@ -87,6 +89,7 @@ module TranTuanNoiThat
         view.draw(GL_LINE_LOOP, world_points)
 
         if @armed
+          @ip.draw(view) if @ip && @ip.valid?
           normal = world_normal(@face, transform)
           offset = @distance * @direction
           shift = Geom::Vector3d.new(normal.x * offset, normal.y * offset, normal.z * offset)
@@ -159,16 +162,33 @@ module TranTuanNoiThat
       def choose_direction(x, y, view)
         transform = path_transform(@path)
         normal = world_normal(@face, transform)
-        origin = @face.vertices.first.position.transform(transform)
-        p0 = view.screen_coords(origin)
-        p1 = view.screen_coords(origin.offset(normal, 100.mm))
-        vx = p1.x - p0.x
-        vy = p1.y - p0.y
-        dx = x - @start_mouse[0]
-        dy = y - @start_mouse[1]
-        dot = dx * vx + dy * vy
-        @direction = dot < 0 ? -1.0 : 1.0 unless dot.abs < 0.5
-        Sketchup.status_text = "PUSH: hướng #{@direction < 0 ? 'KÉO VÀO' : 'ĐẨY RA'} · khoảng cách #{format_length(@distance)} · nhập số đo rồi Enter"
+
+        # InputPoint kích hoạt bắt điểm SketchUp: Endpoint, Midpoint,
+        # Intersection, On Edge, On Face và các inference hiện hành.
+        @ip.pick(view, x, y)
+        if @ip.valid?
+          snapped = @ip.position
+          delta = snapped - @drag_origin
+          signed_distance = delta.dot(normal)
+          unless signed_distance.abs < 0.001.mm
+            @direction = signed_distance < 0 ? -1.0 : 1.0
+            @distance = signed_distance.abs
+          end
+        else
+          # Khi con trỏ không bắt được hình học, vẫn cho phép kéo theo hướng pháp tuyến.
+          p0 = view.screen_coords(@drag_origin)
+          p1 = view.screen_coords(@drag_origin.offset(normal, 100.mm))
+          vx = p1.x - p0.x
+          vy = p1.y - p0.y
+          dx = x - @start_mouse[0]
+          dy = y - @start_mouse[1]
+          dot = dx * vx + dy * vy
+          @direction = dot < 0 ? -1.0 : 1.0 unless dot.abs < 0.5
+          projected = (dot.abs / [Math.sqrt(vx * vx + vy * vy), 0.001].max) * 100.mm
+          @distance = projected if projected > 0.001.mm
+        end
+
+        Sketchup.status_text = "PUSH: bắt điểm SketchUp · #{@direction < 0 ? 'KÉO VÀO' : 'ĐẨY RA'} · #{format_length(@distance)} · Enter thực hiện"
       end
 
       def commit
