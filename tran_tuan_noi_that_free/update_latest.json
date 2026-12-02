@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.479: Đổi hiển thị khoảng cách PUSH sang đường kích thước có hai mũi tên; chỉ hiển thị số đo, bỏ khung nền nổi.",
+  "notes": "1.9.479: PUSH dùng đường kích thước hai mũi tên, chỉ hiện khoảng cách. Đã đồng bộ lại SHA256 của Bootstrap và Extension để updater xác minh đúng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "f53b29dcf8d70d3935c01cbc385bd2ba26be650b71c13b94d8d42ed9023f4e30"
+      "sha256": "aab513ab276060145d45eb3ca0fe96a847a4c4258500968ab2122ae4e936d665"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "70fd3bc7e618332f8ad0b31265ff3a8d41e09edd323e59861c174fefe01f2349"
+      "sha256": "8a37d202f010adedffcdabd86cdc7128cc9916065dbc7e7eac692aa2f53cbae9"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
