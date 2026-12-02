@@ -520,6 +520,16 @@
       "path": "tran_tuan_noi_that/icons/library_templates.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/library_templates.svg",
       "sha256": "b4879fa2162732ab938a53e3717e15d7907f03c1435c9740615d6552101e143b"
+    },
+    {
+      "path": "tran_tuan_noi_that/tag_manager.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tag_manager.rb",
+      "sha256": "bf46d5d334c26b09c151366c6824858fce35279926ebcb6acd086022655b34ac"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/tag_manager.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/tag_manager.svg",
+      "sha256": "e5092251e385ffe0f0faee7bb4f7791bf959d074af494b0607f6ca2a7e594781"
     }
   ],
   "stretch_mode_version": "1.0.1",
