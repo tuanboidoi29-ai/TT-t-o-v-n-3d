@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.486",
+  "version": "1.9.487",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.486: Thay chức năng Thư viện mẫu 3D bằng GẮN TAGS. Quản lý danh sách Tags, tạo Tag, gắn Tag cho Group/Component đang chọn và tùy chọn gắn đệ quy cho cấu kiện lồng nhau.",
+  "notes": "1.9.487: GẮN TAGS bổ sung quét đệ quy toàn bộ mô hình, nhận diện Group/Component nhiều cấp và gắn Tag cho toàn bộ đối tượng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "4ab9047b7d59bbdff7299ccebe0fef3e20a353f29dee3a250b2c3b3078c2c2fd"
+      "sha256": "16b975325b49753990cd5913bcf2dc8be8dfa0ccd428e0ea11244083b877c3ed"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "bfef485527f6dc21b42de8ed4e7a8b7e4149b22d1b3ef839cd75d9a35c9f5fb0"
+      "sha256": "0bb0a2e3182029d73de70987a7cd32bbb428205afd45228e187705981e175629"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -514,7 +514,7 @@
     {
       "path": "tran_tuan_noi_that/tag_manager.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tag_manager.rb",
-      "sha256": "bf46d5d334c26b09c151366c6824858fce35279926ebcb6acd086022655b34ac"
+      "sha256": "41996c938a913d553d5929299ce14bcd6d822a5a3592e37083487425e8271ce8"
     },
     {
       "path": "tran_tuan_noi_that/icons/tag_manager.svg",
@@ -630,6 +630,15 @@
         "Thay nút thanh công cụ THƯ VIỆN MẪU 3D thành GẮN TAGS với icon riêng.",
         "Tạo Tag mới, gắn Tag cho nhiều Group/Component đang chọn, chọn Tag đã có và xem số đối tượng theo Tag.",
         "Tùy chọn gắn cùng Tag cho các Group/Component lồng bên trong."
+      ]
+    },
+    {
+      "version": "1.9.487",
+      "title": "GẮN TAGS quét toàn bộ mô hình",
+      "details": [
+        "Bổ sung lệnh QUÉT TOÀN BỘ để duyệt đệ quy các Group/Component ở mọi cấp trong mô hình.",
+        "Hiển thị tổng số đối tượng đã quét và thống kê Tag trên cả đối tượng lồng nhau.",
+        "Bổ sung GẮN TAG TOÀN BỘ MÔ HÌNH với xác nhận trước khi thay đổi Tag của các Group/Component."
       ]
     }
   ]
