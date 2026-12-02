@@ -18,7 +18,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.473'.freeze
+  VERSION = '1.9.474'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -839,8 +839,8 @@ module TranTuanNoiThat
 
     def install_push_block_fast_ui
       return false unless defined?(TranTuanNoiThat::PushBlockFast)
-      @push_block_fast_cmd ||= command('Đẩy Khối Nhanh', 'push_block_fast.svg', 'Rê chuột chọn mặt · Click bắt đầu đẩy/kéo · rê chuột hoặc nhập khoảng cách · Click/Enter xác nhận · hỗ trợ Group/Component lồng nhau') { PushBlockFast.activate }
-      @push_block_fast_cmd.status_bar_text = 'Rê chuột chọn mặt · Click bắt đầu · rê chuột hoặc nhập khoảng cách · Click/Enter xác nhận · ESC hủy'
+      @push_block_fast_cmd ||= command('PUSH', 'push.svg', 'Rê vào mặt trong Group/Component · click chọn mặt · kéo chuột chọn hướng · nhập khoảng cách · Enter thực hiện') { PushBlockFast.activate }
+      @push_block_fast_cmd.status_bar_text = 'PUSH: click mặt · kéo chọn hướng · nhập khoảng cách · Enter thực hiện · ESC hủy'
       add_feature_command_once(@push_block_fast_cmd, :push_block_fast_menu_installed)
     end
 
