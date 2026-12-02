@@ -113,9 +113,32 @@ module TranTuanNoiThat
       def onMouseMove(_flags, x, y, view)
         @ip.pick(view, x, y)
         if @ip.valid? && @instance && @instance.valid?
-          @instance.transformation = Geom::Transformation.translation(@ip.position)
+          @instance.transformation = placement_transform
         end
         view.invalidate
+      end
+
+      # Xoay mat truoc local +Z theo phap tuyen mat duoc bat duoi con tro.
+      # InputPoint transformation giu dung huong khi mat nam trong Group/Component long nhau.
+      def placement_transform
+        origin = @ip.position
+        face = @ip.face
+        return Geom::Transformation.translation(origin) unless face && face.valid?
+        normal = face.normal
+        begin
+          normal = normal.transform(@ip.transformation) if @ip.respond_to?(:transformation)
+        rescue StandardError
+        end
+        normal.normalize!
+        up = Z_AXIS
+        up = Y_AXIS if normal.parallel?(up)
+        xaxis = up.cross(normal)
+        xaxis.normalize!
+        yaxis = normal.cross(xaxis)
+        yaxis.normalize!
+        Geom::Transformation.axes(origin, xaxis, yaxis, normal)
+      rescue StandardError
+        Geom::Transformation.translation(origin)
       end
 
       def draw(view)
@@ -125,7 +148,7 @@ module TranTuanNoiThat
       def onLButtonDown(_flags, x, y, view)
         @ip.pick(view, x, y)
         return unless @ip.valid? && @instance && @instance.valid?
-        @instance.transformation = Geom::Transformation.translation(@ip.position)
+        @instance.transformation = placement_transform
         @placed = true
         @model.selection.clear
         @model.selection.add(@instance)
