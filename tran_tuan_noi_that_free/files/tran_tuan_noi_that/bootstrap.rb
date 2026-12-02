@@ -208,7 +208,7 @@ module TranTuanNoiThat
         notch_tool
         cut_block
         push_block_fast_tool
-        library_templates
+        tag_manager
         wall_junctions
         wall_block
         cad_wall_engine
@@ -574,7 +574,7 @@ module TranTuanNoiThat
       install_wine_rack_ui
       install_cut_block_ui
       install_push_block_fast_ui
-      install_library_templates_ui
+      install_tag_manager_ui
       install_wall_block_ui
       install_cad_walls_ui
       install_don_dim_line_ui
@@ -839,17 +839,17 @@ module TranTuanNoiThat
       add_feature_command_once(@cut_block_cmd, :cut_block_menu_installed)
     end
 
-    def install_library_templates_ui
-      return false unless defined?(TranTuanNoiThat::LibraryTemplates)
-      @library_templates_cmd ||= command(
-        'THƯ VIỆN MẪU 3D',
-        'library_templates.svg',
-        'Chọn mẫu thiết bị 3D · chỉnh kích thước · tạo Component trực tiếp trong mô hình'
-      ) { LibraryTemplates.show }
-      add_feature_command_once(@library_templates_cmd, :library_templates_menu_installed)
+    def install_tag_manager_ui
+      return false unless defined?(TranTuanNoiThat::TagManager)
+      @tag_manager_cmd ||= command(
+        'GẮN TAGS',
+        'tag_manager.svg',
+        'Chọn Group/Component · tạo Tag · gắn Tag hàng loạt · hỗ trợ cấu kiện lồng nhau'
+      ) { TagManager.show }
+      add_feature_command_once(@tag_manager_cmd, :tag_manager_menu_installed)
       true
     rescue StandardError => error
-      puts "[TT UI LibraryTemplates] #{error.class}: #{error.message}"
+      puts "[TT UI TagManager] #{error.class}: #{error.message}"
       false
     end
 
