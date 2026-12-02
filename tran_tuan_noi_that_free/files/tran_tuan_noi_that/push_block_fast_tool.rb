@@ -78,6 +78,10 @@ module TranTuanNoiThat
         world_points = @face.outer_loop.vertices.map { |v| v.position.transform(transform) }
         return if world_points.length < 3
 
+        # Tô xanh toàn bộ mặt rê chuột tới, dùng mesh để giữ đúng lỗ và biên dạng mặt.
+        view.drawing_color = Sketchup::Color.new(35, 220, 95, 105)
+        draw_face_fill(view, @face, transform, Geom::Vector3d.new(0, 0, 0))
+
         view.drawing_color = GREEN
         view.line_width = 3
         view.draw(GL_LINE_LOOP, world_points)
@@ -85,15 +89,16 @@ module TranTuanNoiThat
         if @armed
           normal = world_normal(@face, transform)
           offset = @distance * @direction
+          shift = Geom::Vector3d.new(normal.x * offset, normal.y * offset, normal.z * offset)
           preview_points = world_points.map { |point| point.offset(normal, offset) }
-          view.drawing_color = Sketchup::Color.new(35, 220, 95, 75)
-          view.draw(GL_POLYGON, preview_points)
+          view.drawing_color = Sketchup::Color.new(35, 220, 95, 145)
+          draw_face_fill(view, @face, transform, shift)
           view.drawing_color = GREEN
           world_points.each_with_index { |point, index| view.draw(GL_LINES, point, preview_points[index]) }
           view.draw(GL_LINE_LOOP, preview_points)
           view.draw_text(preview_points.first, "PUSH: #{format_length(offset)}")
         else
-          view.draw_text(world_points.first, 'PUSH · CLICK CHỌN MẶT')
+          view.draw_text(world_points.first, 'PUSH · MẶT ĐANG ĐƯỢC CHỌN')
         end
       rescue StandardError
       end
@@ -118,6 +123,22 @@ module TranTuanNoiThat
           @path = candidate_path
           break
         end
+      end
+
+      def draw_face_fill(view, face, transform, offset_vector)
+        mesh = face.mesh(0)
+        triangles = []
+        mesh.polygons.each do |polygon|
+          indices = polygon.map(&:abs)
+          next if indices.length < 3
+          first = mesh.point_at(indices[0]).transform(transform).offset(offset_vector)
+          (1...(indices.length - 1)).each do |index|
+            second = mesh.point_at(indices[index]).transform(transform).offset(offset_vector)
+            third = mesh.point_at(indices[index + 1]).transform(transform).offset(offset_vector)
+            triangles.concat([first, second, third])
+          end
+        end
+        view.draw(GL_TRIANGLES, triangles) unless triangles.empty?
       end
 
       def path_transform(path)
