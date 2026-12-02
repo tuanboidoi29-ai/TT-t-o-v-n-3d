@@ -108,7 +108,31 @@ module TranTuanNoiThat
           view.line_width = 2
           view.draw(GL_LINES, dimension_start, dimension_end)
           view.draw_points([dimension_start, dimension_end], 8, 2, GREEN)
-          view.draw_text(dimension_mid, "PUSH THÊM: #{format_length(offset)}")
+
+          # Bảng preview nổi ngay cạnh mặt đang đẩy, luôn hiển thị số đo.
+          label = "PUSH THÊM: #{format_length(offset)}"
+          view.draw_text(dimension_mid, label)
+          screen_mid = view.screen_coords(dimension_mid)
+          box_left = screen_mid.x + 18
+          box_top = screen_mid.y - 34
+          box_right = box_left + 190
+          box_bottom = box_top + 42
+          view.drawing_color = Sketchup::Color.new(20, 35, 26, 225)
+          view.draw2d(GL_QUADS, [
+            Geom::Point3d.new(box_left, box_top, 0),
+            Geom::Point3d.new(box_right, box_top, 0),
+            Geom::Point3d.new(box_right, box_bottom, 0),
+            Geom::Point3d.new(box_left, box_bottom, 0)
+          ])
+          view.drawing_color = GREEN
+          view.line_width = 2
+          view.draw2d(GL_LINE_LOOP, [
+            Geom::Point3d.new(box_left, box_top, 0),
+            Geom::Point3d.new(box_right, box_top, 0),
+            Geom::Point3d.new(box_right, box_bottom, 0),
+            Geom::Point3d.new(box_left, box_bottom, 0)
+          ])
+          view.draw_text(Geom::Point3d.new(box_left + 10, box_top + 9, 0), label)
         else
           view.draw_text(world_points.first, 'PUSH · MẶT ĐANG ĐƯỢC CHỌN')
         end
