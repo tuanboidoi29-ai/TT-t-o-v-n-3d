@@ -56,7 +56,7 @@ module TranTuanNoiThat
         return unless @armed && @face
         raw = text.to_s.strip
         typed = raw.to_l
-        @distance = typed.abs * (typed < 0 ? -1.0 : @direction)
+        @distance = typed.abs
         commit
         view.invalidate
       rescue StandardError => e
