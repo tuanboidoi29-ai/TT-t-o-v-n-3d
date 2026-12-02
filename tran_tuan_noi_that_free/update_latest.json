@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.474",
+  "version": "1.9.475",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.474: Đổi công cụ thành PUSH Xuyên Group/Component. Chọn mặt, kéo chuột chọn hướng, nhập khoảng cách và Enter để thực hiện; thay icon PUSH.",
+  "notes": "1.9.475: PUSH tô preview xanh toàn bộ mặt đang rê chuột tới và mặt preview sau khi chọn hướng đẩy.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "e20ced21679f9331f6b23682e2c7b987a27ef917675f759529377005dfaacbb2"
+      "sha256": "bcc03c7119753a006b33b616eaf86f948019b8c5fb420d3d2bd5de70b192e724"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "c53b9f054894b7fcba77bf2749815ec28f851814c03cae7e4d244dfc835266c7"
+      "sha256": "5b0eb16c76e3bbe65ae4f0520926369ca471cd77547c97275f95e30b296ba17e"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -504,7 +504,7 @@
     {
       "path": "tran_tuan_noi_that/push_block_fast_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/push_block_fast_tool.rb",
-      "sha256": "884dc753699220c89954a1b0593cad061c0a999dcc289ce0917c8718ee422f0e"
+      "sha256": "48c1df9f5658961eaff96fe92cbb574b2eb9700ec29987f1116bae73a3ea9729"
     },
     {
       "path": "tran_tuan_noi_that/icons/push.svg",
