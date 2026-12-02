@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.482",
+  "version": "1.9.483",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.482: Nâng cấp thư viện mẫu 3D với giao diện HTML xem hình mẫu, chỉnh kích thước và đặt Component bám theo con trỏ chuột.",
+  "notes": "1.9.483: Sửa SHA256 trong manifest và đồng bộ phiên bản Bootstrap/Extension để khắc phục lỗi cập nhật.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "05e0f5d10e69886b50136cb948433017977e62b93a21c02e48f14e88cf10659f"
+      "sha256": "d92040828479241cd5f1fa60cd6ea206f3e830e7eae36f91c015aadfa212d9ff"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "b357664d6fac95d0bedf9d3aab357cd59520c4afc3eeea4dc9cb685398b30c9a"
+      "sha256": "7cc8d80b053988cef44ba32f30579b8556076e6555a9c0182c58aab8fdaa6049"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -514,7 +514,7 @@
     {
       "path": "tran_tuan_noi_that/library_templates.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/library_templates.rb",
-      "sha256": "215fa2a18d36fea81def6ff15fb44f72dfa5eb0d19d89d7e80f362efa986257e"
+      "sha256": "d05e8e660794a9efc8a08b1da71f7f421d2e79157b4e16c6bd27d556747efd65"
     },
     {
       "path": "tran_tuan_noi_that/icons/library_templates.svg",
@@ -593,6 +593,14 @@
         "Bổ sung khung hình xem trước mẫu và cập nhật theo kích thước rộng, cao, sâu.",
         "Bấm ÁP DỤNG để chuyển sang công cụ đặt mẫu 3D bám theo con trỏ và điểm bắt dính SketchUp.",
         "Click trái để xác nhận vị trí; nhấn ESC để hủy thao tác đặt."
+      ]
+    },
+    {
+      "version": "1.9.483",
+      "title": "Khắc phục lỗi xác minh cập nhật",
+      "details": [
+        "Tính lại SHA256 đúng chuẩn cho các tệp Bootstrap, Extension và Thư viện mẫu 3D.",
+        "Đồng bộ phiên bản Bootstrap, Extension và Manifest lên 1.9.483 để trình cập nhật nhận bản sửa lỗi."
       ]
     }
   ]
