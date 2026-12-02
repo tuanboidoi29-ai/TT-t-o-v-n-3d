@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.479",
+  "version": "1.9.480",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.479: PUSH dùng đường kích thước hai mũi tên, chỉ hiện khoảng cách. Đã đồng bộ lại SHA256 của Bootstrap và Extension để updater xác minh đúng.",
+  "notes": "1.9.480: Bắt đầu thư viện mẫu 3D, đợt 1 gồm 20 mẫu thiết bị điện âm tường có kích thước tùy chỉnh và tạo Component.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "aab513ab276060145d45eb3ca0fe96a847a4c4258500968ab2122ae4e936d665"
+      "sha256": "a360d1705033f4bd88cfeb3fb494b59ed07b39828eaeec660f60012209852681"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "8a37d202f010adedffcdabd86cdc7128cc9916065dbc7e7eac692aa2f53cbae9"
+      "sha256": "b403c371991de89afcdd75548b17a99e15adfcac1b24f37a974c2de713eed68f"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -510,6 +510,11 @@
       "path": "tran_tuan_noi_that/icons/push.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/push.svg",
       "sha256": "b570115fb9e0136cc49b9df44add0d1afaddb817ccadde0396f9402f05d40938"
+    },
+    {
+      "path": "tran_tuan_noi_that/library_templates.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/library_templates.rb",
+      "sha256": "a23c1e27b4d577fa20309d8d9fdb725067691a8001cdc2ba49debd8779946e7a"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -557,6 +562,15 @@
         "Thay khung nền tối bằng đường kích thước màu xanh lá có mũi tên ở hai đầu.",
         "Chỉ hiển thị trị số khoảng cách tại trung điểm đường đo.",
         "Số đo thay đổi trực tiếp theo thao tác kéo chuột và preview."
+      ]
+    },
+    {
+      "version": "1.9.480",
+      "title": "Thư viện mẫu 3D - đợt 1: thiết bị điện âm tường",
+      "details": [
+        "Tạo 20 mẫu ổ cắm, công tắc và module điện âm tường bằng hình học SketchUp thực.",
+        "Cho phép chỉnh rộng, cao, sâu trước khi áp dụng.",
+        "Tạo Component riêng và đưa vào mô hình hiện hành."
       ]
     }
   ]
