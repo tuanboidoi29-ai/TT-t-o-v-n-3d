@@ -182,11 +182,13 @@ module TranTuanNoiThat
         ph.do_pick(x, y)
         face = nil
         path_transform = nil
+        picked_index = nil
         ph.count.times do |i|
           candidate = ph.leaf_at(i)
           if candidate.is_a?(Sketchup::Face) && candidate.valid?
             face = candidate
             path_transform = ph.transformation_at(i)
+            picked_index = i
             break
           end
         end
@@ -200,7 +202,7 @@ module TranTuanNoiThat
           hit = Geom.intersect_line_plane([ray_origin, ray_direction], [plane_point, normal])
           origin = hit || (@ip.valid? ? @ip.position : ray_origin)
           @target_face = face
-          @target_path = ph.path_at(0)
+          @target_path = ph.path_at(picked_index)
           @target_normal = normal
           return oriented_transform(origin, normal)
         end
