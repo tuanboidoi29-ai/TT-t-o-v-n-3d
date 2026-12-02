@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.483",
+  "version": "1.9.484",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.483: Sửa SHA256 trong manifest và đồng bộ phiên bản Bootstrap/Extension để khắc phục lỗi cập nhật.",
+  "notes": "1.9.484: Khi đặt mẫu thư viện, hướng mặt trước của mẫu tự xoay theo pháp tuyến mặt đối tượng đang rê chuột, kể cả mặt nằm trong Group/Component lồng nhau.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "d92040828479241cd5f1fa60cd6ea206f3e830e7eae36f91c015aadfa212d9ff"
+      "sha256": "35c61e771314ce099827815bc7ab01a7ee63bd06aa37f74b3c01beef64f01d76"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "7cc8d80b053988cef44ba32f30579b8556076e6555a9c0182c58aab8fdaa6049"
+      "sha256": "e12b84af51bcf11a5dbe63cb66871fd2ee6c69cca1da73bfc520d1f5294352bd"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -514,7 +514,7 @@
     {
       "path": "tran_tuan_noi_that/library_templates.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/library_templates.rb",
-      "sha256": "d05e8e660794a9efc8a08b1da71f7f421d2e79157b4e16c6bd27d556747efd65"
+      "sha256": "f0a78187170f61c1c65dd5ba7821a9965b59c84ac5628da85f8cd3443f6c79e7"
     },
     {
       "path": "tran_tuan_noi_that/icons/library_templates.svg",
@@ -601,6 +601,15 @@
       "details": [
         "Tính lại SHA256 đúng chuẩn cho các tệp Bootstrap, Extension và Thư viện mẫu 3D.",
         "Đồng bộ phiên bản Bootstrap, Extension và Manifest lên 1.9.483 để trình cập nhật nhận bản sửa lỗi."
+      ]
+    },
+    {
+      "version": "1.9.484",
+      "title": "Đặt mẫu theo hướng mặt đối tượng",
+      "details": [
+        "Khi rê mẫu lên một mặt, trục mặt trước local +Z của mẫu tự xoay trùng pháp tuyến mặt đó.",
+        "Tính hướng mặt qua transformation của InputPoint để hỗ trợ mặt trong Group/Component lồng nhau.",
+        "Click trái xác nhận vị trí và hướng đã xem trước."
       ]
     }
   ]
