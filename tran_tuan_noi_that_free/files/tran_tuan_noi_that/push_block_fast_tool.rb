@@ -100,39 +100,44 @@ module TranTuanNoiThat
           world_points.each_with_index { |point, index| view.draw(GL_LINES, point, preview_points[index]) }
           view.draw(GL_LINE_LOOP, preview_points)
 
-          # Đường kích thước và nhãn khoảng cách đẩy thêm hiển thị trực tiếp trong viewport.
+          # Đường kích thước kiểu CAD: đường đo xanh lá, hai đầu có mũi tên.
           dimension_start = world_points.first
           dimension_end = preview_points.first
           dimension_mid = Geom::Point3d.linear_combination(0.5, dimension_start, 0.5, dimension_end)
           view.drawing_color = GREEN
           view.line_width = 2
           view.draw(GL_LINES, dimension_start, dimension_end)
-          view.draw_points([dimension_start, dimension_end], 8, 2, GREEN)
 
-          # Bảng preview nổi ngay cạnh mặt đang đẩy, luôn hiển thị số đo.
-          label = "PUSH THÊM: #{format_length(offset)}"
-          view.draw_text(dimension_mid, label)
-          screen_mid = view.screen_coords(dimension_mid)
-          box_left = screen_mid.x + 18
-          box_top = screen_mid.y - 34
-          box_right = box_left + 190
-          box_bottom = box_top + 42
-          view.drawing_color = Sketchup::Color.new(20, 35, 26, 225)
-          view.draw2d(GL_QUADS, [
-            Geom::Point3d.new(box_left, box_top, 0),
-            Geom::Point3d.new(box_right, box_top, 0),
-            Geom::Point3d.new(box_right, box_bottom, 0),
-            Geom::Point3d.new(box_left, box_bottom, 0)
-          ])
-          view.drawing_color = GREEN
-          view.line_width = 2
-          view.draw2d(GL_LINE_LOOP, [
-            Geom::Point3d.new(box_left, box_top, 0),
-            Geom::Point3d.new(box_right, box_top, 0),
-            Geom::Point3d.new(box_right, box_bottom, 0),
-            Geom::Point3d.new(box_left, box_bottom, 0)
-          ])
-          view.draw_text(Geom::Point3d.new(box_left + 10, box_top + 9, 0), label)
+          # Tạo hai đầu mũi tên trong không gian màn hình để luôn dễ nhìn.
+          screen_start = view.screen_coords(dimension_start)
+          screen_end = view.screen_coords(dimension_end)
+          sx = screen_end.x - screen_start.x
+          sy = screen_end.y - screen_start.y
+          screen_length = Math.sqrt(sx * sx + sy * sy)
+          if screen_length > 1.0
+            ux = sx / screen_length
+            uy = sy / screen_length
+            arrow_size = 9.0
+            wing = 4.5
+            arrow_points = []
+            [[screen_start.x, screen_start.y, ux, uy],
+             [screen_end.x, screen_end.y, -ux, -uy]].each do |ax, ay, dx, dy|
+              bx = ax + dx * arrow_size
+              by = ay + dy * arrow_size
+              px = -dy * wing
+              py = dx * wing
+              arrow_points << Geom::Point3d.new(ax, ay, 0)
+              arrow_points << Geom::Point3d.new(bx + px, by + py, 0)
+              arrow_points << Geom::Point3d.new(ax, ay, 0)
+              arrow_points << Geom::Point3d.new(bx - px, by - py, 0)
+            end
+            view.draw2d(GL_LINES, arrow_points)
+          end
+
+          # Chỉ hiển thị trị số khoảng cách tại trung điểm đường đo.
+          label = format_length(offset.abs)
+          mid_screen = view.screen_coords(dimension_mid)
+          view.draw_text(Geom::Point3d.new(mid_screen.x + 10, mid_screen.y - 18, 0), label)
         else
           view.draw_text(world_points.first, 'PUSH · MẶT ĐANG ĐƯỢC CHỌN')
         end
