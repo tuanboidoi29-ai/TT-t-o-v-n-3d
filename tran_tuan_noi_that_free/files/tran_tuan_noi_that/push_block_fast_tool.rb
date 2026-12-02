@@ -99,7 +99,16 @@ module TranTuanNoiThat
           view.drawing_color = GREEN
           world_points.each_with_index { |point, index| view.draw(GL_LINES, point, preview_points[index]) }
           view.draw(GL_LINE_LOOP, preview_points)
-          view.draw_text(preview_points.first, "PUSH: #{format_length(offset)}")
+
+          # Đường kích thước và nhãn khoảng cách đẩy thêm hiển thị trực tiếp trong viewport.
+          dimension_start = world_points.first
+          dimension_end = preview_points.first
+          dimension_mid = Geom::Point3d.linear_combination(0.5, dimension_start, 0.5, dimension_end)
+          view.drawing_color = GREEN
+          view.line_width = 2
+          view.draw(GL_LINES, dimension_start, dimension_end)
+          view.draw_points([dimension_start, dimension_end], 8, 2, GREEN)
+          view.draw_text(dimension_mid, "PUSH THÊM: #{format_length(offset)}")
         else
           view.draw_text(world_points.first, 'PUSH · MẶT ĐANG ĐƯỢC CHỌN')
         end
