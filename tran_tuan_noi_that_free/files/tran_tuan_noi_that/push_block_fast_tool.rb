@@ -4,141 +4,168 @@ require 'sketchup.rb'
 module TranTuanNoiThat
   module PushBlockFast
     class Tool
-      GREEN = Sketchup::Color.new(40, 220, 90)
+      GREEN = Sketchup::Color.new(35, 220, 95)
+      PREVIEW_DISTANCE = 100.mm
+
       def activate
         @ip = Sketchup::InputPoint.new
-        @hover_face = nil
-        @hover_path = nil
-        @dragging = false
-        @distance = 0.0
-        @status = 'Rê chuột lên mặt cần đẩy/kéo · Click bắt đầu · rê chuột hoặc nhập khoảng cách · Click/Enter xác nhận · ESC hủy'
-        Sketchup.status_text = @status
+        @face = nil
+        @path = nil
+        @armed = false
+        @direction = 1.0
+        @distance = PREVIEW_DISTANCE
+        Sketchup.status_text = 'PUSH: rê vào mặt trong Group/Component · click chọn mặt · kéo chuột chọn hướng · nhập khoảng cách · Enter thực hiện'
       end
+
       def deactivate(view)
         view.invalidate
       end
+
       def onCancel(_reason, view)
-        @dragging = false
-        @hover_face = nil
-        @hover_path = nil
+        @face = @path = nil
+        @armed = false
         view.invalidate
+        Sketchup.status_text = 'PUSH đã hủy'
       end
+
       def onMouseMove(_flags, x, y, view)
-        @ip.pick(view, x, y)
-        if @dragging && @hover_face
-          update_distance(view, x, y)
+        if @armed && @face
+          choose_direction(x, y, view)
         else
-          ph = view.pick_helper
-          ph.do_pick(x, y)
-          face = nil
-          path = nil
-          ph.count.times do |i|
-            pth = ph.path_at(i)
-            candidate = pth.reverse.find { |e| e.is_a?(Sketchup::Face) }
-            if candidate
-              face = candidate
-              path = pth
-              break
-            end
-          end
-          @hover_face = face
-          @hover_path = path
-          @distance = 0.0
+          pick_face(x, y, view)
         end
         view.invalidate
       rescue StandardError => e
-        puts "[TT ĐẨY KHỐI NHANH] #{e.class}: #{e.message}"
+        puts "[TT PUSH] #{e.class}: #{e.message}"
       end
+
       def onLButtonDown(_flags, x, y, view)
-        if @dragging
+        if @armed
           commit
-        elsif @hover_face && @hover_path
-          @dragging = true
+        elsif @face && @path
+          @armed = true
           @start_mouse = [x, y]
-          @distance = 0.0
-          Sketchup.status_text = 'Rê chuột để đẩy/kéo · nhập khoảng cách rồi Enter · Click xác nhận'
+          @direction = 1.0
+          @distance = PREVIEW_DISTANCE
+          Sketchup.status_text = 'PUSH: kéo chuột ra ngoài để chọn hướng · nhập khoảng cách · Enter thực hiện · click xác nhận'
         end
         view.invalidate
       end
-      def onLButtonUp(_flags, _x, _y, view)
-        view.invalidate
-      end
+
       def onUserText(text, view)
-        return unless @dragging && @hover_face
-        value = text.to_l
-        @distance = value.to_f
+        return unless @armed && @face
+        raw = text.to_s.strip
+        typed = raw.to_l
+        @distance = typed.abs * (typed < 0 ? -1.0 : @direction)
         commit
         view.invalidate
       rescue StandardError => e
-        UI.messagebox("Khoảng cách không hợp lệ: #{e.message}")
+        UI.messagebox("Khoảng cách PUSH không hợp lệ: #{e.message}")
       end
+
       def onKeyDown(key, _repeat, _flags, view)
-        if key == 13 && @dragging
+        if key == 13 && @armed
           commit
           view.invalidate
         elsif key == 27
           onCancel(0, view)
         end
       end
+
       def draw(view)
-        return unless @hover_face && @hover_path
-        tr = path_transform(@hover_path)
-        pts = @hover_face.outer_loop.vertices.map { |v| v.position.transform(tr) }
-        return if pts.length < 3
+        return unless @face && @path
+        transform = path_transform(@path)
+        world_points = @face.outer_loop.vertices.map { |v| v.position.transform(transform) }
+        return if world_points.length < 3
+
         view.drawing_color = GREEN
-        view.line_width = 2
-        view.draw(GL_LINE_LOOP, pts)
-        if @dragging && @distance.abs > 0.001
-          normal = world_normal(@hover_face, tr)
-          shifted = pts.map { |p| p.offset(normal, @distance) }
-          view.drawing_color = Sketchup::Color.new(40, 220, 90, 70)
-          view.draw(GL_POLYGON, shifted)
+        view.line_width = 3
+        view.draw(GL_LINE_LOOP, world_points)
+
+        if @armed
+          normal = world_normal(@face, transform)
+          offset = @distance * @direction
+          preview_points = world_points.map { |point| point.offset(normal, offset) }
+          view.drawing_color = Sketchup::Color.new(35, 220, 95, 75)
+          view.draw(GL_POLYGON, preview_points)
           view.drawing_color = GREEN
-          pts.each_with_index { |p, i| view.draw(GL_LINES, p, shifted[i]) }
-          view.draw(GL_LINE_LOOP, shifted)
+          world_points.each_with_index { |point, index| view.draw(GL_LINES, point, preview_points[index]) }
+          view.draw(GL_LINE_LOOP, preview_points)
+          view.draw_text(preview_points.first, "PUSH: #{format_length(offset)}")
+        else
+          view.draw_text(world_points.first, 'PUSH · CLICK CHỌN MẶT')
         end
-        view.draw_text(pts.first, "ĐẨY/KÉO: #{format_length(@distance)}")
       rescue StandardError
       end
+
       def getExtents
-        bb = Geom::BoundingBox.new
-        bb.add(@hover_face.bounds) if @hover_face && @hover_face.valid?
-        bb
+        bounds = Geom::BoundingBox.new
+        bounds.add(@face.bounds) if @face && @face.valid?
+        bounds
       end
+
       private
+
+      def pick_face(x, y, view)
+        helper = view.pick_helper
+        helper.do_pick(x, y)
+        @face = @path = nil
+        helper.count.times do |index|
+          candidate_path = helper.path_at(index)
+          candidate_face = candidate_path.reverse.find { |entity| entity.is_a?(Sketchup::Face) }
+          next unless candidate_face
+          @face = candidate_face
+          @path = candidate_path
+          break
+        end
+      end
+
       def path_transform(path)
-        tr = Geom::Transformation.new
-        path.each { |e| tr = tr * e.transformation if e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance) }
-        tr
+        transform = Geom::Transformation.new
+        path.each do |entity|
+          if entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
+            transform = transform * entity.transformation
+          end
+        end
+        transform
       end
-      def world_normal(face, tr)
-        n = face.normal.transform(tr)
-        n.length > 0 ? n.normalize : face.normal
+
+      def world_normal(face, transform)
+        normal = face.normal.transform(transform)
+        normal.length > 0.000001 ? normal.normalize : face.normal
       end
-      def update_distance(view, x, y)
-        tr = path_transform(@hover_path)
-        normal = world_normal(@hover_face, tr)
-        ray = view.pickray(x, y)
-        plane = [@hover_face.vertices.first.position.transform(tr), normal]
-        hit = Geom.intersect_line_plane(ray, plane)
-        return unless hit
-        origin = @hover_face.vertices.first.position.transform(tr)
-        @distance = (hit - origin).dot(normal)
-        Sketchup.status_text = "ĐẨY/KÉO: #{format_length(@distance)} · Click/Enter xác nhận"
+
+      def choose_direction(x, y, view)
+        transform = path_transform(@path)
+        normal = world_normal(@face, transform)
+        origin = @face.vertices.first.position.transform(transform)
+        p0 = view.screen_coords(origin)
+        p1 = view.screen_coords(origin.offset(normal, 100.mm))
+        vx = p1.x - p0.x
+        vy = p1.y - p0.y
+        dx = x - @start_mouse[0]
+        dy = y - @start_mouse[1]
+        dot = dx * vx + dy * vy
+        @direction = dot < 0 ? -1.0 : 1.0 unless dot.abs < 0.5
+        Sketchup.status_text = "PUSH: hướng #{@direction < 0 ? 'KÉO VÀO' : 'ĐẨY RA'} · khoảng cách #{format_length(@distance)} · nhập số đo rồi Enter"
       end
+
       def commit
-        face = @hover_face
-        path = @hover_path
-        return unless face && face.valid?
-        instances = path[0...-1].select { |e| e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance) }
-        tr = path_transform(path)
-        normal_world = world_normal(face, tr)
-        local_normal_world = face.normal.transform(tr)
-        scale = local_normal_world.length
-        local_distance = scale > 0.000001 ? @distance * scale : @distance
+        face = @face
+        path = @path
+        return unless face && face.valid? && @armed
+
+        instances = path[0...-1].select do |entity|
+          entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
+        end
+        transform = path_transform(path)
+        transformed_normal = face.normal.transform(transform)
+        scale = transformed_normal.length
+        local_distance = @distance.abs * @direction * (scale > 0.000001 ? scale : 1.0)
+
         model = Sketchup.active_model
-        old_path = model.active_path
-        model.start_operation('Đẩy Khối Nhanh', true)
+        previous_path = model.active_path
+        model.start_operation('PUSH Xuyên Group/Component', true)
         begin
           model.active_path = instances unless instances.empty?
           face.pushpull(local_distance)
@@ -147,19 +174,21 @@ module TranTuanNoiThat
           model.abort_operation
           raise
         ensure
-          model.active_path = old_path
+          model.active_path = previous_path
         end
-        @dragging = false
-        @hover_face = nil
-        @hover_path = nil
-        Sketchup.status_text = 'Đã đẩy/kéo mặt. Chọn mặt khác hoặc ESC.'
+
+        @face = @path = nil
+        @armed = false
+        Sketchup.status_text = 'PUSH hoàn tất · rê vào mặt khác để tiếp tục · ESC thoát'
       rescue StandardError => e
-        UI.messagebox("Không thể đẩy/kéo mặt: #{e.class}: #{e.message}")
+        UI.messagebox("PUSH không thành công: #{e.class}: #{e.message}")
       end
+
       def format_length(value)
-        "#{value.to_l.to_s}"
+        value.to_l.to_s
       end
     end
+
     def self.activate
       Sketchup.active_model.select_tool(Tool.new)
     end
