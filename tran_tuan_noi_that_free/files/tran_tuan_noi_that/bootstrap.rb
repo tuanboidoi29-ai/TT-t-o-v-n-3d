@@ -18,7 +18,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.472'.freeze
+  VERSION = '1.9.473'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -207,6 +207,7 @@ module TranTuanNoiThat
         divide_boards
         notch_tool
         cut_block
+        push_block_fast_tool
         wall_junctions
         wall_block
         cad_wall_engine
@@ -571,6 +572,7 @@ module TranTuanNoiThat
       install_notch_ui
       install_wine_rack_ui
       install_cut_block_ui
+      install_push_block_fast_ui
       install_wall_block_ui
       install_cad_walls_ui
       install_don_dim_line_ui
@@ -833,6 +835,13 @@ module TranTuanNoiThat
       @cut_block_cmd ||= command('Cắt Khối', 'cut_block.svg', 'Quét chọn khối · preview mặt cắt · CLICK cắt ngay, giữ cả hai phần · mũi tên/TAB đổi trục') { CutBlock.activate }
       @cut_block_cmd.status_bar_text = 'Quét chọn khối · preview mặt cắt · CLICK cắt ngay, giữ cả hai phần · mũi tên/TAB đổi trục'
       add_feature_command_once(@cut_block_cmd, :cut_block_menu_installed)
+    end
+
+    def install_push_block_fast_ui
+      return false unless defined?(TranTuanNoiThat::PushBlockFast)
+      @push_block_fast_cmd ||= command('Đẩy Khối Nhanh', 'push_block_fast.svg', 'Rê chuột chọn mặt · Click bắt đầu đẩy/kéo · rê chuột hoặc nhập khoảng cách · Click/Enter xác nhận · hỗ trợ Group/Component lồng nhau') { PushBlockFast.activate }
+      @push_block_fast_cmd.status_bar_text = 'Rê chuột chọn mặt · Click bắt đầu · rê chuột hoặc nhập khoảng cách · Click/Enter xác nhận · ESC hủy'
+      add_feature_command_once(@push_block_fast_cmd, :push_block_fast_menu_installed)
     end
 
     def install_notch_ui
