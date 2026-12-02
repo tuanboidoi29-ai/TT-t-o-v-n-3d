@@ -1,24 +1,8 @@
 # encoding: UTF-8
-# THU VIEN MAU 3D - dot 1: 20 mau o cam am tuong.
-# Hinh hoc duoc tao truc tiep trong SketchUp, don vi mm.
+# THU VIEN MAU 3D - HTML preview + placement tool.
 module TranTuanNoiThat
   module LibraryTemplates
     extend self
-    CATEGORIES = [
-      ['dien','Thiết bị điện','socket'],
-      ['quat','Quạt','fan'],
-      ['tranh','Tranh','picture'],
-      ['bep','Bếp','cooktop'],
-      ['tu_lanh','Tủ lạnh','fridge'],
-      ['den','Đèn','lamp'],
-      ['may_tinh','Máy tính','computer'],
-      ['sach','Sách','books'],
-      ['gia_treo','Giá treo quần áo','rack'],
-      ['chau_rua','Chậu rửa','sink'],
-      ['noi_com','Nồi cơm điện','rice_cooker'],
-      ['may_rua_bat','Máy rửa bát','dishwasher'],
-      ['lo_vi_song','Lò vi sóng','microwave']
-    ].freeze
 
     SOCKETS = [
       ['Ổ cắm đơn vuông',86,86,38,1],['Ổ cắm đôi vuông',86,146,38,2],
@@ -39,67 +23,62 @@ module TranTuanNoiThat
         return
       end
       @dialog = UI::HtmlDialog.new(dialog_title: 'THƯ VIỆN MẪU 3D - TRẦN TUẤN',
-        preferences_key: 'TT.LibraryTemplates', width: 920, height: 680,
-        min_width: 720, min_height: 520, resizable: true, style: UI::HtmlDialog::STYLE_DIALOG)
+        preferences_key: 'TT.LibraryTemplates', width: 1040, height: 760,
+        min_width: 820, min_height: 600, resizable: true, style: UI::HtmlDialog::STYLE_DIALOG)
       @dialog.set_html(html)
-      @dialog.add_action_callback('insert_socket') do |_ctx, idx, w, h, d|
+      @dialog.add_action_callback('place_socket') do |_ctx, idx, w, h, d|
         begin
-          insert_socket(idx.to_i, w.to_f, h.to_f, d.to_f)
-          @dialog.execute_script("notice('Đã tạo mẫu 3D trong mô hình.')")
+          item = SOCKETS.fetch(idx.to_i)
+          dims = [w.to_f, h.to_f, d.to_f]
+          raise 'Kích thước phải lớn hơn 0.' unless dims.all? { |v| v > 0 && v < 10000 }
+          definition = build_socket_definition(idx.to_i, *dims)
+          @dialog.close
+          @dialog = nil
+          Sketchup.active_model.select_tool(PlacementTool.new(definition, item[0]))
         rescue StandardError => e
-          @dialog.execute_script("notice(#{e.message.to_s.to_json})")
+          @dialog.execute_script("notice(#{e.message.to_s.to_json})") if @dialog
         end
       end
       @dialog.show
     end
 
-    def insert_socket(index, width=nil, height=nil, depth=nil)
+    def build_socket_definition(index, width_mm, height_mm, depth_mm)
       item = SOCKETS.fetch(index)
-      width = (width && width > 0 ? width : item[1]).mm
-      height = (height && height > 0 ? height : item[2]).mm
-      depth = (depth && depth > 0 ? depth : item[3]).mm
-      raise 'Kích thước phải lớn hơn 0.' unless width > 0 && height > 0 && depth > 0
+      width, height, depth = width_mm.mm, height_mm.mm, depth_mm.mm
       model = Sketchup.active_model
-      model.start_operation('Thư viện 3D - '+item[0], true)
-      begin
-        definition = model.definitions.add("TT_LIB_SOCKET_#{index+1}_#{Time.now.to_i}")
-        ents = definition.entities
-        body = ents.add_group
-        add_box(body.entities, Geom::Point3d.new(0,0,0), width, height, depth)
-        body.material = model.materials['TT_Library_White'] || model.materials.add('TT_Library_White')
-        body.material.color = Sketchup::Color.new(235,238,242)
-        trim = ents.add_group
-        rim = 3.mm
-        add_box(trim.entities, Geom::Point3d.new(-rim,-rim,depth), width+2*rim, height+2*rim, 3.mm)
-        trim.material = model.materials['TT_Library_Frame'] || model.materials.add('TT_Library_Frame')
-        trim.material.color = Sketchup::Color.new(45,55,68)
-        count = item[4]
-        if count > 0
-          count.times do |i|
-            cx = width * (i+1).to_f/(count+1)
-            circle = ents.add_circle(Geom::Point3d.new(cx,height/2,depth+3.mm), Z_AXIS, [width,height].min*0.17, 32)
-            face = ents.add_face(circle)
-            face.reverse! if face && face.normal.z < 0
-            face.pushpull(-2.mm) if face
+      definition = model.definitions.add("TT_LIB_SOCKET_#{index + 1}_#{Time.now.to_i}")
+      ents = definition.entities
+      body = ents.add_group
+      add_box(body.entities, Geom::Point3d.new(0,0,0), width, height, depth)
+      body.material = model.materials['TT_Library_White'] || model.materials.add('TT_Library_White')
+      body.material.color = Sketchup::Color.new(235,238,242)
+      trim = ents.add_group
+      rim = 3.mm
+      add_box(trim.entities, Geom::Point3d.new(-rim,-rim,depth), width+2*rim, height+2*rim, 3.mm)
+      trim.material = model.materials['TT_Library_Frame'] || model.materials.add('TT_Library_Frame')
+      trim.material.color = Sketchup::Color.new(45,55,68)
+      count = item[4]
+      if count > 0
+        count.times do |i|
+          cx = width * (i+1).to_f/(count+1)
+          circle = ents.add_circle(Geom::Point3d.new(cx,height/2,depth+3.mm), Z_AXIS, [width,height].min*0.17, 32)
+          face = ents.add_face(circle)
+          if face
+            face.reverse! if face.normal.z < 0
+            face.pushpull(-2.mm)
           end
-        else
-          # Cong tac / module phu: nut nhan noi tren mat truoc
-          ents.add_circle(Geom::Point3d.new(width/2,height/2,depth+3.mm),Z_AXIS,[width,height].min*0.19,32)
-          f=ents.add_face(ents.grep(Sketchup::Edge).last(32).map(&:start))
-          f.pushpull(2.mm) if f
         end
-        definition.name = item[0]
-        definition.description = "Thư viện thiết bị điện âm tường · #{width.to_mm.round(1)} x #{height.to_mm.round(1)} x #{depth.to_mm.round(1)} mm"
-        instance = model.active_entities.add_instance(definition, Geom::Transformation.new)
-        instance.name = item[0]
-        model.selection.clear
-        model.selection.add(instance)
-        model.commit_operation
-        instance
-      rescue StandardError
-        model.abort_operation
-        raise
+      else
+        circle = ents.add_circle(Geom::Point3d.new(width/2,height/2,depth+3.mm), Z_AXIS, [width,height].min*0.19, 32)
+        face = ents.add_face(circle)
+        if face
+          face.reverse! if face.normal.z < 0
+          face.pushpull(2.mm)
+        end
       end
+      definition.name = item[0]
+      definition.description = "Thiết bị điện âm tường · #{width_mm} x #{height_mm} x #{depth_mm} mm"
+      definition
     end
 
     def add_box(entities, origin, width, height, depth)
@@ -110,29 +89,121 @@ module TranTuanNoiThat
       face.pushpull(depth)
     end
 
+    # Preview chính là Component 3D tạm trong model, được cập nhật vị trí theo con trỏ.
+    class PlacementTool
+      def initialize(definition, label)
+        @definition, @label = definition, label
+        @ip = Sketchup::InputPoint.new
+        @placed = false
+      end
+
+      def activate
+        @model = Sketchup.active_model
+        @model.start_operation('Đặt mẫu thư viện 3D - ' + @label, true)
+        @instance = @model.active_entities.add_instance(@definition, Geom::Transformation.new)
+        @instance.name = @label
+        @instance.make_unique
+        Sketchup.status_text = 'Di chuyển chuột để xem trước mẫu 3D · Click trái để đặt · ESC để hủy'
+        @model.active_view.invalidate
+      rescue StandardError => e
+        @model.abort_operation if @model
+        UI.messagebox("Không thể tạo xem trước: #{e.message}")
+      end
+
+      def onMouseMove(_flags, x, y, view)
+        @ip.pick(view, x, y)
+        if @ip.valid? && @instance && @instance.valid?
+          @instance.transformation = Geom::Transformation.translation(@ip.position)
+        end
+        view.invalidate
+      end
+
+      def draw(view)
+        @ip.draw(view) if @ip && @ip.valid?
+      end
+
+      def onLButtonDown(_flags, x, y, view)
+        @ip.pick(view, x, y)
+        return unless @ip.valid? && @instance && @instance.valid?
+        @instance.transformation = Geom::Transformation.translation(@ip.position)
+        @placed = true
+        @model.selection.clear
+        @model.selection.add(@instance)
+        @model.commit_operation
+        Sketchup.status_text = 'Đã đặt mẫu: ' + @label
+        @model.select_tool(nil)
+        view.invalidate
+      end
+
+      def onCancel(_reason, view)
+        unless @placed
+          @model.abort_operation if @model
+          Sketchup.status_text = 'Đã hủy đặt mẫu 3D'
+        end
+        view.invalidate if view
+      end
+
+      def deactivate(view)
+        view.invalidate if view
+      end
+    end
+
     def html
       cards=SOCKETS.each_with_index.map do |v,i|
-        "<button class='item' onclick='choose(#{i})'><b>#{i+1}. #{v[0]}</b><small>#{v[1]} × #{v[2]} × #{v[3]} mm</small></button>"
+        "<button class='item' id='item#{i}' onclick='choose(#{i})'><b>#{i+1}. #{v[0]}</b><small>#{v[1]} × #{v[2]} × #{v[3]} mm</small></button>"
       end.join
       <<~HTML
       <!doctype html><html lang="vi"><meta charset="utf-8"><style>
-      *{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#172334;font:14px Arial}
-      header{padding:18px;background:#12385d;color:white}h2{margin:0 0 5px}.wrap{padding:16px}
-      .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.item{background:white;border:1px solid #ccd6e2;border-radius:8px;padding:12px;text-align:left;cursor:pointer;color:#172334;min-height:72px}
-      .item:hover,.item.active{border:2px solid #17844e;background:#f1fff6}small{display:block;color:#64748b;margin-top:7px}
-      .panel{background:white;padding:14px;border:1px solid #ccd6e2;border-radius:9px;margin-top:14px}
-      input{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px}label{font-size:12px;color:#64748b}
-      .dims{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.go{margin-top:12px;padding:12px 18px;background:#16794b;color:white;border:0;border-radius:7px;font-weight:bold;cursor:pointer}
-      #msg{margin-left:10px;color:#16794b}
-      </style><header><h2>THƯ VIỆN THIẾT BỊ ĐIỆN ÂM TƯỜNG</h2><div>Đợt 1 · 20 mẫu 3D tham số · Chọn mẫu, chỉnh kích thước và tạo Component</div></header>
-      <main class="wrap"><div class="grid">#{cards}</div><section class="panel"><b id="selected">Chọn một mẫu để chỉnh thông số</b>
-      <div class="dims" style="margin-top:12px"><div><label>RỘNG (mm)</label><input id="w" type="number" value="86"></div><div><label>CAO (mm)</label><input id="h" type="number" value="86"></div><div><label>SÂU (mm)</label><input id="d" type="number" value="38"></div></div>
-      <button class="go" onclick="apply()">ÁP DỤNG / TẠO COMPONENT</button><span id="msg"></span></section></main>
+      *{box-sizing:border-box}body{margin:0;background:#edf2f7;color:#172334;font:14px Arial}
+      header{padding:17px 20px;background:linear-gradient(110deg,#102e4c,#176b83);color:white}
+      h2{margin:0 0 5px;font-size:20px}.sub{opacity:.86}
+      .layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(310px,.85fr);gap:14px;padding:14px}
+      .catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:590px;overflow:auto}
+      .item{background:white;border:1px solid #cbd5e1;border-radius:9px;padding:11px;text-align:left;cursor:pointer;color:#172334;min-height:62px}
+      .item:hover,.item.active{border:2px solid #16834d;background:#f0fff6}
+      small{display:block;color:#64748b;margin-top:6px}
+      .panel{background:white;padding:14px;border:1px solid #d3dce6;border-radius:11px;align-self:start;position:sticky;top:8px}
+      .preview{height:245px;background:linear-gradient(145deg,#f8fafc,#e5edf5);border:1px solid #dce5ee;border-radius:9px;display:flex;align-items:center;justify-content:center;margin:10px 0}
+      #previewSvg{width:95%;height:95%}.dims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+      input{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;margin-top:5px}
+      label{font-size:11px;color:#64748b;font-weight:bold}
+      .go{margin-top:14px;width:100%;padding:13px;background:#16794b;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+      #msg{display:block;color:#16794b;margin-top:9px;min-height:18px;font-size:12px}
+      .tip{font-size:12px;line-height:1.5;color:#64748b;margin-top:10px}
+      @media(max-width:850px){.layout{grid-template-columns:1fr}.panel{position:static}.catalog{max-height:260px}}
+      </style>
+      <header><h2>THƯ VIỆN MẪU 3D · THIẾT BỊ ĐIỆN</h2><div class="sub">Chọn mẫu để xem hình 3D minh họa và chỉnh kích thước trước khi đặt vào mô hình</div></header>
+      <main class="layout"><section class="catalog">#{cards}</section>
+      <section class="panel"><b id="selected">Chọn một mẫu trong danh sách</b>
+      <div class="preview"><svg id="previewSvg" viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="180" cy="194" rx="105" ry="14" fill="#cbd5e1"/>
+        <path d="M85 70 L180 35 L275 70 L180 105 Z" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+        <path d="M85 70 L180 105 L180 185 L85 150 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+        <path d="M180 105 L275 70 L275 150 L180 185 Z" fill="#94a3b8" stroke="#64748b" stroke-width="2"/>
+        <path d="M105 73 L180 47 L255 73 L180 99 Z" fill="#26384b" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="180" cy="72" r="16" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/>
+        <circle cx="180" cy="72" r="7" fill="#64748b"/>
+      </svg></div>
+      <div class="dims"><div><label>RỘNG (mm)</label><input id="w" type="number" value="86" min="1"></div>
+      <div><label>CAO (mm)</label><input id="h" type="number" value="86" min="1"></div>
+      <div><label>SÂU (mm)</label><input id="d" type="number" value="38" min="1"></div></div>
+      <button class="go" onclick="apply()">ÁP DỤNG · ĐẶT MẪU THEO CHUỘT</button>
+      <span id="msg">Sau khi áp dụng, di chuyển chuột và click để đặt mẫu.</span>
+      <div class="tip">Mẫu xem trước trong khung bên trên. Khi đặt, Component 3D thật sẽ bám theo điểm bắt dính SketchUp dưới con trỏ. Click trái để xác nhận · ESC để hủy.</div>
+      </section></main>
       <script>
       const data=#{JSON.generate(SOCKETS)};let current=-1;
-      function choose(i){current=i;document.querySelectorAll('.item').forEach((e,n)=>e.classList.toggle('active',n===i));let x=data[i];document.getElementById('selected').textContent=x[0];w.value=x[1];h.value=x[2];d.value=x[3];msg.textContent=''}
-      function apply(){if(current<0){msg.textContent='Hãy chọn mẫu trước';return}sketchup.insert_socket(current,w.value,h.value,d.value)}
-      function notice(t){msg.textContent=t}
+      const $=id=>document.getElementById(id);
+      function choose(i){current=i;document.querySelectorAll('.item').forEach((e,n)=>e.classList.toggle('active',n===i));let x=data[i];$('selected').textContent=x[0];$('w').value=x[1];$('h').value=x[2];$('d').value=x[3];$('msg').textContent='';drawPreview(x)}
+      function drawPreview(x){
+        const svg=$('previewSvg');const w=Number($('w').value)||x[1],h=Number($('h').value)||x[2],d=Number($('d').value)||x[3];
+        const scale=Math.min(180/Math.max(w,h),100/Math.max(d,1));const a=Math.max(42,w*scale),b=Math.max(42,h*scale),z=Math.max(12,d*scale);
+        const x0=180-a/2,y0=112-b/2;
+        let sockets='';const n=x[4];if(n>0){for(let k=0;k<n;k++){const cx=x0+a*(k+1)/(n+1);sockets+=`<circle cx="${cx}" cy="${y0+b*.52}" r="${Math.min(a,b)*.13}" fill="#e8eef4" stroke="#101f30" stroke-width="3"/><circle cx="${cx}" cy="${y0+b*.52}" r="${Math.min(a,b)*.055}" fill="#64748b"/>`}}else{sockets=`<rect x="${x0+a*.32}" y="${y0+b*.27}" width="${a*.36}" height="${b*.46}" rx="5" fill="#dce5ed" stroke="#101f30" stroke-width="3"/>`}
+        svg.innerHTML=`<ellipse cx="180" cy="202" rx="${a*.72}" ry="9" fill="#cbd5e1"/><path d="M${x0} ${y0} l${z} ${-z*.45} h${a} l${-z} ${z*.45} Z" fill="#f8fafc" stroke="#334155" stroke-width="2"/><path d="M${x0} ${y0} v${b} l${z} ${z*.45} v${-b} Z" fill="#b9c7d5" stroke="#334155" stroke-width="2"/><path d="M${x0+z} ${y0+z*.45} h${a} v${b} h${-a} Z" fill="#33485e" stroke="#1e293b" stroke-width="2"/><rect x="${x0+3}" y="${y0+3}" width="${a-6}" height="${b-6}" rx="4" fill="#27394d" stroke="#0f172a" stroke-width="2"/>${sockets}`;
+      }
+      ['w','h','d'].forEach(id=>$(id).addEventListener('input',()=>{if(current>=0)drawPreview(data[current])}));
+      function apply(){if(current<0){$('msg').textContent='Hãy chọn mẫu trước';return}if([$ ('w').value,$('h').value,$('d').value].some(v=>Number(v)<=0)){$('msg').textContent='Kích thước phải lớn hơn 0';return}sketchup.place_socket(current,$('w').value,$('h').value,$('d').value)}
       </script></html>
       HTML
     end
