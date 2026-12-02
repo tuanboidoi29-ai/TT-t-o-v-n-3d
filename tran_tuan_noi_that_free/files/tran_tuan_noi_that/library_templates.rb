@@ -168,24 +168,55 @@ module TranTuanNoiThat
 
       def onMouseMove(_flags, x, y, view)
         @ip.pick(view, x, y)
-        if @ip.valid? && @instance && @instance.valid?
-          @instance.transformation = placement_transform
+        if @instance && @instance.valid?
+          transform = placement_transform(view, x, y)
+          @instance.transformation = transform if transform
         end
         view.invalidate
       end
 
-      # Xoay mat truoc local +Z theo phap tuyen mat duoc bat duoi con tro.
-      # InputPoint transformation giu dung huong khi mat nam trong Group/Component long nhau.
-      def placement_transform
-        origin = @ip.position
-        face = @ip.face
-        return Geom::Transformation.translation(origin) unless face && face.valid?
-        normal = face.normal
-        begin
-          normal = normal.transform(@ip.transformation) if @ip.respond_to?(:transformation)
-        rescue StandardError
+      # Pick đúng Face dưới con trỏ, kể cả Face nằm trong Group/Component lồng nhau.
+      # PickHelper#transformation_at trả transform từ hệ tọa độ Face về active_entities.
+      def placement_transform(view, x, y)
+        ph = view.pick_helper
+        ph.do_pick(x, y)
+        face = nil
+        path_transform = nil
+        ph.count.times do |i|
+          candidate = ph.leaf_at(i)
+          if candidate.is_a?(Sketchup::Face) && candidate.valid?
+            face = candidate
+            path_transform = ph.transformation_at(i)
+            break
+          end
         end
-        normal.normalize!
+
+        if face && path_transform
+          local_normal = face.normal
+          normal = local_normal.transform(path_transform)
+          normal.normalize!
+          ray_origin, ray_direction = view.pickray(x, y)
+          plane_point = face.vertices.first.position.transform(path_transform)
+          hit = Geom.intersect_line_plane([ray_origin, ray_direction], [plane_point, normal])
+          origin = hit || (@ip.valid? ? @ip.position : ray_origin)
+          @target_face = face
+          @target_path = ph.path_at(0)
+          @target_normal = normal
+          return oriented_transform(origin, normal)
+        end
+
+        if @ip.valid?
+          @target_face = @ip.face
+          @target_path = (@ip.instance_path ? @ip.instance_path.to_a : [])
+          return Geom::Transformation.translation(@ip.position)
+        end
+        nil
+      rescue StandardError
+        @ip.valid? ? Geom::Transformation.translation(@ip.position) : nil
+      end
+
+      # Trục +Z phía trước của mẫu luôn vuông góc và hướng ra khỏi mặt được nhận diện.
+      def oriented_transform(origin, normal)
         up = Z_AXIS
         up = Y_AXIS if normal.parallel?(up)
         xaxis = up.cross(normal)
@@ -203,8 +234,10 @@ module TranTuanNoiThat
 
       def onLButtonDown(_flags, x, y, view)
         @ip.pick(view, x, y)
-        return unless @ip.valid? && @instance && @instance.valid?
-        @instance.transformation = placement_transform
+        return unless @instance && @instance.valid?
+        transform = placement_transform(view, x, y)
+        return unless transform
+        @instance.transformation = transform
         @placed = true
         @model.selection.clear
         @model.selection.add(@instance)
