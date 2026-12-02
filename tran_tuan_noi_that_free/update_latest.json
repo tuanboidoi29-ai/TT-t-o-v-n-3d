@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.480",
+  "version": "1.9.481",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.480: Bắt đầu thư viện mẫu 3D, đợt 1 gồm 20 mẫu thiết bị điện âm tường có kích thước tùy chỉnh và tạo Component.",
+  "notes": "1.9.481: Bổ sung icon riêng cho chức năng THƯ VIỆN MẪU 3D trên thanh công cụ.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -515,6 +515,11 @@
       "path": "tran_tuan_noi_that/library_templates.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/library_templates.rb",
       "sha256": "a23c1e27b4d577fa20309d8d9fdb725067691a8001cdc2ba49debd8779946e7a"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/library_templates.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/library_templates.svg",
+      "sha256": "b4879fa2162732ab938a53e3717e15d7907f03c1435c9740615d6552101e143b"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -571,6 +576,14 @@
         "Tạo 20 mẫu ổ cắm, công tắc và module điện âm tường bằng hình học SketchUp thực.",
         "Cho phép chỉnh rộng, cao, sâu trước khi áp dụng.",
         "Tạo Component riêng và đưa vào mô hình hiện hành."
+      ]
+    },
+    {
+      "version": "1.9.481",
+      "title": "Icon riêng cho Thư viện mẫu 3D",
+      "details": [
+        "Thêm icon SVG riêng với biểu tượng các module/mẫu 3D.",
+        "Đăng ký icon trong manifest để trình cập nhật tải đúng tài nguyên."
       ]
     }
   ]
