@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.477",
+  "version": "1.9.478",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.477: Hiển thị đường kích thước và nhãn PUSH THÊM theo khoảng cách đẩy/kéo đang preview.",
+  "notes": "1.9.478: Hiển thị khoảng cách PUSH trong khung preview nổi cạnh mặt đang thao tác.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "cd26049c3c26835ffe2395a040761fecf7ec8381d44808c6381324fe448cf2cb"
+      "sha256": "f53b29dcf8d70d3935c01cbc385bd2ba26be650b71c13b94d8d42ed9023f4e30"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "cea6f544de460a85d094d72ec322408c355dad612fabaea39612f6b39865628c"
+      "sha256": "70fd3bc7e618332f8ad0b31265ff3a8d41e09edd323e59861c174fefe01f2349"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -504,7 +504,7 @@
     {
       "path": "tran_tuan_noi_that/push_block_fast_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/push_block_fast_tool.rb",
-      "sha256": "4d131af4993e7436be50e2c6b997d37ae3f80b9f1a12969544e29a7bb7fc5540"
+      "sha256": "a1700bac568ffc56be043d5ede6e7e7bcc33f112bc7cb14d93040aca85f436a9"
     },
     {
       "path": "tran_tuan_noi_that/icons/push.svg",
