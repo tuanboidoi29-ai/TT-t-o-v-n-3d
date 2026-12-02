@@ -45,48 +45,104 @@ module TranTuanNoiThat
     def build_socket_definition(index, width_mm, height_mm, depth_mm)
       item = SOCKETS.fetch(index)
       width, height, depth = width_mm.mm, height_mm.mm, depth_mm.mm
+      raise 'Mặt ổ cắm quá nhỏ để bố trí lỗ bắt vít.' if width < 45.mm || height < 45.mm || depth < 15.mm
       model = Sketchup.active_model
       definition = model.definitions.add("TT_LIB_SOCKET_#{index + 1}_#{Time.now.to_i}")
       ents = definition.entities
-      body = ents.add_group
-      add_box(body.entities, Geom::Point3d.new(0,0,0), width, height, depth)
-      body.material = model.materials['TT_Library_White'] || model.materials.add('TT_Library_White')
-      body.material.color = Sketchup::Color.new(235,238,242)
-      trim = ents.add_group
-      rim = 3.mm
-      add_box(trim.entities, Geom::Point3d.new(-rim,-rim,depth), width+2*rim, height+2*rim, 3.mm)
-      trim.material = model.materials['TT_Library_Frame'] || model.materials.add('TT_Library_Frame')
-      trim.material.color = Sketchup::Color.new(45,55,68)
+
+      housing = ents.add_group
+      add_box(housing.entities, Geom::Point3d.new(0,0,0), width, height, depth)
+      housing.material = library_material(model, 'TT_Library_Housing', [65,75,86])
+
+      plate = ents.add_group
+      plate_depth = 2.5.mm
+      plate_ents = plate.entities
+      add_rounded_prism(plate_ents, 0, 0, depth, width, height, plate_depth, 4.mm, 6)
+      plate.material = library_material(model, 'TT_Library_Faceplate', [235,238,242])
+
+      screw_r = 2.1.mm
+      screw_offset = 7.mm
+      [[width/2, screw_offset], [width/2, height-screw_offset]].each do |sx, sy|
+        add_cylinder(plate_ents, Geom::Point3d.new(sx, sy, depth + plate_depth), screw_r, 1.2.mm, 24)
+      end
+
       count = item[4]
       if count > 0
+        module_w = [width * 0.72 / count, 34.mm].min
         count.times do |i|
-          cx = width * (i+1).to_f/(count+1)
-          circle = ents.add_circle(Geom::Point3d.new(cx,height/2,depth+3.mm), Z_AXIS, [width,height].min*0.17, 32)
-          face = ents.add_face(circle)
-          if face
-            face.reverse! if face.normal.z < 0
-            face.pushpull(-2.mm)
+          cx = width * (i + 1).to_f / (count + 1)
+          cy = height * 0.53
+          if item[0].include?('USB') || item[0].include?('Type-C') || item[0].include?('mạng') || item[0].include?('TV')
+            add_rounded_prism(plate_ents, cx-module_w*0.24, cy-7.mm, depth+plate_depth-0.2.mm,
+              module_w*0.48, 14.mm, 0.8.mm, 2.mm, 5)
+          else
+            hole_r = [[module_w*0.105, 3.2.mm].min, 1.8.mm].max
+            add_cylinder(plate_ents, Geom::Point3d.new(cx-hole_r*1.65, cy, depth+plate_depth), hole_r, 1.4.mm, 24)
+            add_cylinder(plate_ents, Geom::Point3d.new(cx+hole_r*1.65, cy, depth+plate_depth), hole_r, 1.4.mm, 24)
+            add_rounded_prism(plate_ents, cx-2.mm, cy-11.mm, depth+plate_depth-0.1.mm,
+              4.mm, 3.mm, 0.7.mm, 1.mm, 4)
           end
         end
       else
-        circle = ents.add_circle(Geom::Point3d.new(width/2,height/2,depth+3.mm), Z_AXIS, [width,height].min*0.19, 32)
-        face = ents.add_face(circle)
-        if face
-          face.reverse! if face.normal.z < 0
-          face.pushpull(2.mm)
+        rocker_w = [width * 0.58, 30.mm].min
+        gap = 2.5.mm
+        n = [[(height_mm / 60.0).ceil, 1].max, 4].min
+        rocker_h = [((height - 2*screw_offset - (n-1)*gap) / n), 48.mm].min
+        n.times do |i|
+          ry = height/2 - (n*rocker_h + (n-1)*gap)/2 + i*(rocker_h+gap)
+          add_rounded_prism(plate_ents, (width-rocker_w)/2, ry, depth+plate_depth,
+            rocker_w, rocker_h, 1.2.mm, 3.mm, 6)
+          add_rounded_prism(plate_ents, width/2-2.mm, ry+3.mm, depth+plate_depth+1.2.mm,
+            4.mm, 1.mm, 0.3.mm, 0.4.mm, 4)
         end
       end
+
       definition.name = item[0]
-      definition.description = "Thiết bị điện âm tường · #{width_mm} x #{height_mm} x #{depth_mm} mm"
+      definition.description = "Thiết bị điện âm tường · #{width_mm} x #{height_mm} x #{depth_mm} mm · vỏ, mặt che, vít và module"
       definition
+    end
+
+    def library_material(model, name, rgb)
+      mat = model.materials[name] || model.materials.add(name)
+      mat.color = Sketchup::Color.new(*rgb)
+      mat
     end
 
     def add_box(entities, origin, width, height, depth)
       x,y,z=origin.x,origin.y,origin.z
       pts=[[x,y,z],[x+width,y,z],[x+width,y+height,z],[x,y+height,z]]
       face=entities.add_face(pts.map{|a| Geom::Point3d.new(*a)})
+      raise 'Không tạo được mặt khối hộp.' unless face
       face.reverse! if face.normal.z < 0
       face.pushpull(depth)
+    end
+
+    def add_rounded_prism(entities, x, y, z, width, height, thickness, radius, segments=6)
+      r = [[radius, width/2.0].min, height/2.0].min
+      centers = [[x+width-r,y+r,180,270],[x+width-r,y+height-r,270,360],
+                 [x+r,y+height-r,0,90],[x+r,y+r,90,180]]
+      pts=[]
+      centers.each do |cx,cy,a1,a2|
+        segments.times do |i|
+          angle=(a1+(a2-a1)*i.to_f/(segments-1))*Math::PI/180.0
+          pts << Geom::Point3d.new(cx+r*Math.cos(angle),cy+r*Math.sin(angle),z)
+        end
+      end
+      face=entities.add_face(pts)
+      raise 'Không tạo được mặt bo góc.' unless face
+      face.reverse! if face.normal.z < 0
+      face.pushpull(thickness)
+      face
+    end
+
+    # Khoét chi tiết từ mặt trên xuống trong tấm mặt.
+    def add_cylinder(entities, center, radius, depth, segments=24)
+      circle=entities.add_circle(center, Z_AXIS, radius, segments)
+      face=entities.add_face(circle)
+      return unless face
+      face.reverse! if face.normal.z < 0
+      face.pushpull(-depth)
+      face
     end
 
     # Preview chính là Component 3D tạm trong model, được cập nhật vị trí theo con trỏ.
