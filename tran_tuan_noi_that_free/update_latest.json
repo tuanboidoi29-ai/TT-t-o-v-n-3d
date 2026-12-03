@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.492",
+  "version": "1.9.493",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.492: Nhấn GẮN TAG NÀY để gắn ngay cho đối tượng đang chọn; bổ sung nút ẨN TAG/HIỆN TAG cho từng Tag.",
+  "notes": "1.9.493: Gỡ chức năng KÉO MẶT FACE (PUSH), không nạp module, xóa file và icon cũ, vô hiệu hóa nút còn tồn tại trong phiên SketchUp.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "d3cfef1ac5230d399086bfa8fc56516aca404b117de20821895e99c1212fb3c0"
+      "sha256": "5a961a12d60470511c9db6d1445f11253529e49343d20ccf2992bbffbce3d67e"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "25ae9bc794c6b26bd8d35014c25d70a3f1f6b64174ca95a8b8bf11289dd4fb92"
+      "sha256": "b8b7ad6300eb7041ceb2981bc001c6733e66aecb08f9b44135c0740f33cb70e4"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -549,7 +549,8 @@
     "tran_tuan_noi_that/icons/production_profile.svg",
     "tran_tuan_noi_that/icons/push_block_fast.svg",
     "tran_tuan_noi_that/library_templates.rb",
-    "tran_tuan_noi_that/icons/library_templates.svg"
+    "tran_tuan_noi_that/icons/library_templates.svg",
+    "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
     {
@@ -698,6 +699,16 @@
         "Mỗi Tag có nút ẨN TAG hoặc HIỆN TAG.",
         "Ẩn Tag làm ẩn các đối tượng được gắn Tag đó; hiện Tag khôi phục hiển thị.",
         "Không cho ẩn Tag Untagged mặc định."
+      ]
+    },
+    {
+      "version": "1.9.493",
+      "title": "Gỡ chức năng KÉO MẶT FACE",
+      "details": [
+        "Không còn nạp module PushBlockFast khi khởi động.",
+        "Gỡ lệnh PUSH khỏi quá trình đăng ký giao diện.",
+        "Xóa file push_block_fast_tool.rb và icon push_block_fast.svg khỏi bản cài đặt.",
+        "Vô hiệu hóa nút PUSH cũ nếu còn trong phiên SketchUp hiện tại."
       ]
     }
   ]
