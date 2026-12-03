@@ -502,11 +502,6 @@
       "sha256": "493462006a0d00c3ee91c0d32397ce515603e3b6b1a316fd78a99ca17b5be48f"
     },
     {
-      "path": "tran_tuan_noi_that/push_block_fast_tool.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/push_block_fast_tool.rb",
-      "sha256": "bae266830e28fa1c594cd1b70b0b0c07360d3776b2ef4b53be29645762ef3309"
-    },
-    {
       "path": "tran_tuan_noi_that/icons/push.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/push.svg",
       "sha256": "b570115fb9e0136cc49b9df44add0d1afaddb817ccadde0396f9402f05d40938"
