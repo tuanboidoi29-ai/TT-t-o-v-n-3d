@@ -18,7 +18,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.494'.freeze
+  VERSION = '1.9.495'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -1083,7 +1083,27 @@ module TranTuanNoiThat
     def boot
       hot_reload = !!@booted_once
       @runtime_load_errors = []
-      reload_runtime
+      # 1.9.495 SAFE START: postpone the heavy module chain until SketchUp has completed UI startup.
+      # Automatic network update is opt-in; it must never interrupt the first launch.
+      UI.start_timer(0.8, false) do
+        begin
+          reload_runtime
+          install_ui
+          @booted_once = true
+          @restart_required = false
+          unless @last_runtime_error.to_s.empty?
+            log_runtime_diagnostic('STARTUP_MODULES', @last_runtime_error)
+            UI.messagebox("TRẦN TUẤN NỘI THẤT đã bỏ qua mô-đun lỗi để giữ SketchUp hoạt động.\\n\\n#{@last_runtime_error}")
+          end
+        rescue StandardError, ScriptError => delayed_error
+          @last_runtime_error = "SAFE START: #{delayed_error.class}: #{delayed_error.message}"
+          log_runtime_diagnostic('SAFE_START', @last_runtime_error)
+          puts "[TT safe start] #{@last_runtime_error}"
+          install_recovery_ui
+        end
+      end
+      install_recovery_ui
+      return true
 
       # A single broken tool must never prevent the extension menu/toolbar from appearing.
       begin
@@ -1101,7 +1121,7 @@ module TranTuanNoiThat
         @startup_check_scheduled = true
         if defined?(Updater) && Updater.respond_to?(:check)
           UI.start_timer(5.0, false) do
-            Updater.check(false) if setting('auto_update', true)
+            Updater.check(false) if setting('auto_update', false)
           end
         end
       end
