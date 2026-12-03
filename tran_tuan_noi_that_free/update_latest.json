@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.487",
+  "version": "1.9.488",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.487: GẮN TAGS bổ sung quét đệ quy toàn bộ mô hình, nhận diện Group/Component nhiều cấp và gắn Tag cho toàn bộ đối tượng.",
+  "notes": "1.9.488: Sửa GẮN TAGS: phân biệt Group.entities và Component.definition.entities; sửa quét, tạo Tag, gắn Tag chọn và toàn mô hình; bổ sung thông báo lỗi rõ ràng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -514,7 +514,7 @@
     {
       "path": "tran_tuan_noi_that/tag_manager.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tag_manager.rb",
-      "sha256": "41996c938a913d553d5929299ce14bcd6d822a5a3592e37083487425e8271ce8"
+      "sha256": "cd752b20659c241824f9bb7424d3d7ae02b57481a426a3ba68511297bb40a31c"
     },
     {
       "path": "tran_tuan_noi_that/icons/tag_manager.svg",
@@ -639,6 +639,16 @@
         "Bổ sung lệnh QUÉT TOÀN BỘ để duyệt đệ quy các Group/Component ở mọi cấp trong mô hình.",
         "Hiển thị tổng số đối tượng đã quét và thống kê Tag trên cả đối tượng lồng nhau.",
         "Bổ sung GẮN TAG TOÀN BỘ MÔ HÌNH với xác nhận trước khi thay đổi Tag của các Group/Component."
+      ]
+    },
+    {
+      "version": "1.9.488",
+      "title": "Sửa toàn diện chức năng GẮN TAGS",
+      "details": [
+        "Group được duyệt qua Group.entities; Component được duyệt qua Component.definition.entities, tránh lỗi gọi definition trên Group.",
+        "Sửa luồng tạo Tag mới và gắn Tag cho Group/Component đang chọn.",
+        "Sửa quét đệ quy và gắn Tag toàn bộ mô hình, kèm thông báo thành công/lỗi rõ ràng.",
+        "Giữ thao tác trong một Undo cho mỗi lần gắn Tag."
       ]
     }
   ]
