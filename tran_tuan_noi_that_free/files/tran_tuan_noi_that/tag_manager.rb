@@ -30,6 +30,7 @@ module TranTuanNoiThat
       @dialog.add_action_callback('select_tag') { |_ctx, name| safely('Chọn theo Tag') { select_tag(name) } }
       @dialog.add_action_callback('delete_tag') { |_ctx, name| safely('Xóa Tag') { delete_tag(name) } }
       @dialog.add_action_callback('delete_all_tags') { |_ctx| safely('Xóa tất cả Tag') { delete_all_tags } }
+      @dialog.add_action_callback('set_tag_color') { |_ctx, name, hex| safely('Đổi màu Tag') { set_tag_color(name, hex) } }
       @dialog.show
       refresh
     rescue StandardError, ScriptError => e
@@ -179,6 +180,24 @@ module TranTuanNoiThat
     end
 
 
+
+    def set_tag_color(value, hex)
+      model = Sketchup.active_model
+      name = value.to_s
+      raise 'Không thể đổi màu Tag Untagged mặc định.' if name.casecmp('Untagged').zero?
+      tag = model.layers[name]
+      raise "Không tìm thấy Tag '#{name}'." unless tag
+      match = hex.to_s.match(/\A#?([0-9a-fA-F]{6})\z/)
+      raise 'Mã màu không hợp lệ.' unless match
+      rgb = match[1].scan(/../).map { |part| part.to_i(16) }
+      with_operation(model, "Đổi màu Tag #{name}") do
+        tag.color = Sketchup::Color.new(*rgb)
+        model.rendering_options['DisplayColorByLayer'] = true
+      end
+      @last_message = "Đã đổi màu Tag '#{name}' và bật hiển thị màu theo Tag."
+      true
+    end
+
     def collect_all_entities(entities, result=[], seen_definitions=[])
       entities.each do |entity|
         result << entity
@@ -248,7 +267,7 @@ module TranTuanNoiThat
       model = Sketchup.active_model
       instances = collect_instances(model.entities)
       @scan_count = instances.length
-      tags = model.layers.map { |tag| {name: tag.name, count: instances.count { |e| e.layer == tag }} }
+      tags = model.layers.map { |tag| {name: tag.name, count: instances.count { |e| e.layer == tag }, color: format('#%02x%02x%02x', tag.color.red, tag.color.green, tag.color.blue)} }
       selected = model.selection.count { |e| group_or_component?(e) }
       payload = {tags: tags, selected: selected, scanned: @scan_count, message: @last_message.to_s}
       @dialog.execute_script("renderData(#{payload.to_json})")
@@ -269,7 +288,7 @@ module TranTuanNoiThat
       button.primary{background:#16834d}button.secondary{background:#475569}
       .muted{color:#64748b;font-size:12px;line-height:1.5}.taglist{max-height:285px;overflow:auto}
       .tag{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding:9px 2px;gap:10px}
-      .tag:last-child{border:0}.tag button{padding:7px 10px;font-size:12px}
+      .tag:last-child{border:0}.tag button{padding:7px 10px;font-size:12px}.tag-actions{display:flex;align-items:center;gap:7px}.color-label{display:flex;align-items:center;gap:4px;margin:0;font-size:10px;color:#64748b}.color-label input{width:30px;height:27px;padding:0;border:0;background:transparent;cursor:pointer}
       .pill{background:#e8f1f5;color:#176b83;padding:4px 8px;border-radius:20px;font-size:11px}
       label{display:flex;gap:8px;align-items:center;margin-top:10px}.msg{min-height:20px;color:#16834d;font-size:12px;line-height:1.5}.error{color:#b42318}
       </style><header><h2>GẮN TAGS</h2><div class="sub">Tạo Tag → chọn đối tượng → chọn Tag phù hợp → gắn Tag</div></header>
@@ -298,9 +317,10 @@ module TranTuanNoiThat
       function renderData(data){
         $('selected').textContent=data.selected+' chọn · '+(data.scanned||0)+' đã quét';
         const list=data.tags||[];
-        $('tags').innerHTML=list.length?list.map((t,i)=>'<div class="tag"><span>'+escapeHtml(t.name)+' <span class="pill">'+t.count+' đối tượng</span></span><span><button data-index="'+i+'">CHỌN TAG NÀY</button> '+(t.name.toLowerCase()==='untagged'?'':'<button style="background:#b42318" data-delete="'+i+'">XÓA</button>')+'</span></div>').join(''):'Chưa có Tag nào trong mô hình.';
+        $('tags').innerHTML=list.length?list.map((t,i)=>'<div class="tag"><span>'+escapeHtml(t.name)+' <span class="pill">'+t.count+' đối tượng</span></span><span class="tag-actions">'+(t.name.toLowerCase()==='untagged'?'':'<label class="color-label">MÀU <input type="color" value="'+t.color+'" data-color-index="'+i+'"></label>')+'<button data-index="'+i+'">CHỌN TAG NÀY</button> '+(t.name.toLowerCase()==='untagged'?'':'<button style="background:#b42318" data-delete="'+i+'">XÓA</button>')+'</span></div>').join(''):'Chưa có Tag nào trong mô hình.';
         document.querySelectorAll('[data-index]').forEach(btn=>btn.addEventListener('click',()=>{$('tagName').value=list[Number(btn.dataset.index)].name}));
         document.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteOneTag(list[Number(btn.dataset.delete)].name)));
+        document.querySelectorAll('[data-color-index]').forEach(input=>input.addEventListener('change',()=>sketchup.set_tag_color(list[Number(input.dataset.colorIndex)].name,input.value)));
         if(data.message)showMessage(data.message,false);
       }
       function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
