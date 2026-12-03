@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.493",
+  "version": "1.9.494",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.493: Gỡ chức năng KÉO MẶT FACE (PUSH), không nạp module, xóa file và icon cũ, vô hiệu hóa nút còn tồn tại trong phiên SketchUp.",
+  "notes": "1.9.494: Thiết kế lại 36 icon SVG đang sử dụng theo phong cách đồng bộ; không đưa lại icon PUSH hoặc chức năng đã gỡ.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "5a961a12d60470511c9db6d1445f11253529e49343d20ccf2992bbffbce3d67e"
+      "sha256": "9c7763e060f3855cb63c65e38e916f995c3787ef11dc38c3de5a406112910475"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -79,102 +79,102 @@
     {
       "path": "tran_tuan_noi_that/icons/bao_gia.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/bao_gia.svg",
-      "sha256": "6d729a88e8ca5e6e89b0d8874d16373cedf2331c44db0681307ee6037747a76d"
+      "sha256": "d832359865a125d0678b635c5097053cb6b9219d025581b607836cdd9fe0bd48"
     },
     {
       "path": "tran_tuan_noi_that/icons/bo_cong.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/bo_cong.svg",
-      "sha256": "783fa85dc4ebb8473f72390a201fc4215a3e143887f228de92892ac02db268e2"
+      "sha256": "096a146683fa9afed25997f49a14fb92b91d9a9302b4f86bb025823d3f022b4d"
     },
     {
       "path": "tran_tuan_noi_that/icons/board_stats.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/board_stats.svg",
-      "sha256": "c693883cb1d7989532c6d0b8ef2e6e48b88e1be2655c5d880e0e07daf09cf86c"
+      "sha256": "f56fcc29e6b33aa86450b598f7d2c34c204e3d310f4a3824bf59317decb3bd13"
     },
     {
       "path": "tran_tuan_noi_that/icons/box.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/box.svg",
-      "sha256": "e0637d117ca80f7cf3dffa09a8e0ee43454a5c812b8c823c420383ff4c6444b2"
+      "sha256": "1f65edd1768465e0bc2765830e3609394a94007cbea1cfdb734f63f3bd55089f"
     },
     {
       "path": "tran_tuan_noi_that/icons/dim_auto.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/dim_auto.svg",
-      "sha256": "8360adcfce456e2f6e17dc8639756f4407df574373285df74278086a37dc90b7"
+      "sha256": "ce2317cca9e10c7c600322021b3cd65dfad3ee9e293bde2cec91901bd21f663c"
     },
     {
       "path": "tran_tuan_noi_that/icons/dim_points.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/dim_points.svg",
-      "sha256": "28de62c68f67e4d4c8a5f3d85938aa6e7b2a15e0965097c4617bb5657edeb06b"
+      "sha256": "da4297a42673484480931c0ef9a838c3c695e8557c4f0e2c0acb6bdfe06eb6fd"
     },
     {
       "path": "tran_tuan_noi_that/icons/door_standard.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/door_standard.svg",
-      "sha256": "7884d1eb8336d45fc2ff189c28a2dfbddede29901719735803e7a5a9c5d40bf1"
+      "sha256": "b862b781bad47b5244c711a5d13b656b75ce3295b9fcf83ab5e6d73c6a533ae7"
     },
     {
       "path": "tran_tuan_noi_that/icons/drawer.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/drawer.svg",
-      "sha256": "8c9e09526c434ddb6f4d6235ae7e410aa1392f7f3ccf9fde35c6695c52701020"
+      "sha256": "a4db45ac6d1ff89e5919853d44d390dd7f8db4293d226454ebdf60ed2e42559b"
     },
     {
       "path": "tran_tuan_noi_that/icons/grain.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/grain.svg",
-      "sha256": "44e1cda24b6ea061287e885cf5b61a6ce9b0b121c6f90ad26028daf942e8624d"
+      "sha256": "740fe83be20ab29cb181fb598960bad9fdfe512edadd5c0b3e5fdcbe83a1ff08"
     },
     {
       "path": "tran_tuan_noi_that/icons/layout_stats.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/layout_stats.svg",
-      "sha256": "82c75bf3cc924a5978483a8c6a7f7b18c3d646409edd093a9febe4017eb559cf"
+      "sha256": "70157b6bf691290db617e1dce625f0a66f2b17eff7369703fe373d782cd694b0"
     },
     {
       "path": "tran_tuan_noi_that/icons/main.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/main.svg",
-      "sha256": "eb897878055b65237374e80a88c21504bb23cf2a3a0e81b2290caef8939e3cc2"
+      "sha256": "cb795e461b0accd0dd5740cecfaf70dbb03fd9d5f54148789ae3239b9228518b"
     },
     {
       "path": "tran_tuan_noi_that/icons/scale_corner_lock.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/scale_corner_lock.svg",
-      "sha256": "cf0bca7591590e97550df8d148354e3d65d62ecad335622752e2299e28848eb7"
+      "sha256": "dae6c0aa0c0dfac62139a14b8f18f4a279c11f2b146ecc3086f058c08eca3003"
     },
     {
       "path": "tran_tuan_noi_that/icons/settings.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/settings.svg",
-      "sha256": "2fd039da1a6d4cd6c1f4e779adf12e6456134c885d8a5ad230d831e48c185b84"
+      "sha256": "4fc43462daacf696814b994e33ce4907cb8a9033d2f95a644f9e26506e11061c"
     },
     {
       "path": "tran_tuan_noi_that/icons/slat_wall.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/slat_wall.svg",
-      "sha256": "5b106a2d03ce122460aadc3fbdd9020dbbf1997be3e7a2b71758daf4ed984fe3"
+      "sha256": "c575f0a96bdab610e99774dc023e791da75dca1181a60b51e3fec727fa27d704"
     },
     {
       "path": "tran_tuan_noi_that/icons/stretch_mode.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/stretch_mode.svg",
-      "sha256": "f911e3a2214d0a871ddfda5ecb6937f6bb96cf414ef40c6bad8a86019a4799a5"
+      "sha256": "560e9d314c5b97d5be33d425bf4d097d687ed94fad4e98f9934949a9eec19a7a"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_convert.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/tam_convert.svg",
-      "sha256": "af562b626bfa8b43887d5e6b14d0b3a5ee381578768d76245456dbae57cace28"
+      "sha256": "012ae9e5cfda9229aae0070dd4d85909f80c0431bfd56e1e5e50310285a12c06"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_find.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/tam_find.svg",
-      "sha256": "892dff0a1ed4b853e493824a23c5f5ce49ffe056e3d7bf92783a7ce9d1e615ec"
+      "sha256": "e05c8f1858581beb80a59893454b6db3bc62da3c33d538a7af239878bc708771"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_rename.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/tam_rename.svg",
-      "sha256": "1b0e63e2cd39c6be7a36b1ab160b45c1efe22ed8dd7f2d82f6df32701e3a7d1f"
+      "sha256": "e8fd696ba1289bc25fdb32fa535a93b75eb7292e5530a2b454b9c71401a28083"
     },
     {
       "path": "tran_tuan_noi_that/icons/update.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/update.svg",
-      "sha256": "6880e571b7e8b27af7149dc86ed204bfebdd99e199cd752732aaec52a396c80f"
+      "sha256": "d894994059da94daac92d940adf2a6c23340937e2b8495af1304ae55a50f8933"
     },
     {
       "path": "tran_tuan_noi_that/icons/ve_van.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/ve_van.svg",
-      "sha256": "fde6c5bf6096d2837c0266dee9496bd15b55457cfddb34ff7b8fc2e2c606de55"
+      "sha256": "ddc0f56fb01ee442cdc4dcaa5b780302a54ca9298dcc399d693d1f03221ee3ff"
     },
     {
       "path": "tran_tuan_noi_that/layout_stats_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "b8b7ad6300eb7041ceb2981bc001c6733e66aecb08f9b44135c0740f33cb70e4"
+      "sha256": "d698f41886588c758fc1d5ec5a80e9760e2225801e79277445a31b1a2e9499fe"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -334,7 +334,7 @@
     {
       "path": "tran_tuan_noi_that/icons/door_open_mark.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/door_open_mark.svg",
-      "sha256": "ec1e594155e6184ce3f94168cd369fa46baf019fe7e41eee50e922930f207c05"
+      "sha256": "f43e7a1ea05692114f7c766a59c7fe7669fd7085f207f9b78ea5ad509cb0d664"
     },
     {
       "path": "tran_tuan_noi_that/notch_tool.rb",
@@ -344,7 +344,7 @@
     {
       "path": "tran_tuan_noi_that/icons/notch.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/notch.svg",
-      "sha256": "8ae984cbe1d4ee9c978c881c8768a792c12ea6f80ddd87017e2d576c250c08b7"
+      "sha256": "36d529f0a78efd0fef76a3c005500cf8b782d8f9903c83581419c51e0d697c20"
     },
     {
       "path": "tran_tuan_noi_that/divide_boards.rb",
@@ -354,7 +354,7 @@
     {
       "path": "tran_tuan_noi_that/icons/divide_boards.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/divide_boards.svg",
-      "sha256": "58aea223272d705f8df94feb421741197f72b64bbfdd96ec8508f4d35e875647"
+      "sha256": "975202b6b0efbe33959aabf7180beafb4ec5c1650488d0050625d7a7c22b2493"
     },
     {
       "path": "tran_tuan_noi_that/grain_board_auto.rb",
@@ -369,7 +369,7 @@
     {
       "path": "tran_tuan_noi_that/icons/cut_block.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/cut_block.svg",
-      "sha256": "a41009faa3c327af4cb1c5ad63121bbec79be8b6553251ae11fe1ac318e8f157"
+      "sha256": "ced49e4a5fed948477e4667f36410a030e29ba6c6e8e3ce2afd740ecbdd7ed10"
     },
     {
       "path": "tran_tuan_noi_that/wall_block.rb",
@@ -379,12 +379,12 @@
     {
       "path": "tran_tuan_noi_that/icons/wall_block.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/wall_block.svg",
-      "sha256": "a4b8dbabbfbb431b34892ff6d72cb523ea02c3c2bb42ba766baf73e6823be9d1"
+      "sha256": "94907a19a3de466125260a73a00da94118344590e5817da4c7f15d98d6aa15a8"
     },
     {
       "path": "tran_tuan_noi_that/icons/merge_groups.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/merge_groups.svg",
-      "sha256": "02610d83f57f10251d7efe7a12207e524503afa0a436870a409cf720e885e350"
+      "sha256": "6ba53008ffe477169276df7714e82035a8775ed4637b0cc1700c175f4741266a"
     },
     {
       "path": "tran_tuan_noi_that/cad_wall_engine.rb",
@@ -399,7 +399,7 @@
     {
       "path": "tran_tuan_noi_that/icons/cad_walls.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/cad_walls.svg",
-      "sha256": "9e5e1644c4ec13aac7f82a89d4f73b336fa5e688e3f02fdd5aed0dcf152a937d"
+      "sha256": "d167078e6a0003986a64790125abbf21a3294cf1ba65a93bfc62fd9e4a192b8e"
     },
     {
       "path": "tran_tuan_noi_that/cad_walls_ui.rb",
@@ -419,7 +419,7 @@
     {
       "path": "tran_tuan_noi_that/icons/don_dim_line.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/don_dim_line.svg",
-      "sha256": "38239c5074327530dcc9c1b57c29deef64b606436e0b9d9f3065af8d1770ea5d"
+      "sha256": "51111e22e1c94c452b7795b841314fe03f836b4221a2eba1e30e5d8457e29d8a"
     },
     {
       "path": "tran_tuan_noi_that/wine_rack.rb",
@@ -434,7 +434,7 @@
     {
       "path": "tran_tuan_noi_that/icons/khau_am_duong.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/khau_am_duong.svg",
-      "sha256": "c3cbd24278c2a630f33155b93776bd196bb0fc183bc810e02748c3efbd828340"
+      "sha256": "aa2ebd1a4ea0aa11c865173689b4bd35b88561d73981317074e5cb9a4984f14a"
     },
     {
       "path": "tran_tuan_noi_that/material_reset_tool.rb",
@@ -444,7 +444,7 @@
     {
       "path": "tran_tuan_noi_that/icons/reset_material.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/reset_material.svg",
-      "sha256": "85e9fb57f108f5809953955c06ca6d90b9c4127ba315ecf39fc9971765f97a45"
+      "sha256": "709de9522010b9918c825fa9b14a7caa3d0831c19feb3b4a1bc1b0a7acb681b6"
     },
     {
       "path": "tran_tuan_noi_that/delete_faces_tool.rb",
@@ -454,7 +454,7 @@
     {
       "path": "tran_tuan_noi_that/icons/delete_faces.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/delete_faces.svg",
-      "sha256": "fd38696c2d4256e19ee6e76f7010cfed5a510a63f640dc565162293510a38e66"
+      "sha256": "27997d374cf7657a88f212162bb8dbed41db5fe5118c0ead99e2c06037e9bf26"
     },
     {
       "path": "tran_tuan_noi_that/material_catalog_tool.rb",
@@ -464,7 +464,7 @@
     {
       "path": "tran_tuan_noi_that/icons/material_catalog.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/material_catalog.svg",
-      "sha256": "0c822e6eb676e9272ca8f85dd7d22b5ef29b0c43ee11cfd07baa2ced1e36867a"
+      "sha256": "208641490f7f1813ca7cc6663a0f2a3790a1034a7fc29c505d86584623331eb4"
     },
     {
       "path": "tran_tuan_noi_that/material_catalog_seed.rb",
@@ -479,7 +479,7 @@
     {
       "path": "tran_tuan_noi_that/icons/model_export.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/model_export.svg",
-      "sha256": "0ab71bb000e1a8634bc8a3d014c52e87e018beee7f385536595175909f30920a"
+      "sha256": "402167bf06e7efad4bf5cc8975d4366912b440d75647be6ee0d6fb9526c5a9ee"
     },
     {
       "path": "tran_tuan_noi_that/label_tool.rb",
@@ -489,7 +489,7 @@
     {
       "path": "tran_tuan_noi_that/icons/label.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/label.svg",
-      "sha256": "bd2cf704bb9730f4d3de9993d5edf89624e1032ab7d5edf3e3711aa7aa3e1d55"
+      "sha256": "833fdeb7ad89d11688ff0c6efbf11816af258ad41d7f7f207e112b3fee502e46"
     },
     {
       "path": "tran_tuan_noi_that/board_check_tool.rb",
@@ -499,7 +499,7 @@
     {
       "path": "tran_tuan_noi_that/icons/board_check.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/board_check.svg",
-      "sha256": "08b627c64a8b71b0dc4a7bcdb10b6c96e8d0390099d824057469c516764b09a9"
+      "sha256": "493462006a0d00c3ee91c0d32397ce515603e3b6b1a316fd78a99ca17b5be48f"
     },
     {
       "path": "tran_tuan_noi_that/push_block_fast_tool.rb",
@@ -519,7 +519,7 @@
     {
       "path": "tran_tuan_noi_that/icons/tag_manager.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/tag_manager.svg",
-      "sha256": "e5092251e385ffe0f0faee7bb4f7791bf959d074af494b0607f6ca2a7e594781"
+      "sha256": "57818656ba0f7c4e585363b926719077881304fc58e1df99d84f989c2b8ffe46"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -709,6 +709,16 @@
         "Gỡ lệnh PUSH khỏi quá trình đăng ký giao diện.",
         "Xóa file push_block_fast_tool.rb và icon push_block_fast.svg khỏi bản cài đặt.",
         "Vô hiệu hóa nút PUSH cũ nếu còn trong phiên SketchUp hiện tại."
+      ]
+    },
+    {
+      "version": "1.9.494",
+      "title": "Đồng bộ thiết kế 36 icon đang sử dụng",
+      "details": [
+        "Thiết kế lại 36 SVG hiện có trong gói Free.",
+        "Đồng bộ nền xanh nhạt, nét xanh navy và điểm nhấn xanh dương.",
+        "Giữ nguyên tên file và đường dẫn để bảo toàn liên kết toolbar/menu.",
+        "Không khôi phục icon PUSH hoặc các chức năng đã gỡ."
       ]
     }
   ]
