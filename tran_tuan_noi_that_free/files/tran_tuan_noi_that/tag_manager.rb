@@ -1,5 +1,5 @@
 # encoding: UTF-8
-# GẮN TAGS - quản lý Tags cho Group/Component và cấu kiện.
+# GẮN TAGS - quản lý Tag cho Group/Component, hỗ trợ cấu trúc lồng nhiều cấp.
 module TranTuanNoiThat
   module TagManager
     extend self
@@ -10,136 +10,195 @@ module TranTuanNoiThat
         refresh
         return
       end
-      @dialog = UI::HtmlDialog.new(dialog_title: 'GẮN TAGS - TRẦN TUẤN',
-        preferences_key: 'TT.TagManager', width: 760, height: 650,
-        min_width: 620, min_height: 500, resizable: true, style: UI::HtmlDialog::STYLE_DIALOG)
+      @dialog = UI::HtmlDialog.new(
+        dialog_title: 'GẮN TAGS - TRẦN TUẤN',
+        preferences_key: 'TT.TagManager.v3',
+        width: 760, height: 650, min_width: 620, min_height: 500,
+        resizable: true, style: UI::HtmlDialog::STYLE_DIALOG
+      )
       @dialog.set_html(html)
       @dialog.add_action_callback('refresh') { |_ctx| refresh }
       @dialog.add_action_callback('scan_model') do |_ctx|
         refresh
-        @dialog.execute_script("showMessage(#{"Đã quét toàn bộ mô hình: #{@scan_count || 0} Group/Component.".to_json}, false)")
+        notify("Đã quét #{@scan_count || 0} Group/Component.", false)
       end
-      @dialog.add_action_callback('apply_all') do |_ctx, tag_name|
-        begin
-          apply_to_all(tag_name.to_s)
-          refresh
-        rescue StandardError => e
-          @dialog.execute_script("showMessage(#{e.message.to_s.to_json}, true)") if @dialog
-        end
+      @dialog.add_action_callback('create_tag') { |_ctx, name| safely('Tạo Tag') { create_tag(name) } }
+      @dialog.add_action_callback('apply_tag') do |_ctx, name, recursive|
+        safely('Gắn Tag') { apply_selected(name, truthy?(recursive)) }
       end
-      @dialog.add_action_callback('apply_tag') do |_ctx, tag_name, recursive|
-        begin
-          apply_tag(tag_name.to_s, recursive == true || recursive.to_s == 'true')
-          refresh
-        rescue StandardError => e
-          @dialog.execute_script("showMessage(#{e.message.to_s.to_json}, true)") if @dialog
-        end
-      end
-      @dialog.add_action_callback('create_tag') do |_ctx, tag_name|
-        begin
-          name = normalize_tag_name(tag_name)
-          model = Sketchup.active_model
-          model.start_operation('Tạo Tag', true)
-          tag = model.layers[name] || model.layers.add(name)
-          model.commit_operation
-          refresh
-          @dialog.execute_script("showMessage('Đã tạo Tag: ' + #{name.to_json}, false)")
-        rescue StandardError => e
-          model.abort_operation if model && model.active_operation?
-          @dialog.execute_script("showMessage(#{e.message.to_s.to_json}, true)") if @dialog
-        end
-      end
-      @dialog.add_action_callback('select_tag') do |_ctx, tag_name|
-        model = Sketchup.active_model
-        tag = model.layers[tag_name.to_s]
-        model.selection.clear
-        if tag
-          model.entities.each do |entity|
-            model.selection.add(entity) if (entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)) && entity.layer == tag
-          end
-        end
-        refresh
-      end
+      @dialog.add_action_callback('apply_all') { |_ctx, name| safely('Gắn Tag toàn mô hình') { apply_all(name) } }
+      @dialog.add_action_callback('select_tag') { |_ctx, name| safely('Chọn theo Tag') { select_tag(name) } }
       @dialog.show
       refresh
+    rescue StandardError, ScriptError => e
+      puts "[TT TagManager show] #{e.class}: #{e.message}"
+      UI.messagebox("Không mở được GẮN TAGS: #{e.class}: #{e.message}")
     end
 
-    def normalize_tag_name(value)
+    def truthy?(value)
+      value == true || value.to_s.downcase == 'true'
+    end
+
+    def notify(message, error=false)
+      return unless @dialog
+      @dialog.execute_script("showMessage(#{message.to_s.to_json}, #{error ? 'true' : 'false'})")
+    rescue StandardError => e
+      puts "[TT TagManager notify] #{e.class}: #{e.message}"
+    end
+
+    def safely(label)
+      yield
+      refresh
+      notify(@last_message || "#{label}: hoàn tất.", false)
+    rescue StandardError, ScriptError => e
+      refresh
+      notify("#{label} thất bại: #{e.class}: #{e.message}", true)
+      puts "[TT TagManager #{label}] #{e.class}: #{e.message}"
+    end
+
+    def normalize_name(value)
       name = value.to_s.strip
-      raise 'Tên Tag không được để trống.' if name.empty?
+      raise 'Bạn chưa nhập tên Tag.' if name.empty?
       raise 'Tên Tag không được chứa ký tự xuống dòng.' if name.match?(/[\r\n]/)
+      raise 'Không thể tạo Tag có tên Untagged.' if name.casecmp('Untagged').zero?
       name
     end
 
-    def apply_tag(tag_name, recursive=false)
-      name = normalize_tag_name(tag_name)
-      model = Sketchup.active_model
-      selected = model.selection.to_a.select { |e| e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance) }
-      raise 'Hãy chọn ít nhất một Group hoặc Component trước khi gắn Tag.' if selected.empty?
-      model.start_operation('Gắn Tag: ' + name, true)
-      tag = model.layers[name] || model.layers.add(name)
-      count = 0
-      selected.each do |instance|
-        instance.layer = tag
-        count += 1
-        apply_nested(instance.definition.entities, tag) if recursive
-      end
-      model.commit_operation
-      @last_message = "Đã gắn Tag #{name} cho #{count} đối tượng#{recursive ? ' và cấu kiện bên trong' : ''}."
-    rescue StandardError
-      model.abort_operation if model && model.active_operation?
-      raise
+    def group_or_component?(entity)
+      entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
     end
 
-    def apply_nested(entities, tag)
-      entities.each do |entity|
-        next unless entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
-        entity.layer = tag
-        apply_nested(entity.definition.entities, tag)
+    # Quan trọng: Group dùng .entities; ComponentInstance dùng .definition.entities.
+    def child_entities(instance)
+      if instance.is_a?(Sketchup::Group)
+        instance.entities
+      elsif instance.is_a?(Sketchup::ComponentInstance)
+        instance.definition.entities
+      else
+        nil
       end
+    end
+
+    def walk_instances(entities, ancestors=[], &block)
+      entities.each do |entity|
+        next unless group_or_component?(entity)
+        yield entity
+        children = child_entities(entity)
+        next unless children
+        key = entity.is_a?(Sketchup::ComponentInstance) ? entity.definition.object_id : entity.object_id
+        next if ancestors.include?(key)
+        walk_instances(children, ancestors + [key], &block)
+      end
+    end
+
+    def collect_instances(entities)
+      result = []
+      walk_instances(entities) { |instance| result << instance }
+      result
+    end
+
+    def with_operation(model, title)
+      started = false
+      model.start_operation(title, true)
+      started = true
+      result = yield
+      model.commit_operation
+      started = false
+      result
+    ensure
+      model.abort_operation if started
+    end
+
+    def get_or_create_tag(model, name)
+      tag = model.layers[name] || model.layers.add(name)
+      raise "SketchUp không tạo được Tag '#{name}'." unless tag
+      tag
+    end
+
+    def create_tag(value)
+      model = Sketchup.active_model
+      name = normalize_name(value)
+      existing = model.layers[name]
+      if existing
+        @last_message = "Tag '#{name}' đã tồn tại."
+        return existing
+      end
+      with_operation(model, "Tạo Tag #{name}") { model.layers.add(name) }
+      tag = model.layers[name]
+      raise "Không tạo được Tag '#{name}'." unless tag
+      @last_message = "Đã tạo Tag '#{name}'."
+      tag
+    end
+
+    def apply_nested(instance, tag, ancestors=[])
+      children = child_entities(instance)
+      return 0 unless children
+      key = instance.is_a?(Sketchup::ComponentInstance) ? instance.definition.object_id : instance.object_id
+      return 0 if ancestors.include?(key)
+      count = 0
+      children.each do |child|
+        next unless group_or_component?(child)
+        child.layer = tag
+        count += 1
+        count += apply_nested(child, tag, ancestors + [key])
+      end
+      count
+    end
+
+    def apply_selected(value, recursive=false)
+      model = Sketchup.active_model
+      name = normalize_name(value)
+      selected = model.selection.to_a.select { |e| group_or_component?(e) }
+      raise 'Chưa chọn Group/Component. Hãy đóng hộp thoại, chọn đối tượng trong SketchUp rồi mở lại GẮN TAGS.' if selected.empty?
+      nested_count = 0
+      with_operation(model, "Gắn Tag #{name}") do
+        tag = get_or_create_tag(model, name)
+        selected.each do |instance|
+          instance.layer = tag
+          nested_count += apply_nested(instance, tag) if recursive
+        end
+      end
+      @last_message = "Đã gắn Tag '#{name}' cho #{selected.length} đối tượng được chọn" +
+        (recursive ? " và #{nested_count} Group/Component bên trong." : '.')
+      true
+    end
+
+    def apply_all(value)
+      model = Sketchup.active_model
+      name = normalize_name(value)
+      instances = collect_instances(model.entities)
+      raise 'Không tìm thấy Group/Component nào trong mô hình.' if instances.empty?
+      with_operation(model, "Gắn Tag toàn mô hình #{name}") do
+        tag = get_or_create_tag(model, name)
+        instances.each { |instance| instance.layer = tag }
+      end
+      @last_message = "Đã gắn Tag '#{name}' cho #{instances.length} Group/Component trong toàn mô hình."
+      true
+    end
+
+    def select_tag(value)
+      model = Sketchup.active_model
+      tag = model.layers[value.to_s]
+      raise "Không tìm thấy Tag '#{value}'." unless tag
+      matches = model.entities.to_a.select { |e| group_or_component?(e) && e.layer == tag }
+      model.selection.clear
+      model.selection.add(matches) unless matches.empty?
+      @last_message = "Đã chọn #{matches.length} Group/Component cấp ngoài có Tag '#{tag.name}'."
+      true
     end
 
     def refresh
       return unless @dialog
       model = Sketchup.active_model
-      all_instances = collect_instances(model.entities)
-      @scan_count = all_instances.length
-      tags = model.layers.map { |tag| {name: tag.name, count: all_instances.count { |e| e.layer == tag }} }
-      selected = model.selection.count { |e| e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance) }
+      instances = collect_instances(model.entities)
+      @scan_count = instances.length
+      tags = model.layers.map { |tag| {name: tag.name, count: instances.count { |e| e.layer == tag }} }
+      selected = model.selection.count { |e| group_or_component?(e) }
       payload = {tags: tags, selected: selected, scanned: @scan_count, message: @last_message.to_s}
       @dialog.execute_script("renderData(#{payload.to_json})")
-    rescue StandardError => e
-      puts "[TT TagManager] #{e.class}: #{e.message}"
-    end
-
-    # Quét đệ quy toàn bộ cây Entities, bao gồm Group/Component lồng nhiều cấp.
-    # visited ngăn lặp định nghĩa Component dùng lại ở nhiều vị trí.
-    def collect_instances(entities, result=[], visited={})
-      entities.each do |entity|
-        next unless entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
-        result << entity
-        definition = entity.definition
-        key = definition.object_id
-        next if visited[key]
-        visited[key] = true
-        collect_instances(definition.entities, result, visited)
-      end
-      result
-    end
-
-    def apply_to_all(tag_name)
-      name = normalize_tag_name(tag_name)
-      model = Sketchup.active_model
-      instances = collect_instances(model.entities)
-      raise 'Không tìm thấy Group/Component nào trong mô hình.' if instances.empty?
-      model.start_operation('Gắn Tag toàn bộ mô hình: ' + name, true)
-      tag = model.layers[name] || model.layers.add(name)
-      instances.each { |instance| instance.layer = tag }
-      model.commit_operation
-      @last_message = "Đã quét và gắn Tag #{name} cho #{instances.length} Group/Component trong toàn mô hình."
-    rescue StandardError
-      model.abort_operation if model && model.active_operation?
-      raise
+    rescue StandardError, ScriptError => e
+      puts "[TT TagManager refresh] #{e.class}: #{e.message}"
+      notify("Lỗi làm mới danh sách: #{e.class}: #{e.message}", true)
     end
 
     def html
@@ -149,47 +208,42 @@ module TranTuanNoiThat
       header{background:linear-gradient(110deg,#102e4c,#176b83);color:white;padding:18px 20px}
       h2{margin:0 0 5px;font-size:21px}.sub{opacity:.85}
       main{padding:16px;display:grid;gap:13px}.card{background:white;border:1px solid #d4dde7;border-radius:10px;padding:14px}
-      .row{display:flex;gap:8px;align-items:center}input{flex:1;min-width:0;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px}
+      .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}input[type=text]{flex:1;min-width:190px;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px}
       button{border:0;border-radius:7px;padding:11px 14px;background:#176b83;color:white;font-weight:bold;cursor:pointer}
       button.primary{background:#16834d}button.secondary{background:#475569}
       .muted{color:#64748b;font-size:12px;line-height:1.5}.taglist{max-height:285px;overflow:auto}
       .tag{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding:9px 2px;gap:10px}
       .tag:last-child{border:0}.tag button{padding:7px 10px;font-size:12px}
       .pill{background:#e8f1f5;color:#176b83;padding:4px 8px;border-radius:20px;font-size:11px}
-      label{display:flex;gap:8px;align-items:center;margin-top:12px}.msg{min-height:20px;color:#16834d;font-size:12px}
-      .error{color:#b42318}
-      </style><header><h2>GẮN TAGS</h2><div class="sub">Gắn và quản lý Tags cho Group, Component và cấu kiện trong mô hình SketchUp</div></header>
+      label{display:flex;gap:8px;align-items:center;margin-top:10px}.msg{min-height:20px;color:#16834d;font-size:12px;line-height:1.5}.error{color:#b42318}
+      </style><header><h2>GẮN TAGS</h2><div class="sub">Tạo Tag · gắn cho đối tượng chọn · quét Group/Component nhiều cấp</div></header>
       <main>
-        <section class="card"><b>GẮN TAG CHO ĐỐI TƯỢNG ĐANG CHỌN</b>
-          <p class="muted">Chọn một hoặc nhiều Group/Component trong mô hình trước, sau đó nhập tên Tag hoặc chọn Tag có sẵn.</p>
-          <div class="row"><input id="tagName" placeholder="Ví dụ: ABF_HOI_TU, ABF_DAY, ABF_HAU"><button class="primary" onclick="applyTag()">GẮN TAG</button></div>
-          <label><input id="recursive" type="checkbox"> Gắn cùng Tag cho các Group/Component lồng bên trong</label>
-          <div class="row" style="margin-top:10px"><button class="secondary" onclick="createTag()">TẠO TAG MỚI</button><button class="secondary" onclick="scanModel()">QUÉT TOÀN BỘ</button></div>
-          <div class="row" style="margin-top:8px"><button class="primary" onclick="applyAll()">GẮN TAG TOÀN BỘ MÔ HÌNH</button><button class="secondary" onclick="refresh()">LÀM MỚI</button></div>
+        <section class="card"><b>TÊN TAG</b>
+          <p class="muted">Nhập tên Tag mới hoặc chọn Tag có sẵn bên dưới. Chức năng gắn Tag áp dụng cho Group/Component.</p>
+          <div class="row"><input type="text" id="tagName" placeholder="Ví dụ: ABF_HOI_TU, ABF_DAY, ABF_HAU"><button class="secondary" onclick="createTag()">TẠO TAG MỚI</button></div>
+          <div class="row" style="margin-top:10px"><button class="primary" onclick="applyTag()">GẮN TAG ĐỐI TƯỢNG ĐANG CHỌN</button><label><input id="recursive" type="checkbox"> Gắn cả đối tượng lồng bên trong</label></div>
+          <div class="row" style="margin-top:10px"><button class="secondary" onclick="scanModel()">QUÉT TOÀN BỘ</button><button class="primary" onclick="applyAll()">GẮN TAG TOÀN BỘ MÔ HÌNH</button><button class="secondary" onclick="refresh()">LÀM MỚI</button></div>
           <div id="msg" class="msg"></div>
         </section>
-        <section class="card"><div class="row" style="justify-content:space-between"><b>DANH SÁCH TAGS TRONG MÔ HÌNH</b><span id="selected" class="pill">0 đối tượng được chọn</span></div>
-          <div id="tags" class="taglist muted" style="margin-top:10px">Đang tải Tags...</div>
-        </section>
-        <div class="muted">Quy ước gợi ý: dùng tiền tố ABF_ cho cấu kiện sản xuất. Gắn Tag lên Group/Component, không gắn trực tiếp lên cạnh hoặc mặt rời để tránh lỗi hiển thị và quản lý mô hình.</div>
+        <section class="card"><div class="row" style="justify-content:space-between"><b>DANH SÁCH TAGS TRONG MÔ HÌNH</b><span id="selected" class="pill">0 chọn</span></div><div id="tags" class="taglist muted" style="margin-top:10px">Đang tải Tags...</div></section>
+        <div class="muted">Gắn Tag toàn bộ sẽ đổi Tag của mọi Group/Component, kể cả đối tượng lồng bên trong. Có thể hoàn tác bằng Ctrl+Z.</div>
       </main>
       <script>
       const $=id=>document.getElementById(id);
       function showMessage(t,bad){$('msg').textContent=t;$('msg').className=bad?'msg error':'msg'}
       function refresh(){sketchup.refresh()}
       function scanModel(){sketchup.scan_model()}
-      function applyAll(){const n=$('tagName').value.trim();if(!n){showMessage('Nhập tên Tag trước khi gắn cho toàn bộ mô hình.',true);return}if(confirm('Gắn Tag '+n+' cho tất cả Group/Component trong mô hình, kể cả cấu kiện lồng nhau?'))sketchup.apply_all(n)}
-      function applyTag(){const n=$('tagName').value.trim();if(!n){showMessage('Nhập tên Tag hoặc chọn Tag trong danh sách.',true);return}sketchup.apply_tag(n,$('recursive').checked)}
       function createTag(){const n=$('tagName').value.trim();if(!n){showMessage('Nhập tên Tag cần tạo.',true);return}sketchup.create_tag(n)}
+      function applyTag(){const n=$('tagName').value.trim();if(!n){showMessage('Nhập tên Tag cần gắn.',true);return}sketchup.apply_tag(n,$('recursive').checked)}
+      function applyAll(){const n=$('tagName').value.trim();if(!n){showMessage('Nhập tên Tag trước.',true);return}if(confirm('Gắn Tag '+n+' cho TẤT CẢ Group/Component trong mô hình?'))sketchup.apply_all(n)}
       function renderData(data){
-        $('selected').textContent=data.selected+' chọn · '+(data.scanned||0)+' đối tượng đã quét';
+        $('selected').textContent=data.selected+' chọn · '+(data.scanned||0)+' đã quét';
         const list=data.tags||[];
-        $('tags').innerHTML=list.length?list.map(t=>'<div class="tag"><span>'+escapeHtml(t.name)+' <span class="pill">'+t.count+' đối tượng</span></span><button onclick="chooseTag(\''+escapeAttr(t.name)+'\')">Chọn</button></div>').join(''):'Chưa có Tag nào trong mô hình.';
+        $('tags').innerHTML=list.length?list.map((t,i)=>'<div class="tag"><span>'+escapeHtml(t.name)+' <span class="pill">'+t.count+' đối tượng</span></span><button data-index="'+i+'">Dùng Tag</button></div>').join(''):'Chưa có Tag nào trong mô hình.';
+        document.querySelectorAll('[data-index]').forEach(btn=>btn.addEventListener('click',()=>{$('tagName').value=list[Number(btn.dataset.index)].name}));
         if(data.message)showMessage(data.message,false);
       }
-      function chooseTag(n){$('tagName').value=n;sketchup.apply_tag(n,$('recursive').checked)}
       function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-      function escapeAttr(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
       </script></html>
       HTML
     end
