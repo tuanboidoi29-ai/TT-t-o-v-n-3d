@@ -31,6 +31,7 @@ module TranTuanNoiThat
       @dialog.add_action_callback('delete_tag') { |_ctx, name| safely('Xóa Tag') { delete_tag(name) } }
       @dialog.add_action_callback('delete_all_tags') { |_ctx| safely('Xóa tất cả Tag') { delete_all_tags } }
       @dialog.add_action_callback('set_tag_color') { |_ctx, name, hex| safely('Đổi màu Tag') { set_tag_color(name, hex) } }
+      @dialog.add_action_callback('toggle_tag_visibility') { |_ctx, name, visible| safely('Ẩn/hiện Tag') { toggle_tag_visibility(name, truthy?(visible)) } }
       @dialog.show
       refresh
     rescue StandardError, ScriptError => e
@@ -181,6 +182,20 @@ module TranTuanNoiThat
 
 
 
+
+    def toggle_tag_visibility(value, visible)
+      model = Sketchup.active_model
+      name = value.to_s
+      raise 'Không thể ẩn Tag Untagged mặc định.' if name.casecmp('Untagged').zero? && !visible
+      tag = model.layers[name]
+      raise "Không tìm thấy Tag '#{name}'." unless tag
+      with_operation(model, "#{visible ? 'Hiện' : 'Ẩn'} Tag #{name}") do
+        tag.visible = visible
+      end
+      @last_message = "#{visible ? 'Đã hiện' : 'Đã ẩn'} Tag '#{name}'. Các đối tượng gắn Tag này #{visible ? 'được hiển thị' : 'đã bị ẩn'}."
+      true
+    end
+
     def set_tag_color(value, hex)
       model = Sketchup.active_model
       name = value.to_s
@@ -267,7 +282,7 @@ module TranTuanNoiThat
       model = Sketchup.active_model
       instances = collect_instances(model.entities)
       @scan_count = instances.length
-      tags = model.layers.map { |tag| {name: tag.name, count: instances.count { |e| e.layer == tag }, color: format('#%02x%02x%02x', tag.color.red, tag.color.green, tag.color.blue)} }
+      tags = model.layers.map { |tag| {name: tag.name, count: instances.count { |e| e.layer == tag }, color: format('#%02x%02x%02x', tag.color.red, tag.color.green, tag.color.blue), visible: tag.visible?} }
       selected = model.selection.count { |e| group_or_component?(e) }
       payload = {tags: tags, selected: selected, scanned: @scan_count, message: @last_message.to_s}
       @dialog.execute_script("renderData(#{payload.to_json})")
@@ -317,9 +332,10 @@ module TranTuanNoiThat
       function renderData(data){
         $('selected').textContent=data.selected+' chọn · '+(data.scanned||0)+' đã quét';
         const list=data.tags||[];
-        $('tags').innerHTML=list.length?list.map((t,i)=>'<div class="tag"><span>'+escapeHtml(t.name)+' <span class="pill">'+t.count+' đối tượng</span></span><span class="tag-actions">'+(t.name.toLowerCase()==='untagged'?'':'<label class="color-label">MÀU <input type="color" value="'+t.color+'" data-color-index="'+i+'"></label>')+'<button data-index="'+i+'">CHỌN TAG NÀY</button> '+(t.name.toLowerCase()==='untagged'?'':'<button style="background:#b42318" data-delete="'+i+'">XÓA</button>')+'</span></div>').join(''):'Chưa có Tag nào trong mô hình.';
-        document.querySelectorAll('[data-index]').forEach(btn=>btn.addEventListener('click',()=>{$('tagName').value=list[Number(btn.dataset.index)].name}));
+        $('tags').innerHTML=list.length?list.map((t,i)=>'<div class="tag"><span>'+escapeHtml(t.name)+' <span class="pill">'+t.count+' đối tượng</span></span><span class="tag-actions">'+(t.name.toLowerCase()==='untagged'?'':'<label class="color-label">MÀU <input type="color" value="'+t.color+'" data-color-index="'+i+'"></label>')+'<button data-index="'+i+'">GẮN TAG NÀY</button> '+(t.name.toLowerCase()==='untagged'?'':'<button style="background:'+(t.visible?'#475569':'#16834d')+'" data-visibility="'+i+'">'+(t.visible?'ẨN TAG':'HIỆN TAG')+'</button><button style="background:#b42318" data-delete="'+i+'">XÓA</button>')+'</span></div>').join(''):'Chưa có Tag nào trong mô hình.';
+        document.querySelectorAll('[data-index]').forEach(btn=>btn.addEventListener('click',()=>{const tag=list[Number(btn.dataset.index)].name;$('tagName').value=tag;sketchup.apply_tag(tag,$('recursive').checked)}));
         document.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteOneTag(list[Number(btn.dataset.delete)].name)));
+        document.querySelectorAll('[data-visibility]').forEach(btn=>btn.addEventListener('click',()=>{const t=list[Number(btn.dataset.visibility)];sketchup.toggle_tag_visibility(t.name,!t.visible)}));
         document.querySelectorAll('[data-color-index]').forEach(input=>input.addEventListener('change',()=>sketchup.set_tag_color(list[Number(input.dataset.colorIndex)].name,input.value)));
         if(data.message)showMessage(data.message,false);
       }
