@@ -18,7 +18,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.495'.freeze
+  VERSION = '1.9.496'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -52,7 +52,10 @@ module TranTuanNoiThat
         return false
       end
 
+      # Ghi mốc trước/sau từng module để tìm chính xác file làm SketchUp dừng đột ngột.
+      log_runtime_diagnostic('MODULE_BEGIN', stem) if respond_to?(:log_runtime_diagnostic)
       load(path)
+      log_runtime_diagnostic('MODULE_OK', stem) if respond_to?(:log_runtime_diagnostic)
       true
     rescue StandardError, ScriptError => error
       @last_runtime_error = "#{stem}: #{error.class}: #{error.message}"
@@ -1083,6 +1086,7 @@ module TranTuanNoiThat
     def boot
       hot_reload = !!@booted_once
       @runtime_load_errors = []
+      # 1.9.496 STARTUP DIAGNOSTICS: ghi MODULE_BEGIN/MODULE_OK quanh từng file để nhận diện module gây dừng SketchUp.
       # 1.9.495 SAFE START: postpone the heavy module chain until SketchUp has completed UI startup.
       # Automatic network update is opt-in; it must never interrupt the first launch.
       UI.start_timer(0.8, false) do
