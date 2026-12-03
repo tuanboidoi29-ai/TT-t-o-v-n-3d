@@ -28,6 +28,8 @@ module TranTuanNoiThat
       end
       @dialog.add_action_callback('apply_all') { |_ctx, name| safely('Gắn Tag toàn mô hình') { apply_all(name) } }
       @dialog.add_action_callback('select_tag') { |_ctx, name| safely('Chọn theo Tag') { select_tag(name) } }
+      @dialog.add_action_callback('delete_tag') { |_ctx, name| safely('Xóa Tag') { delete_tag(name) } }
+      @dialog.add_action_callback('delete_all_tags') { |_ctx| safely('Xóa tất cả Tag') { delete_all_tags } }
       @dialog.show
       refresh
     rescue StandardError, ScriptError => e
@@ -176,6 +178,60 @@ module TranTuanNoiThat
       true
     end
 
+
+    def collect_all_entities(entities, result=[], seen_definitions=[])
+      entities.each do |entity|
+        result << entity
+        next unless group_or_component?(entity)
+        children = child_entities(entity)
+        next unless children
+        key = entity.is_a?(Sketchup::ComponentInstance) ? entity.definition.object_id : entity.object_id
+        next if seen_definitions.include?(key)
+        collect_all_entities(children, result, seen_definitions + [key])
+      end
+      result
+    end
+
+    def delete_tag(value)
+      model = Sketchup.active_model
+      name = value.to_s
+      raise 'Không được xóa Tag Untagged mặc định.' if name.casecmp('Untagged').zero?
+      tag = model.layers[name]
+      raise "Không tìm thấy Tag '#{name}'." unless tag
+      default_tag = model.layers['Untagged']
+      raise 'Không tìm thấy Tag Untagged mặc định.' unless default_tag
+      moved = 0
+      with_operation(model, "Xóa Tag #{name}") do
+        collect_all_entities(model.entities).each do |entity|
+          next unless entity.respond_to?(:layer) && entity.layer == tag
+          entity.layer = default_tag
+          moved += 1
+        end
+        model.layers.remove(tag)
+      end
+      @last_message = "Đã xóa Tag '#{name}', chuyển #{moved} đối tượng về Untagged."
+      true
+    end
+
+    def delete_all_tags
+      model = Sketchup.active_model
+      default_tag = model.layers['Untagged']
+      raise 'Không tìm thấy Tag Untagged mặc định.' unless default_tag
+      tags = model.layers.to_a.reject { |tag| tag.name.casecmp('Untagged').zero? }
+      raise 'Mô hình không có Tag nào để xóa.' if tags.empty?
+      moved = 0
+      with_operation(model, 'Xóa tất cả Tag') do
+        collect_all_entities(model.entities).each do |entity|
+          next unless entity.respond_to?(:layer) && entity.layer != default_tag
+          entity.layer = default_tag
+          moved += 1
+        end
+        tags.each { |tag| model.layers.remove(tag) }
+      end
+      @last_message = "Đã xóa #{tags.length} Tag; chuyển #{moved} đối tượng về Untagged. Tag mặc định được giữ lại."
+      true
+    end
+
     def select_tag(value)
       model = Sketchup.active_model
       tag = model.layers[value.to_s]
@@ -223,7 +279,7 @@ module TranTuanNoiThat
           <div class="row"><input type="text" id="tagName" placeholder="Nhập tên Tag mới..."><button class="secondary" onclick="createTag()">TẠO TAG MỚI</button></div>
           <div class="row" style="margin-top:10px"><span class="pill" id="selected">0 đối tượng được chọn</span><button class="secondary" onclick="refresh()">CẬP NHẬT LỰA CHỌN</button></div>
           <div class="row" style="margin-top:10px"><button class="primary" onclick="applyTag()">GẮN TAG ĐÃ CHỌN CHO ĐỐI TƯỢNG</button><label><input id="recursive" type="checkbox"> Gắn cả Group/Component lồng bên trong</label></div>
-          <div class="row" style="margin-top:10px"><button class="secondary" onclick="scanModel()">QUÉT TAGS TRONG MÔ HÌNH</button></div>
+          <div class="row" style="margin-top:10px"><button class="secondary" onclick="scanModel()">QUÉT TAGS TRONG MÔ HÌNH</button><button style="background:#b42318" onclick="deleteAllTags()">XÓA TẤT CẢ TAG</button></div>
           <div id="msg" class="msg"></div>
         </section>
         <section class="card"><div class="row" style="justify-content:space-between"><b>DANH SÁCH TAGS TRONG MÔ HÌNH</b><span id="selected" class="pill">0 chọn</span></div><div id="tags" class="taglist muted" style="margin-top:10px">Đang tải Tags...</div></section>
@@ -235,13 +291,16 @@ module TranTuanNoiThat
       function refresh(){sketchup.refresh()}
       function scanModel(){sketchup.scan_model()}
       function createTag(){const n=$('tagName').value.trim();if(!n){showMessage('Nhập tên Tag cần tạo.',true);return}sketchup.create_tag(n)}
-      function applyTag(){const n=$('tagName').value.trim();if(!n){showMessage('Nhập tên Tag cần gắn.',true);return}sketchup.apply_tag(n,$('recursive').checked)}
+      function applyTag(){const n=$('tagName').value.trim();if(!n){showMessage('Chọn Tag cần gắn.',true);return}sketchup.apply_tag(n,$('recursive').checked)}
+      function deleteAllTags(){if(confirm('XÓA TẤT CẢ Tag tự tạo? Các đối tượng sẽ chuyển về Untagged. Tag Untagged mặc định được giữ lại.'))sketchup.delete_all_tags()}
+      function deleteOneTag(name){if(name.toLowerCase()==='untagged'){showMessage('Không thể xóa Tag Untagged mặc định.',true);return}if(confirm('Xóa Tag '+name+'? Đối tượng đang dùng Tag này sẽ chuyển về Untagged.'))sketchup.delete_tag(name)}
       function applyAll(){const n=$('tagName').value.trim();if(!n){showMessage('Nhập tên Tag trước.',true);return}if(confirm('Gắn Tag '+n+' cho TẤT CẢ Group/Component trong mô hình?'))sketchup.apply_all(n)}
       function renderData(data){
         $('selected').textContent=data.selected+' chọn · '+(data.scanned||0)+' đã quét';
         const list=data.tags||[];
-        $('tags').innerHTML=list.length?list.map((t,i)=>'<div class="tag"><span>'+escapeHtml(t.name)+' <span class="pill">'+t.count+' đối tượng</span></span><button data-index="'+i+'">CHỌN TAG NÀY</button></div>').join(''):'Chưa có Tag nào trong mô hình.';
+        $('tags').innerHTML=list.length?list.map((t,i)=>'<div class="tag"><span>'+escapeHtml(t.name)+' <span class="pill">'+t.count+' đối tượng</span></span><span><button data-index="'+i+'">CHỌN TAG NÀY</button> '+(t.name.toLowerCase()==='untagged'?'':'<button style="background:#b42318" data-delete="'+i+'">XÓA</button>')+'</span></div>').join(''):'Chưa có Tag nào trong mô hình.';
         document.querySelectorAll('[data-index]').forEach(btn=>btn.addEventListener('click',()=>{$('tagName').value=list[Number(btn.dataset.index)].name}));
+        document.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteOneTag(list[Number(btn.dataset.delete)].name)));
         if(data.message)showMessage(data.message,false);
       }
       function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
