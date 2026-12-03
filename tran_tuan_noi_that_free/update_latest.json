@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.489",
+  "version": "1.9.490",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.489: Sửa xác minh cập nhật: đồng bộ SHA256 chính xác cho Bootstrap và Extension để trình cập nhật nhận đúng phiên bản 1.9.489.",
+  "notes": "1.9.490: Bổ sung xóa từng Tag và xóa tất cả Tag tự tạo; chuyển các đối tượng đang dùng Tag bị xóa về Untagged.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "e7b3449e90894d0e330508140bf9287fd34b606d4e7e3baa9f4a64c3ce26dada"
+      "sha256": "34919fbe928b945ea588e80f2cab0cd363ea610862cb664429534db98bfea7bf"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "28829d7a4a74119834309c561a6c861a5b20d76f5ce91c72360669665e2c437b"
+      "sha256": "8f79b42f04396df755471f1a8e893807dbd0dee0cf43548db862990b6ec20038"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -514,7 +514,7 @@
     {
       "path": "tran_tuan_noi_that/tag_manager.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tag_manager.rb",
-      "sha256": "b19a3565d9e1264a1f83b179be1a999cf2272e9077081e905e5d0349d36be1c0"
+      "sha256": "2fb53a4828156e4e945c7ba59b0ebb74091cc76a25030181df09b84d0774b4de"
     },
     {
       "path": "tran_tuan_noi_that/icons/tag_manager.svg",
@@ -668,6 +668,16 @@
         "Sửa SHA256 trong manifest của bootstrap.rb và TranTuanNoiThat.rb.",
         "Buộc trình cập nhật tải đúng hai tệp phiên bản 1.9.489 thay vì giữ tệp cũ do hash khai báo sai.",
         "Giữ nguyên các chức năng và quy trình GẮN TAGS đã cập nhật."
+      ]
+    },
+    {
+      "version": "1.9.490",
+      "title": "Xóa Tag riêng lẻ và xóa tất cả Tag",
+      "details": [
+        "Mỗi Tag có nút XÓA riêng.",
+        "Có nút XÓA TẤT CẢ TAG tự tạo, kèm xác nhận.",
+        "Chuyển mọi Entity đang dùng Tag bị xóa về Untagged, gồm đối tượng lồng nhau.",
+        "Giữ Tag mặc định Untagged và hỗ trợ hoàn tác bằng Ctrl+Z."
       ]
     }
   ]
