@@ -18,7 +18,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.492'.freeze
+  VERSION = '1.9.493'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -207,7 +207,6 @@ module TranTuanNoiThat
         divide_boards
         notch_tool
         cut_block
-        push_block_fast_tool
         tag_manager
         wall_junctions
         wall_block
@@ -573,7 +572,7 @@ module TranTuanNoiThat
       install_notch_ui
       install_wine_rack_ui
       install_cut_block_ui
-      install_push_block_fast_ui
+      cleanup_retired_push_block_fast
       install_tag_manager_ui
       install_wall_block_ui
       install_cad_walls_ui
@@ -851,6 +850,25 @@ module TranTuanNoiThat
     rescue StandardError => error
       puts "[TT UI TagManager] #{error.class}: #{error.message}"
       false
+    end
+
+
+    def cleanup_retired_push_block_fast
+      begin
+        FileUtils.rm_f(File.join(ROOT, 'push_block_fast_tool.rb'))
+        FileUtils.rm_f(File.join(ROOT, 'icons', 'push_block_fast.svg'))
+        if @push_block_fast_cmd
+          @push_block_fast_cmd.tooltip = 'KÉO MẶT FACE (ĐÃ GỠ)'
+          @push_block_fast_cmd.status_bar_text = 'Chức năng KÉO MẶT FACE đã được gỡ khỏi hệ thống.'
+          @push_block_fast_cmd.set_validation_proc { MF_GRAYED }
+        end
+        if const_defined?(:PushBlockFast, false)
+          send(:remove_const, :PushBlockFast)
+        end
+      rescue StandardError => error
+        puts "[TT cleanup Kéo mặt Face] #{error.class}: #{error.message}"
+      end
+      true
     end
 
     def install_push_block_fast_ui
