@@ -216,13 +216,14 @@ module TranTuanNoiThat
       .tag:last-child{border:0}.tag button{padding:7px 10px;font-size:12px}
       .pill{background:#e8f1f5;color:#176b83;padding:4px 8px;border-radius:20px;font-size:11px}
       label{display:flex;gap:8px;align-items:center;margin-top:10px}.msg{min-height:20px;color:#16834d;font-size:12px;line-height:1.5}.error{color:#b42318}
-      </style><header><h2>GẮN TAGS</h2><div class="sub">Tạo Tag · gắn cho đối tượng chọn · quét Group/Component nhiều cấp</div></header>
+      </style><header><h2>GẮN TAGS</h2><div class="sub">Tạo Tag → chọn đối tượng → chọn Tag phù hợp → gắn Tag</div></header>
       <main>
         <section class="card"><b>TÊN TAG</b>
-          <p class="muted">Nhập tên Tag mới hoặc chọn Tag có sẵn bên dưới. Chức năng gắn Tag áp dụng cho Group/Component.</p>
-          <div class="row"><input type="text" id="tagName" placeholder="Ví dụ: ABF_HOI_TU, ABF_DAY, ABF_HAU"><button class="secondary" onclick="createTag()">TẠO TAG MỚI</button></div>
-          <div class="row" style="margin-top:10px"><button class="primary" onclick="applyTag()">GẮN TAG ĐỐI TƯỢNG ĐANG CHỌN</button><label><input id="recursive" type="checkbox"> Gắn cả đối tượng lồng bên trong</label></div>
-          <div class="row" style="margin-top:10px"><button class="secondary" onclick="scanModel()">QUÉT TOÀN BỘ</button><button class="primary" onclick="applyAll()">GẮN TAG TOÀN BỘ MÔ HÌNH</button><button class="secondary" onclick="refresh()">LÀM MỚI</button></div>
+          <p class="muted">BƯỚC 1: Tạo Tag mới. BƯỚC 2: Chuyển về mô hình SketchUp và chọn Group/Component cần gắn. BƯỚC 3: Chọn Tag phù hợp trong danh sách. BƯỚC 4: Nhấn GẮN TAG ĐÃ CHỌN.</p>
+          <div class="row"><input type="text" id="tagName" placeholder="Nhập tên Tag mới..."><button class="secondary" onclick="createTag()">TẠO TAG MỚI</button></div>
+          <div class="row" style="margin-top:10px"><span class="pill" id="selected">0 đối tượng được chọn</span><button class="secondary" onclick="refresh()">CẬP NHẬT LỰA CHỌN</button></div>
+          <div class="row" style="margin-top:10px"><button class="primary" onclick="applyTag()">GẮN TAG ĐÃ CHỌN CHO ĐỐI TƯỢNG</button><label><input id="recursive" type="checkbox"> Gắn cả Group/Component lồng bên trong</label></div>
+          <div class="row" style="margin-top:10px"><button class="secondary" onclick="scanModel()">QUÉT TAGS TRONG MÔ HÌNH</button></div>
           <div id="msg" class="msg"></div>
         </section>
         <section class="card"><div class="row" style="justify-content:space-between"><b>DANH SÁCH TAGS TRONG MÔ HÌNH</b><span id="selected" class="pill">0 chọn</span></div><div id="tags" class="taglist muted" style="margin-top:10px">Đang tải Tags...</div></section>
@@ -239,7 +240,7 @@ module TranTuanNoiThat
       function renderData(data){
         $('selected').textContent=data.selected+' chọn · '+(data.scanned||0)+' đã quét';
         const list=data.tags||[];
-        $('tags').innerHTML=list.length?list.map((t,i)=>'<div class="tag"><span>'+escapeHtml(t.name)+' <span class="pill">'+t.count+' đối tượng</span></span><button data-index="'+i+'">Dùng Tag</button></div>').join(''):'Chưa có Tag nào trong mô hình.';
+        $('tags').innerHTML=list.length?list.map((t,i)=>'<div class="tag"><span>'+escapeHtml(t.name)+' <span class="pill">'+t.count+' đối tượng</span></span><button data-index="'+i+'">CHỌN TAG NÀY</button></div>').join(''):'Chưa có Tag nào trong mô hình.';
         document.querySelectorAll('[data-index]').forEach(btn=>btn.addEventListener('click',()=>{$('tagName').value=list[Number(btn.dataset.index)].name}));
         if(data.message)showMessage(data.message,false);
       }
