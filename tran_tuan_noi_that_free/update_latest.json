@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.489: Chuẩn hóa quy trình GẮN TAGS: tạo Tag mới, chọn đối tượng trong SketchUp, chọn Tag trong danh sách và gắn vào đối tượng đang chọn.",
+  "notes": "1.9.489: Sửa xác minh cập nhật: đồng bộ SHA256 chính xác cho Bootstrap và Extension để trình cập nhật nhận đúng phiên bản 1.9.489.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "16b975325b49753990cd5913bcf2dc8be8dfa0ccd428e0ea11244083b877c3ed"
+      "sha256": "e7b3449e90894d0e330508140bf9287fd34b606d4e7e3baa9f4a64c3ce26dada"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "0bb0a2e3182029d73de70987a7cd32bbb428205afd45228e187705981e175629"
+      "sha256": "28829d7a4a74119834309c561a6c861a5b20d76f5ce91c72360669665e2c437b"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -659,6 +659,15 @@
         "Chuyển về mô hình SketchUp để chọn Group/Component cần gắn Tag.",
         "Chọn Tag phù hợp trong danh sách rồi nhấn GẮN TAG ĐÃ CHỌN.",
         "Mặc định chỉ gắn cho đối tượng đang chọn; có thể bật tùy chọn gắn các Group/Component lồng bên trong."
+      ]
+    },
+    {
+      "version": "1.9.489",
+      "title": "Hotfix xác minh cập nhật 1.9.489",
+      "details": [
+        "Sửa SHA256 trong manifest của bootstrap.rb và TranTuanNoiThat.rb.",
+        "Buộc trình cập nhật tải đúng hai tệp phiên bản 1.9.489 thay vì giữ tệp cũ do hash khai báo sai.",
+        "Giữ nguyên các chức năng và quy trình GẮN TAGS đã cập nhật."
       ]
     }
   ]
