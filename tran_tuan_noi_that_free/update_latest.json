@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.494",
+  "version": "1.9.495",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.494: Thiết kế lại 36 icon SVG đang sử dụng theo phong cách đồng bộ; không đưa lại icon PUSH hoặc chức năng đã gỡ.",
+  "notes": "1.9.495: Khởi động an toàn, trì hoãn nạp chuỗi mô-đun sau khi SketchUp dựng giao diện; tắt tự động kiểm tra cập nhật mặc định để tránh gián đoạn khởi động.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "9c7763e060f3855cb63c65e38e916f995c3787ef11dc38c3de5a406112910475"
+      "sha256": "b0c11c6774004a2f87ec5214d76f501925ad29d8a3adc4a4dce4dd074730aa81"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "d698f41886588c758fc1d5ec5a80e9760e2225801e79277445a31b1a2e9499fe"
+      "sha256": "9551aa603ab30cbe7370f232fd1d6659dd7e739eddeea7d72d2dffd1c366bcc6"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -714,6 +714,15 @@
         "Đồng bộ nền xanh nhạt, nét xanh navy và điểm nhấn xanh dương.",
         "Giữ nguyên tên file và đường dẫn để bảo toàn liên kết toolbar/menu.",
         "Không khôi phục icon PUSH hoặc các chức năng đã gỡ."
+      ]
+    },
+    {
+      "version": "1.9.495",
+      "title": "Khởi động an toàn SketchUp 2022",
+      "details": [
+        "Trì hoãn nạp chuỗi mô-đun 0,8 giây sau khi SketchUp hoàn tất dựng giao diện.",
+        "Hiển thị menu khôi phục ngay trước khi nạp mô-đun; nếu lỗi, giữ SketchUp mở và ghi runtime_diagnostics.log.",
+        "Tắt kiểm tra cập nhật tự động mặc định; người dùng vẫn có thể chủ động kiểm tra cập nhật trong giao diện."
       ]
     }
   ]
