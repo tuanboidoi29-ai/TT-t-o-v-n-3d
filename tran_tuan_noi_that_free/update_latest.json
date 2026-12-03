@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.490",
+  "version": "1.9.491",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.490: Bổ sung xóa từng Tag và xóa tất cả Tag tự tạo; chuyển các đối tượng đang dùng Tag bị xóa về Untagged.",
+  "notes": "1.9.491: Chọn màu riêng cho từng Tag và tự bật Color by Tag để Group/Component gắn Tag hiển thị theo màu Tag.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "34919fbe928b945ea588e80f2cab0cd363ea610862cb664429534db98bfea7bf"
+      "sha256": "829017e51f8595831020e6f8ed13c878e6e9845761533a0e54825d25bf428764"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "8f79b42f04396df755471f1a8e893807dbd0dee0cf43548db862990b6ec20038"
+      "sha256": "4eac067b1472c89e521ca55dbe0721b93e74bcadd3a06a0ba2283adeb4c3806d"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -514,7 +514,7 @@
     {
       "path": "tran_tuan_noi_that/tag_manager.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tag_manager.rb",
-      "sha256": "2fb53a4828156e4e945c7ba59b0ebb74091cc76a25030181df09b84d0774b4de"
+      "sha256": "4be4f665a5a8c4d4cc3c260bcb7079f671376e74037ba2df670f1b058b36cb05"
     },
     {
       "path": "tran_tuan_noi_that/icons/tag_manager.svg",
@@ -678,6 +678,16 @@
         "Có nút XÓA TẤT CẢ TAG tự tạo, kèm xác nhận.",
         "Chuyển mọi Entity đang dùng Tag bị xóa về Untagged, gồm đối tượng lồng nhau.",
         "Giữ Tag mặc định Untagged và hỗ trợ hoàn tác bằng Ctrl+Z."
+      ]
+    },
+    {
+      "version": "1.9.491",
+      "title": "Chọn màu riêng cho từng Tag",
+      "details": [
+        "Bổ sung bộ chọn màu cho từng Tag trong danh sách.",
+        "Lưu màu bằng Sketchup::Layer#color.",
+        "Tự bật DisplayColorByLayer để Group/Component mang Tag hiển thị theo màu Tag.",
+        "Không thay đổi vật liệu gốc của các cấu kiện."
       ]
     }
   ]
