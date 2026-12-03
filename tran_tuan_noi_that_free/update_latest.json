@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.488",
+  "version": "1.9.489",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.488: Sửa GẮN TAGS: phân biệt Group.entities và Component.definition.entities; sửa quét, tạo Tag, gắn Tag chọn và toàn mô hình; bổ sung thông báo lỗi rõ ràng.",
+  "notes": "1.9.489: Chuẩn hóa quy trình GẮN TAGS: tạo Tag mới, chọn đối tượng trong SketchUp, chọn Tag trong danh sách và gắn vào đối tượng đang chọn.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -514,7 +514,7 @@
     {
       "path": "tran_tuan_noi_that/tag_manager.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tag_manager.rb",
-      "sha256": "75083bd593299b579d66312add346a8ce24e6d266f14efdbd8dca836573c4317"
+      "sha256": "cb45cf7fd40ad47b69feb75de416581aa667418649556cc120d0469616e1df2e"
     },
     {
       "path": "tran_tuan_noi_that/icons/tag_manager.svg",
@@ -649,6 +649,16 @@
         "Sửa luồng tạo Tag mới và gắn Tag cho Group/Component đang chọn.",
         "Sửa quét đệ quy và gắn Tag toàn bộ mô hình, kèm thông báo thành công/lỗi rõ ràng.",
         "Giữ thao tác trong một Undo cho mỗi lần gắn Tag."
+      ]
+    },
+    {
+      "version": "1.9.489",
+      "title": "Quy trình GẮN TAGS theo từng bước",
+      "details": [
+        "Tạo Tag mới ngay trong cửa sổ GẮN TAGS.",
+        "Chuyển về mô hình SketchUp để chọn Group/Component cần gắn Tag.",
+        "Chọn Tag phù hợp trong danh sách rồi nhấn GẮN TAG ĐÃ CHỌN.",
+        "Mặc định chỉ gắn cho đối tượng đang chọn; có thể bật tùy chọn gắn các Group/Component lồng bên trong."
       ]
     }
   ]
