@@ -18,7 +18,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.498'.freeze
+  VERSION = '1.9.499'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -1087,7 +1087,8 @@ module TranTuanNoiThat
     # Chỉ thêm một lệnh trong menu Extensions; nạp module khi người dùng chủ động bấm.
     def boot
       @runtime_load_errors = []
-      install_recovery_ui
+      # Defer all SketchUp UI calls until the host has finished startup.
+      UI.start_timer(1.5, false) { install_recovery_ui }
       @booted_once = true
       @restart_required = false
       true
