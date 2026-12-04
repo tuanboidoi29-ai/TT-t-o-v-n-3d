@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.499: Khởi tạo menu nạp công cụ trễ 1,5 giây sau khi SketchUp hoàn tất khởi động; không nạp module hoặc tạo Toolbar khi mở. RBZ được đóng gói tự động từ danh sách files của manifest. Build RBZ manifest verification.",
+  "notes": "1.9.499: Khởi tạo menu nạp công cụ trễ 1,5 giây sau khi SketchUp hoàn tất khởi động; không nạp module hoặc tạo Toolbar khi mở. RBZ được đóng gói tự động từ danh sách files của manifest. Build RBZ manifest verification. Sửa xác minh SHA256 và loại bỏ file entrypoint bị đóng gói trùng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "5a79028ef64543926485788dafda1662cd0a8e11ffe52ad4e0dbd0e6c9914bba"
+      "sha256": "e7108e2d2a45514d2f39f3c3d7d870b104d6cea7f8d3c9895104daeb02d70215"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "9551aa603ab30cbe7370f232fd1d6659dd7e739eddeea7d72d2dffd1c366bcc6"
+      "sha256": "088978469d46f29335b1338eda1ba48e60bdd6116533c048e53d35a03b8f5e31"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
