@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.497",
+  "version": "1.9.498",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.497: Khởi động ở chế độ an toàn, không tự nạp chuỗi mô-đun khi SketchUp vừa mở. Hiển thị nút Nạp công cụ TRẦN TUẤN để người dùng chủ động nạp sau khi SketchUp ổn định; ghi MANUAL_LOAD_BEGIN/END và MODULE_BEGIN/MODULE_OK để khoanh vùng lỗi. Giữ nguyên các mô-đun và dữ liệu.",
+  "notes": "1.9.498: Khắc phục SketchUp tự thoát khi khởi động bằng cách bỏ tạo Toolbar và submenu lúc mở. Chỉ đăng ký một lệnh tối giản trong menu Extensions; nạp module và dựng giao diện sau khi người dùng chủ động chọn lệnh.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "a762def33b399f976652b352013de352a0574f46dab3da84c96cf9580e26fc1e"
+      "sha256": "d01f1fb436661086f6f2a2d59f1cdb4ca4ea735c5dda4e2005c9ecd956fe831e"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -733,6 +733,16 @@
         "Hiển thị nút Nạp công cụ TRẦN TUẤN để người dùng chủ động nạp khi SketchUp đã mở ổn định.",
         "Ghi log MANUAL_LOAD và MODULE_BEGIN/MODULE_OK để xác định module lỗi.",
         "Giữ nguyên các chức năng và dữ liệu hiện có."
+      ]
+    },
+    {
+      "version": "1.9.498",
+      "title": "Khởi động tối giản để tránh SketchUp tự thoát",
+      "details": [
+        "Không tạo Toolbar hoặc submenu trong lúc SketchUp khởi động.",
+        "Chỉ đăng ký lệnh Nạp công cụ TRẦN TUẤN trong menu Extensions.",
+        "Chỉ nạp module và tạo giao diện khi người dùng chủ động bấm lệnh.",
+        "Giữ nguyên các module và dữ liệu hiện có."
       ]
     }
   ]
