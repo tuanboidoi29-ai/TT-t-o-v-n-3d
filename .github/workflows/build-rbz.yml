@@ -1,4 +1,5 @@
 name: Build TRẦN TUẤN NỘI THẤT RBZ
+# Trigger verified restored-icon installer build
 on:
   push:
     paths:
