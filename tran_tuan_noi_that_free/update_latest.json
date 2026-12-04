@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.498",
+  "version": "1.9.499",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.498: Khắc phục SketchUp tự thoát khi khởi động bằng cách bỏ tạo Toolbar và submenu lúc mở. Chỉ đăng ký một lệnh tối giản trong menu Extensions; nạp module và dựng giao diện sau khi người dùng chủ động chọn lệnh.",
+  "notes": "1.9.499: Khởi tạo menu nạp công cụ trễ 1,5 giây sau khi SketchUp hoàn tất khởi động; không nạp module hoặc tạo Toolbar khi mở.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "39f6da84add3b76b6687de36287da711513416add9ee58c53c6f80d40147ca3a"
+      "sha256": "5a79028ef64543926485788dafda1662cd0a8e11ffe52ad4e0dbd0e6c9914bba"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -744,6 +744,13 @@
         "Chỉ nạp module và tạo giao diện khi người dùng chủ động bấm lệnh.",
         "Giữ nguyên các module và dữ liệu hiện có."
       ]
+    }
+  ],
+  "releases": [
+    {
+      "version": "1.9.499",
+      "date": "2026-12-04",
+      "notes": "Trì hoãn khởi tạo menu nạp công cụ để giảm nguy cơ lỗi giao diện khi SketchUp khởi động."
     }
   ]
 }
