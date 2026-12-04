@@ -20,7 +20,7 @@ jobs:
           manifest = json.loads((root / 'tran_tuan_noi_that_free' / 'update_latest.json').read_text(encoding='utf-8'))
           version = manifest['version']
           output = root / f'TRAN_TUAN_NOI_THAT_{version}.rbz'
-          entries = [('TranTuanNoiThat.rb', base / 'TranTuanNoiThat.rb')]
+          entries = []
           for item in manifest['files']:
               rel = item['path']
               source = base / rel
@@ -28,7 +28,7 @@ jobs:
                   raise SystemExit(f'Missing package file: {source}')
               digest = hashlib.sha256(source.read_bytes()).hexdigest()
               if digest.lower() != item['sha256'].lower():
-                  print(f'WARNING SHA256 mismatch: {rel}; actual={digest}')
+                  raise SystemExit(f'SHA256 mismatch: {rel}; expected={item[\'sha256\']}; actual={digest}')
               entries.append((rel, source))
           with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as z:
               for arcname, source in entries:
