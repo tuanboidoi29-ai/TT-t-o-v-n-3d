@@ -28,7 +28,7 @@ jobs:
               if not source.is_file():
                   raise SystemExit(f'Missing package file: {source}')
               item['sha256'] = hashlib.sha256(source.read_bytes()).hexdigest()
-          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\\n', encoding='utf-8')
+          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           PY
           ruby -v
           while IFS= read -r file; do
