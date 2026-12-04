@@ -18,7 +18,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.496'.freeze
+  VERSION = '1.9.497'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -1083,71 +1083,50 @@ module TranTuanNoiThat
       cmd
     end
 
+    # 1.9.497: Không tự nạp chuỗi module khi SketchUp khởi động.
+    # Người dùng chủ động bấm "Nạp công cụ" sau khi SketchUp đã mở ổn định.
     def boot
-      hot_reload = !!@booted_once
       @runtime_load_errors = []
-      # 1.9.496 STARTUP DIAGNOSTICS: ghi MODULE_BEGIN/MODULE_OK quanh từng file để nhận diện module gây dừng SketchUp.
-      # 1.9.495 SAFE START: postpone the heavy module chain until SketchUp has completed UI startup.
-      # Automatic network update is opt-in; it must never interrupt the first launch.
-      UI.start_timer(0.8, false) do
-        begin
-          reload_runtime
-          install_ui
-          @booted_once = true
-          @restart_required = false
-          unless @last_runtime_error.to_s.empty?
-            log_runtime_diagnostic('STARTUP_MODULES', @last_runtime_error)
-            UI.messagebox("TRẦN TUẤN NỘI THẤT đã bỏ qua mô-đun lỗi để giữ SketchUp hoạt động.\\n\\n#{@last_runtime_error}")
-          end
-        rescue StandardError, ScriptError => delayed_error
-          @last_runtime_error = "SAFE START: #{delayed_error.class}: #{delayed_error.message}"
-          log_runtime_diagnostic('SAFE_START', @last_runtime_error)
-          puts "[TT safe start] #{@last_runtime_error}"
-          install_recovery_ui
-        end
-      end
+      log_runtime_diagnostic('SAFE_IDLE', 'SketchUp da mo; cho nguoi dung chu dong nap module.')
       install_recovery_ui
-      return true
-
-      # A single broken tool must never prevent the extension menu/toolbar from appearing.
-      begin
-        install_ui
-      rescue StandardError, ScriptError => error
-        @last_runtime_error = [@last_runtime_error, "UI: #{error.class}: #{error.message}"].reject(&:empty?).join("\n")
-        puts "[TT UI recovery] #{@last_runtime_error}"
-        install_recovery_ui
-      end
-
       @booted_once = true
       @restart_required = false
-
-      unless @startup_check_scheduled
-        @startup_check_scheduled = true
-        if defined?(Updater) && Updater.respond_to?(:check)
-          UI.start_timer(5.0, false) do
-            Updater.check(false) if setting('auto_update', false)
-          end
-        end
-      end
-
-      if !@last_runtime_error.to_s.empty?
-        UI.messagebox("TRẦN TUẤN NỘI THẤT đã khôi phục menu và thanh công cụ.\\nMột số mô-đun có lỗi và đã được bỏ qua để không làm mất toàn bộ giao diện.\\n\\n#{@last_runtime_error}")
-      elsif hot_reload
-        puts '[TT] Nạp nóng hoàn tất.'
-      end
       true
     rescue StandardError, ScriptError => error
-      @last_runtime_error = "#{error.class}: #{error.message}"
-      puts "[TT boot] #{@last_runtime_error}"
-      install_recovery_ui
-      @booted_once = true
-      true
+      @last_runtime_error = "SAFE_IDLE: #{error.class}: #{error.message}"
+      puts "[TT safe idle] #{@last_runtime_error}"
+      false
     end
 
     def install_recovery_ui
       @recovery_menu ||= UI.menu('Extensions').add_submenu(NAME)
       @recovery_toolbar ||= UI::Toolbar.new(NAME)
       unless @recovery_ui_installed
+        load_cmd = UI::Command.new('Nạp công cụ TRẦN TUẤN') do
+          UI.start_timer(0.1, false) do
+            begin
+              log_runtime_diagnostic('MANUAL_LOAD_BEGIN', 'Nguoi dung chu dong nap module.')
+              reload_runtime
+              install_ui
+              @booted_once = true
+              @restart_required = false
+              log_runtime_diagnostic('MANUAL_LOAD_END', @last_runtime_error.to_s.empty? ? 'OK' : @last_runtime_error)
+              unless @last_runtime_error.to_s.empty?
+                UI.messagebox("Đã nạp giao diện nhưng có mô-đun lỗi và được bỏ qua:\n\n#{@last_runtime_error}")
+              end
+            rescue StandardError, ScriptError => load_error
+              @last_runtime_error = "MANUAL_LOAD: #{load_error.class}: #{load_error.message}"
+              log_runtime_diagnostic('MANUAL_LOAD_ERROR', @last_runtime_error)
+              puts "[TT manual load] #{@last_runtime_error}"
+              install_recovery_ui
+            end
+          end
+        end
+        load_cmd.tooltip = 'Nạp các mô-đun TRẦN TUẤN sau khi SketchUp đã mở ổn định'
+        load_cmd.status_bar_text = 'Chủ động nạp các công cụ nội thất; nếu có lỗi sẽ ghi runtime_diagnostics.log.'
+        @recovery_menu.add_item(load_cmd)
+        @recovery_toolbar.add_item(load_cmd)
+
         cmd = UI::Command.new('Mở Cài Đặt Chung') do
           Settings.show if defined?(Settings) && Settings.respond_to?(:show)
         end
