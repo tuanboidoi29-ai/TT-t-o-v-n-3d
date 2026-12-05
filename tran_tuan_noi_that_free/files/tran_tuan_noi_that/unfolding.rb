@@ -25,64 +25,9 @@ module TranTuanNoiThat
       DEFAULTS.each_with_object({}) { |(key, value), out| out[key] = setting(key) }
     end
 
+    # Compatibility for any old toolbar/menu callback: never open HtmlDialog.
     def show
-      if @dialog && @dialog.visible?
-        @dialog.bring_to_front
-        return true
-      end
-      @dialog = UI::HtmlDialog.new(
-        dialog_title: 'TRẦN TUẤN – TRẢI TẤM',
-        preferences_key: 'TranTuanNoiThat.Unfolding',
-        scrollable: true, resizable: true, width: 800, height: 790,
-        style: UI::HtmlDialog::STYLE_DIALOG
-      )
-      @dialog.set_html(dialog_html)
-      @dialog.add_action_callback('ready') { |_ctx| push_settings }
-      @dialog.add_action_callback('save_settings') do |_ctx, json|
-        save_settings(JSON.parse(json))
-      rescue StandardError => error
-        notify(error.message, 'error')
-      end
-      @dialog.add_action_callback('calculate_vgroove') do |_ctx, json|
-        result = calculate_vgroove(JSON.parse(json))
-        @dialog.execute_script("window.showVGrooveResult(#{JSON.generate(result)})")
-      rescue StandardError => error
-        notify("Tính V-Groove thất bại: #{error.class}: #{error.message}", 'error')
-      end
-      @dialog.add_action_callback('create_kerf_preview') do |_ctx, json|
-        result = create_kerf_preview(JSON.parse(json))
-        notify(result, 'ok') if result
-      rescue StandardError => error
-        notify("Tạo preview Kerf thất bại: #{error.class}: #{error.message}", 'error')
-      end
-      @dialog.add_action_callback('export_kerf_dxf') do |_ctx, json|
-        result = export_kerf_dxf(JSON.parse(json))
-        notify(result, 'ok') if result
-      rescue StandardError => error
-        notify("Xuất DXF thất bại: #{error.class}: #{error.message}", 'error')
-      end
-      @dialog.add_action_callback('calculate_kerf') do |_ctx, json|
-        result = calculate_kerf(JSON.parse(json))
-        @dialog.execute_script("window.showKerfResult(#{JSON.generate(result)})")
-      rescue StandardError => error
-        notify("Tính Kerf thất bại: #{error.class}: #{error.message}", 'error')
-      end
-      @dialog.add_action_callback('activate_hover') do |_ctx|
-        activate_hover
-      end
-      @dialog.add_action_callback('scan') do |_ctx|
-        result = scan_selection
-        @dialog.execute_script("window.showScanResult(#{JSON.generate(result)})")
-      rescue StandardError => error
-        notify("Quét hình học thất bại: #{error.class}: #{error.message}", 'error')
-      end
-      @dialog.set_on_closed { @dialog = nil }
-      @dialog.show
-      true
-    rescue StandardError => error
-      puts "[TT UNFOLDING] #{error.class}: #{error.message}"
-      UI.messagebox("Không mở được TT UNFOLDING:\n#{error.message}")
-      false
+      activate_immediate
     end
 
     # Lệnh một chạm: không mở cửa sổ cấu hình; dùng thông số mặc định/đã lưu,
@@ -95,10 +40,10 @@ module TranTuanNoiThat
         begin
           result = scan_selection
           Sketchup.status_text = "TRẢI TẤM: Đã quét #{result[:faces]} Face · #{result[:curved_faces]} mặt cong · #{result[:planar_faces]} mặt phẳng. Chưa tạo phôi trải."
-          UI.messagebox("TRẢI TẤM – KẾT QUẢ NHẬN DIỆN\\nFace: #{result[:faces]}\\nMặt cong: #{result[:curved_faces]}\\nMặt phẳng: #{result[:planar_faces]}\\nKích thước bao: #{result[:bounds]}")
+          Sketchup.status_text = "TRẢI TẤM: Quét xong #{result[:faces]} Face · #{result[:curved_faces]} mặt cong · #{result[:planar_faces]} mặt phẳng."
           return result
         rescue StandardError => error
-          UI.messagebox("TRẢI TẤM: #{error.message}")
+          Sketchup.status_text = "TRẢI TẤM: #{error.message}"
           return false
         end
       end
@@ -106,7 +51,7 @@ module TranTuanNoiThat
       Sketchup.status_text = 'TRẢI TẤM NGAY: Di chuyển chuột lên tấm; vùng nhận diện tự sáng xanh. Click trái để quét · ESC để thoát.'
       true
     rescue StandardError => error
-      UI.messagebox("Không thể khởi động TRẢI TẤM: #{error.class}: #{error.message}")
+      Sketchup.status_text = "TRẢI TẤM: #{error.class}: #{error.message}"
       false
     end
 
@@ -553,7 +498,7 @@ module TranTuanNoiThat
         Sketchup.status_text = "TRẢI TẤM: Quét xong #{result[:faces]} Face · #{result[:curved_faces]} mặt cong · #{result[:planar_faces]} mặt phẳng. Đã lưu nhận diện; chưa dựng phôi trải."
         view.invalidate
       rescue StandardError => error
-        UI.messagebox("Không thể xác nhận dải mặt: #{error.class}: #{error.message}")
+        Sketchup.status_text = "TRẢI TẤM: Không thể xác nhận dải mặt: #{error.message}"
       end
 
       def onKeyDown(key, _repeat, _flags, view)
