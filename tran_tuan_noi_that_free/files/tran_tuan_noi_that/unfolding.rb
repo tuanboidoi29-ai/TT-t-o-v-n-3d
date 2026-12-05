@@ -700,3 +700,5 @@ module TranTuanNoiThat
     end
   end
 end
+
+# 1.9.524: trigger fresh FREE RBZ package for Solid Shell Unfold SRS v3.2.
