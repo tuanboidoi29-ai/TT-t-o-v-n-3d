@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.502",
+  "version": "1.9.503",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.502: Thu nhỏ gian hàng công cụ: ô 96×96 px, icon 36 px, chữ 11 px, khoảng cách gọn; cửa sổ thư viện 1240×360 px. Giữ trượt ngang, nhóm chức năng, lệnh cũ và cơ chế xác minh SHA256 + sao lưu + nạp nóng không cần khởi động lại SketchUp. Sau khi người dùng chủ động nạp công cụ, hệ thống tự kiểm tra GitHub sau 5 giây; chỉ thông báo khi có bản mới, cài đặt vẫn cần xác nhận và được SHA256 + sao lưu + nạp nóng.",
+  "notes": "1.9.503: Khôi phục Toolbar icon kiểu cũ của SketchUp; hiện lại thanh công cụ, giữ đầy đủ command/icon; không tự mở cửa sổ gian hàng và loại nút gian hàng khỏi toolbar. Giữ nguyên các chức năng, nhóm lệnh, cập nhật GitHub, xác minh SHA256, sao lưu và nạp nóng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "3ce9ea12337d31b5e86749b3ee5867af2e4bf538a6d83ccdc5065c162b93fd32"
+      "sha256": "623e2179c8ce9bf1dedc088bad41502f6aaf9695050d7a53161e0334c5e96158"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "233d2dba4d186e610d1d25e9ff322f9ab797a70fa931495a32e25da1afa99fe9"
+      "sha256": "e2ac157c44fcbaa7f2c09b52e26ba2f390b800ddab259d991eb13a3932ff0490"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
