@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.525",
+  "version": "1.9.527",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.525: SRS v3.5 ABF dual-group: phôi chính giữ Solid manifold, Kerf chuyển sang Sub-Group ABF_GROOVE_KERF; tự gán Tag ABF_TAMBOCONG; đồng bộ tên instance/definition, vật liệu kế thừa và metadata ABF gồm grain lock, edge_top/edge_bottom.",
+  "notes": "1.9.527: SRS v3.6 quick workflow fix – chọn Face/Group/Component và bấm DỰNG TRẢI TẤM NGAY sẽ gọi lõi tạo phôi thay vì chỉ thống kê; chuẩn hóa tên sạch, Tag TAMBOCONG và RANH_XE_KERF.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -563,6 +563,16 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.527",
+      "title": "Sửa luồng thao tác nhanh Trải Tấm",
+      "details": [
+        "Sửa lỗi chọn đối tượng rồi bấm nút chỉ quét thống kê, không tạo phôi.",
+        "Lệnh một chạm lấy Face trong đối tượng chọn, nhận diện dải tiếp tuyến và gọi trực tiếp hàm dựng phôi.",
+        "Cập nhật metadata workflow v3.6, tên sạch không tiền tố ABF_, Tag TAMBOCONG và RANH_XE_KERF.",
+        "Độ dày mặc định 17mm; thịt chừa lấy từ cấu hình hiện hành."
+      ]
+    },
     {
       "version": "1.9.525",
       "title": "Chuẩn ABF v3.5 – Dual-Group Solid Architecture",
