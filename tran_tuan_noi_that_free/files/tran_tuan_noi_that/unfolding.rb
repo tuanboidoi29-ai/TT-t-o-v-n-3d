@@ -33,7 +33,7 @@ module TranTuanNoiThat
       @dialog = UI::HtmlDialog.new(
         dialog_title: 'TRẦN TUẤN – TT UNFOLDING',
         preferences_key: 'TranTuanNoiThat.Unfolding',
-        scrollable: true, resizable: true, width: 760, height: 680,
+        scrollable: true, resizable: true, width: 800, height: 790,
         style: UI::HtmlDialog::STYLE_DIALOG
       )
       @dialog.set_html(dialog_html)
@@ -42,6 +42,12 @@ module TranTuanNoiThat
         save_settings(JSON.parse(json))
       rescue StandardError => error
         notify(error.message, 'error')
+      end
+      @dialog.add_action_callback('calculate_kerf') do |_ctx, json|
+        result = calculate_kerf(JSON.parse(json))
+        @dialog.execute_script("window.showKerfResult(#{JSON.generate(result)})")
+      rescue StandardError => error
+        notify("Tính Kerf thất bại: #{error.class}: #{error.message}", 'error')
       end
       @dialog.add_action_callback('scan') do |_ctx|
         result = scan_selection
@@ -98,6 +104,53 @@ module TranTuanNoiThat
 
     def push_settings
       @dialog.execute_script("window.setSettings(#{JSON.generate(settings)})") if @dialog
+    end
+
+    # Tính phân bố rãnh theo bán kính đường trung hòa do người dùng cung cấp.
+    # Auto dùng giới hạn góc đổi hướng/rãnh; không tự suy đoán bán kính từ mesh.
+    def calculate_kerf(data)
+      radius = Float(data['neutral_radius'])
+      sweep = Float(data['sweep_angle'])
+      mode = data['pitch_mode'].to_s
+      max_step = Float(data['max_angle_step'])
+      fixed_pitch = Float(data['fixed_pitch'])
+      thickness = Float(setting('thickness'))
+      skin = Float(setting('remaining_skin'))
+      tool_dia = Float(setting('kerf_tool_dia'))
+
+      raise 'Bán kính đường trung hòa phải lớn hơn 0.' unless radius > 0
+      raise 'Góc uốn phải lớn hơn 0 và không vượt quá 360°.' unless sweep > 0 && sweep <= 360
+      raise 'Góc đổi hướng mỗi rãnh phải từ 0.1° đến 30°.' unless max_step >= 0.1 && max_step <= 30
+      raise 'Bước rãnh cố định phải lớn hơn 0.' unless fixed_pitch > 0
+      raise 'Chế độ bước rãnh không hợp lệ.' unless %w[auto fixed].include?(mode)
+      raise 'Dao Kerf lớn hơn hoặc bằng chiều dày ván.' unless tool_dia < thickness
+      raise 'Chiều sâu Kerf không hợp lệ với thịt chừa.' unless skin > 0 && skin < thickness
+
+      radians = sweep * Math::PI / 180.0
+      arc_length = radius * radians
+      max_pitch = mode == 'auto' ? radius * max_step * Math::PI / 180.0 : fixed_pitch
+      intervals = [(arc_length / max_pitch).ceil, 1].max
+      groove_count = [intervals - 1, 0].max
+      actual_pitch = arc_length / intervals
+      warnings = []
+      warnings << 'Bước rãnh nhỏ hơn đường kính dao; các rãnh có thể chồng lấn.' if actual_pitch < tool_dia
+      warnings << 'Đây là phép tính phân bố theo bán kính đường trung hòa nhập tay, chưa sinh đường chạy dao.' 
+      warnings << 'Cần xác nhận bán kính, góc uốn và thử mẫu vật liệu trước khi gia công thật.'
+      {
+        mode: mode,
+        neutral_radius_mm: radius.round(3),
+        sweep_angle_deg: sweep.round(3),
+        arc_length_mm: arc_length.round(3),
+        groove_count: groove_count,
+        pitch_mm: actual_pitch.round(3),
+        requested_max_pitch_mm: max_pitch.round(3),
+        groove_width_mm: tool_dia.round(3),
+        kerf_depth_mm: (thickness - skin).round(3),
+        remaining_skin_mm: skin.round(3),
+        protected_side: setting('laminate_side').to_s.upcase,
+        machining_side: setting('laminate_side').to_s == 'bottom' ? 'TOP' : 'BOTTOM',
+        warnings: warnings
+      }
     end
 
     def scan_selection
@@ -221,13 +274,25 @@ module TranTuanNoiThat
           <div class="field"><label>Giới hạn thịt chừa Kerf (mm)</label><input id="kerf_depth" disabled></div>
           <div class="field full"><label>Thông số đang áp dụng</label><span class="tag">Mặt phủ BOTTOM</span><span class="tag">Rãnh từ mặt TOP</span><span class="tag">Kerf tối đa T - Skin</span></div>
         </div>
+        <div class="field full" style="margin-top:12px"><strong>TÍNH PHÂN BỐ RÃNH KERF</strong><p class="sub">Nhập bán kính đường trung hòa và góc uốn. Chức năng này tính vị trí/bước rãnh sơ bộ, chưa tạo đường dao.</p>
+          <div class="grid">
+            <div class="field"><label>Bán kính đường trung hòa (mm)</label><input id="neutral_radius" type="number" min="0.1" step="0.1" value="100"></div>
+            <div class="field"><label>Góc uốn (độ)</label><input id="sweep_angle" type="number" min="0.1" max="360" step="0.1" value="90"></div>
+            <div class="field"><label>Chế độ bước rãnh</label><select id="pitch_mode"><option value="auto">AUTO – theo góc đổi hướng</option><option value="fixed">FIXED – bước tối đa cố định</option></select></div>
+            <div class="field"><label>Góc đổi hướng tối đa mỗi rãnh (độ)</label><input id="max_angle_step" type="number" min="0.1" max="30" step="0.1" value="5"></div>
+            <div class="field"><label>Bước rãnh cố định (mm)</label><input id="fixed_pitch" type="number" min="0.1" step="0.1" value="10"></div>
+          </div>
+          <div class="actions"><button onclick="calculateKerf()">Tính bước và số rãnh</button></div>
+        </div>
         <div class="actions"><button onclick="save()">Lưu cấu hình</button><button class="secondary" onclick="scan()">Quét đối tượng đang chọn</button></div>
-        <div id="notice"></div><div id="result"></div>
+        <div id="notice"></div><div id="result"></div><div id="kerf_result" class="field full" style="display:none;margin-top:12px"></div>
         <script>
         const ids=['thickness','method','laminate_side','remaining_skin','kerf_tool_dia','v_bit_angle','hinge_thickness'];
         function setSettings(s){ids.forEach(k=>{document.getElementById(k).value=s[k]});document.getElementById('kerf_depth').value=(Number(s.thickness)-Number(s.remaining_skin)).toFixed(2);}
         function save(){let d={};ids.forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.save_settings(JSON.stringify(d));}
         function scan(){window.sketchup.scan();}
+        function calculateKerf(){let d={};['neutral_radius','sweep_angle','pitch_mode','max_angle_step','fixed_pitch'].forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.calculate_kerf(JSON.stringify(d));}
+        function showKerfResult(r){let el=document.getElementById('kerf_result');el.style.display='block';el.innerHTML='<h3>Kết quả tính Kerf sơ bộ</h3><div class="stats"><div class="stat"><b>'+r.groove_count+'</b>Số rãnh</div><div class="stat"><b>'+r.pitch_mm+'</b>Bước rãnh (mm)</div><div class="stat"><b>'+r.arc_length_mm+'</b>Chiều dài cung (mm)</div></div><p>Dao '+r.groove_width_mm+' mm · Chiều sâu '+r.kerf_depth_mm+' mm · Mặt gia công '+r.machining_side+' · Mặt phủ '+r.protected_side+'</p><ul>'+r.warnings.map(x=>'<li>'+x+'</li>').join('')+'</ul>';}
         function setNotice(msg,kind){let n=document.getElementById('notice');n.className=kind;n.textContent=msg;}
         function showScanResult(r){let el=document.getElementById('result');el.style.display='block';let b=r.bounds||{};el.innerHTML='<h3>Kết quả quét hình học</h3><div class="stats"><div class="stat"><b>'+r.faces+'</b>Faces</div><div class="stat"><b>'+r.curved_faces+'</b>Mặt lưới cong</div><div class="stat"><b>'+r.groups+'</b>Groups</div></div><p>Kích thước bao: X '+(b.x??0)+' × Y '+(b.y??0)+' × Z '+(b.z??0)+' mm</p><p>Gợi ý AUTO: <strong>'+r.method_suggestion+'</strong></p><p>Kerf depth giới hạn: '+r.kerf_depth_limit+' mm · Dao: '+r.kerf_tool_dia+' mm</p><ul>'+r.warnings.map(x=>'<li>'+x+'</li>').join('')+'</ul>';}
         window.addEventListener('DOMContentLoaded',()=>window.sketchup.ready());
