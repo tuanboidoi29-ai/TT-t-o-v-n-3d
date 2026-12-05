@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.501'.freeze
+  VERSION = '1.9.502'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -1109,7 +1109,7 @@ module TranTuanNoiThat
       dialog = UI::HtmlDialog.new(
         dialog_title: 'TRẦN TUẤN NỘI THẤT – THƯ VIỆN CÔNG CỤ',
         preferences_key: 'TranTuanNoiThat_ToolGallery',
-        scrollable: true, resizable: true, width: 1120, height: 720,
+        scrollable: true, resizable: true, width: 1240, height: 360,
         style: UI::HtmlDialog::STYLE_DIALOG
       )
       @gallery_dialog = dialog
@@ -1139,15 +1139,15 @@ module TranTuanNoiThat
         <!doctype html><html lang="vi"><head><meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <style>
-        *{box-sizing:border-box}body{margin:0;padding:22px 24px 30px;background:#f1f2f4;color:#25282d;font:14px "Segoe UI",Arial,sans-serif}
-        header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
-        h1{font-size:20px;margin:0;font-weight:650}.hint{color:#69717c;font-size:12px}
-        .shelf{margin:0 0 25px}.shelf h2{font-size:14px;font-weight:650;margin:0 0 10px;color:#343a40}
-        .shelf-track{display:flex;gap:12px;overflow-x:auto;padding:3px 2px 14px;scrollbar-width:thin;scroll-snap-type:x proximity}
-        .tool-card{flex:0 0 126px;min-height:126px;border:1px solid #d7dbe0;border-radius:7px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:13px 9px;cursor:pointer;color:#25282d;scroll-snap-align:start}
-        .tool-card:hover{border-color:#8c9aaa;background:#f9fbfd}.tool-icon{width:48px;height:48px;object-fit:contain}.tool-card span{font-size:12px;line-height:1.3;text-align:center;font-weight:600}
-        .missing-icon{width:48px;height:48px;display:grid;place-items:center;background:#e8ebef;border-radius:6px;font-weight:700}
-        .shelf-track::-webkit-scrollbar{height:9px}.shelf-track::-webkit-scrollbar-thumb{background:#c2c8cf;border-radius:8px}.shelf-track::-webkit-scrollbar-track{background:#e5e8ec;border-radius:8px}
+        *{box-sizing:border-box}body{margin:0;padding:14px 16px 18px;background:#f1f2f4;color:#25282d;font:14px "Segoe UI",Arial,sans-serif}
+        header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+        h1{font-size:17px;margin:0;font-weight:650}.hint{color:#69717c;font-size:12px}
+        .shelf{margin:0 0 14px}.shelf h2{font-size:12px;font-weight:650;margin:0 0 10px;color:#343a40}
+        .shelf-track{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 10px;scrollbar-width:thin;scroll-snap-type:x proximity}
+        .tool-card{flex:0 0 96px;min-height:96px;border:1px solid #d7dbe0;border-radius:7px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 6px;cursor:pointer;color:#25282d;scroll-snap-align:start}
+        .tool-card:hover{border-color:#8c9aaa;background:#f9fbfd}.tool-icon{width:36px;height:36px;object-fit:contain}.tool-card span{font-size:11px;line-height:1.3;text-align:center;font-weight:600}
+        .missing-icon{width:36px;height:36px;display:grid;place-items:center;background:#e8ebef;border-radius:6px;font-weight:700}
+        .shelf-track::-webkit-scrollbar{height:6px}.shelf-track::-webkit-scrollbar-thumb{background:#c2c8cf;border-radius:8px}.shelf-track::-webkit-scrollbar-track{background:#e5e8ec;border-radius:8px}
         </style></head><body>
         <header><h1>TRẦN TUẤN NỘI THẤT</h1><div class="hint">Kéo hoặc lăn chuột để trượt ngang từng gian hàng</div></header>
         #{sections}
@@ -1186,7 +1186,7 @@ module TranTuanNoiThat
       false
     end
 
-    # 1.9.501: Primary horizontal icon gallery; legacy toolbar hidden, old commands preserved.
+    # 1.9.502: Compact horizontal gallery cards (96px) with 36px icons; legacy commands preserved.
     # Manifest checksum prepared before this source commit.
     # 1.9.498: Khởi động tối giản, không tạo Toolbar/HtmlDialog khi SketchUp vừa mở.
     # Chỉ thêm một lệnh trong menu Extensions; nạp module khi người dùng chủ động bấm.
