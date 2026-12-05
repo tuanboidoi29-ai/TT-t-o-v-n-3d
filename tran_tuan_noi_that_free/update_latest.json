@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.511",
+  "version": "1.9.512",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.511: Bổ sung Auto Nesting 2D dạng chữ nhật bằng Guillotine, khóa vân theo Grain Direction, xoay 90° có điều kiện, kiểm tra biên/chồng lấn và tạo preview trong SketchUp. Chưa phát hành G-Code hoặc nesting đa biên dạng.",
+  "notes": "1.9.512: Bổ sung Quick Import DXF ASCII, đọc LINE/LWPOLYLINE/CIRCLE/ARC, giữ Layer, phân loại ABF/KERF/V-GROOVE/DRILL/CUT và đọc đơn vị/chiều sâu Layer. Chưa xử lý SPLINE, INSERT, bulge cong và tem CSV/XLSX.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -565,6 +565,11 @@
       "path": "tran_tuan_noi_that/icons/export_cnc.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/export_cnc.svg",
       "sha256": "f44395481623729e5681e35414e3c6793c0c446a25e9335debc374c806689419"
+    },
+    {
+      "path": "tran_tuan_noi_that/cnc_quick_import.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/cnc_quick_import.rb",
+      "sha256": "b1d439c58fb26798ae3f4779bdf2711564091319f1ea012601b3b90183230658"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -598,6 +603,16 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.512",
+      "title": "Quick Import DXF / ABF – nhập hình học và ánh xạ Layer",
+      "details": [
+        "Đọc DXF ASCII gồm LINE, LWPOLYLINE, CIRCLE và ARC; giữ tên Layer theo nhóm trong SketchUp.",
+        "Đọc $INSUNITS; khi thiếu khai báo đơn vị thì giả định mm và cảnh báo người dùng.",
+        "Phân loại Layer ABF/KERF/V-GROOVE/DRILL/CUT và đọc chiều sâu dạng Z trong tên Layer.",
+        "Chưa hỗ trợ SPLINE, INSERT/block, bulge cong, bộ tem CSV/XLSX và quy ước layer riêng của xưởng."
+      ]
+    },
     {
       "version": "1.9.511",
       "title": "Auto Nesting 2D – Guillotine & kiểm tra an toàn sơ đồ",
