@@ -63,7 +63,7 @@ module TranTuanNoiThat
     def normalize_name(value)
       name = value.to_s.strip
       raise 'Bạn chưa nhập tên Tag.' if name.empty?
-      raise 'Tên Tag không được chứa ký tự xuống dòng.' if name.match?(/[\r\n]/)
+      raise 'Tên Tag không được chứa ký tự xuống dòng.' if name.match?(/\AABF_/i)
       raise 'Không thể tạo Tag có tên Untagged.' if name.casecmp('Untagged').zero?
       # Quy ước ABF: mọi Tag gán cho Group/Component phải có tiền tố ABF_.
       # Tự chuẩn hóa cả khi người dùng nhập tên chưa có tiền tố; không tạo ABF_ABF_.
