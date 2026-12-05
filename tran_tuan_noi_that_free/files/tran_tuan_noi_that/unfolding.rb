@@ -6,7 +6,7 @@ module TranTuanNoiThat
     extend self
 
     DEFAULTS = {
-      'thickness' => 17.5,
+      'thickness' => 17.0,
       'method' => 'auto',
       'laminate_side' => 'bottom',
       'remaining_skin' => 1.5,
@@ -15,8 +15,11 @@ module TranTuanNoiThat
       'v_bit_angle' => 90.0,
       'hinge_thickness' => 0.8,
       'angle_tolerance' => 2.0,
-      'abf_layer_name' => 'ABF_TAMBOCONG',
+      'abf_layer_name' => 'TAMBOCONG',
       'kerf_structure' => 'subgroup',
+      'clean_name_no_abf' => true,
+      'name_suffix' => '_BoCong',
+      'kerf_tag_name' => 'RANH_XE_KERF',
       'lock_grain' => true,
       'default_edges' => ['top', 'bottom']
     }.freeze
@@ -292,11 +295,16 @@ module TranTuanNoiThat
       skin = Float(opts[:skin_leave_mm] || setting('remaining_skin') || 1.5)
       pitch = Float(opts[:kerf_step_mm] || 4.0)
       layer_name = (setting('abf_layer_name') rescue nil).to_s
-      layer_name = 'ABF_TAMBOCONG' if layer_name.empty?
+      layer_name = 'TAMBOCONG' if layer_name.empty?
       groove_structure = (setting('kerf_structure') rescue nil).to_s
       groove_structure = 'subgroup' if groove_structure.empty?
       base_name = (opts[:base_name] || 'TamBoCong').to_s
+      base_name = base_name.sub(/\\AABF_/i, '').strip if setting('clean_name_no_abf')
       base_name = 'TamBoCong' if base_name.empty?
+      name_suffix = (setting('name_suffix') rescue '_BoCong').to_s
+      name_suffix = '_BoCong' if name_suffix.empty?
+      groove_tag_name = (setting('kerf_tag_name') rescue 'RANH_XE_KERF').to_s
+      groove_tag_name = 'RANH_XE_KERF' if groove_tag_name.empty?
       raise 'Độ dày vỏ ván phải lớn hơn 0.' unless thickness > 0
       raise 'Hệ số K phải trong khoảng 0.30–0.50.' unless k_factor.between?(0.30, 0.50)
       raise 'Lớp chừa mặt phủ phải nhỏ hơn độ dày ván.' unless skin > 0 && skin < thickness
@@ -353,16 +361,21 @@ module TranTuanNoiThat
       bbox = Geom::BoundingBox.new
       faces.each { |face| bbox.add(face.bounds) }
       offset = Geom::Vector3d.new(0, bbox.max.y - bbox.min.y + 100.mm, 0)
+      source_entity = opts[:source_entity]
       source_material = opts[:material]
-      source_name = opts[:base_name] || opts[:source_name] || base_name
+      source_material ||= source_entity.material if source_entity && source_entity.respond_to?(:material)
+      source_material ||= faces.map { |face| face.material || face.back_material }.compact.first
+      source_name = (opts[:base_name] || opts[:source_name] || (source_entity.name if source_entity && source_entity.respond_to?(:name)) || base_name).to_s
+      source_name = source_name.sub(/\\AABF_/i, '').strip if setting('clean_name_no_abf')
+      source_name = 'TamBoCong' if source_name.empty?
 
-      model.start_operation('TRẢI TẤM BO CONG – ABF v3.5', true)
+      model.start_operation('TRẢI TẤM BO CONG – ABF v3.6', true)
       begin
         abf_tag = model.layers[layer_name] || model.layers.add(layer_name)
-        groove_tag = model.layers['ABF_GROOVE_KERF'] || model.layers.add('ABF_GROOVE_KERF')
+        groove_tag = model.layers[groove_tag_name] || model.layers.add(groove_tag_name)
 
         group = model.entities.add_group
-        group.name = "#{source_name}_BoCong"
+        group.name = "#{source_name}#{name_suffix}"
         group.definition.name = group.name
         group.layer = abf_tag
         group.material = source_material if source_material
@@ -408,7 +421,8 @@ module TranTuanNoiThat
         group.transform!(Geom::Transformation.new([bbox.min.x, bbox.max.y + 100.mm, bbox.min.z]))
         group.set_attribute('TT_UNFOLDING', 'part_type', 'UNFOLDED_CURVED_PANEL')
         group.set_attribute('TT_UNFOLDING', 'mode', is_shell ? 'SOLID_SHELL' : 'BOARD')
-        group.set_attribute('TT_UNFOLDING', 'workflow_version', '3.5')
+        group.set_attribute('TT_UNFOLDING', 'workflow_version', '3.6')
+        group.set_attribute('TT_UNFOLDING', 'solid_check', group.manifold? ? 'MANIFOLD' : 'NOT_MANIFOLD')
         group.set_attribute('TT_UNFOLDING', 'thickness_mm', actual_t.round(3))
         group.set_attribute('TT_UNFOLDING', 'unfolded_length_mm', total_length.to_mm.round(3))
         group.set_attribute('TT_UNFOLDING', 'width_mm', width.to_mm.round(3))
@@ -421,6 +435,8 @@ module TranTuanNoiThat
         abf = group.attribute_dictionary('ABF', true)
         abf['part_type'] = 'UNFOLDED_CURVED_PANEL'
         abf['part_name'] = group.name
+        abf['clean_name_no_abf'] = true
+        abf['source_material_name'] = source_material ? source_material.name : ''
         abf['thickness'] = actual_t.round(2)
         abf['unfolded_length_mm'] = total_length.to_mm.round(2)
         abf['width_mm'] = width.to_mm.round(2)
@@ -432,7 +448,9 @@ module TranTuanNoiThat
         abf['edge_left'] = ''
         abf['edge_right'] = ''
         abf['abf_layer'] = layer_name
+        abf['kerf_tag'] = groove_tag_name
         abf['kerf_structure'] = groove_structure
+        abf['kerf_tag'] = groove_tag_name
         abf['note'] = "Trải tấm bo cong / Kerf sâu #{kerf_depth.round(2)}mm"
 
         model.commit_operation
@@ -663,6 +681,7 @@ module TranTuanNoiThat
           kerf_step_mm: 4.0,
           mode: 'auto',
           material: @instance&.material,
+          source_entity: @instance,
           base_name: (@instance && !@instance.name.to_s.empty? ? @instance.name : 'TamBoCong')
         )
         view.invalidate
