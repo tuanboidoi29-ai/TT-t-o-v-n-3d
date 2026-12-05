@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.522",
+  "version": "1.9.523",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.522: DỰNG TRẢI TẤM NGAY – lệnh một chạm không mở cửa sổ cài đặt; tự nhận diện vùng hình học dưới con trỏ, click để quét và báo kết quả. Chưa tự dựng phôi trải hình học thật.",
+  "notes": "1.9.523: Unfolding.show redirects directly to immediate recognition; no HtmlDialog or result popups.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -563,6 +563,14 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.523",
+      "title": "Fix hộp thoại TRẢI TẤM",
+      "details": [
+        "Mọi callback cũ gọi Unfolding.show đều chuyển thẳng sang nhận diện trực tiếp.",
+        "Không tạo HtmlDialog; báo trạng thái trong SketchUp status bar."
+      ]
+    },
     {
       "version": "1.9.522",
       "title": "DỰNG TRẢI TẤM NGAY – nhận diện trực tiếp, không mở cài đặt",
