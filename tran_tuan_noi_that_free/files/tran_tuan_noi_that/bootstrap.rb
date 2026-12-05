@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.514'.freeze
+  VERSION = '1.9.515'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -677,7 +677,6 @@ module TranTuanNoiThat
 
     def install_rename_ui
       return false unless defined?(TranTuanNoiThat::RenameTool)
-      return false unless defined?(TranTuanNoiThat::BoardStatsTool)
 
       # Nút cũ trước 1.9.260 đang trỏ RenameTool.show nhưng mang tên THỐNG KÊ VÁN.
       # Giữ chính command đó và đổi đúng thành ĐỔI TÊN để hot-reload không tạo nút chết.
