@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.517",
+  "version": "1.9.518",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.517: Smart Renamer an toàn hơn: Tìm & Thay thế chống duyệt lặp Component Definition, báo đúng số tên thực sự thay đổi; phím F2 hoạt động cả khi cửa sổ Đổi Tên đang được focus. Smart Unwrap giữ phạm vi nhận diện dải mặt của 1.9.516.",
+  "notes": "1.9.518: Smart Renamer bổ sung sắp xếp đánh số tự động theo trục X/Y/Z và tự gắn hậu tố [BO_CONG] cho chi tiết đã được Smart Unwrap đánh dấu cong. Tiếp tục duy trì sửa an toàn Tìm & Thay thế và phím F2 của 1.9.517.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "35d17a554cf0dcb8b4383688b490baac0fd6f57d8df1bf47fc75af98db80b889"
+      "sha256": "c13d4114e8260008599409054c8452ddbc0f689eb6ce3d22ebdc6016d75f70ad"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "017ea735c91d9314f68bddb1ec1e8c9d9dad8fd28558744ea9b5cc68cee3411f"
+      "sha256": "248c4104d5e3624612ad720a5a4a77fb67117fad1e3f92f1eace43f3061d63c0"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -563,6 +563,15 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.518",
+      "title": "Smart Renamer – đánh số theo trục và nhận diện tấm bo cong",
+      "details": [
+        "Khi F2, chọn trục X/Y/Z để sắp xếp vị trí trước khi đánh số tự động.",
+        "Đối tượng có thuộc tính TT_UNFOLDING is_curved_sheet tự được thêm hậu tố [BO_CONG].",
+        "Giữ nguyên cơ chế tìm & thay thế chống duyệt lặp và phím F2 trong cửa sổ Đổi Tên."
+      ]
+    },
     {
       "version": "1.9.517",
       "title": "Smart Renamer – chống lặp đệ quy và phím F2 trong cửa sổ",
