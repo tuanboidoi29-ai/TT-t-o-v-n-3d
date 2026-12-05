@@ -39,18 +39,49 @@ module TranTuanNoiThat
 
     # Lệnh một chạm: không mở cửa sổ cấu hình; dùng thông số mặc định/đã lưu,
     # kích hoạt nhận diện trực tiếp trên vùng mô hình.
+    # Lấy các Face trực tiếp trong đối tượng đã chọn; tránh quét thống kê
+    # rồi dừng mà không tạo phôi như luồng cũ.
+    def selected_faces(entity)
+      case entity
+      when Sketchup::Face
+        [entity]
+      when Sketchup::Group
+        entity.entities.grep(Sketchup::Face)
+      when Sketchup::ComponentInstance
+        entity.definition.entities.grep(Sketchup::Face)
+      else
+        []
+      end
+    end
+
     def activate_immediate
       model = Sketchup.active_model
       selection = model.selection.to_a.select { |entity| entity && entity.valid? }
-      if selection.any? { |entity| entity.is_a?(Sketchup::Face) || entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance) }
-        selection.each { |entity| remember_scan_target(entity) }
+      target = selection.find { |entity| entity.is_a?(Sketchup::Face) || entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance) }
+      if target
+        remember_scan_target(target)
         begin
-          result = scan_selection
-          Sketchup.status_text = "TRẢI TẤM: Đã quét #{result[:faces]} Face · #{result[:curved_faces]} mặt cong · #{result[:planar_faces]} mặt phẳng. Chưa tạo phôi trải."
-          Sketchup.status_text = "TRẢI TẤM: Quét xong #{result[:faces]} Face · #{result[:curved_faces]} mặt cong · #{result[:planar_faces]} mặt phẳng."
+          candidates = selected_faces(target)
+          raise 'Đối tượng chọn không có Face trực tiếp. Hãy rà chuột lên mặt tấm trong mô hình.' if candidates.empty?
+          seed = candidates.max_by(&:area)
+          chain = tangent_chain(seed)
+          raise 'Không nhận diện được dải mặt để trải.' if chain.empty?
+          result = unfold_faces(
+            chain,
+            thickness_mm: setting('thickness').to_f,
+            k_factor: 0.45,
+            skin_leave_mm: setting('remaining_skin').to_f,
+            kerf_step_mm: 4.0,
+            mode: 'auto',
+            source_entity: target,
+            material: (target.material if target.respond_to?(:material)),
+            base_name: (target.name if target.respond_to?(:name))
+          )
+          model.selection.clear
+          model.selection.add(result) if result && result.valid?
           return result
         rescue StandardError => error
-          Sketchup.status_text = "TRẢI TẤM: #{error.message}"
+          Sketchup.status_text = "TRẢI TẤM: #{error.class}: #{error.message}"
           return false
         end
       end
@@ -404,7 +435,7 @@ module TranTuanNoiThat
         kerf_grp = nil
         if groove_structure == 'subgroup'
           kerf_grp = ents.add_group
-          kerf_grp.name = "KERF_GROOVE_#{kerf_depth.round(2)}mm"
+          kerf_grp.name = 'RANH_XE_KERF'
           kerf_grp.layer = groove_tag
         end
         kerf_entities = kerf_grp ? kerf_grp.entities : ents
@@ -434,7 +465,7 @@ module TranTuanNoiThat
 
         abf = group.attribute_dictionary('ABF', true)
         abf['part_type'] = 'UNFOLDED_CURVED_PANEL'
-        abf['part_name'] = group.name
+        abf['part_name'] = group.name.sub(/\\AABF_/i, '')
         abf['clean_name_no_abf'] = true
         abf['source_material_name'] = source_material ? source_material.name : ''
         abf['thickness'] = actual_t.round(2)
@@ -672,12 +703,12 @@ module TranTuanNoiThat
         TranTuanNoiThat::Unfolding.remember_scan_target(target)
         target.set_attribute('TT_UNFOLDING', 'selected_face_count', @chain.length)
         target.set_attribute('TT_UNFOLDING', 'face_persistent_ids', @chain.map(&:persistent_id).join(','))
-        target.set_attribute('TT_UNFOLDING', 'workflow_version', '3.2')
+        target.set_attribute('TT_UNFOLDING', 'workflow_version', '3.6')
         TranTuanNoiThat::Unfolding.unfold_faces(
           @chain,
           thickness_mm: TranTuanNoiThat::Unfolding.setting('thickness').to_f,
           k_factor: 0.45,
-          skin_leave_mm: 1.5,
+          skin_leave_mm: TranTuanNoiThat::Unfolding.setting('remaining_skin').to_f,
           kerf_step_mm: 4.0,
           mode: 'auto',
           material: @instance&.material,
