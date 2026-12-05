@@ -262,6 +262,31 @@ module TranTuanNoiThat
       true
     end
 
+    def rename_by_dimensions
+      model = Sketchup.active_model
+      targets = model.selection.to_a.select { |e| container?(e) && e.valid? }
+      raise 'Chọn ít nhất một Group/Component.' if targets.empty?
+      targets.sort_by! { |e| [e.bounds.center.x, e.bounds.center.y, e.bounds.center.z] }
+      model.start_operation('TT Smart Renamer – Mã kích thước', true)
+      begin
+        targets.each do |entity|
+          bounds = entity.definition.bounds
+          dims = [bounds.width, bounds.height, bounds.depth].map { |v| v.to_mm.round }
+          dims.sort!.reverse!
+          original = entity.name.to_s.strip
+          original = entity.definition.name.to_s.strip if original.empty? && entity.is_a?(Sketchup::ComponentInstance)
+          original = 'Chi tiết' if original.empty?
+          assign_name(entity, "#{original}_#{dims[0]}x#{dims[1]}x#{dims[2]}")
+        end
+        model.commit_operation
+      rescue StandardError
+        model.abort_operation
+        raise
+      end
+      UI.messagebox("Đã gán mã kích thước cho #{targets.length} đối tượng.")
+      true
+    end
+
     def inline_rename(entity)
       return false unless entity && entity.valid? && container?(entity)
       values = UI.inputbox(['Tên chi tiết'], [entity.name.to_s], 'Đổi tên tại chỗ – Alt + Click')
