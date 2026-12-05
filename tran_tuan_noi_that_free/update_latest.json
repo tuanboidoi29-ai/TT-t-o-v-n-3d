@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.524",
+  "version": "1.9.525",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.524: Implement bước dựng phôi trực tiếp theo SRS v3.2: auto shell fallback, bù trục trung hòa, tạo group phôi phẳng, đường tâm Kerf và metadata ABF; click chạy trong một operation.",
+  "notes": "1.9.525: SRS v3.5 ABF dual-group: phôi chính giữ Solid manifold, Kerf chuyển sang Sub-Group ABF_GROOVE_KERF; tự gán Tag ABF_TAMBOCONG; đồng bộ tên instance/definition, vật liệu kế thừa và metadata ABF gồm grain lock, edge_top/edge_bottom.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "8acd37d70bb1a0a0bad7eba34ca078f9011d405e171aa70e8817eaed42256513"
+      "sha256": "8dc175f8b4343ce1aa6b08a38e3417e32e9666c6fcc1d978ec417236a88e8f51"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "6f3b82b04626d5721b14c825956f0fe67e7bbf52f58d622bd380843fd47ab211"
+      "sha256": "1e2810a53a568e414958b3991584e7c8a0774be4770a1a3e0c0ec0f48a31cf75"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -563,6 +563,16 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.525",
+      "title": "Chuẩn ABF v3.5 – Dual-Group Solid Architecture",
+      "details": [
+        "Phôi chính giữ nguyên Solid hộp L×W×T, không chia mặt bằng loose edges Kerf.",
+        "Rãnh Kerf chuyển thành Sub-Group riêng, gán Tag ABF_GROOVE_KERF.",
+        "Tự tạo/gán Tag ABF_TAMBOCONG cho phôi; đồng bộ Instance Name và Definition Name.",
+        "Kế thừa vật liệu từ khối gốc; ghi AttributeDictionary ABF gồm part_name, thickness, grain, lock_grain, edge_top, edge_bottom và thông số phôi."
+      ]
+    },
     {
       "version": "1.9.524",
       "title": "Sửa lỗi không dựng phôi – Solid Shell Unfold",
