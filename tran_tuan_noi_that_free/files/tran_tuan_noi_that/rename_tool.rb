@@ -314,37 +314,44 @@ module TranTuanNoiThat
       values = UI.inputbox(prompts, defaults, lists, 'Smart Renamer – Tìm & Thay thế')
       return false unless values
       old_text, new_text, scope = values
-      raise 'Cụm từ cần tìm không được để trống.' if old_text.to_s.empty?
+      old_text = old_text.to_s
+      new_text = new_text.to_s
+      raise 'Cụm từ cần tìm không được để trống.' if old_text.strip.empty?
       roots = scope == 'Vùng đang chọn' ? model.selection.to_a : model.entities.to_a
       targets = []
+      visited_definitions = {}
       walk = nil
       walk = proc do |entities|
         entities.each do |entity|
           next unless container?(entity) && entity.valid?
           targets << entity
-          walk.call(entity.definition.entities)
+          definition = entity.definition
+          definition_id = definition.object_id
+          next if visited_definitions[definition_id]
+          visited_definitions[definition_id] = true
+          walk.call(definition.entities)
         end
       end
-      roots.each do |entity|
-        if container?(entity)
-          targets << entity
-          walk.call(entity.definition.entities)
-        end
-      end
+      roots.each { |entity| walk.call([entity]) if container?(entity) && entity.valid? }
       targets.uniq!
+      changed = 0
       model.start_operation('TT Smart Renamer – Find Replace', true)
       begin
         targets.each do |entity|
+          next unless entity.valid?
           current = entity.name.to_s
-          next unless current.include?(old_text.to_s)
-          assign_name(entity, current.gsub(old_text.to_s, new_text.to_s))
+          next unless current.include?(old_text)
+          replacement = current.gsub(old_text, new_text)
+          next if replacement == current
+          assign_name(entity, replacement)
+          changed += 1
         end
         model.commit_operation
       rescue StandardError
         model.abort_operation
         raise
       end
-      UI.messagebox("Đã cập nhật tên trên #{targets.length} đối tượng quét.")
+      UI.messagebox("Đã thay tên #{changed} đối tượng (đã quét #{targets.length} đối tượng).")
       true
     end
 
