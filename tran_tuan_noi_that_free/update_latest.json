@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.527",
+  "version": "1.9.528",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.527: SRS v3.6 quick workflow fix – chọn Face/Group/Component và bấm DỰNG TRẢI TẤM NGAY sẽ gọi lõi tạo phôi thay vì chỉ thống kê; chuẩn hóa tên sạch, Tag TAMBOCONG và RANH_XE_KERF.",
+  "notes": "1.9.528: Sửa gán tên đối tượng nguồn lên phôi trải thẳng: ưu tiên Instance Name, fallback Definition Name, ABF/TT part_name; lưu source_part_name và source persistent ID vào metadata ABF.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -563,6 +563,16 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.528",
+      "title": "Sửa gán tên đối tượng lên tấm trải thẳng",
+      "details": [
+        "Phôi trải thẳng nhận tên từ đối tượng nguồn thay vì tên mặc định TamBoCong.",
+        "ComponentInstance không có Instance Name sẽ lấy Definition Name.",
+        "Dự phòng đọc tên từ thuộc tính ABF/TT_UNFOLDING của đối tượng gốc.",
+        "Lưu source_part_name, part_name và persistent ID nguồn trong metadata để các công cụ ABF đọc lại."
+      ]
+    },
     {
       "version": "1.9.527",
       "title": "Sửa luồng thao tác nhanh Trải Tấm",
