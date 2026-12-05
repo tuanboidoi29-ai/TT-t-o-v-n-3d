@@ -247,6 +247,7 @@ module TranTuanNoiThat
         unfolding
         cnc_workflow
         cnc_nesting
+        cnc_quick_import
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -628,7 +629,7 @@ module TranTuanNoiThat
         ivar = "@cnc_workflow_#{key}_cmd"
         cmd = instance_variable_get(ivar)
         unless cmd
-          cmd = command(title, icon, "TRẦN TUẤN CNC Workflow · #{title}") { key == 'auto_nesting' && defined?(CNCNesting) ? CNCNesting.show : CNCWorkflow.open(key) }
+          cmd = command(title, icon, "TRẦN TUẤN CNC Workflow · #{title}") { key == 'auto_nesting' && defined?(CNCNesting) ? CNCNesting.show : (key == 'quick_import' && defined?(CNCQuickImport) ? CNCQuickImport.show : CNCWorkflow.open(key)) }
           instance_variable_set(ivar, cmd)
         end
         add_feature_command_once(cmd, "cnc_workflow_#{key}_menu_installed".to_sym)
