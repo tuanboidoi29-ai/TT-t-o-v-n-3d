@@ -47,6 +47,7 @@ jobs:
           git add tran_tuan_noi_that_free/update_latest.json
           if ! git diff --cached --quiet; then
             git commit -m "Sync manifest SHA256 for verified source files [skip ci]"
+            git pull --rebase origin main
             git push
           fi
       - name: Build and verify RBZ
