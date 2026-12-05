@@ -37,6 +37,7 @@ label{display:block;margin:10px 0}.tagline{padding:8px 10px;background:#0b1220;b
   <div class="bar">
     <button id="scan" class="primary" onclick="scan(false)">QUÉT VÙNG ĐANG CHỌN</button>
     <button id="scan-all" onclick="scan(true)">QUÉT TOÀN MODEL</button>
+    <button onclick="sketchup.find_replace()">TÌM &amp; THAY THẾ TÊN</button>
     <button onclick="checkAll()">CHỌN TẤT CẢ ĐANG HIỆN</button>
     <button onclick="checked.clear();render()">BỎ CHỌN</button>
   </div>
