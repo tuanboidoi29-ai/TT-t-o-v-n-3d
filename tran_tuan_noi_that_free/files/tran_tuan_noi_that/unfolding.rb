@@ -43,6 +43,18 @@ module TranTuanNoiThat
       rescue StandardError => error
         notify(error.message, 'error')
       end
+      @dialog.add_action_callback('calculate_vgroove') do |_ctx, json|
+        result = calculate_vgroove(JSON.parse(json))
+        @dialog.execute_script("window.showVGrooveResult(#{JSON.generate(result)})")
+      rescue StandardError => error
+        notify("Tính V-Groove thất bại: #{error.class}: #{error.message}", 'error')
+      end
+      @dialog.add_action_callback('export_kerf_dxf') do |_ctx, json|
+        result = export_kerf_dxf(JSON.parse(json))
+        notify(result, 'ok') if result
+      rescue StandardError => error
+        notify("Xuất DXF thất bại: #{error.class}: #{error.message}", 'error')
+      end
       @dialog.add_action_callback('calculate_kerf') do |_ctx, json|
         result = calculate_kerf(JSON.parse(json))
         @dialog.execute_script("window.showKerfResult(#{JSON.generate(result)})")
@@ -152,6 +164,68 @@ module TranTuanNoiThat
         machining_side: setting('laminate_side').to_s == 'bottom' ? 'TOP' : 'BOTTOM',
         warnings: warnings
       }
+    end
+
+    def calculate_vgroove(data)
+      thickness = Float(setting('thickness'))
+      hinge = Float(setting('hinge_thickness'))
+      bit_angle = Float(setting('v_bit_angle'))
+      fold_angle = Float(data['fold_angle'])
+      raise 'Độ dày bản lề phải nhỏ hơn độ dày ván.' unless hinge > 0 && hinge < thickness
+      raise 'Góc dao V chỉ nhận 45, 60 hoặc 90 độ.' unless [45.0, 60.0, 90.0].include?(bit_angle)
+      raise 'Góc gập phải lớn hơn 0 và nhỏ hơn 180 độ.' unless fold_angle > 0 && fold_angle < 180
+      depth = thickness - hinge
+      opening = 2.0 * depth * Math.tan(bit_angle * Math::PI / 360.0)
+      {
+        thickness_mm: thickness.round(3),
+        hinge_mm: hinge.round(3),
+        groove_depth_mm: depth.round(3),
+        bit_angle_deg: bit_angle,
+        fold_angle_deg: fold_angle.round(3),
+        theoretical_opening_mm: opening.round(3),
+        protected_side: setting('laminate_side').to_s.upcase,
+        machining_side: setting('laminate_side').to_s == 'bottom' ? 'TOP' : 'BOTTOM',
+        warning: 'Kết quả là hình học lý thuyết của mũi V; cần bù bán kính mũi dao, kiểm tra hướng mặt phủ và xác nhận mẫu trước khi chạy CNC.'
+      }
+    end
+
+    def export_kerf_dxf(data)
+      result = calculate_kerf(data)
+      width = Float(data['panel_width'])
+      raise 'Chiều rộng tấm phải lớn hơn đường kính dao.' unless width > Float(setting('kerf_tool_dia'))
+      length = result[:arc_length_mm]
+      raise 'Chiều dài triển khai không hợp lệ.' unless length > 0
+      path = UI.savepanel('Xuất bản trải Kerf DXF', '', 'TT_UNFOLD_KERF.dxf')
+      return nil unless path
+
+      depth = result[:kerf_depth_mm]
+      layer_depth = format('%.2f', depth).sub('.', '_')
+      kerf_layer = "KERF_Z#{layer_depth}"
+      lines = []
+      lines << dxf_line(0, 0, length, 0, 'CUT_OUT')
+      lines << dxf_line(length, 0, length, width, 'CUT_OUT')
+      lines << dxf_line(length, width, 0, width, 'CUT_OUT')
+      lines << dxf_line(0, width, 0, 0, 'CUT_OUT')
+      count = result[:groove_count]
+      1.upto(count) do |index|
+        x = result[:pitch_mm] * index
+        next if x <= 0 || x >= length
+        lines << dxf_line(x, 0, x, width, kerf_layer)
+      end
+      File.open(path, 'wb') do |file|
+        file.write("0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n")
+        file.write("0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n2\n")
+        file.write("0\nLAYER\n2\nCUT_OUT\n70\n0\n62\n7\n6\nCONTINUOUS\n")
+        file.write("0\nLAYER\n2\n#{kerf_layer}\n70\n0\n62\n1\n6\nCONTINUOUS\n")
+        file.write("0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n")
+        lines.each { |line| file.write(line) }
+        file.write("0\nENDSEC\n0\nEOF\n")
+      end
+      "Đã xuất DXF R12: #{path}. Biên dạng 1:1, #{count} đường tâm rãnh; CAM phải áp dụng dao 6 mm và chiều sâu Z#{depth} mm. Kiểm tra bản vẽ trước gia công."
+    end
+
+    def dxf_line(x1, y1, x2, y2, layer)
+      "0\nLINE\n8\n#{layer}\n10\n#{format('%.4f', x1)}\n20\n#{format('%.4f', y1)}\n30\n0.0\n11\n#{format('%.4f', x2)}\n21\n#{format('%.4f', y2)}\n31\n0.0\n"
     end
 
     def scan_selection
@@ -282,9 +356,17 @@ module TranTuanNoiThat
             <div class="field"><label>Chế độ bước rãnh</label><select id="pitch_mode"><option value="auto">AUTO – theo góc đổi hướng</option><option value="fixed">FIXED – bước tối đa cố định</option></select></div>
             <div class="field"><label>Góc đổi hướng tối đa mỗi rãnh (độ)</label><input id="max_angle_step" type="number" min="0.1" max="30" step="0.1" value="5"></div>
             <div class="field"><label>Bước rãnh cố định (mm)</label><input id="fixed_pitch" type="number" min="0.1" step="0.1" value="10"></div>
+            <div class="field"><label>Chiều rộng tấm trải (mm)</label><input id="panel_width" type="number" min="1" step="1" value="300"></div>
           </div>
-          <div class="actions"><button onclick="calculateKerf()">Tính bước và số rãnh</button></div>
+          <div class="actions"><button onclick="calculateKerf()">Tính bước và số rãnh</button><button class="secondary" onclick="exportKerfDxf()">Xuất DXF Kerf R12</button></div>
         </div>
+        <div class="field full" style="margin-top:12px"><strong>TÍNH HÌNH HỌC V-GROOVE</strong>
+          <div class="grid">
+            <div class="field"><label>Góc gập mong muốn (độ)</label><input id="fold_angle" type="number" min="1" max="179" step="1" value="90"></div>
+          </div>
+          <div class="actions"><button onclick="calculateVGroove()">Tính rãnh V</button></div>
+        </div>
+        <div id="vgroove_result" class="field full" style="display:none;margin-top:12px"></div>
         <div class="actions"><button onclick="save()">Lưu cấu hình</button><button class="secondary" onclick="scan()">Quét đối tượng đang chọn</button></div>
         <div id="notice"></div><div id="result"></div><div id="kerf_result" class="field full" style="display:none;margin-top:12px"></div>
         <script>
@@ -293,6 +375,9 @@ module TranTuanNoiThat
         function save(){let d={};ids.forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.save_settings(JSON.stringify(d));}
         function scan(){window.sketchup.scan();}
         function calculateKerf(){let d={};['neutral_radius','sweep_angle','pitch_mode','max_angle_step','fixed_pitch'].forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.calculate_kerf(JSON.stringify(d));}
+        function exportKerfDxf(){let d={};['neutral_radius','sweep_angle','pitch_mode','max_angle_step','fixed_pitch','panel_width'].forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.export_kerf_dxf(JSON.stringify(d));}
+        function calculateVGroove(){window.sketchup.calculate_vgroove(JSON.stringify({fold_angle:document.getElementById('fold_angle').value}));}
+        function showVGrooveResult(r){let el=document.getElementById('vgroove_result');el.style.display='block';el.innerHTML='<h3>Kết quả V-Groove lý thuyết</h3><p>Chiều sâu: <b>'+r.groove_depth_mm+' mm</b> · Bề rộng miệng rãnh: <b>'+r.theoretical_opening_mm+' mm</b></p><p>Dao V '+r.bit_angle_deg+'° · Góc gập '+r.fold_angle_deg+'° · Gia công mặt '+r.machining_side+'</p><p>'+r.warning+'</p>';}
         function showKerfResult(r){let el=document.getElementById('kerf_result');el.style.display='block';el.innerHTML='<h3>Kết quả tính Kerf sơ bộ</h3><div class="stats"><div class="stat"><b>'+r.groove_count+'</b>Số rãnh</div><div class="stat"><b>'+r.pitch_mm+'</b>Bước rãnh (mm)</div><div class="stat"><b>'+r.arc_length_mm+'</b>Chiều dài cung (mm)</div></div><p>Dao '+r.groove_width_mm+' mm · Chiều sâu '+r.kerf_depth_mm+' mm · Mặt gia công '+r.machining_side+' · Mặt phủ '+r.protected_side+'</p><ul>'+r.warnings.map(x=>'<li>'+x+'</li>').join('')+'</ul>';}
         function setNotice(msg,kind){let n=document.getElementById('notice');n.className=kind;n.textContent=msg;}
         function showScanResult(r){let el=document.getElementById('result');el.style.display='block';let b=r.bounds||{};el.innerHTML='<h3>Kết quả quét hình học</h3><div class="stats"><div class="stat"><b>'+r.faces+'</b>Faces</div><div class="stat"><b>'+r.curved_faces+'</b>Mặt lưới cong</div><div class="stat"><b>'+r.groups+'</b>Groups</div></div><p>Kích thước bao: X '+(b.x??0)+' × Y '+(b.y??0)+' × Z '+(b.z??0)+' mm</p><p>Gợi ý AUTO: <strong>'+r.method_suggestion+'</strong></p><p>Kerf depth giới hạn: '+r.kerf_depth_limit+' mm · Dao: '+r.kerf_tool_dia+' mm</p><ul>'+r.warnings.map(x=>'<li>'+x+'</li>').join('')+'</ul>';}
