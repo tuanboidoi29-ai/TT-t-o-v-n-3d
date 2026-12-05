@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.529",
+  "version": "1.9.530",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.529: GẮN TAGS tự động thêm tiền tố ABF_ cho tên Tag khi tạo hoặc gán vào Group/Component; không nhân đôi tiền tố nếu đã có.",
+  "notes": "1.9.530: sửa lỗi cú pháp module Trải Tấm; đồng bộ SHA256 manifest; tự thêm tiền tố ABF_ khi tạo Tag.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -563,6 +563,15 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.530",
+      "title": "Sửa cập nhật và chuẩn hóa Tag ABF_",
+      "details": [
+        "Sửa lỗi cú pháp Ruby trong module Trải Tấm khiến RBZ không đóng gói được.",
+        "Đồng bộ SHA256 các file nguồn đã thay đổi để trình cập nhật không báo sai SHA.",
+        "Tự thêm tiền tố ABF_ khi tạo Tag, không nhân đôi tiền tố."
+      ]
+    },
     {
       "version": "1.9.529",
       "title": "GẮN TAGS – tự động chuẩn hóa tiền tố ABF_",
