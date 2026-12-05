@@ -397,8 +397,7 @@ module TranTuanNoiThat
           Sketchup.write_default(NAME, key, key == 'library_auto_sync' ? false : '[]')
         end
 
-        if const_defined?(:LibraryTool, false)
-          remove_const(:LibraryTool)
+        if const_defined?(:LibraryTool, false)          remove_const(:LibraryTool)
         end
 
         if instance_variable_defined?(:@library_cmd) && @library_cmd
@@ -797,8 +796,7 @@ module TranTuanNoiThat
 
     def install_cad_walls_ui
       @cad_walls_cmd ||= command('Nhập CAD — Dựng tường', 'cad_walls.svg', 'Nhập DWG/DXF hoặc quét CAD đã chọn; lọc lớp, nhận diện nét tường, preview 3D rồi tạo khối.') { CadWalls.open }
-      add_feature_command_once(@cad_walls_cmd, :cad_walls_menu_installed)
-    end
+      add_feature_command_once(@cad_walls_cmd, :cad_walls_menu_installed)    end
 
     def install_wall_block_ui
       @wall_block_cmd ||= command('Vẽ Tường Khối', 'wall_block.svg', 'Nhập dày/cao; chọn P1, P2; TAB đổi giữa/trái/phải; vẽ nối tiếp.') { VeTuongKhoi.start_tool }
@@ -1129,6 +1127,7 @@ module TranTuanNoiThat
       puts "[TT recovery menu] #{error.class}: #{error.message}"
       false
     end
+  end
 end
 
 TranTuanNoiThat.boot
