@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.500'.freeze
+  VERSION = '1.9.501'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -588,8 +588,10 @@ module TranTuanNoiThat
       install_label_tool_ui
       install_gallery_command
       refresh_feature_commands
-      @toolbar.restore if @toolbar
-      @toolbar.show if @toolbar
+      # Giao diện chính từ 1.9.501 là thư viện icon dạng gian hàng ngang.
+      # Giữ menu Extensions làm lối dự phòng, ẩn toolbar cũ để tránh hai giao diện trùng lặp.
+      @toolbar.hide if @toolbar
+      UI.start_timer(0.25, false) { show_tool_gallery }
       true
     end
 
@@ -1184,7 +1186,7 @@ module TranTuanNoiThat
       false
     end
 
-    # 1.9.500: Horizontal tool gallery; retain existing SketchUp commands.
+    # 1.9.501: Gallery is the primary interface; legacy toolbar is hidden, commands remain available.
     # Manifest checksum prepared before this source commit.
     # 1.9.498: Khởi động tối giản, không tạo Toolbar/HtmlDialog khi SketchUp vừa mở.
     # Chỉ thêm một lệnh trong menu Extensions; nạp module khi người dùng chủ động bấm.
