@@ -129,7 +129,8 @@ module TranTuanNoiThat
       radians = sweep * Math::PI / 180.0
       arc_length = radius * radians
       max_pitch = mode == 'auto' ? radius * max_step * Math::PI / 180.0 : fixed_pitch
-      intervals = [(arc_length / max_pitch).ceil, 1].max
+      # Trừ epsilon để tránh ceil nhảy thêm một đoạn do sai số số thực ở các tỷ lệ nguyên.
+      intervals = [(arc_length / max_pitch - 1.0e-9).ceil, 1].max
       groove_count = [intervals - 1, 0].max
       actual_pitch = arc_length / intervals
       warnings = []
