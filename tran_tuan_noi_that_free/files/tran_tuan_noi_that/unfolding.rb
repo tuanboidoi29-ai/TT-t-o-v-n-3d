@@ -396,9 +396,21 @@ module TranTuanNoiThat
       source_material = opts[:material]
       source_material ||= source_entity.material if source_entity && source_entity.respond_to?(:material)
       source_material ||= faces.map { |face| face.material || face.back_material }.compact.first
-      source_name = (opts[:base_name] || opts[:source_name] || (source_entity.name if source_entity && source_entity.respond_to?(:name)) || base_name).to_s
-      source_name = source_name.sub(/\\AABF_/i, '').strip if setting('clean_name_no_abf')
+      # Ưu tiên tên đối tượng gốc; ComponentInstance thường có instance.name rỗng,
+      # vì vậy dự phòng definition.name và thuộc tính ABF/TT.
+      source_name = (opts[:base_name] || opts[:source_name]).to_s.strip
+      if source_name.empty? && source_entity
+        source_name = source_entity.name.to_s.strip if source_entity.respond_to?(:name)
+        if source_name.empty? && source_entity.is_a?(Sketchup::ComponentInstance)
+          source_name = source_entity.definition.name.to_s.strip
+        end
+        source_name = source_entity.get_attribute('ABF', 'part_name', '').to_s.strip if source_name.empty?
+        source_name = source_entity.get_attribute('TT_UNFOLDING', 'part_name', '').to_s.strip if source_name.empty?
+      end
+      source_name = base_name if source_name.empty?
+      source_name = source_name.sub(/\AABF_/i, '').strip if setting('clean_name_no_abf')
       source_name = 'TamBoCong' if source_name.empty?
+      source_name = source_name.sub(/_BoCong\z/i, '')
 
       model.start_operation('TRẢI TẤM BO CONG – ABF v3.6', true)
       begin
@@ -451,6 +463,8 @@ module TranTuanNoiThat
 
         group.transform!(Geom::Transformation.new([bbox.min.x, bbox.max.y + 100.mm, bbox.min.z]))
         group.set_attribute('TT_UNFOLDING', 'part_type', 'UNFOLDED_CURVED_PANEL')
+        group.set_attribute('TT_UNFOLDING', 'part_name', group.name)
+        group.set_attribute('TT_UNFOLDING', 'source_part_name', source_name)
         group.set_attribute('TT_UNFOLDING', 'mode', is_shell ? 'SOLID_SHELL' : 'BOARD')
         group.set_attribute('TT_UNFOLDING', 'workflow_version', '3.6')
         group.set_attribute('TT_UNFOLDING', 'solid_check', group.manifold? ? 'MANIFOLD' : 'NOT_MANIFOLD')
@@ -466,6 +480,8 @@ module TranTuanNoiThat
         abf = group.attribute_dictionary('ABF', true)
         abf['part_type'] = 'UNFOLDED_CURVED_PANEL'
         abf['part_name'] = group.name.sub(/\\AABF_/i, '')
+        abf['source_part_name'] = source_name
+        abf['source_entity_persistent_id'] = source_entity.persistent_id if source_entity && source_entity.respond_to?(:persistent_id)
         abf['clean_name_no_abf'] = true
         abf['source_material_name'] = source_material ? source_material.name : ''
         abf['thickness'] = actual_t.round(2)
