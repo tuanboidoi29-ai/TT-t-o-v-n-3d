@@ -296,10 +296,24 @@ module TranTuanNoiThat
       "0\nLINE\n8\n#{layer}\n10\n#{format('%.4f', x1)}\n20\n#{format('%.4f', y1)}\n30\n0.0\n11\n#{format('%.4f', x2)}\n21\n#{format('%.4f', y2)}\n31\n0.0\n"
     end
 
+    # Ghi nhớ đối tượng người dùng vừa xác nhận bằng công cụ rà chuột.
+    # HtmlDialog có thể làm mất selection tạm thời khi đổi focus giữa cửa sổ.
+    def remember_scan_target(entity)
+      @last_scan_target = entity if entity && entity.valid?
+      true
+    rescue StandardError
+      false
+    end
+
     def scan_selection
       model = Sketchup.active_model
-      selection = model.selection
-      raise 'Hãy chọn ít nhất một Face, Group hoặc Component trước khi quét.' if selection.empty?
+      selection = model.selection.to_a.select { |entity| entity && entity.valid? }
+      if selection.empty? && @last_scan_target && @last_scan_target.valid?
+        selection = [@last_scan_target]
+      end
+      if selection.empty?
+        raise 'Chưa có đối tượng để quét. Hãy bấm “RÀ CHUỘT NHẬN DIỆN”, rê lên tấm cần trải, click trái để xác nhận, rồi quay lại bấm “QUÉT HÌNH HỌC”.'
+      end
 
       state = {
         faces: 0, edges: 0, groups: 0, components: 0,
@@ -496,6 +510,7 @@ module TranTuanNoiThat
         target = @instance || @face
         model.selection.clear
         model.selection.add(target)
+        TranTuanNoiThat::Unfolding.remember_scan_target(target)
         model.start_operation('TRẢI TẤM – ghi nhận dải bo cong', true)
         begin
           target.set_attribute('TT_UNFOLDING', 'is_curved_sheet', @chain.length > 1)
