@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.503'.freeze
+  VERSION = '1.9.504'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -1200,8 +1200,17 @@ module TranTuanNoiThat
     # Chỉ thêm một lệnh trong menu Extensions; nạp module khi người dùng chủ động bấm.
     def boot
       @runtime_load_errors = []
-      # Defer all SketchUp UI calls until the host has finished startup.
-      UI.start_timer(1.5, false) { install_recovery_ui }
+      # 1.9.504: Tự nạp công cụ sau khi SketchUp hoàn tất khởi động.
+      # Giữ lệnh nạp thủ công làm phương án dự phòng nếu quá trình tự nạp gặp lỗi.
+      UI.start_timer(1.5, false) do
+        begin
+          install_recovery_ui
+          UI.start_timer(0.8, false) { auto_load_runtime }
+        rescue StandardError, ScriptError => error
+          @last_runtime_error = "AUTO_BOOT_SCHEDULE: #{error.class}: #{error.message}"
+          log_runtime_diagnostic('AUTO_BOOT_SCHEDULE_ERROR', @last_runtime_error)
+        end
+      end
       @booted_once = true
       @restart_required = false
       true
@@ -1209,6 +1218,32 @@ module TranTuanNoiThat
       @last_runtime_error = "SAFE_IDLE: #{error.class}: #{error.message}"
       puts "[TT safe idle] #{@last_runtime_error}"
       false
+    end
+
+    def auto_load_runtime
+      return true if @auto_load_started
+      @auto_load_started = true
+      begin
+        log_runtime_diagnostic('AUTO_LOAD_BEGIN', 'Tu dong nap module sau khi SketchUp khoi dong.')
+        reload_runtime
+        install_ui
+        @booted_once = true
+        @restart_required = false
+        if @last_runtime_error.to_s.empty?
+          log_runtime_diagnostic('AUTO_LOAD_END', 'OK')
+          Sketchup.status_text = 'TRẦN TUẤN NỘI THẤT: Đã tự nạp công cụ và Toolbar.'
+        else
+          log_runtime_diagnostic('AUTO_LOAD_PARTIAL', @last_runtime_error)
+          Sketchup.status_text = 'TRẦN TUẤN NỘI THẤT: Có mô-đun lỗi; xem runtime_diagnostics.log.'
+        end
+        true
+      rescue StandardError, ScriptError => error
+        @last_runtime_error = "AUTO_LOAD: #{error.class}: #{error.message}"
+        log_runtime_diagnostic('AUTO_LOAD_ERROR', @last_runtime_error)
+        puts "[TT auto load] #{@last_runtime_error}"
+        Sketchup.status_text = 'TRẦN TUẤN NỘI THẤT: Tự nạp chưa thành công; dùng lệnh Nạp công cụ để khôi phục.'
+        false
+      end
     end
 
     def install_recovery_ui
