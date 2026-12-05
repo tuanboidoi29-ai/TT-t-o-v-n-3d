@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.508",
+  "version": "1.9.509",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "301464c32184135e037c635f8e7b4aaf9a2bf4ae3c65cd77df237a0026018522"
+      "sha256": "0f3000356a85e96162a0fb3a7d7266e05727beeeb6d4efc5fdea206edd22a11b"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "fa28f5199ee989a78ed7953261d8b46526595b0a7a4f9f4206b975921ce9d10e"
+      "sha256": "b160bf4269e24dc01b9f6925cccfa4cc57904875faf523341579b969eb05a961"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -519,7 +519,7 @@
     {
       "path": "tran_tuan_noi_that/unfolding.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/unfolding.rb",
-      "sha256": "b42d1c638f20ed32426ce0af72e2b2b9cda88d1c8f1cc15fafd63cd5e8c68672"
+      "sha256": "18126a41101aaa2a22bfcfafcb0f132acd0d71291639de8313164b7c56809041"
     },
     {
       "path": "tran_tuan_noi_that/icons/unfolding.svg",
@@ -558,6 +558,15 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.509",
+      "title": "TT UNFOLDING: sửa rà chuột trong Group/Component lồng",
+      "details": [
+        "Dùng transformation từ PickHelper để chuyển đỉnh Face sang tọa độ model khi rà chuột trong Group/Component lồng.",
+        "Bỏ suy đoán chiều dày bằng cạnh nhỏ nhất của bounding box; không hiển thị số T giả gây sai nhận diện.",
+        "Bắt lỗi khi chọn đối tượng và giữ nguyên hình học nguồn."
+      ]
+    },
     {
       "version": "1.9.508",
       "title": "TT UNFOLDING: bổ sung rà chuột nhận diện 3D",
