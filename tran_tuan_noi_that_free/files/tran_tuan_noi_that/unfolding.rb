@@ -14,7 +14,11 @@ module TranTuanNoiThat
       'kerf_depth' => 16.0,
       'v_bit_angle' => 90.0,
       'hinge_thickness' => 0.8,
-      'angle_tolerance' => 2.0
+      'angle_tolerance' => 2.0,
+      'abf_layer_name' => 'ABF_TAMBOCONG',
+      'kerf_structure' => 'subgroup',
+      'lock_grain' => true,
+      'default_edges' => ['top', 'bottom']
     }.freeze
 
     def setting(key)
@@ -277,6 +281,7 @@ module TranTuanNoiThat
 
     # SRS v3.2: tạo phôi phẳng cho dải mặt, hỗ trợ Shell Mode khi khối đặc
     # không có mặt đối diện ở khoảng cách độ dày ván.
+    # SRS v3.5 – phôi Solid nguyên vẹn, rãnh Kerf nằm trong Sub-Group riêng.
     def unfold_faces(faces, opts = {})
       model = Sketchup.active_model
       faces = Array(faces).select { |face| face.is_a?(Sketchup::Face) && face.valid? }
@@ -286,6 +291,12 @@ module TranTuanNoiThat
       k_factor = Float(opts[:k_factor] || 0.45)
       skin = Float(opts[:skin_leave_mm] || setting('remaining_skin') || 1.5)
       pitch = Float(opts[:kerf_step_mm] || 4.0)
+      layer_name = (setting('abf_layer_name') rescue nil).to_s
+      layer_name = 'ABF_TAMBOCONG' if layer_name.empty?
+      groove_structure = (setting('kerf_structure') rescue nil).to_s
+      groove_structure = 'subgroup' if groove_structure.empty?
+      base_name = (opts[:base_name] || 'TamBoCong').to_s
+      base_name = 'TamBoCong' if base_name.empty?
       raise 'Độ dày vỏ ván phải lớn hơn 0.' unless thickness > 0
       raise 'Hệ số K phải trong khoảng 0.30–0.50.' unless k_factor.between?(0.30, 0.50)
       raise 'Lớp chừa mặt phủ phải nhỏ hơn độ dày ván.' unless skin > 0 && skin < thickness
@@ -309,7 +320,6 @@ module TranTuanNoiThat
       actual_t = thickness
 
       if !is_shell
-        # Raytest từ mặt phẳng lớn nhất; chỉ chấp nhận khoảng cách hợp lý <= 50mm.
         test_face = flat_faces.max_by(&:area)
         if test_face
           origin = test_face.bounds.center.offset(test_face.normal.reverse, 0.1.mm)
@@ -327,18 +337,12 @@ module TranTuanNoiThat
       curved_len = raw_curve_len
       bend_angle = 0.0
       if curved_faces.length > 1 && raw_curve_len > 0
-        n1 = curved_faces.first.normal
-        n2 = curved_faces.last.normal
-        bend_angle = n1.angle_between(n2)
+        bend_angle = curved_faces.first.normal.angle_between(curved_faces.last.normal)
         if bend_angle > 1.0e-6
-          if is_shell
-            outer_radius = raw_curve_len / bend_angle
-            neutral_radius = [outer_radius - (1.0 - k_factor) * actual_t, 1.mm].max
-            curved_len = neutral_radius * bend_angle
-          else
-            inner_radius = raw_curve_len / bend_angle
-            curved_len = (inner_radius + k_factor * actual_t) * bend_angle
-          end
+          measured_radius = raw_curve_len / bend_angle
+          neutral_radius = is_shell ? measured_radius - (1.0 - k_factor) * actual_t : measured_radius + k_factor * actual_t
+          raise 'Bán kính trục trung hòa không hợp lệ; kiểm tra lại mặt trong và độ dày vỏ.' unless neutral_radius > 0
+          curved_len = neutral_radius * bend_angle
         end
       end
 
@@ -346,38 +350,65 @@ module TranTuanNoiThat
       raise 'Chiều dài trải tính được không hợp lệ.' unless total_length > 1.mm
       raise 'Chiều rộng trải tính được không hợp lệ.' unless width > 1.mm
 
-      model.start_operation('DỰNG TRẢI TẤM – Solid Shell Unfold', true)
+      bbox = Geom::BoundingBox.new
+      faces.each { |face| bbox.add(face.bounds) }
+      offset = Geom::Vector3d.new(0, bbox.max.y - bbox.min.y + 100.mm, 0)
+      source_material = opts[:material]
+      source_name = opts[:base_name] || opts[:source_name] || base_name
+
+      model.start_operation('TRẢI TẤM BO CONG – ABF v3.5', true)
       begin
+        abf_tag = model.layers[layer_name] || model.layers.add(layer_name)
+        groove_tag = model.layers['ABF_GROOVE_KERF'] || model.layers.add('ABF_GROOVE_KERF')
+
         group = model.entities.add_group
-        group.name = "Phôi_Trai_Phang_#{total_length.to_mm.round}x#{width.to_mm.round}"
+        group.name = "#{source_name}_BoCong"
+        group.definition.name = group.name
+        group.layer = abf_tag
+        group.material = source_material if source_material
+
         ents = group.entities
-        pts = [
+        rect_pts = [
           Geom::Point3d.new(0, 0, 0),
           Geom::Point3d.new(total_length, 0, 0),
           Geom::Point3d.new(total_length, width, 0),
           Geom::Point3d.new(0, width, 0)
         ]
-        base = ents.add_face(pts)
+        base = ents.add_face(rect_pts)
         raise 'Không dựng được mặt phôi phẳng.' unless base
         base.reverse! if base.normal.z < 0
         base.pushpull(actual_t.mm)
+        # Đặt vật liệu lên các mặt phôi để các hệ thống đọc vật liệu theo Face cũng nhận được.
+        ents.grep(Sketchup::Face).each do |face|
+          face.material = source_material if source_material
+          face.back_material = source_material if source_material
+        end
 
         kerf_depth = actual_t - skin
         kerf_start = [[start_flat_len, 0.0].max, total_length].min
         kerf_end = [[start_flat_len + curved_len, kerf_start].max, total_length].min
         kerf_count = 0
+        kerf_grp = nil
+        if groove_structure == 'subgroup'
+          kerf_grp = ents.add_group
+          kerf_grp.name = "KERF_GROOVE_#{kerf_depth.round(2)}mm"
+          kerf_grp.layer = groove_tag
+        end
+        kerf_entities = kerf_grp ? kerf_grp.entities : ents
         x_pos = kerf_start + pitch.mm
         while x_pos < kerf_end - 0.1.mm
-          ents.add_line([x_pos, 0, actual_t.mm], [x_pos, width, actual_t.mm])
+          kerf_entities.add_line([x_pos, 0, actual_t.mm], [x_pos, width, actual_t.mm])
           kerf_count += 1
           x_pos += pitch.mm
         end
+        kerf_grp.set_attribute('ABF', 'toolpath_type', 'KERF_GROOVE') if kerf_grp
+        kerf_grp.set_attribute('ABF', 'kerf_depth_mm', kerf_depth.round(3)) if kerf_grp
+        kerf_grp.set_attribute('ABF', 'kerf_pitch_mm', pitch) if kerf_grp
 
-        bbox = Geom::BoundingBox.new
-        faces.each { |face| bbox.add(face.bounds) }
-        group.transform!(Geom::Transformation.new([bbox.max.x + 150.mm, bbox.min.y, bbox.min.z]))
+        group.transform!(Geom::Transformation.new([bbox.min.x, bbox.max.y + 100.mm, bbox.min.z]))
         group.set_attribute('TT_UNFOLDING', 'part_type', 'UNFOLDED_CURVED_PANEL')
         group.set_attribute('TT_UNFOLDING', 'mode', is_shell ? 'SOLID_SHELL' : 'BOARD')
+        group.set_attribute('TT_UNFOLDING', 'workflow_version', '3.5')
         group.set_attribute('TT_UNFOLDING', 'thickness_mm', actual_t.round(3))
         group.set_attribute('TT_UNFOLDING', 'unfolded_length_mm', total_length.to_mm.round(3))
         group.set_attribute('TT_UNFOLDING', 'width_mm', width.to_mm.round(3))
@@ -386,17 +417,28 @@ module TranTuanNoiThat
         group.set_attribute('TT_UNFOLDING', 'kerf_pitch_mm', pitch)
         group.set_attribute('TT_UNFOLDING', 'kerf_count', kerf_count)
         group.set_attribute('TT_UNFOLDING', 'bend_angle_deg', bend_angle * 180.0 / Math::PI)
-        group.set_attribute('ABF', 'part_type', 'UNFOLDED_CURVED_PANEL')
-        group.set_attribute('ABF', 'part_name', group.name)
-        group.set_attribute('ABF', 'thickness', actual_t.round(2))
-        group.set_attribute('ABF', 'unfolded_length_mm', total_length.to_mm.round(2))
-        group.set_attribute('ABF', 'width_mm', width.to_mm.round(2))
-        group.set_attribute('ABF', 'grain_direction', 1)
-        group.set_attribute('ABF', 'note', "Bóc vỏ khối đặc / Kerf sâu #{kerf_depth.round(2)}mm")
+
+        abf = group.attribute_dictionary('ABF', true)
+        abf['part_type'] = 'UNFOLDED_CURVED_PANEL'
+        abf['part_name'] = group.name
+        abf['thickness'] = actual_t.round(2)
+        abf['unfolded_length_mm'] = total_length.to_mm.round(2)
+        abf['width_mm'] = width.to_mm.round(2)
+        abf['grain'] = 1
+        abf['grain_direction'] = 1
+        abf['lock_grain'] = true
+        abf['edge_top'] = '1mm'
+        abf['edge_bottom'] = '1mm'
+        abf['edge_left'] = ''
+        abf['edge_right'] = ''
+        abf['abf_layer'] = layer_name
+        abf['kerf_structure'] = groove_structure
+        abf['note'] = "Trải tấm bo cong / Kerf sâu #{kerf_depth.round(2)}mm"
+
         model.commit_operation
         model.selection.clear
         model.selection.add(group)
-        Sketchup.status_text = "ĐÃ DỰNG PHÔI: #{total_length.to_mm.round(1)} × #{width.to_mm.round(1)} × #{actual_t.round(1)} mm · #{kerf_count} đường Kerf · #{is_shell ? 'Shell' : 'Board'}"
+        Sketchup.status_text = "ĐÃ DỰNG PHÔI ABF: #{total_length.to_mm.round(1)} × #{width.to_mm.round(1)} × #{actual_t.round(1)} mm · #{kerf_count} rãnh · Tag #{layer_name}"
         group
       rescue StandardError
         model.abort_operation
@@ -619,7 +661,9 @@ module TranTuanNoiThat
           k_factor: 0.45,
           skin_leave_mm: 1.5,
           kerf_step_mm: 4.0,
-          mode: 'auto'
+          mode: 'auto',
+          material: @instance&.material,
+          base_name: (@instance && !@instance.name.to_s.empty? ? @instance.name : 'TamBoCong')
         )
         view.invalidate
       rescue StandardError => error
