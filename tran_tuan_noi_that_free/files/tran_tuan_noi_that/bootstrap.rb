@@ -5,6 +5,7 @@ require 'fileutils'
 require 'tmpdir'
 require 'digest'
 require 'base64'
+require 'cgi'
 
 module TranTuanNoiThat
   ROOT = __dir__.freeze unless const_defined?(:ROOT, false)
@@ -585,6 +586,7 @@ module TranTuanNoiThat
       install_dimensions_ui
       install_model_export_ui
       install_label_tool_ui
+      install_gallery_command
       refresh_feature_commands
       @toolbar.restore if @toolbar
       @toolbar.show if @toolbar
@@ -1076,11 +1078,110 @@ module TranTuanNoiThat
       cmd.large_icon = icon
       cmd.tooltip = title
       cmd.status_bar_text = description
+      (@gallery_items ||= {})[title.to_s] = { icon: icon, description: description.to_s, action: block }
 
       # Tham số feature chỉ giữ để tương thích chữ ký method cũ.
       # Không còn khóa command theo Cài Đặt Chung.
       cmd.set_validation_proc { MF_ENABLED } if feature
       cmd
+    end
+
+
+    def gallery_category(title)
+      name = title.to_s.downcase
+      return 'Thiết kế & tạo hình' if name.match?(/vẽ|box|cánh|cửa|ngăn kéo|bản lề|bo cong|chia|khối|vách|tường|rượu/)
+      return 'Đo đạc & kiểm tra' if name.match?(/đo|kiểm tra|thống kê|tìm tấm|độ dày|kích thước/)
+      return 'Vật liệu & hoàn thiện' if name.match?(/vân|màu|texture|dán cạnh|tem nhãn|tag|nhãn/)
+      return 'Bản vẽ & xuất file' if name.match?(/layout|xuất|pdf|model|báo giá|g-code|cnc/)
+      return 'Quản lý & hệ thống' if name.match?(/cài đặt|cập nhật|đổi tên|quản lý|xóa face/)
+      'Công cụ khác'
+    end
+
+    def show_tool_gallery
+      @gallery_items ||= {}
+      dialog = @gallery_dialog
+      if dialog && dialog.visible?
+        dialog.bring_to_front
+        return true
+      end
+      dialog = UI::HtmlDialog.new(
+        dialog_title: 'TRẦN TUẤN NỘI THẤT – THƯ VIỆN CÔNG CỤ',
+        preferences_key: 'TranTuanNoiThat_ToolGallery',
+        scrollable: true, resizable: true, width: 1120, height: 720,
+        style: UI::HtmlDialog::STYLE_DIALOG
+      )
+      @gallery_dialog = dialog
+      dialog.add_action_callback('run_tool') do |_context, title|
+        item = (@gallery_items || {})[title.to_s]
+        begin
+          item[:action].call if item && item[:action]
+        rescue StandardError, ScriptError => error
+          log_runtime_diagnostic('GALLERY_COMMAND', "#{title}: #{error.class}: #{error.message}")
+          UI.messagebox("Không chạy được chức năng #{title}:\\n#{error.class}: #{error.message}")
+        end
+      end
+      groups = (@gallery_items || {}).sort_by { |title, _item| title.downcase }.group_by { |title, _item| gallery_category(title) }
+      sections = groups.map do |category, items|
+        cards = items.map do |title, item|
+          icon_html = if File.file?(item[:icon].to_s)
+            encoded = Base64.strict_encode64(File.binread(item[:icon].to_s))
+            %(<img class="tool-icon" src="data:image/svg+xml;base64,#{encoded}" alt="">)
+          else
+            %(<div class="missing-icon">TT</div>)
+          end
+          %(<button class="tool-card" onclick="runTool(#{title.to_json})">#{icon_html}<span>#{CGI.escapeHTML(title)}</span></button>)
+        end.join
+        %(<section class="shelf"><h2>#{CGI.escapeHTML(category)}</h2><div class="shelf-track">#{cards}</div></section>)
+      end.join
+      html = <<~HTML
+        <!doctype html><html lang="vi"><head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <style>
+        *{box-sizing:border-box}body{margin:0;padding:22px 24px 30px;background:#f1f2f4;color:#25282d;font:14px "Segoe UI",Arial,sans-serif}
+        header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+        h1{font-size:20px;margin:0;font-weight:650}.hint{color:#69717c;font-size:12px}
+        .shelf{margin:0 0 25px}.shelf h2{font-size:14px;font-weight:650;margin:0 0 10px;color:#343a40}
+        .shelf-track{display:flex;gap:12px;overflow-x:auto;padding:3px 2px 14px;scrollbar-width:thin;scroll-snap-type:x proximity}
+        .tool-card{flex:0 0 126px;min-height:126px;border:1px solid #d7dbe0;border-radius:7px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:13px 9px;cursor:pointer;color:#25282d;scroll-snap-align:start}
+        .tool-card:hover{border-color:#8c9aaa;background:#f9fbfd}.tool-icon{width:48px;height:48px;object-fit:contain}.tool-card span{font-size:12px;line-height:1.3;text-align:center;font-weight:600}
+        .missing-icon{width:48px;height:48px;display:grid;place-items:center;background:#e8ebef;border-radius:6px;font-weight:700}
+        .shelf-track::-webkit-scrollbar{height:9px}.shelf-track::-webkit-scrollbar-thumb{background:#c2c8cf;border-radius:8px}.shelf-track::-webkit-scrollbar-track{background:#e5e8ec;border-radius:8px}
+        </style></head><body>
+        <header><h1>TRẦN TUẤN NỘI THẤT</h1><div class="hint">Kéo hoặc lăn chuột để trượt ngang từng gian hàng</div></header>
+        #{sections}
+        <script>
+        function runTool(title){if(window.sketchup&&window.sketchup.run_tool){window.sketchup.run_tool(title);}}
+        document.querySelectorAll('.shelf-track').forEach(function(track){track.addEventListener('wheel',function(e){if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){track.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});});
+        </script></body></html>
+      HTML
+      dialog.set_html(html)
+      dialog.set_on_closed { @gallery_dialog = nil if @gallery_dialog == dialog }
+      dialog.show
+      true
+    rescue StandardError, ScriptError => error
+      log_runtime_diagnostic('GALLERY_UI', "#{error.class}: #{error.message}")
+      puts "[TT gallery] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_gallery_command
+      @gallery_command ||= UI::Command.new('Thư viện công cụ dạng gian hàng') { show_tool_gallery }
+      icon = File.join(ROOT, 'icons', 'main.svg')
+      if File.file?(icon)
+        @gallery_command.small_icon = icon
+        @gallery_command.large_icon = icon
+      end
+      @gallery_command.tooltip = 'Mở thư viện công cụ – các gian hàng trượt ngang'
+      @gallery_command.status_bar_text = 'Chọn công cụ theo nhóm, kéo ngang để xem thêm'
+      unless @gallery_menu_installed
+        (@main_menu || UI.menu('Extensions')).add_item(@gallery_command)
+        @gallery_menu_installed = true
+      end
+      @toolbar.add_item(@gallery_command) if @toolbar && !toolbar_has_command?(@toolbar, @gallery_command.tooltip)
+      true
+    rescue StandardError => error
+      puts "[TT gallery command] #{error.class}: #{error.message}"
+      false
     end
 
     # 1.9.498: Khởi động tối giản, không tạo Toolbar/HtmlDialog khi SketchUp vừa mở.
