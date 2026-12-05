@@ -1185,6 +1185,7 @@ module TranTuanNoiThat
     end
 
     # 1.9.500: Horizontal tool gallery; retain existing SketchUp commands.
+    # Manifest checksum prepared before this source commit.
     # 1.9.498: Khởi động tối giản, không tạo Toolbar/HtmlDialog khi SketchUp vừa mở.
     # Chỉ thêm một lệnh trong menu Extensions; nạp module khi người dùng chủ động bấm.
     def boot
