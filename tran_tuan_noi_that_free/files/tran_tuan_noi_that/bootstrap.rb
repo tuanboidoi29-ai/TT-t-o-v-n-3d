@@ -592,6 +592,11 @@ module TranTuanNoiThat
       # Giữ menu Extensions làm lối dự phòng, ẩn toolbar cũ để tránh hai giao diện trùng lặp.
       @toolbar.hide if @toolbar
       UI.start_timer(0.25, false) { show_tool_gallery }
+      # Kiểm tra phiên bản mới sau khi người dùng chủ động nạp công cụ; không tự cài âm thầm.
+      unless @startup_update_check_scheduled
+        @startup_update_check_scheduled = true
+        UI.start_timer(5.0, false) { Updater.check(false) if setting('auto_update', true) && const_defined?(:Updater, false) }
+      end
       true
     end
 
