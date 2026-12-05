@@ -314,7 +314,7 @@
     {
       "path": "tran_tuan_noi_that/updater.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/updater.rb",
-      "sha256": "8257a9577cb6cc47c343b375f387a3c0f6be67e2da774ddad72f20bd4ba808cd"
+      "sha256": "ac5bac134a7b0b0af38b9a8dd42f0a3eb5c2cf4dc0c9d74b2cf616dc8ea8202d"
     },
     {
       "path": "TranTuanNoiThat.rb",
@@ -747,6 +747,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.500",
+      "date": "2026-12-05",
+      "notes": "Thư viện công cụ dạng gian hàng ngang; đồng bộ lệnh kiểm tra cập nhật GitHub, hiển thị ghi chú phiên bản và số tệp cần đồng bộ."
+    },
     {
       "version": "1.9.499",
       "date": "2026-12-04",
