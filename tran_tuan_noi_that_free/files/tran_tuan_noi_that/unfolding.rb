@@ -383,16 +383,48 @@ module TranTuanNoiThat
 
     # Công cụ rà chuột thời gian thực: nhận diện Face và Group/Component cha
     # bằng PickHelper, không sửa hình học nguồn.
+    # Tangent-chain BFS: lan truyền qua cạnh soft/smooth hoặc mặt kề có
+    # góc pháp tuyến < 25 độ; không vượt qua cạnh sắc.
+    def tangent_chain(seed_face, instance_path = [])
+      return [] unless seed_face && seed_face.valid?
+      queue = [seed_face]
+      visited = {}
+      result = []
+      until queue.empty?
+        face = queue.shift
+        next unless face && face.valid?
+        pid = face.persistent_id
+        next if visited[pid]
+        visited[pid] = true
+        result << face
+        face.edges.each do |edge|
+          next unless edge && edge.valid?
+          edge.faces.each do |neighbor|
+            next if neighbor == face || visited[neighbor.persistent_id]
+            soft = (edge.respond_to?(:soft?) && edge.soft?) ||
+                   (edge.respond_to?(:smooth?) && edge.smooth?)
+            angle = face.normal.angle_between(neighbor.normal) * 180.0 / Math::PI
+            queue << neighbor if soft || angle < 25.0
+          rescue StandardError
+            next
+          end
+        end
+      end
+      result
+    end
+
     class HoverTool
       def initialize
         @face = nil
         @instance = nil
         @path_transform = Geom::Transformation.new
-        @world_points = []
+        @chain = []
+        @polygons = []
+        @shift_only = false
       end
 
       def activate
-        Sketchup.status_text = 'TT UNFOLDING: Rà chuột lên mặt tấm · Click trái chọn đối tượng · ESC thoát'
+        Sketchup.status_text = 'TRẢI TẤM 3D: Rà chuột nhận diện dải mặt bo cong · SHIFT: chỉ mặt dưới trỏ · Click: xác nhận · ESC: thoát'
       end
 
       def deactivate(view)
@@ -400,69 +432,77 @@ module TranTuanNoiThat
         Sketchup.status_text = ''
       end
 
-      def onMouseMove(_flags, x, y, view)
+      def onMouseMove(flags, x, y, view)
+        @shift_only = (flags & CONSTRAIN_MODIFIER_MASK) != 0
         helper = view.pick_helper
         helper.do_pick(x, y)
         @face = nil
         @instance = nil
-        @world_points = []
+        @chain = []
+        @polygons = []
         if helper.count > 0
           path = helper.path_at(0)
           if path && !path.empty?
-            @face = path.reverse.find { |entity| entity.is_a?(Sketchup::Face) }
-            @instance = path.find do |entity|
-              entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
-            end
-            # PickHelper trả transform của đường pick đầy đủ, cần dùng để
-            # đưa vertex lồng trong Group/Component về tọa độ model khi vẽ.
+            @face = path.reverse.find { |entity| entity.is_a?(Sketchup::Face) && entity.valid? }
+            @instance = path.find { |entity| entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance) }
             @path_transform = helper.transformation_at(0) || Geom::Transformation.new
-            if @face && @face.valid?
-              @world_points = @face.vertices.map { |vertex| vertex.position.transform(@path_transform) }
+            if @face
+              @chain = @shift_only ? [@face] : TranTuanNoiThat::Unfolding.tangent_chain(@face)
+              @polygons = @chain.map do |face|
+                face.vertices.map { |vertex| vertex.position.transform(@path_transform) }
+              end
             end
           end
         end
-
-        if @face && @face.valid?
-          Sketchup.status_text = 'TT UNFOLDING | Đã bắt mặt Face | Click trái: chọn Group/Component chứa mặt'
+        Sketchup.status_text = if @face
+          "TRẢI TẤM 3D | Nhận diện #{@chain.length} mặt liên kết#{@shift_only ? ' (Shift: tách mặt)' : ''} | Click trái: xác nhận"
         else
-          Sketchup.status_text = 'TT UNFOLDING: Rà chuột lên mặt tấm ván; không tự suy đoán độ dày từ kích thước bao'
+          'TRẢI TẤM 3D: Rà chuột lên tấm ván'
         end
         view.invalidate
       rescue StandardError => error
         @face = nil
         @instance = nil
-        @world_points = []
-        puts "[TT UNFOLDING Hover] #{error.class}: #{error.message}"
+        @chain = []
+        @polygons = []
+        puts "[TT Unfolding BFS] #{error.class}: #{error.message}"
       end
 
       def draw(view)
-        return unless @face && @face.valid? && @world_points.length >= 3
+        return if @polygons.empty?
         view.drawing_color = Sketchup::Color.new(25, 105, 220, 65)
-        view.draw(GL_POLYGON, @world_points)
+        @polygons.each { |points| view.draw(GL_POLYGON, points) if points.length >= 3 }
         view.drawing_color = Sketchup::Color.new(20, 90, 210)
-        view.line_width = 3
-        view.draw(GL_LINE_LOOP, @world_points)
+        view.line_width = 2
+        @polygons.each { |points| view.draw(GL_LINE_LOOP, points) if points.length >= 3 }
       rescue StandardError => error
-        puts "[TT UNFOLDING Draw] #{error.class}: #{error.message}"
+        puts "[TT Unfolding Draw] #{error.class}: #{error.message}"
       end
 
       def onLButtonDown(_flags, _x, _y, view)
-        unless @face && @face.valid?
+        unless @face && @face.valid? && !@chain.empty?
           UI.beep
           return
         end
         model = Sketchup.active_model
         target = @instance || @face
-        unless target && target.valid?
-          UI.beep
-          return
-        end
         model.selection.clear
         model.selection.add(target)
-        UI.messagebox("Đã chọn đối tượng chứa mặt chuẩn.\n\nLưu ý: bước này chỉ nhận diện/chọn hình học; chưa đo chiều dày chính xác, chưa trải phẳng, chưa tạo đường dao Kerf/V-Groove và chưa chuyển dữ liệu ABF/Nesting.")
+        model.start_operation('TT Trải tấm – xác nhận dải mặt', true)
+        begin
+          target.set_attribute('TT_UNFOLDING', 'is_curved_sheet', @chain.length > 1)
+          target.set_attribute('TT_UNFOLDING', 'selected_face_count', @chain.length)
+          target.set_attribute('TT_UNFOLDING', 'face_persistent_ids', @chain.map(&:persistent_id).join(','))
+          target.set_attribute('TT_UNFOLDING', 'tangent_angle_limit_deg', 25.0)
+          model.commit_operation
+        rescue StandardError
+          model.abort_operation
+          raise
+        end
+        UI.messagebox("Đã nhận diện dải gồm #{@chain.length} mặt. Đã lưu dấu nhận diện vào đối tượng. Bước trải phẳng hình học thật và chiếu rãnh Kerf lên mặt đối diện vẫn cần xử lý tiếp; chưa xuất phôi CNC ở bước này.")
         view.invalidate
       rescue StandardError => error
-        UI.messagebox("Không thể chọn đối tượng: #{error.class}: #{error.message}")
+        UI.messagebox("Không thể xác nhận dải mặt: #{error.class}: #{error.message}")
       end
 
       def onKeyDown(key, _repeat, _flags, view)
