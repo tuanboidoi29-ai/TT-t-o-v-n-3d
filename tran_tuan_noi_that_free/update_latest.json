@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.506",
+  "version": "1.9.507",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.506: TT UNFOLDING bổ sung tính bước/số rãnh Kerf theo bán kính đường trung hòa và góc uốn nhập tay; Auto theo góc đổi hướng tối đa hoặc Fixed Pitch; cảnh báo bước nhỏ hơn đường kính dao 6 mm; giữ cấu hình MDF 17.5 mm, mặt phủ Bottom, thịt chừa 1.5 mm. Chưa sinh đường dao 3D hoặc xuất DXF.",
+  "notes": "1.9.507: TT UNFOLDING bổ sung tính V-Groove lý thuyết, tạo preview 2D Kerf không phá hủy trong SketchUp và xuất DXF R12 1:1 với CUT_OUT/KERF_Z layer. Giữ MDF 17.5 mm, AUTO, mặt phủ BOTTOM, skin 1.5 mm, dao Kerf 6 mm. DXF là đường tâm tham chiếu, chưa bù dao; chưa phải tự động trải hình học 3D hoàn chỉnh.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "2a51e2161b487006acb665ee88477ea4d358c68efb005ad6152a8523b4c68a22"
+      "sha256": "03ecb7482337db3996c73fc4804b6b08fbce2ddbc1cd4b8d708443fe636e4e13"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "15a2bd658b2c5a0aa266580768b9c3d1f9b2a92050e024be25decf9c870a8824"
+      "sha256": "96e340ea7195f7ccc108eeeec6675fdf2e48d56ff251304a4a32305fff8b4779"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
