@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.509",
+  "version": "1.9.510",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.507: TT UNFOLDING bổ sung tính V-Groove lý thuyết, tạo preview 2D Kerf không phá hủy trong SketchUp và xuất DXF R12 1:1 với CUT_OUT/KERF_Z layer. Giữ MDF 17.5 mm, AUTO, mặt phủ BOTTOM, skin 1.5 mm, dao Kerf 6 mm. DXF là đường tâm tham chiếu, chưa bù dao; chưa phải tự động trải hình học 3D hoàn chỉnh.",
+  "notes": "1.9.510: Thêm CNC Workflow, Unified Part Schema, sáu icon Toolbar và thao tác gán cạnh ABF. DXF/Nesting/Simulation/G-Code chưa được bật phát hành khi chưa qua kiểm thử CAM.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "ca4dbc3a86ccd0dc4af28debca81b01cea72546352cf6e51a40add0d14dfd87b"
+      "sha256": "1c603983e607f96a9be6999bb37c7b071b3d0cb659838c24ba69cebaa1c5349b"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "e6ebde9d3d3bc2bf3899ce1471a53a43cc1aadce7712222daf92bffb1885ae9e"
+      "sha256": "b12dd43f43a3a66ad8e10ca019f85e5e2a0f757266406ee898a2656c32e4af58"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -525,6 +525,41 @@
       "path": "tran_tuan_noi_that/icons/unfolding.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/unfolding.svg",
       "sha256": "30db0210ece6b7066d70b74912cb2884839d7619d3236888dc046edc45d50c99"
+    },
+    {
+      "path": "tran_tuan_noi_that/cnc_workflow.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/cnc_workflow.rb",
+      "sha256": "2f9e52efa09184cdc8c8933de37f907779eb337a144aec743f0e72c9eeeb35df"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/unfold_cnc.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/unfold_cnc.svg",
+      "sha256": "8f4dd36320b42d464fb7d8d59a7620feba15ee9bb1e9512ecc610ba5c06ef32f"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/edge_banding_cnc.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/edge_banding_cnc.svg",
+      "sha256": "f09b8548845829e7d637191d075c6000a1b865e554b5d6851e8f082291fc058c"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/quick_import.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/quick_import.svg",
+      "sha256": "de2fc6898df1e89571a76dfda8b8fd4f30ff16ace1186495a380b5a413953b59"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/auto_nesting.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/auto_nesting.svg",
+      "sha256": "3c7138095eb8c43feef29e3e076e076f253b85e8bb065bd3c31d0658058239fa"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/simulation.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/simulation.svg",
+      "sha256": "6b0f62721f2ee87785a029554e2ede949e8e686acc833e62a754abfd330942fd"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/export_cnc.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/export_cnc.svg",
+      "sha256": "f44395481623729e5681e35414e3c6793c0c446a25e9335debc374c806689419"
     }
   ],
   "stretch_mode_version": "1.0.1",
