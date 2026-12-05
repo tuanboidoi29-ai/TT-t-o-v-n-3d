@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.504'.freeze
+  VERSION = '1.9.505'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -244,6 +244,7 @@ module TranTuanNoiThat
         grain_board_auto
         updater
         don_dim_line
+        unfolding
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -586,6 +587,7 @@ module TranTuanNoiThat
       install_dimensions_ui
       install_model_export_ui
       install_label_tool_ui
+      install_unfolding_ui
       refresh_feature_commands
       # 1.9.503: Khôi phục Toolbar kiểu cũ của SketchUp.
       # Không tự mở thư viện gian hàng; giữ toàn bộ command/icon hiện có trên toolbar.
@@ -601,6 +603,20 @@ module TranTuanNoiThat
         UI.start_timer(5.0, false) { Updater.check(false) if setting('auto_update', true) && const_defined?(:Updater, false) }
       end
       true
+    end
+
+    def install_unfolding_ui
+      return false unless defined?(TranTuanNoiThat::Unfolding)
+      @unfolding_cmd ||= command(
+        'TT UNFOLDING',
+        'unfolding.svg',
+        'Quét hình học, cấu hình Kerf Bending / V-Groove và chuẩn bị trải tấm'
+      ) { Unfolding.show }
+      add_feature_command_once(@unfolding_cmd, :unfolding_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI Unfolding] #{error.class}: #{error.message}"
+      false
     end
 
     def install_label_tool_ui
