@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.504",
+  "version": "1.9.505",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.504: Tự động nạp toàn bộ công cụ sau khi SketchUp khởi động ổn định; tự hiện Toolbar icon kiểu cũ, không cần bấm Nạp công cụ. Giữ lệnh nạp thủ công để khôi phục khi cần; giữ updater GitHub, xác minh SHA256 và sao lưu.",
+  "notes": "1.9.505: Thêm module TT UNFOLDING giai đoạn 1: cấu hình mặc định ván 17.5 mm, AUTO, mặt phủ BOTTOM, thịt chừa 1.5 mm, dao Kerf 6 mm; quét hình học Group/Component lồng nhau, báo cáo kích thước bao và phân loại sơ bộ. Chưa tự sinh đường dao hoặc xuất DXF.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "6c7b67dd4de624e3077ebb51a3cb27a6cc42eac6522df7ed45af216789bebb8a"
+      "sha256": "b04e76e0f4a536946269d4c3a734173c1b9b5841234786c3cbad20f288d9f532"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "2c6eafd08c57f60ec635d164ecc415664b981bb10b214b5162c96443249a25c7"
+      "sha256": "5a992528703b3e27297fd91c7f697e008a5bb2e58d50b8f67fa53c2951b12995"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -515,6 +515,16 @@
       "path": "tran_tuan_noi_that/icons/tag_manager.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/tag_manager.svg",
       "sha256": "e5092251e385ffe0f0faee7bb4f7791bf959d074af494b0607f6ca2a7e594781"
+    },
+    {
+      "path": "tran_tuan_noi_that/unfolding.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/unfolding.rb",
+      "sha256": "c03f51dd07efe5cc0533b6a2c1b5fbef5b365e7df09f970cf4d0543571a45778"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/unfolding.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/unfolding.svg",
+      "sha256": "30db0210ece6b7066d70b74912cb2884839d7619d3236888dc046edc45d50c99"
     }
   ],
   "stretch_mode_version": "1.0.1",
