@@ -75,7 +75,7 @@ module TranTuanNoiThat
             mode: 'auto',
             source_entity: target,
             material: (target.material if target.respond_to?(:material)),
-            base_name: (target.name.to_s.empty? && target.is_a?(Sketchup::ComponentInstance) ? target.definition.name : target.name) if target.respond_to?(:name)
+            base_name: (target.respond_to?(:name) ? (target.name.to_s.empty? && target.is_a?(Sketchup::ComponentInstance) ? target.definition.name : target.name) : nil)
           )
           model.selection.clear
           model.selection.add(result) if result && result.valid?
