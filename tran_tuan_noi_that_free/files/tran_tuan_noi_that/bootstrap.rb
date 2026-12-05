@@ -1186,7 +1186,7 @@ module TranTuanNoiThat
       false
     end
 
-    # 1.9.501: Gallery is the primary interface; legacy toolbar is hidden, commands remain available.
+    # 1.9.501: Primary horizontal icon gallery; legacy toolbar hidden, old commands preserved.
     # Manifest checksum prepared before this source commit.
     # 1.9.498: Khởi động tối giản, không tạo Toolbar/HtmlDialog khi SketchUp vừa mở.
     # Chỉ thêm một lệnh trong menu Extensions; nạp module khi người dùng chủ động bấm.
