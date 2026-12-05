@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.513",
+  "version": "1.9.515",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.513: Quick Import mở rộng hỗ trợ DXF POLYLINE/VERTEX kiểu cũ; tự làm sạch LINE trùng, LINE độ dài 0 và đỉnh polyline trùng; bổ sung cảnh báo thực thể lỗi/chưa hỗ trợ. Vẫn chưa xử lý bulge cong, INSERT, SPLINE và tem CSV/XLSX.",
+  "notes": "1.9.515: Gỡ bộ CNC workflow vừa bổ sung (Quick Import, Auto Nesting, CNC Workflow và icon liên quan). Thay hành vi Đổi tên cũ bằng Smart Renamer trực tiếp trên 3D: F2 đổi tên vùng chọn/đánh số, Alt+Click sửa tên tại chỗ, HUD tên khi rê chuột, Make Unique cho Component sửa riêng; cập nhật đồng bộ entity.name, definition.name và thuộc tính TT_SMART_RENAMER.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "a6844844dde5e3f253280900c5fcd2df9ed1dd829503b01ac74514e53d7d70cc"
+      "sha256": "dc761c4e4b7c03f7a1dcf207b06c6e5e0f60e7f773f8c86f048680ac6fc3b0b5"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -244,7 +244,7 @@
     {
       "path": "tran_tuan_noi_that/rename_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/rename_tool.rb",
-      "sha256": "c93fcb6fd3a82e537d578655d38b5f68d310d2fa6f74d0d2d69ba2b211b80d1c"
+      "sha256": "c079b571ff96fcf988b4e49e582d6a85b5e480df514a0370e343568940d71e1b"
     },
     {
       "path": "tran_tuan_noi_that/rename_ui.rb",
@@ -527,49 +527,9 @@
       "sha256": "30db0210ece6b7066d70b74912cb2884839d7619d3236888dc046edc45d50c99"
     },
     {
-      "path": "tran_tuan_noi_that/cnc_workflow.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/cnc_workflow.rb",
-      "sha256": "2f9e52efa09184cdc8c8933de37f907779eb337a144aec743f0e72c9eeeb35df"
-    },
-    {
-      "path": "tran_tuan_noi_that/cnc_nesting.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/cnc_nesting.rb",
-      "sha256": "e663e8b848ef3696c340e5141520ecf27d53da4bfbae1ae93de9007d20ba0424"
-    },
-    {
       "path": "tran_tuan_noi_that/icons/unfold_cnc.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/unfold_cnc.svg",
       "sha256": "8f4dd36320b42d464fb7d8d59a7620feba15ee9bb1e9512ecc610ba5c06ef32f"
-    },
-    {
-      "path": "tran_tuan_noi_that/icons/edge_banding_cnc.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/edge_banding_cnc.svg",
-      "sha256": "f09b8548845829e7d637191d075c6000a1b865e554b5d6851e8f082291fc058c"
-    },
-    {
-      "path": "tran_tuan_noi_that/icons/quick_import.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/quick_import.svg",
-      "sha256": "de2fc6898df1e89571a76dfda8b8fd4f30ff16ace1186495a380b5a413953b59"
-    },
-    {
-      "path": "tran_tuan_noi_that/icons/auto_nesting.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/auto_nesting.svg",
-      "sha256": "3c7138095eb8c43feef29e3e076e076f253b85e8bb065bd3c31d0658058239fa"
-    },
-    {
-      "path": "tran_tuan_noi_that/icons/simulation.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/simulation.svg",
-      "sha256": "6b0f62721f2ee87785a029554e2ede949e8e686acc833e62a754abfd330942fd"
-    },
-    {
-      "path": "tran_tuan_noi_that/icons/export_cnc.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/export_cnc.svg",
-      "sha256": "f44395481623729e5681e35414e3c6793c0c446a25e9335debc374c806689419"
-    },
-    {
-      "path": "tran_tuan_noi_that/cnc_quick_import.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/cnc_quick_import.rb",
-      "sha256": "660378a531f27c979b659413a5370f89a62a4f0444fd87029c5466a43e2249ac"
     }
   ],
   "stretch_mode_version": "1.0.1",
