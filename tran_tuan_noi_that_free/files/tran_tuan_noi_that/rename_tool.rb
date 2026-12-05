@@ -47,6 +47,7 @@ module TranTuanNoiThat
       @dialog.add_action_callback('scan') { |_c,all| scan(all==true) }
       @dialog.add_action_callback('find_part') { |_c,id| find_part(id) }
       @dialog.add_action_callback('find_replace') { |_c| find_replace_names rescue error($!.message) }
+      @dialog.add_action_callback('rename_selection') { |_c| rename_selection rescue error($!.message) }
       @dialog.add_action_callback('dimension_names') { |_c| rename_by_dimensions rescue error($!.message) }
       @dialog.add_action_callback('choose') { |_c,id| choose(id,true) }
       @dialog.add_action_callback('projection') { |_c,id,axis| choose(id,false,axis) }
