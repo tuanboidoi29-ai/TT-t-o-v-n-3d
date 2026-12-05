@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.521",
+  "version": "1.9.522",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.521: Fix geometry scan selection loss. The Face/Group/Component confirmed by hover tool is retained and used by Scan Geometry if HtmlDialog focus clears SketchUp selection. Shows actionable instructions when no target has been confirmed.",
+  "notes": "1.9.522: DỰNG TRẢI TẤM NGAY – lệnh một chạm không mở cửa sổ cài đặt; tự nhận diện vùng hình học dưới con trỏ, click để quét và báo kết quả. Chưa tự dựng phôi trải hình học thật.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -563,6 +563,16 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.522",
+      "title": "DỰNG TRẢI TẤM NGAY – nhận diện trực tiếp, không mở cài đặt",
+      "details": [
+        "Đổi tên lệnh và nút toolbar thành DỰNG TRẢI TẤM NGAY.",
+        "Bỏ bước mở cửa sổ cài đặt; nhấn nút sẽ kích hoạt công cụ nhận diện ngay trên mô hình.",
+        "Di chuyển chuột để xem dải mặt tự nhận diện; click trái để quét và lưu kết quả nhận diện.",
+        "Nếu đã chọn Face/Group/Component, lệnh quét trực tiếp vùng chọn."
+      ]
+    },
     {
       "version": "1.9.521",
       "title": "Sửa lỗi quét hình học không nhận đối tượng đã rà chuột",
