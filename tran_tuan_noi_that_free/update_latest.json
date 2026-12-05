@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.510",
+  "version": "1.9.511",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.510: Thêm CNC Workflow, Unified Part Schema, sáu icon Toolbar và thao tác gán cạnh ABF. DXF/Nesting/Simulation/G-Code chưa được bật phát hành khi chưa qua kiểm thử CAM.",
+  "notes": "1.9.511: Bổ sung Auto Nesting 2D dạng chữ nhật bằng Guillotine, khóa vân theo Grain Direction, xoay 90° có điều kiện, kiểm tra biên/chồng lấn và tạo preview trong SketchUp. Chưa phát hành G-Code hoặc nesting đa biên dạng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -532,6 +532,11 @@
       "sha256": "2f9e52efa09184cdc8c8933de37f907779eb337a144aec743f0e72c9eeeb35df"
     },
     {
+      "path": "tran_tuan_noi_that/cnc_nesting.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/cnc_nesting.rb",
+      "sha256": "0d1eb15aea9aa7c711e5164dada531d7f3b1d585d9c15be18917fc10f1060ba8"
+    },
+    {
       "path": "tran_tuan_noi_that/icons/unfold_cnc.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/unfold_cnc.svg",
       "sha256": "8f4dd36320b42d464fb7d8d59a7620feba15ee9bb1e9512ecc610ba5c06ef32f"
@@ -593,6 +598,16 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.511",
+      "title": "Auto Nesting 2D – Guillotine & kiểm tra an toàn sơ đồ",
+      "details": [
+        "Xếp chi tiết chữ nhật theo diện tích giảm dần trên nhiều tấm, có tính lề và khoảng hở dao.",
+        "Chỉ xoay 90° khi Grain Direction là NONE / ANY / FREE; giữ nguyên hướng vân còn lại.",
+        "Kiểm tra vượt biên và chồng lấn trước khi tạo preview nhóm TT_CNC_NESTING_PREVIEW.",
+        "Đây là sơ đồ xếp 2D chữ nhật; chưa phải nesting đa biên dạng hoặc đường chạy dao G-Code."
+      ]
+    },
     {
       "version": "1.9.509",
       "title": "TT UNFOLDING: sửa rà chuột trong Group/Component lồng",
