@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.512",
+  "version": "1.9.513",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.512: Bổ sung Quick Import DXF ASCII, đọc LINE/LWPOLYLINE/CIRCLE/ARC, giữ Layer, phân loại ABF/KERF/V-GROOVE/DRILL/CUT và đọc đơn vị/chiều sâu Layer. Chưa xử lý SPLINE, INSERT, bulge cong và tem CSV/XLSX.",
+  "notes": "1.9.513: Quick Import mở rộng hỗ trợ DXF POLYLINE/VERTEX kiểu cũ; tự làm sạch LINE trùng, LINE độ dài 0 và đỉnh polyline trùng; bổ sung cảnh báo thực thể lỗi/chưa hỗ trợ. Vẫn chưa xử lý bulge cong, INSERT, SPLINE và tem CSV/XLSX.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "208433c98dee718c7532efbe8b845d4aced066dc2341514415cb19cf975b03d2"
+      "sha256": "a6844844dde5e3f253280900c5fcd2df9ed1dd829503b01ac74514e53d7d70cc"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
