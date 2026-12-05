@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.516",
+  "version": "1.9.517",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.516: Theo SRS Trải tấm & Đổi tên v2. Smart Unwrap bổ sung BFS nối dải mặt qua cạnh soft/smooth hoặc góc pháp tuyến <25°, Shift tạm chỉ nhận diện mặt dưới trỏ và lưu dấu nhận diện vào đối tượng. Smart Renamer bổ sung gán mã theo kích thước, nút Tìm & Thay thế và đồng bộ thuộc tính tên. Đây là bước nhận diện dải mặt; chưa phải trải phẳng hoàn chỉnh hay sinh rãnh trên mặt đối diện.",
+  "notes": "1.9.517: Smart Renamer an toàn hơn: Tìm & Thay thế chống duyệt lặp Component Definition, báo đúng số tên thực sự thay đổi; phím F2 hoạt động cả khi cửa sổ Đổi Tên đang được focus. Smart Unwrap giữ phạm vi nhận diện dải mặt của 1.9.516.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "72b91e2264274b4e64cef5d910789a6b16fa8ca4eed0e226333b86dee71265d6"
+      "sha256": "35d17a554cf0dcb8b4383688b490baac0fd6f57d8df1bf47fc75af98db80b889"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "049efcb9e7f1d01dde97cf8e037d7d0edf5b8408222aa0a0911eea6eb0a304aa"
+      "sha256": "017ea735c91d9314f68bddb1ec1e8c9d9dad8fd28558744ea9b5cc68cee3411f"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -563,6 +563,15 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.517",
+      "title": "Smart Renamer – chống lặp đệ quy và phím F2 trong cửa sổ",
+      "details": [
+        "Tìm & Thay thế dùng danh sách Definition đã duyệt để tránh duyệt lặp/cấu trúc tham chiếu vòng.",
+        "Chỉ tính các đối tượng có tên thực sự thay đổi; thông báo riêng số đã quét và số đã đổi tên.",
+        "Phím F2 gọi lệnh đổi tên ngay cả khi cửa sổ HTML Đổi Tên đang được focus."
+      ]
+    },
     {
       "version": "1.9.512",
       "title": "Quick Import DXF / ABF – nhập hình học và ánh xạ Layer",
