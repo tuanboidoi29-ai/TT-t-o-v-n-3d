@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.520",
+  "version": "1.9.521",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.520: Kerf calculator follows SRS v3.0 neutral-axis formula Rn = R_inner + K×T (K default 0.45); exposes inner radius and K-factor inputs; AUTO pitch constrained to 2.5–8.0 mm; preview and DXF export pass the same parameters. Full one-click 3D unfold/ABF label sync remains in progress.",
+  "notes": "1.9.521: Fix geometry scan selection loss. The Face/Group/Component confirmed by hover tool is retained and used by Scan Geometry if HtmlDialog focus clears SketchUp selection. Shows actionable instructions when no target has been confirmed.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -563,6 +563,15 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.521",
+      "title": "Sửa lỗi quét hình học không nhận đối tượng đã rà chuột",
+      "details": [
+        "Ghi nhớ Face/Group/Component sau khi click xác nhận bằng Rà chuột nhận diện.",
+        "Khi selection tạm thời trống do chuyển focus HtmlDialog, Quét hình học dùng lại đối tượng đã xác nhận.",
+        "Thông báo hướng dẫn rõ quy trình nếu chưa có đối tượng hợp lệ."
+      ]
+    },
     {
       "version": "1.9.520",
       "title": "TRẢI TẤM – tính trục trung hòa K-factor theo SRS v3.0",
