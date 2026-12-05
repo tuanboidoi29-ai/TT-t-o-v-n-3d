@@ -49,6 +49,12 @@ module TranTuanNoiThat
       rescue StandardError => error
         notify("Tính V-Groove thất bại: #{error.class}: #{error.message}", 'error')
       end
+      @dialog.add_action_callback('create_kerf_preview') do |_ctx, json|
+        result = create_kerf_preview(JSON.parse(json))
+        notify(result, 'ok') if result
+      rescue StandardError => error
+        notify("Tạo preview Kerf thất bại: #{error.class}: #{error.message}", 'error')
+      end
       @dialog.add_action_callback('export_kerf_dxf') do |_ctx, json|
         result = export_kerf_dxf(JSON.parse(json))
         notify(result, 'ok') if result
@@ -187,6 +193,45 @@ module TranTuanNoiThat
         machining_side: setting('laminate_side').to_s == 'bottom' ? 'TOP' : 'BOTTOM',
         warning: 'Kết quả là hình học lý thuyết của mũi V; cần bù bán kính mũi dao, kiểm tra hướng mặt phủ và xác nhận mẫu trước khi chạy CNC.'
       }
+    end
+
+    def create_kerf_preview(data)
+      result = calculate_kerf(data)
+      width = Float(data['panel_width'])
+      length = result[:arc_length_mm]
+      raise 'Chiều rộng tấm phải lớn hơn đường kính dao.' unless width > Float(setting('kerf_tool_dia'))
+      model = Sketchup.active_model
+      model.start_operation('TT UNFOLDING - Preview Kerf 2D', true)
+      group = model.entities.add_group
+      group.name = 'TT_UNFOLD_KERF_PREVIEW'
+      z = (model.bounds.max.z.to_mm + 50.0).mm
+      p1 = Geom::Point3d.new(0.mm, 0.mm, z)
+      p2 = Geom::Point3d.new(length.mm, 0.mm, z)
+      p3 = Geom::Point3d.new(length.mm, width.mm, z)
+      p4 = Geom::Point3d.new(0.mm, width.mm, z)
+      entities = group.entities
+      entities.add_line(p1, p2)
+      entities.add_line(p2, p3)
+      entities.add_line(p3, p4)
+      entities.add_line(p4, p1)
+      1.upto(result[:groove_count]) do |index|
+        x = (result[:pitch_mm] * index).mm
+        entities.add_line(Geom::Point3d.new(x, 0.mm, z), Geom::Point3d.new(x, width.mm, z))
+      end
+      group.set_attribute('TT_UNFOLDING', 'type', 'KERF_PREVIEW')
+      group.set_attribute('TT_UNFOLDING', 'length_mm', length)
+      group.set_attribute('TT_UNFOLDING', 'width_mm', width)
+      group.set_attribute('TT_UNFOLDING', 'groove_count', result[:groove_count])
+      group.set_attribute('TT_UNFOLDING', 'pitch_mm', result[:pitch_mm])
+      group.set_attribute('TT_UNFOLDING', 'tool_diameter_mm', result[:groove_width_mm])
+      group.set_attribute('TT_UNFOLDING', 'depth_mm', result[:kerf_depth_mm])
+      model.commit_operation
+      model.selection.clear
+      model.selection.add(group)
+      "Đã tạo preview 2D tại Z cao hơn mô hình 50 mm: #{length.round(2)} × #{width.round(2)} mm, #{result[:groove_count]} đường rãnh. Đây là đường tâm tham chiếu, chưa bù bán kính dao."
+    rescue StandardError
+      model.abort_operation if model && model.active_operation
+      raise
     end
 
     def export_kerf_dxf(data)
@@ -358,7 +403,7 @@ module TranTuanNoiThat
             <div class="field"><label>Bước rãnh cố định (mm)</label><input id="fixed_pitch" type="number" min="0.1" step="0.1" value="10"></div>
             <div class="field"><label>Chiều rộng tấm trải (mm)</label><input id="panel_width" type="number" min="1" step="1" value="300"></div>
           </div>
-          <div class="actions"><button onclick="calculateKerf()">Tính bước và số rãnh</button><button class="secondary" onclick="exportKerfDxf()">Xuất DXF Kerf R12</button></div>
+          <div class="actions"><button onclick="calculateKerf()">Tính bước và số rãnh</button><button class="secondary" onclick="createKerfPreview()">Tạo preview 2D</button><button class="secondary" onclick="exportKerfDxf()">Xuất DXF Kerf R12</button></div>
         </div>
         <div class="field full" style="margin-top:12px"><strong>TÍNH HÌNH HỌC V-GROOVE</strong>
           <div class="grid">
@@ -375,6 +420,7 @@ module TranTuanNoiThat
         function save(){let d={};ids.forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.save_settings(JSON.stringify(d));}
         function scan(){window.sketchup.scan();}
         function calculateKerf(){let d={};['neutral_radius','sweep_angle','pitch_mode','max_angle_step','fixed_pitch'].forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.calculate_kerf(JSON.stringify(d));}
+        function createKerfPreview(){let d={};['neutral_radius','sweep_angle','pitch_mode','max_angle_step','fixed_pitch','panel_width'].forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.create_kerf_preview(JSON.stringify(d));}
         function exportKerfDxf(){let d={};['neutral_radius','sweep_angle','pitch_mode','max_angle_step','fixed_pitch','panel_width'].forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.export_kerf_dxf(JSON.stringify(d));}
         function calculateVGroove(){window.sketchup.calculate_vgroove(JSON.stringify({fold_angle:document.getElementById('fold_angle').value}));}
         function showVGrooveResult(r){let el=document.getElementById('vgroove_result');el.style.display='block';el.innerHTML='<h3>Kết quả V-Groove lý thuyết</h3><p>Chiều sâu: <b>'+r.groove_depth_mm+' mm</b> · Bề rộng miệng rãnh: <b>'+r.theoretical_opening_mm+' mm</b></p><p>Dao V '+r.bit_angle_deg+'° · Góc gập '+r.fold_angle_deg+'° · Gia công mặt '+r.machining_side+'</p><p>'+r.warning+'</p>';}
