@@ -85,6 +85,31 @@ module TranTuanNoiThat
       false
     end
 
+    # Lệnh một chạm: không mở cửa sổ cấu hình; dùng thông số mặc định/đã lưu,
+    # kích hoạt nhận diện trực tiếp trên vùng mô hình.
+    def activate_immediate
+      model = Sketchup.active_model
+      selection = model.selection.to_a.select { |entity| entity && entity.valid? }
+      if selection.any? { |entity| entity.is_a?(Sketchup::Face) || entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance) }
+        selection.each { |entity| remember_scan_target(entity) }
+        begin
+          result = scan_selection
+          Sketchup.status_text = "TRẢI TẤM: Đã quét #{result[:faces]} Face · #{result[:curved_faces]} mặt cong · #{result[:planar_faces]} mặt phẳng. Chưa tạo phôi trải."
+          UI.messagebox("TRẢI TẤM – KẾT QUẢ NHẬN DIỆN\\nFace: #{result[:faces]}\\nMặt cong: #{result[:curved_faces]}\\nMặt phẳng: #{result[:planar_faces]}\\nKích thước bao: #{result[:bounds]}")
+          return result
+        rescue StandardError => error
+          UI.messagebox("TRẢI TẤM: #{error.message}")
+          return false
+        end
+      end
+      model.select_tool(HoverTool.new)
+      Sketchup.status_text = 'TRẢI TẤM NGAY: Di chuyển chuột lên tấm; vùng nhận diện tự sáng xanh. Click trái để quét · ESC để thoát.'
+      true
+    rescue StandardError => error
+      UI.messagebox("Không thể khởi động TRẢI TẤM: #{error.class}: #{error.message}")
+      false
+    end
+
     def activate_hover
       model = Sketchup.active_model
       model.select_tool(HoverTool.new)
@@ -524,7 +549,8 @@ module TranTuanNoiThat
           model.abort_operation
           raise
         end
-        Sketchup.status_text = "TRẢI TẤM: Đã nhận diện #{@chain.length} mặt. Chờ hoàn thiện dựng phôi phẳng và chiếu rãnh Kerf."
+        result = TranTuanNoiThat::Unfolding.scan_selection
+        Sketchup.status_text = "TRẢI TẤM: Quét xong #{result[:faces]} Face · #{result[:curved_faces]} mặt cong · #{result[:planar_faces]} mặt phẳng. Đã lưu nhận diện; chưa dựng phôi trải."
         view.invalidate
       rescue StandardError => error
         UI.messagebox("Không thể xác nhận dải mặt: #{error.class}: #{error.message}")
