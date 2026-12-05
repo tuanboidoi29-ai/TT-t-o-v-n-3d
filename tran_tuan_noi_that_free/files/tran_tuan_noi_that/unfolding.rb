@@ -387,16 +387,17 @@ module TranTuanNoiThat
       def initialize
         @face = nil
         @instance = nil
-        @bounds = nil
-        @thickness = nil
+        @path_transform = Geom::Transformation.new
+        @world_points = []
       end
 
       def activate
-        Sketchup.status_text = 'TT UNFOLDING: Rà chuột lên tấm ván · Click trái để chọn mặt chuẩn · ESC để thoát'
+        Sketchup.status_text = 'TT UNFOLDING: Rà chuột lên mặt tấm · Click trái chọn đối tượng · ESC thoát'
       end
 
       def deactivate(view)
         view.invalidate if view
+        Sketchup.status_text = ''
       end
 
       def onMouseMove(_flags, x, y, view)
@@ -404,54 +405,43 @@ module TranTuanNoiThat
         helper.do_pick(x, y)
         @face = nil
         @instance = nil
-        @bounds = nil
-        @thickness = nil
-
-        path = helper.path_at(0) if helper.count > 0
-        if path && !path.empty?
-          @face = path.reverse.find { |entity| entity.is_a?(Sketchup::Face) }
-          @instance = path.find { |entity| entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance) }
-          if @instance
-            @bounds = @instance.bounds
-            dims = [@bounds.width.to_mm.abs, @bounds.height.to_mm.abs, @bounds.depth.to_mm.abs].sort
-            @thickness = dims[0] if dims[0] > 0.01
+        @world_points = []
+        if helper.count > 0
+          path = helper.path_at(0)
+          if path && !path.empty?
+            @face = path.reverse.find { |entity| entity.is_a?(Sketchup::Face) }
+            @instance = path.find do |entity|
+              entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
+            end
+            # PickHelper trả transform của đường pick đầy đủ, cần dùng để
+            # đưa vertex lồng trong Group/Component về tọa độ model khi vẽ.
+            @path_transform = helper.transformation_at(0) || Geom::Transformation.new
+            if @face && @face.valid?
+              @world_points = @face.vertices.map { |vertex| vertex.position.transform(@path_transform) }
+            end
           end
         end
 
-        if @face
-          text = 'TT UNFOLDING | Mặt chuẩn đã nhận diện'
-          text += " | T≈#{format('%.2f', @thickness)} mm" if @thickness
-          text += ' | Click trái: chọn mặt chuẩn'
-          Sketchup.status_text = text
+        if @face && @face.valid?
+          Sketchup.status_text = 'TT UNFOLDING | Đã bắt mặt Face | Click trái: chọn Group/Component chứa mặt'
         else
-          Sketchup.status_text = 'TT UNFOLDING: Rà chuột lên mặt tấm ván; phụ kiện không có Face phù hợp sẽ bị bỏ qua'
+          Sketchup.status_text = 'TT UNFOLDING: Rà chuột lên mặt tấm ván; không tự suy đoán độ dày từ kích thước bao'
         end
         view.invalidate
       rescue StandardError => error
+        @face = nil
+        @instance = nil
+        @world_points = []
         puts "[TT UNFOLDING Hover] #{error.class}: #{error.message}"
       end
 
       def draw(view)
-        if @face && @face.valid?
-          view.drawing_color = Sketchup::Color.new(25, 105, 220, 90)
-          view.draw(GL_POLYGON, @face.vertices.map { |vertex| vertex.position })
-          view.drawing_color = Sketchup::Color.new(20, 90, 210)
-          view.line_width = 3
-          view.draw(GL_LINE_LOOP, @face.vertices.map { |vertex| vertex.position })
-        end
-
-        if @bounds
-          corners = (0..7).map { |index| @bounds.corner(index) }
-          pairs = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]]
-          points = pairs.flat_map { |a,b| [corners[a], corners[b]] }
-          view.drawing_color = Sketchup::Color.new(35, 190, 160)
-          view.line_width = 2
-          view.draw(GL_LINES, points)
-          if @thickness
-            view.draw_text(Geom::Point3d.new(@bounds.max.x, @bounds.max.y, @bounds.max.z),
-              "T≈#{format('%.2f', @thickness)} mm")
-          end
-        end
+        return unless @face && @face.valid? && @world_points.length >= 3
+        view.drawing_color = Sketchup::Color.new(25, 105, 220, 65)
+        view.draw(GL_POLYGON, @world_points)
+        view.drawing_color = Sketchup::Color.new(20, 90, 210)
+        view.line_width = 3
+        view.draw(GL_LINE_LOOP, @world_points)
       rescue StandardError => error
         puts "[TT UNFOLDING Draw] #{error.class}: #{error.message}"
       end
@@ -462,10 +452,17 @@ module TranTuanNoiThat
           return
         end
         model = Sketchup.active_model
+        target = @instance || @face
+        unless target && target.valid?
+          UI.beep
+          return
+        end
         model.selection.clear
-        model.selection.add(@instance || @face)
-        UI.messagebox("Đã nhận diện mặt chuẩn và chọn đối tượng.\n\nĐây mới là bước rà chuột/nhận diện: chưa trải phẳng hình học, chưa tạo Kerf/V-Groove và chưa gửi dữ liệu sang ABF/Nesting.")
+        model.selection.add(target)
+        UI.messagebox("Đã chọn đối tượng chứa mặt chuẩn.\n\nLưu ý: bước này chỉ nhận diện/chọn hình học; chưa đo chiều dày chính xác, chưa trải phẳng, chưa tạo đường dao Kerf/V-Groove và chưa chuyển dữ liệu ABF/Nesting.")
         view.invalidate
+      rescue StandardError => error
+        UI.messagebox("Không thể chọn đối tượng: #{error.class}: #{error.message}")
       end
 
       def onKeyDown(key, _repeat, _flags, view)
