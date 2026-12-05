@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.502: Thu nhỏ gian hàng công cụ: ô 96×96 px, icon 36 px, chữ 11 px, khoảng cách gọn; cửa sổ thư viện 1240×360 px. Giữ trượt ngang, nhóm chức năng, lệnh cũ và cơ chế xác minh SHA256 + sao lưu + nạp nóng không cần khởi động lại SketchUp.",
+  "notes": "1.9.502: Thu nhỏ gian hàng công cụ: ô 96×96 px, icon 36 px, chữ 11 px, khoảng cách gọn; cửa sổ thư viện 1240×360 px. Giữ trượt ngang, nhóm chức năng, lệnh cũ và cơ chế xác minh SHA256 + sao lưu + nạp nóng không cần khởi động lại SketchUp. Sau khi người dùng chủ động nạp công cụ, hệ thống tự kiểm tra GitHub sau 5 giây; chỉ thông báo khi có bản mới, cài đặt vẫn cần xác nhận và được SHA256 + sao lưu + nạp nóng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "70c76cf3b97b508e2f4c61c213b5c1e34fde758e964d90d6951d4bdbcaf60415"
+      "sha256": "3ce9ea12337d31b5e86749b3ee5867af2e4bf538a6d83ccdc5065c162b93fd32"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
