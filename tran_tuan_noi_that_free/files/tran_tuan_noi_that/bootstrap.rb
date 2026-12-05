@@ -608,10 +608,12 @@ module TranTuanNoiThat
     def install_unfolding_ui
       return false unless defined?(TranTuanNoiThat::Unfolding)
       @unfolding_cmd ||= command(
-        'TT UNFOLDING',
+        'DỰNG TRẢI TẤM NGAY',
         'unfolding.svg',
-        'Quét hình học, cấu hình Kerf Bending / V-Groove và chuẩn bị trải tấm'
-      ) { Unfolding.show }
+        'Không mở cài đặt · tự nhận diện hình học ngay trên mô hình · click để quét'
+      ) { Unfolding.activate_immediate }
+      @unfolding_cmd.tooltip = 'DỰNG TRẢI TẤM NGAY'
+      @unfolding_cmd.status_bar_text = 'Tự nhận diện trực tiếp trên mô hình; không mở cửa sổ cài đặt.'
       add_feature_command_once(@unfolding_cmd, :unfolding_menu_installed)
       true
     rescue StandardError => error
