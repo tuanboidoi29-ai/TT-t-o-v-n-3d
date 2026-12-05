@@ -54,6 +54,7 @@ module TranTuanNoiThat
       @dialog.set_on_closed { cleanup }
       @observer=SelectionWatcher.new; @model.selection.add_observer(@observer)
       @dialog.show
+      @model.select_tool(DirectTool.new)
     end
     def cleanup
       @generation=(@generation || 0)+1
@@ -219,6 +220,159 @@ module TranTuanNoiThat
       @model.abort_operation if started
       error(e.message)
     end
+    # Gán tên đồng thời cho instance và definition; Make Unique khi sửa riêng
+    # một ComponentInstance đang dùng chung definition.
+    def assign_name(entity, name)
+      raise 'Đối tượng không còn hợp lệ.' unless entity && entity.valid? && container?(entity)
+      if entity.is_a?(Sketchup::ComponentInstance) && entity.definition.instances.length > 1
+        entity.make_unique
+      end
+      entity.name = name.to_s
+      entity.definition.name = name.to_s if entity.is_a?(Sketchup::ComponentInstance)
+      entity.set_attribute('TT_SMART_RENAMER', 'part_name', name.to_s)
+      entity.set_attribute('TT_SMART_RENAMER', 'is_curved_sheet', true) if
+        entity.get_attribute('TT_UNFOLDING', 'is_curved_sheet', false)
+      true
+    end
+
+    def rename_selection
+      model = Sketchup.active_model
+      targets = model.selection.to_a.select { |e| container?(e) && e.valid? }
+      raise 'Hãy chọn ít nhất một Group/Component trên mô hình 3D.' if targets.empty?
+      prompts = ['Tên mới (dùng {n} để đánh số, ví dụ Đợt di động {n})']
+      defaults = [targets.length > 1 ? 'Chi tiết {n}' : targets.first.name.to_s]
+      values = UI.inputbox(prompts, defaults, 'Đổi tên thông minh – F2')
+      return false unless values
+      pattern = values[0].to_s.strip
+      raise 'Tên không được để trống.' if pattern.empty?
+      model.start_operation('TT Smart Renamer – F2', true)
+      begin
+        targets.each_with_index do |entity, index|
+          name = pattern.include?('{n}') ? pattern.gsub('{n}', format('%02d', index + 1)) :
+            (targets.length > 1 ? "#{pattern} #{format('%02d', index + 1)}" : pattern)
+          assign_name(entity, name)
+        end
+        model.commit_operation
+      rescue StandardError
+        model.abort_operation
+        raise
+      end
+      UI.messagebox("Đã đổi tên #{targets.length} đối tượng.")
+      true
+    end
+
+    def inline_rename(entity)
+      return false unless entity && entity.valid? && container?(entity)
+      values = UI.inputbox(['Tên chi tiết'], [entity.name.to_s], 'Đổi tên tại chỗ – Alt + Click')
+      return false unless values
+      name = values[0].to_s.strip
+      raise 'Tên không được để trống.' if name.empty?
+      model = Sketchup.active_model
+      model.start_operation('TT Smart Renamer – Inline', true)
+      begin
+        assign_name(entity, name)
+        model.commit_operation
+      rescue StandardError
+        model.abort_operation
+        raise
+      end
+      true
+    end
+
+    def find_replace_names
+      model = Sketchup.active_model
+      prompts = ['Tìm cụm từ', 'Thay bằng', 'Phạm vi']
+      defaults = ['', '', 'Toàn bộ model']
+      lists = ['', '', 'Toàn bộ model|Vùng đang chọn']
+      values = UI.inputbox(prompts, defaults, lists, 'Smart Renamer – Tìm & Thay thế')
+      return false unless values
+      old_text, new_text, scope = values
+      raise 'Cụm từ cần tìm không được để trống.' if old_text.to_s.empty?
+      roots = scope == 'Vùng đang chọn' ? model.selection.to_a : model.entities.to_a
+      targets = []
+      walk = nil
+      walk = proc do |entities|
+        entities.each do |entity|
+          next unless container?(entity) && entity.valid?
+          targets << entity
+          walk.call(entity.definition.entities)
+        end
+      end
+      roots.each do |entity|
+        if container?(entity)
+          targets << entity
+          walk.call(entity.definition.entities)
+        end
+      end
+      targets.uniq!
+      model.start_operation('TT Smart Renamer – Find Replace', true)
+      begin
+        targets.each do |entity|
+          current = entity.name.to_s
+          next unless current.include?(old_text.to_s)
+          assign_name(entity, current.gsub(old_text.to_s, new_text.to_s))
+        end
+        model.commit_operation
+      rescue StandardError
+        model.abort_operation
+        raise
+      end
+      UI.messagebox("Đã cập nhật tên trên #{targets.length} đối tượng quét.")
+      true
+    end
+
+    class DirectTool
+      def initialize
+        @hover = nil
+        @label = nil
+      end
+
+      def activate
+        Sketchup.status_text = 'SMART RENAMER: F2 đổi tên đối tượng đang chọn · Alt + Click sửa tên tại chỗ'
+      end
+
+      def onMouseMove(_flags, x, y, view)
+        helper = view.pick_helper
+        helper.do_pick(x, y)
+        path = helper.path_at(0) if helper.count > 0
+        @hover = path && path.reverse.find { |e| RenameTool.container?(e) && e.valid? }
+        @label = @hover ? (@hover.name.to_s.empty? ? @hover.definition.name.to_s : @hover.name.to_s) : nil
+        view.invalidate
+      rescue StandardError
+        @hover = nil
+        @label = nil
+      end
+
+      def draw(view)
+        return unless @hover && @hover.valid?
+        bounds = @hover.bounds
+        center = bounds.center
+        view.drawing_color = Sketchup::Color.new(20, 110, 220)
+        view.draw_text(center, @label.to_s.empty? ? '(Chưa đặt tên)' : @label.to_s)
+      rescue StandardError
+        nil
+      end
+
+      def onLButtonDown(flags, _x, _y, view)
+        return unless (flags & ALT_MODIFIER_MASK) != 0
+        RenameTool.inline_rename(@hover) if @hover && @hover.valid?
+        view.invalidate
+      rescue StandardError => error
+        UI.messagebox("Smart Renamer: #{error.message}")
+      end
+
+      def onKeyDown(key, _repeat, _flags, view)
+        if key == VK_F2 || key == 113
+          RenameTool.rename_selection
+          view.invalidate
+        elsif key == 27
+          Sketchup.active_model.select_tool(nil)
+        end
+      rescue StandardError => error
+        UI.messagebox("Smart Renamer: #{error.message}")
+      end
+    end
+
     class SelectionWatcher < Sketchup::SelectionObserver
       def onSelectionBulkChange(_s);RenameTool.selection_changed;end
       def onSelectionAdded(_s,_e);RenameTool.selection_changed;end
