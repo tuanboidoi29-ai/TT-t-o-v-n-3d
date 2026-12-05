@@ -39,7 +39,14 @@ module TranTuanNoiThat
           Sketchup.status_text = "TRẦN TUẤN: Có cập nhật #{latest}. Bấm Kiểm Tra Cập Nhật để cài."
           return true
         end
-        text = comparison == 0 ? "Kiểm tra thấy tệp cần khôi phục ở bản #{latest}." : "Có bản không bản quyền #{latest} trên GitHub."
+        release_notes = manifest['notes'].to_s.strip
+        release_notes = 'Có tệp cập nhật mới trên GitHub.' if release_notes.empty?
+        text = if comparison == 0
+          "GitHub có tệp cần đồng bộ cho bản #{latest}."
+        else
+          "Có bản cập nhật miễn phí #{latest} trên GitHub."
+        end
+        text = "#{text}\\n\\nNội dung: #{release_notes}\\n\\nTệp cần cập nhật: #{pending_changes.length}; tệp cần gỡ: #{pending_removals.length + pending_removed_dirs.length}."
         return false unless UI.messagebox("#{text}\nTải, sao lưu và nạp bản cập nhật ngay?", MB_YESNO) == IDYES
         install(manifest)
       rescue StandardError => error
