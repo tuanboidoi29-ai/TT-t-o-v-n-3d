@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.507",
+  "version": "1.9.508",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "03ecb7482337db3996c73fc4804b6b08fbce2ddbc1cd4b8d708443fe636e4e13"
+      "sha256": "301464c32184135e037c635f8e7b4aaf9a2bf4ae3c65cd77df237a0026018522"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "96e340ea7195f7ccc108eeeec6675fdf2e48d56ff251304a4a32305fff8b4779"
+      "sha256": "fa28f5199ee989a78ed7953261d8b46526595b0a7a4f9f4206b975921ce9d10e"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -558,6 +558,15 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.508",
+      "title": "TT UNFOLDING: bổ sung rà chuột nhận diện 3D",
+      "details": [
+        "Thêm công cụ rà chuột trực tiếp trong vùng mô hình SketchUp, bắt Face và Group/Component cha bằng PickHelper.",
+        "Tô sáng mặt chuẩn dưới con trỏ và khung bao đối tượng; hiển thị ước lượng chiều dày từ kích thước bao.",
+        "Không sửa hình học nguồn; click hiện tại chỉ chọn đối tượng/mặt chuẩn, chưa tự trải phẳng hoặc phát sinh đường dao."
+      ]
+    },
     {
       "version": "1.9.440",
       "title": "ABF tự đánh dấu toàn bộ tiếp diện giao nhau khi chọn ĐÁY LỌT",
