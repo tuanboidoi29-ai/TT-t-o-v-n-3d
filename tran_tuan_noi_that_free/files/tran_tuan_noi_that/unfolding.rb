@@ -1,0 +1,238 @@
+# encoding: UTF-8
+# TT UNFOLDING - Giai đoạn 1: cấu hình, quét hình học và báo cáo phân loại.
+# Không tự ý tạo đường dao hoặc sửa hình học nguồn.
+module TranTuanNoiThat
+  module Unfolding
+    extend self
+
+    DEFAULTS = {
+      'thickness' => 17.5,
+      'method' => 'auto',
+      'laminate_side' => 'bottom',
+      'remaining_skin' => 1.5,
+      'kerf_tool_dia' => 6.0,
+      'kerf_depth' => 16.0,
+      'v_bit_angle' => 90.0,
+      'hinge_thickness' => 0.8,
+      'angle_tolerance' => 2.0
+    }.freeze
+
+    def setting(key)
+      TranTuanNoiThat.setting("unfolding_#{key}", DEFAULTS[key.to_s])
+    end
+
+    def settings
+      DEFAULTS.each_with_object({}) { |(key, value), out| out[key] = setting(key) }
+    end
+
+    def show
+      if @dialog && @dialog.visible?
+        @dialog.bring_to_front
+        return true
+      end
+      @dialog = UI::HtmlDialog.new(
+        dialog_title: 'TRẦN TUẤN – TT UNFOLDING',
+        preferences_key: 'TranTuanNoiThat.Unfolding',
+        scrollable: true, resizable: true, width: 760, height: 680,
+        style: UI::HtmlDialog::STYLE_DIALOG
+      )
+      @dialog.set_html(dialog_html)
+      @dialog.add_action_callback('ready') { |_ctx| push_settings }
+      @dialog.add_action_callback('save_settings') do |_ctx, json|
+        save_settings(JSON.parse(json))
+      rescue StandardError => error
+        notify(error.message, 'error')
+      end
+      @dialog.add_action_callback('scan') do |_ctx|
+        result = scan_selection
+        @dialog.execute_script("window.showScanResult(#{JSON.generate(result)})")
+      rescue StandardError => error
+        notify("Quét hình học thất bại: #{error.class}: #{error.message}", 'error')
+      end
+      @dialog.set_on_closed { @dialog = nil }
+      @dialog.show
+      true
+    rescue StandardError => error
+      puts "[TT UNFOLDING] #{error.class}: #{error.message}"
+      UI.messagebox("Không mở được TT UNFOLDING:\n#{error.message}")
+      false
+    end
+
+    def save_settings(data)
+      thickness = Float(data['thickness'])
+      skin = Float(data['remaining_skin'])
+      dia = Float(data['kerf_tool_dia'])
+      hinge = Float(data['hinge_thickness'])
+      angle = Float(data['v_bit_angle'])
+      raise 'Độ dày ván phải lớn hơn 0.' unless thickness > 0
+      raise 'Thịt chừa phải lớn hơn 0 và nhỏ hơn độ dày ván.' unless skin > 0 && skin < thickness
+      raise 'Đường kính dao Kerf phải lớn hơn 0.' unless dia > 0
+      raise 'Độ sâu Kerf không được vượt quá độ dày trừ thịt chừa.' if thickness - skin <= 0
+      raise 'Độ dày bản lề phải lớn hơn 0 và nhỏ hơn độ dày ván.' unless hinge > 0 && hinge < thickness
+      raise 'Góc dao V chỉ nhận 45, 60 hoặc 90 độ.' unless [45.0, 60.0, 90.0].include?(angle)
+      raise 'Mặt phủ không hợp lệ.' unless %w[top bottom].include?(data['laminate_side'].to_s)
+      raise 'Phương pháp không hợp lệ.' unless %w[auto kerf vgroove surface].include?(data['method'].to_s)
+
+      values = {
+        'thickness' => thickness,
+        'method' => data['method'].to_s,
+        'laminate_side' => data['laminate_side'].to_s,
+        'remaining_skin' => skin,
+        'kerf_tool_dia' => dia,
+        'kerf_depth' => thickness - skin,
+        'v_bit_angle' => angle,
+        'hinge_thickness' => hinge,
+        'angle_tolerance' => 2.0
+      }
+      values.each { |key, value| TranTuanNoiThat.save_setting("unfolding_#{key}", value) }
+      notify("Đã lưu cấu hình TT UNFOLDING. Chiều sâu Kerf giới hạn: #{format('%.2f', thickness - skin)} mm.", 'ok')
+      true
+    end
+
+    def notify(message, kind = 'info')
+      return unless @dialog
+      @dialog.execute_script("window.setNotice(#{message.to_s.to_json}, #{kind.to_s.to_json})")
+    rescue StandardError
+      puts "[TT UNFOLDING] #{message}"
+    end
+
+    def push_settings
+      @dialog.execute_script("window.setSettings(#{JSON.generate(settings)})") if @dialog
+    end
+
+    def scan_selection
+      model = Sketchup.active_model
+      selection = model.selection
+      raise 'Hãy chọn ít nhất một Face, Group hoặc Component trước khi quét.' if selection.empty?
+
+      state = {
+        faces: 0, edges: 0, groups: 0, components: 0,
+        curved_faces: 0, planar_faces: 0, bounds: nil,
+        warnings: [], selected: selection.length
+      }
+      normals = []
+      points = []
+      selection.each do |entity|
+        scan_entity(entity, Geom::Transformation.new, state, normals, points)
+      end
+      raise 'Không tìm thấy Face trong đối tượng đã chọn.' if state[:faces] == 0
+
+      tolerance = Float(setting('angle_tolerance') || 2.0)
+      curved = 0
+      normals.each do |entry|
+        curved += 1 if entry[:curved]
+      end
+      state[:curved_faces] = curved
+      state[:planar_faces] = state[:faces] - curved
+      state[:bounds] = bounds_summary(points)
+      state[:method_suggestion] = if curved == 0
+        'flat'
+      elsif curved.to_f / state[:faces] < 0.65
+        'hybrid_review'
+      else
+        'surface_review'
+      end
+      state[:settings] = settings
+      state[:kerf_depth_limit] = (Float(setting('thickness')) - Float(setting('remaining_skin'))).round(3)
+      state[:kerf_tool_dia] = Float(setting('kerf_tool_dia'))
+      state[:warnings] << 'Đây là thống kê lưới mặt phẳng của SketchUp; chưa xác nhận mặt trụ/cung giải tích.' if curved > 0
+      state[:warnings] << 'Cần xác định mặt phủ thực tế trên mô hình trước khi phát sinh đường dao.' 
+      state[:warnings] << 'Giai đoạn này chỉ quét và phân loại sơ bộ; chưa tạo đường Kerf/V-Groove hoặc xuất DXF.'
+      state
+    end
+
+    def scan_entity(entity, transform, state, normals, points)
+      case entity
+      when Sketchup::Face
+        state[:faces] += 1
+        entity.edges.each { |edge| state[:edges] += 1 }
+        normal = entity.normal
+        begin
+          normal = normal.transform(transform)
+        rescue StandardError
+          # Keep local normal for reporting if this SketchUp build cannot transform it.
+        end
+        adjacent_change = entity.edges.any? do |edge|
+          edge.faces.any? do |other|
+            next false if other == entity
+            other_normal = other.normal
+            begin
+              other_normal = other_normal.transform(transform)
+            rescue StandardError
+            end
+            begin
+              angle = normal.angle_between(other_normal)
+              angle > (Float(setting('angle_tolerance')) * Math::PI / 180.0)
+            rescue StandardError
+              false
+            end
+          end
+        end
+        normals << { curved: adjacent_change }
+        entity.vertices.each do |vertex|
+          points << vertex.position.transform(transform)
+        end
+      when Sketchup::Group
+        state[:groups] += 1
+        child_transform = transform * entity.transformation
+        entity.entities.each { |child| scan_entity(child, child_transform, state, normals, points) }
+      when Sketchup::ComponentInstance
+        state[:components] += 1
+        child_transform = transform * entity.transformation
+        entity.definition.entities.each { |child| scan_entity(child, child_transform, state, normals, points) }
+      end
+    end
+
+    def bounds_summary(points)
+      return nil if points.empty?
+      xs = points.map(&:x); ys = points.map(&:y); zs = points.map(&:z)
+      {
+        x: ((xs.max - xs.min).to_mm).round(2),
+        y: ((ys.max - ys.min).to_mm).round(2),
+        z: ((zs.max - zs.min).to_mm).round(2)
+      }
+    end
+
+    def dialog_html
+      <<~HTML
+        <!doctype html><html lang="vi"><head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <style>
+        *{box-sizing:border-box}body{margin:0;padding:18px;background:#f3f4f6;color:#222831;font:14px Segoe UI,Arial,sans-serif}
+        h1{font-size:19px;margin:0 0 4px}p.sub{color:#69727e;margin:0 0 16px}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{background:#fff;border:1px solid #dce1e7;border-radius:9px;padding:11px}
+        label{display:block;font-size:12px;color:#626d79;margin-bottom:6px}input,select{width:100%;padding:9px;border:1px solid #cbd2da;border-radius:6px;background:#fff;font-size:14px}
+        .full{grid-column:1/-1}.actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+        button{border:0;border-radius:7px;padding:10px 15px;background:#263746;color:#fff;font-weight:600;cursor:pointer}button.secondary{background:#e3e8ed;color:#263746}
+        #notice{margin-top:12px;padding:10px;border-radius:7px;display:none}#notice.ok{display:block;background:#e6f4eb;color:#17633a}#notice.error{display:block;background:#fdebea;color:#9b2722}
+        #result{margin-top:14px;background:#fff;border:1px solid #dce1e7;border-radius:9px;padding:13px;display:none}
+        .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f1f4f7;padding:10px;border-radius:7px}.stat b{display:block;font-size:20px}
+        ul{padding-left:20px;color:#596471}.tag{display:inline-block;background:#e8eef5;padding:5px 8px;border-radius:5px;margin:3px}
+        </style></head><body>
+        <h1>TT UNFOLDING</h1><p class="sub">Trải tấm MDF – Kerf Bending / V-Groove / Surface Unfold</p>
+        <div class="grid">
+          <div class="field"><label>Độ dày ván (mm)</label><input id="thickness" type="number" min="0.1" step="0.1"></div>
+          <div class="field"><label>Phương pháp</label><select id="method"><option value="auto">AUTO – Tự nhận diện</option><option value="kerf">Kerf Bending</option><option value="vgroove">V-Groove</option><option value="surface">Surface Unfold</option></select></div>
+          <div class="field"><label>Mặt phủ bảo vệ</label><select id="laminate_side"><option value="bottom">BOTTOM – Mặt dưới</option><option value="top">TOP – Mặt trên</option></select></div>
+          <div class="field"><label>Thịt chừa Kerf (mm)</label><input id="remaining_skin" type="number" min="0.1" step="0.1"></div>
+          <div class="field"><label>Đường kính dao Kerf (mm)</label><input id="kerf_tool_dia" type="number" min="0.1" step="0.1"></div>
+          <div class="field"><label>Góc dao V</label><select id="v_bit_angle"><option>90</option><option>60</option><option>45</option></select></div>
+          <div class="field"><label>Độ dày bản lề V (mm)</label><input id="hinge_thickness" type="number" min="0.1" step="0.1"></div>
+          <div class="field"><label>Giới hạn thịt chừa Kerf (mm)</label><input id="kerf_depth" disabled></div>
+          <div class="field full"><label>Thông số đang áp dụng</label><span class="tag">Mặt phủ BOTTOM</span><span class="tag">Rãnh từ mặt TOP</span><span class="tag">Kerf tối đa T - Skin</span></div>
+        </div>
+        <div class="actions"><button onclick="save()">Lưu cấu hình</button><button class="secondary" onclick="scan()">Quét đối tượng đang chọn</button></div>
+        <div id="notice"></div><div id="result"></div>
+        <script>
+        const ids=['thickness','method','laminate_side','remaining_skin','kerf_tool_dia','v_bit_angle','hinge_thickness'];
+        function setSettings(s){ids.forEach(k=>{document.getElementById(k).value=s[k]});document.getElementById('kerf_depth').value=(Number(s.thickness)-Number(s.remaining_skin)).toFixed(2);}
+        function save(){let d={};ids.forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.save_settings(JSON.stringify(d));}
+        function scan(){window.sketchup.scan();}
+        function setNotice(msg,kind){let n=document.getElementById('notice');n.className=kind;n.textContent=msg;}
+        function showScanResult(r){let el=document.getElementById('result');el.style.display='block';let b=r.bounds||{};el.innerHTML='<h3>Kết quả quét hình học</h3><div class="stats"><div class="stat"><b>'+r.faces+'</b>Faces</div><div class="stat"><b>'+r.curved_faces+'</b>Mặt lưới cong</div><div class="stat"><b>'+r.groups+'</b>Groups</div></div><p>Kích thước bao: X '+(b.x??0)+' × Y '+(b.y??0)+' × Z '+(b.z??0)+' mm</p><p>Gợi ý AUTO: <strong>'+r.method_suggestion+'</strong></p><p>Kerf depth giới hạn: '+r.kerf_depth_limit+' mm · Dao: '+r.kerf_tool_dia+' mm</p><ul>'+r.warnings.map(x=>'<li>'+x+'</li>').join('')+'</ul>';}
+        window.addEventListener('DOMContentLoaded',()=>window.sketchup.ready());
+        </script></body></html>
+      HTML
+    end
+  end
+end
