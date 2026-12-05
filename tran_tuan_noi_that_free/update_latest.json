@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.528",
+  "version": "1.9.529",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.528: Sửa gán tên đối tượng nguồn lên phôi trải thẳng: ưu tiên Instance Name, fallback Definition Name, ABF/TT part_name; lưu source_part_name và source persistent ID vào metadata ABF.",
+  "notes": "1.9.529: GẮN TAGS tự động thêm tiền tố ABF_ cho tên Tag khi tạo hoặc gán vào Group/Component; không nhân đôi tiền tố nếu đã có.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -563,6 +563,15 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.529",
+      "title": "GẮN TAGS – tự động chuẩn hóa tiền tố ABF_",
+      "details": [
+        "Khi tạo Tag hoặc gán Tag cho Group/Component, hệ thống tự thêm tiền tố ABF_ nếu tên chưa có.",
+        "Nếu tên đã bắt đầu bằng ABF_ thì giữ nguyên, không tạo ABF_ABF_.",
+        "Áp dụng đồng nhất cho gắn Tag đối tượng chọn, gắn Tag lồng bên trong và gắn Tag toàn mô hình."
+      ]
+    },
     {
       "version": "1.9.528",
       "title": "Sửa gán tên đối tượng lên tấm trải thẳng",
