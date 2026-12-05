@@ -11,7 +11,8 @@ module TranTuanNoiThat
 
     def read_pairs(path)
       raw = File.read(path, mode: 'r:BOM|UTF-8')
-      lines = raw.gsub("\r\n", "\n").gsub("\r", "\n").split("\n", -1)
+      lines = raw.gsub("\r\n", "\n").gsub("\r", "\n").split("\n")
+      lines.pop while lines.last && lines.last.strip.empty?
       raise ArgumentError, 'DXF không đúng định dạng cặp group-code/value.' if lines.length < 2
       raise ArgumentError, 'DXF phải là tệp ASCII DXF.' unless lines.length.even?
       pairs = []
