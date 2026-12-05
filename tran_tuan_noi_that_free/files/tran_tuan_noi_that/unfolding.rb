@@ -230,7 +230,11 @@ module TranTuanNoiThat
       model.selection.add(group)
       "Đã tạo preview 2D tại Z cao hơn mô hình 50 mm: #{length.round(2)} × #{width.round(2)} mm, #{result[:groove_count]} đường rãnh. Đây là đường tâm tham chiếu, chưa bù bán kính dao."
     rescue StandardError
-      begin\n        model.abort_operation if model\n      rescue StandardError\n      end\n      raise
+      begin
+        model.abort_operation if model
+      rescue StandardError
+      end
+      raise
     end
 
     def export_kerf_dxf(data)
