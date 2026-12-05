@@ -1,4 +1,5 @@
 name: Build TRẦN TUẤN NỘI THẤT FREE RBZ
+# Rebuild after bootstrap syntax and manifest checksum repair
 
 on:
   push:
