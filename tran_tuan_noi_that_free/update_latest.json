@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.518",
+  "version": "1.9.519",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.518: Smart Renamer bổ sung sắp xếp đánh số tự động theo trục X/Y/Z và tự gắn hậu tố [BO_CONG] cho chi tiết đã được Smart Unwrap đánh dấu cong. Tiếp tục duy trì sửa an toàn Tìm & Thay thế và phím F2 của 1.9.517.",
+  "notes": "1.9.519: Tinh chỉnh công cụ thành tên TRẢI TẤM theo SRS v3.0; bỏ popup ngắt quãng sau click, ghi trạng thái vào Status Bar và lưu workflow_version. Click hiện vẫn mới xác nhận/đánh dấu dải mặt, chưa dựng phôi phẳng thật hay chiếu Kerf.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "c13d4114e8260008599409054c8452ddbc0f689eb6ce3d22ebdc6016d75f70ad"
+      "sha256": "3ff1e675b23c4babaa3e927ee543dc71a7f951d285128a783d755d191d6152a4"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "248c4104d5e3624612ad720a5a4a77fb67117fad1e3f92f1eace43f3061d63c0"
+      "sha256": "14212a35ce80a819284304d1e3b7959c0aca3a1060f05140e0d2f537a3407be6"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -563,6 +563,15 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.519",
+      "title": "TRẢI TẤM – tinh chỉnh giao diện và thao tác theo SRS v3.0",
+      "details": [
+        "Đổi tên cửa sổ và tiêu đề công cụ thành TRẢI TẤM.",
+        "Bỏ popup sau click; báo trạng thái trên Status Bar.",
+        "Ghi workflow_version=3.0 và trạng thái GEOMETRY_ANALYSIS_ONLY để phân biệt nhận diện với trải hình học thật."
+      ]
+    },
     {
       "version": "1.9.518",
       "title": "Smart Renamer – đánh số theo trục và nhận diện tấm bo cong",
