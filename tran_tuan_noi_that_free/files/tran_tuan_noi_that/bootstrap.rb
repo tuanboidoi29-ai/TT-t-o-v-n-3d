@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.502'.freeze
+  VERSION = '1.9.503'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -586,12 +586,15 @@ module TranTuanNoiThat
       install_dimensions_ui
       install_model_export_ui
       install_label_tool_ui
-      install_gallery_command
       refresh_feature_commands
-      # Giao diện chính từ 1.9.501 là thư viện icon dạng gian hàng ngang.
-      # Giữ menu Extensions làm lối dự phòng, ẩn toolbar cũ để tránh hai giao diện trùng lặp.
-      @toolbar.hide if @toolbar
-      UI.start_timer(0.25, false) { show_tool_gallery }
+      # 1.9.503: Khôi phục Toolbar kiểu cũ của SketchUp.
+      # Không tự mở thư viện gian hàng; giữ toàn bộ command/icon hiện có trên toolbar.
+      begin
+        @toolbar.remove_item(@gallery_command) if @toolbar && @gallery_command && @toolbar.respond_to?(:remove_item)
+      rescue StandardError => toolbar_cleanup_error
+        puts "[TT toolbar cleanup] #{toolbar_cleanup_error.class}: #{toolbar_cleanup_error.message}"
+      end
+      @toolbar.show if @toolbar && @toolbar.respond_to?(:show)
       # Kiểm tra phiên bản mới sau khi người dùng chủ động nạp công cụ; không tự cài âm thầm.
       unless @startup_update_check_scheduled
         @startup_update_check_scheduled = true
