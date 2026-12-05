@@ -275,6 +275,135 @@ module TranTuanNoiThat
       false
     end
 
+    # SRS v3.2: tạo phôi phẳng cho dải mặt, hỗ trợ Shell Mode khi khối đặc
+    # không có mặt đối diện ở khoảng cách độ dày ván.
+    def unfold_faces(faces, opts = {})
+      model = Sketchup.active_model
+      faces = Array(faces).select { |face| face.is_a?(Sketchup::Face) && face.valid? }
+      raise 'Không có Face hợp lệ để trải.' if faces.empty?
+
+      thickness = Float(opts[:thickness_mm] || setting('thickness') || 17.5)
+      k_factor = Float(opts[:k_factor] || 0.45)
+      skin = Float(opts[:skin_leave_mm] || setting('remaining_skin') || 1.5)
+      pitch = Float(opts[:kerf_step_mm] || 4.0)
+      raise 'Độ dày vỏ ván phải lớn hơn 0.' unless thickness > 0
+      raise 'Hệ số K phải trong khoảng 0.30–0.50.' unless k_factor.between?(0.30, 0.50)
+      raise 'Lớp chừa mặt phủ phải nhỏ hơn độ dày ván.' unless skin > 0 && skin < thickness
+      raise 'Bước rãnh phải từ 2.5 đến 8 mm.' unless pitch.between?(2.5, 8.0)
+
+      edge_counts = Hash.new(0)
+      faces.each { |face| face.edges.each { |edge| edge_counts[edge] += 1 } }
+      shared_edges = edge_counts.select { |_edge, count| count > 1 }.keys
+      width = shared_edges.map(&:length).max
+      width ||= faces.flat_map { |face| face.edges.map(&:length) }.max
+      raise 'Không xác định được chiều rộng tấm từ dải mặt.' unless width && width > 1.mm
+
+      curved_faces = faces.select do |face|
+        face.edges.any? { |edge| (edge.respond_to?(:soft?) && edge.soft?) || (edge.respond_to?(:smooth?) && edge.smooth?) }
+      end
+      flat_faces = faces - curved_faces
+      flat_len = flat_faces.sum(&:area) / width
+      start_flat_len = flat_faces.first ? flat_faces.first.area / width : 0.0
+      raw_curve_len = curved_faces.sum(&:area) / width
+      is_shell = opts[:mode].to_s == 'shell' || raw_curve_len <= 0.0 || thickness > 50.0
+      actual_t = thickness
+
+      if !is_shell
+        # Raytest từ mặt phẳng lớn nhất; chỉ chấp nhận khoảng cách hợp lý <= 50mm.
+        test_face = flat_faces.max_by(&:area)
+        if test_face
+          origin = test_face.bounds.center.offset(test_face.normal.reverse, 0.1.mm)
+          hit = model.raytest([origin, test_face.normal.reverse], true)
+          if hit && hit[0].distance(origin) > 0 && hit[0].distance(origin) <= 50.mm
+            actual_t = hit[0].distance(origin).to_mm
+          else
+            is_shell = true
+          end
+        else
+          is_shell = true
+        end
+      end
+
+      curved_len = raw_curve_len
+      bend_angle = 0.0
+      if curved_faces.length > 1 && raw_curve_len > 0
+        n1 = curved_faces.first.normal
+        n2 = curved_faces.last.normal
+        bend_angle = n1.angle_between(n2)
+        if bend_angle > 1.0e-6
+          if is_shell
+            outer_radius = raw_curve_len / bend_angle
+            neutral_radius = [outer_radius - (1.0 - k_factor) * actual_t, 1.mm].max
+            curved_len = neutral_radius * bend_angle
+          else
+            inner_radius = raw_curve_len / bend_angle
+            curved_len = (inner_radius + k_factor * actual_t) * bend_angle
+          end
+        end
+      end
+
+      total_length = flat_len + curved_len
+      raise 'Chiều dài trải tính được không hợp lệ.' unless total_length > 1.mm
+      raise 'Chiều rộng trải tính được không hợp lệ.' unless width > 1.mm
+
+      model.start_operation('DỰNG TRẢI TẤM – Solid Shell Unfold', true)
+      begin
+        group = model.entities.add_group
+        group.name = "Phôi_Trai_Phang_#{total_length.to_mm.round}x#{width.to_mm.round}"
+        ents = group.entities
+        pts = [
+          Geom::Point3d.new(0, 0, 0),
+          Geom::Point3d.new(total_length, 0, 0),
+          Geom::Point3d.new(total_length, width, 0),
+          Geom::Point3d.new(0, width, 0)
+        ]
+        base = ents.add_face(pts)
+        raise 'Không dựng được mặt phôi phẳng.' unless base
+        base.reverse! if base.normal.z < 0
+        base.pushpull(actual_t.mm)
+
+        kerf_depth = actual_t - skin
+        kerf_start = [[start_flat_len, 0.0].max, total_length].min
+        kerf_end = [[start_flat_len + curved_len, kerf_start].max, total_length].min
+        kerf_count = 0
+        x_pos = kerf_start + pitch.mm
+        while x_pos < kerf_end - 0.1.mm
+          ents.add_line([x_pos, 0, actual_t.mm], [x_pos, width, actual_t.mm])
+          kerf_count += 1
+          x_pos += pitch.mm
+        end
+
+        bbox = Geom::BoundingBox.new
+        faces.each { |face| bbox.add(face.bounds) }
+        group.transform!(Geom::Transformation.new([bbox.max.x + 150.mm, bbox.min.y, bbox.min.z]))
+        group.set_attribute('TT_UNFOLDING', 'part_type', 'UNFOLDED_CURVED_PANEL')
+        group.set_attribute('TT_UNFOLDING', 'mode', is_shell ? 'SOLID_SHELL' : 'BOARD')
+        group.set_attribute('TT_UNFOLDING', 'thickness_mm', actual_t.round(3))
+        group.set_attribute('TT_UNFOLDING', 'unfolded_length_mm', total_length.to_mm.round(3))
+        group.set_attribute('TT_UNFOLDING', 'width_mm', width.to_mm.round(3))
+        group.set_attribute('TT_UNFOLDING', 'k_factor', k_factor)
+        group.set_attribute('TT_UNFOLDING', 'kerf_depth_mm', kerf_depth.round(3))
+        group.set_attribute('TT_UNFOLDING', 'kerf_pitch_mm', pitch)
+        group.set_attribute('TT_UNFOLDING', 'kerf_count', kerf_count)
+        group.set_attribute('TT_UNFOLDING', 'bend_angle_deg', bend_angle * 180.0 / Math::PI)
+        group.set_attribute('ABF', 'part_type', 'UNFOLDED_CURVED_PANEL')
+        group.set_attribute('ABF', 'part_name', group.name)
+        group.set_attribute('ABF', 'thickness', actual_t.round(2))
+        group.set_attribute('ABF', 'unfolded_length_mm', total_length.to_mm.round(2))
+        group.set_attribute('ABF', 'width_mm', width.to_mm.round(2))
+        group.set_attribute('ABF', 'grain_direction', 1)
+        group.set_attribute('ABF', 'note', "Bóc vỏ khối đặc / Kerf sâu #{kerf_depth.round(2)}mm")
+        model.commit_operation
+        model.selection.clear
+        model.selection.add(group)
+        Sketchup.status_text = "ĐÃ DỰNG PHÔI: #{total_length.to_mm.round(1)} × #{width.to_mm.round(1)} × #{actual_t.round(1)} mm · #{kerf_count} đường Kerf · #{is_shell ? 'Shell' : 'Board'}"
+        group
+      rescue StandardError
+        model.abort_operation
+        raise
+      end
+    end
+
     def scan_selection
       model = Sketchup.active_model
       selection = model.selection.to_a.select { |entity| entity && entity.valid? }
@@ -481,21 +610,17 @@ module TranTuanNoiThat
         model.selection.clear
         model.selection.add(target)
         TranTuanNoiThat::Unfolding.remember_scan_target(target)
-        model.start_operation('TRẢI TẤM – ghi nhận dải bo cong', true)
-        begin
-          target.set_attribute('TT_UNFOLDING', 'is_curved_sheet', @chain.length > 1)
-          target.set_attribute('TT_UNFOLDING', 'selected_face_count', @chain.length)
-          target.set_attribute('TT_UNFOLDING', 'face_persistent_ids', @chain.map(&:persistent_id).join(','))
-          target.set_attribute('TT_UNFOLDING', 'tangent_angle_limit_deg', 25.0)
-          target.set_attribute('TT_UNFOLDING', 'workflow_version', '3.0')
-          target.set_attribute('TT_UNFOLDING', 'status', 'GEOMETRY_ANALYSIS_ONLY')
-          model.commit_operation
-        rescue StandardError
-          model.abort_operation
-          raise
-        end
-        result = TranTuanNoiThat::Unfolding.scan_selection
-        Sketchup.status_text = "TRẢI TẤM: Quét xong #{result[:faces]} Face · #{result[:curved_faces]} mặt cong · #{result[:planar_faces]} mặt phẳng. Đã lưu nhận diện; chưa dựng phôi trải."
+        target.set_attribute('TT_UNFOLDING', 'selected_face_count', @chain.length)
+        target.set_attribute('TT_UNFOLDING', 'face_persistent_ids', @chain.map(&:persistent_id).join(','))
+        target.set_attribute('TT_UNFOLDING', 'workflow_version', '3.2')
+        TranTuanNoiThat::Unfolding.unfold_faces(
+          @chain,
+          thickness_mm: TranTuanNoiThat::Unfolding.setting('thickness').to_f,
+          k_factor: 0.45,
+          skin_leave_mm: 1.5,
+          kerf_step_mm: 4.0,
+          mode: 'auto'
+        )
         view.invalidate
       rescue StandardError => error
         Sketchup.status_text = "TRẢI TẤM: Không thể xác nhận dải mặt: #{error.message}"
