@@ -242,17 +242,27 @@ module TranTuanNoiThat
       model = Sketchup.active_model
       targets = model.selection.to_a.select { |e| container?(e) && e.valid? }
       raise 'Hãy chọn ít nhất một Group/Component trên mô hình 3D.' if targets.empty?
-      prompts = ['Tên mới (dùng {n} để đánh số, ví dụ Đợt di động {n})']
-      defaults = [targets.length > 1 ? 'Chi tiết {n}' : targets.first.name.to_s]
-      values = UI.inputbox(prompts, defaults, 'Đổi tên thông minh – F2')
+      prompts = ['Tên / tiền tố ({n} để đánh số)', 'Trục sắp xếp']
+      defaults = [targets.length > 1 ? 'Chi tiết {n}' : targets.first.name.to_s, 'X']
+      lists = ['', 'X|Y|Z']
+      values = UI.inputbox(prompts, defaults, lists, 'Đổi tên thông minh – F2')
       return false unless values
       pattern = values[0].to_s.strip
+      axis = values[1].to_s.upcase
       raise 'Tên không được để trống.' if pattern.empty?
+      axis_index = {'X'=>0, 'Y'=>1, 'Z'=>2}[axis] || 0
+      targets.sort_by! do |entity|
+        center = entity.bounds.center
+        [center.to_a[axis_index], center.x, center.y, center.z]
+      end
       model.start_operation('TT Smart Renamer – F2', true)
       begin
         targets.each_with_index do |entity, index|
           name = pattern.include?('{n}') ? pattern.gsub('{n}', format('%02d', index + 1)) :
             (targets.length > 1 ? "#{pattern} #{format('%02d', index + 1)}" : pattern)
+          if entity.get_attribute('TT_UNFOLDING', 'is_curved_sheet', false)
+            name = "#{name} [BO_CONG]" unless name.include?('[BO_CONG]')
+          end
           assign_name(entity, name)
         end
         model.commit_operation
@@ -260,7 +270,7 @@ module TranTuanNoiThat
         model.abort_operation
         raise
       end
-      UI.messagebox("Đã đổi tên #{targets.length} đối tượng.")
+      UI.messagebox("Đã đổi tên #{targets.length} đối tượng theo trục #{axis}.")
       true
     end
 
