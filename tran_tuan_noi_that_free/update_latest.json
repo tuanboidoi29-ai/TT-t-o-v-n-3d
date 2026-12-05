@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.523",
+  "version": "1.9.524",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.523: Unfolding.show redirects directly to immediate recognition; no HtmlDialog or result popups.",
+  "notes": "1.9.524: Implement bước dựng phôi trực tiếp theo SRS v3.2: auto shell fallback, bù trục trung hòa, tạo group phôi phẳng, đường tâm Kerf và metadata ABF; click chạy trong một operation.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -563,6 +563,16 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.524",
+      "title": "Sửa lỗi không dựng phôi – Solid Shell Unfold",
+      "details": [
+        "Click trái gọi lõi unfold_faces thay vì chỉ ghi nhận diện.",
+        "Thêm chế độ Shell khi raytest không tìm được mặt đối diện hợp lệ; mặc định độ dày 17.5 mm hoặc cấu hình hiện tại.",
+        "Tính bù bán kính theo K=0.45, tạo Group phôi phẳng, đường tâm Kerf, thuộc tính ABF và đặt cách khối gốc 150 mm.",
+        "Chấp nhận dải chỉ cong hoặc có mặt phẳng; gói tạo phôi trong một thao tác Undo."
+      ]
+    },
     {
       "version": "1.9.523",
       "title": "Fix hộp thoại TRẢI TẤM",
