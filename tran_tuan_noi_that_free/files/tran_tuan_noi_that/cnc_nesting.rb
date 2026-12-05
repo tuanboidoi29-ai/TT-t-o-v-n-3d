@@ -137,6 +137,33 @@ module TranTuanNoiThat
       true
     end
 
+    def import_selection
+      selection = Sketchup.active_model.selection.to_a
+      instances = selection.select { |entity| entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance) }
+      raise ArgumentError, 'Hãy chọn một hoặc nhiều Group/Component tấm ván trước.' if instances.empty?
+      imported = []
+      instances.each do |entity|
+        next unless entity.valid?
+        bounds = entity.bounds
+        dims = [bounds.width.to_mm, bounds.height.to_mm, bounds.depth.to_mm].sort.reverse
+        length_mm, width_mm, thickness_mm = dims
+        next if length_mm <= 0.1 || width_mm <= 0.1 || thickness_mm <= 0.1
+        material = entity.material ? entity.material.name.to_s : ''
+        label = entity.name.to_s.strip
+        label = entity.definition.name.to_s if label.empty? && entity.is_a?(Sketchup::ComponentInstance)
+        label = "Tấm #{entity.persistent_id}" if label.empty?
+        imported << workflow.add_part(
+          'id' => "SU-#{entity.persistent_id}", 'source' => 'sketchup_selection_aabb',
+          'name' => label, 'material' => material, 'color_code' => '',
+          'thickness_mm' => thickness_mm, 'length_mm' => length_mm, 'width_mm' => width_mm,
+          'grain_direction' => 'X',
+          'geometry' => { 'method' => 'world_axis_aligned_bounds', 'source_persistent_id' => entity.persistent_id }
+        )
+      end
+      raise ArgumentError, 'Không tìm thấy Group/Component có đủ 3 kích thước hợp lệ.' if imported.empty?
+      imported.length
+    end
+
     def run
       raise ArgumentError, 'Hàng đợi chưa có chi tiết. Hãy đưa chi tiết vào Unified Part Queue trước.' if parts.empty?
       result = calculate_nesting
@@ -195,7 +222,7 @@ module TranTuanNoiThat
         </style></head><body><h2>Auto Nesting – Xếp ván chữ nhật</h2>
         <div class="card"><p>Thuật toán Guillotine 2D · sắp xếp theo diện tích giảm dần · kiểm tra biên và chồng lấn.</p>
         <p class="muted">Chỉ xoay 90° khi Grain Direction là NONE / ANY / FREE. Các chi tiết khóa vân giữ nguyên hướng.</p>
-        <p id="queue" class="muted">Đang đọc hàng đợi…</p><button onclick="sketchup.run_nesting()">TẠO SƠ ĐỒ NESTING</button>
+        <p class="warn">Nhập Selection dùng Bounding Box theo trục thế giới; chỉ phù hợp tấm chữ nhật đặt vuông trục. Kiểm tra lại kích thước và vân gỗ trước khi gia công.</p><p id="queue" class="muted">Đang đọc hàng đợi…</p><button onclick="sketchup.import_selection()">LẤY CHI TIẾT ĐANG CHỌN</button> <button onclick="sketchup.run_nesting()">TẠO SƠ ĐỒ NESTING</button>
         <button onclick="sketchup.close_dialog()" style="background:#e3e9ee;color:#263746">Đóng</button></div>
         <div class="card"><div id="result" class="muted">Chưa tạo sơ đồ.</div></div>
         <script>
@@ -204,6 +231,15 @@ module TranTuanNoiThat
         </script></body></html>
       HTML
       dialog.set_html(html)
+      dialog.add_action_callback('import_selection') do |_ctx|
+        begin
+          count = import_selection
+          dialog.execute_script("showQueue(#{parts.length})")
+          UI.messagebox("Đã thêm/cập nhật #{count} chi tiết từ Selection. Kích thước lấy theo Bounding Box trục thế giới; cần kiểm tra trước khi gia công.")
+        rescue StandardError => error
+          UI.messagebox("Nhập Selection thất bại: #{error.class}: #{error.message}")
+        end
+      end
       dialog.add_action_callback('run_nesting') do |_ctx|
         begin
           result = run
