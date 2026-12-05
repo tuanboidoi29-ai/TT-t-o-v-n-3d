@@ -58,12 +58,48 @@ module TranTuanNoiThat
       end
       records << current if current
       parsed = []
-      records.each do |record|
-        item = parse_entity(record, scale)
-        parsed << item if item
+      parse_warnings = []
+      index = 0
+      while index < records.length
+        record = records[index]
+        if record['type'] == 'POLYLINE'
+          header = record['pairs']
+          layer = val(header, 8, '0')
+          vertices = []
+          index += 1
+          while index < records.length && records[index]['type'] != 'SEQEND'
+            vertex_record = records[index]
+            if vertex_record['type'] == 'VERTEX'
+              vp = vertex_record['pairs']
+              vertices << [num(vp, 10) * scale, num(vp, 20) * scale, num(vp, 30) * scale]
+            else
+              parse_warnings << "Layer #{layer}: bỏ qua thực thể #{vertex_record['type']} nằm trong POLYLINE."
+            end
+            index += 1
+          end
+          if vertices.length >= 2
+            parsed << { 'type' => 'LWPOLYLINE', 'layer' => layer, 'vertices' => vertices,
+                        'closed' => (num(header, 70).to_i & 1) == 1, 'warnings' => [] }
+          else
+            parse_warnings << "Layer #{layer}: POLYLINE không đủ đỉnh nên đã bỏ qua."
+          end
+        elsif record['type'] == 'VERTEX' || record['type'] == 'SEQEND'
+          parse_warnings << "DXF có #{record['type']} không thuộc POLYLINE; đã bỏ qua."
+        else
+          begin
+            item = parse_entity(record, scale)
+            parsed << item if item
+            parse_warnings << "Layer #{val(record['pairs'], 8, '0')}: bỏ qua thực thể #{record['type']} không hợp lệ hoặc chưa hỗ trợ." unless item
+          rescue StandardError => error
+            parse_warnings << "Layer #{val(record['pairs'], 8, '0')}: lỗi #{record['type']}: #{error.message}"
+          end
+        end
+        index += 1
       end
-      raise ArgumentError, 'Không tìm thấy LINE, LWPOLYLINE, POLYLINE, CIRCLE hoặc ARC hợp lệ.' if parsed.empty?
-      { 'units' => units, 'scale' => scale, 'entities' => parsed, 'warnings' => parsed.flat_map { |e| e['warnings'] || [] }.uniq }
+      raise ArgumentError, 'Không tìm thấy LINE, LWPOLYLINE/POLYLINE, CIRCLE hoặc ARC hợp lệ.' if parsed.empty?
+      parsed = remove_duplicate_geometry(parsed, parse_warnings)
+      { 'units' => units, 'scale' => scale, 'entities' => parsed,
+        'warnings' => (parse_warnings + parsed.flat_map { |e| e['warnings'] || [] }).uniq }
     end
 
     def val(pairs, code, default = nil)
@@ -121,6 +157,47 @@ module TranTuanNoiThat
       end
     rescue StandardError => error
       nil
+    end
+
+    # Remove zero-length LINEs and exact duplicate LINE segments before SketchUp creation.
+    # Coordinates are quantized to 0.001 mm to absorb insignificant DXF floating noise.
+    def remove_duplicate_geometry(items, warnings)
+      seen = {}
+      result = []
+      items.each do |item|
+        if item['type'] == 'LINE'
+          a = item['start'].map { |v| (v.to_f * 1000).round }
+          b = item['end'].map { |v| (v.to_f * 1000).round }
+          if a == b
+            warnings << "Layer #{item['layer']}: đã loại LINE có chiều dài bằng 0."
+            next
+          end
+          key = [a, b].sort
+          if seen[key]
+            warnings << "Layer #{item['layer']}: đã loại LINE trùng lặp."
+            next
+          end
+          seen[key] = true
+        elsif item['type'] == 'LWPOLYLINE'
+          points = item['vertices']
+          cleaned = []
+          points.each do |point|
+            q = point.map { |v| (v.to_f * 1000).round }
+            cleaned << point unless cleaned.last && cleaned.last.map { |v| (v.to_f * 1000).round } == q
+          end
+          if item['closed'] && cleaned.length > 2 &&
+             cleaned.first.map { |v| (v.to_f * 1000).round } == cleaned.last.map { |v| (v.to_f * 1000).round }
+            cleaned.pop
+          end
+          item['vertices'] = cleaned
+          if cleaned.length < 2
+            warnings << "Layer #{item['layer']}: đã loại polyline không đủ đỉnh sau khi làm sạch."
+            next
+          end
+        end
+        result << item
+      end
+      result
     end
 
     def layer_depth(layer)
@@ -208,7 +285,7 @@ module TranTuanNoiThat
         button{border:0;border-radius:7px;padding:11px 16px;background:#236b9b;color:white;cursor:pointer}
         .muted{color:#687581}.warn{background:#fff4dc;padding:10px;border-radius:7px}
         </style></head><body><h2>Quick Import DXF / ABF</h2>
-        <div class="card"><p>Đọc DXF ASCII: LINE, LWPOLYLINE, CIRCLE, ARC; giữ tên Layer, phân loại ABF/KERF/V-GROOVE/DRILL/CUT và đọc Z từ tên Layer.</p>
+        <div class="card"><p>Đọc DXF ASCII: LINE, LWPOLYLINE, POLYLINE/VERTEX, CIRCLE, ARC; giữ Layer, phân loại ABF/KERF/V-GROOVE/DRILL/CUT, đọc Z và tự loại LINE trùng/độ dài 0.</p>
         <p class="warn">Đơn vị lấy từ $INSUNITS; nếu DXF không khai báo sẽ giả định mm. Polyline có bulge hiện nhập theo dây cung thẳng. Chưa xử lý XLSX/CSV tem, block INSERT, SPLINE và lỗ khoan theo quy ước riêng của từng xưởng.</p>
         <button onclick="sketchup.import_dxf()">CHỌN VÀ NHẬP DXF</button></div>
         <div class="card"><div id="result" class="muted">Chưa nhập tệp.</div></div>
