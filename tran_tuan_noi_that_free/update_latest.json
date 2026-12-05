@@ -244,12 +244,12 @@
     {
       "path": "tran_tuan_noi_that/rename_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/rename_tool.rb",
-      "sha256": "f71f84013d38e472ae6209c47c31eca97e1bdb496aba71c72a25a5730b45c40b"
+      "sha256": "efd9e218e535851b4636019d74083e2da85a7d35d4833363ea9045d41430a46b"
     },
     {
       "path": "tran_tuan_noi_that/rename_ui.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/rename_ui.rb",
-      "sha256": "98ec66a6d16b8b59909bde45bcaf378b2cc9d03b267cd9df6603b62f4f57b448"
+      "sha256": "1088b7e2746c7630dc96c1991099bb1e40750eb9e151c36c73b1b4ab597cfcb6"
     },
     {
       "path": "tran_tuan_noi_that/round_smooth_fix.rb",
@@ -519,7 +519,7 @@
     {
       "path": "tran_tuan_noi_that/unfolding.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/unfolding.rb",
-      "sha256": "b42d1c638f20ed32426ce0af72e2b2b9cda88d1c8f1cc15fafd63cd5e8c68672"
+      "sha256": "a02f948e648e9b08072097fc97f5dfa7336945b60fe082930221db6807c8b6ca"
     },
     {
       "path": "tran_tuan_noi_that/icons/unfolding.svg",
