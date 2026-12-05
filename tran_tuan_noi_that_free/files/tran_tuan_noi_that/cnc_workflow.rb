@@ -243,6 +243,7 @@ module TranTuanNoiThat
         end
       end
       dialog.add_action_callback('activate_edge') { |_ctx| activate_edge_tool }
+      dialog.add_action_callback('open_unfold') { |_ctx| Unfolding.show if defined?(TranTuanNoiThat::Unfolding) }
       dialog.add_action_callback('export_json') do |_ctx|
         path = UI.savepanel('Xuất dữ liệu chi tiết CNC', nil, 'TT_CNC_Parts.json')
         File.write(path, export_parts_json, mode: 'w:UTF-8') if path
