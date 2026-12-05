@@ -65,6 +65,9 @@ module TranTuanNoiThat
       raise 'Bạn chưa nhập tên Tag.' if name.empty?
       raise 'Tên Tag không được chứa ký tự xuống dòng.' if name.match?(/[\r\n]/)
       raise 'Không thể tạo Tag có tên Untagged.' if name.casecmp('Untagged').zero?
+      # Quy ước ABF: mọi Tag gán cho Group/Component phải có tiền tố ABF_.
+      # Tự chuẩn hóa cả khi người dùng nhập tên chưa có tiền tố; không tạo ABF_ABF_.
+      name = "ABF_#{name}" unless name.match?(/\\AABF_/i)
       name
     end
 
