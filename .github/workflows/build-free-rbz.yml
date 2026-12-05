@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-free-rbz:
@@ -35,6 +35,18 @@ jobs:
               item['sha256'] = hashlib.sha256(source.read_bytes()).hexdigest()
           manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           PY
+
+      - name: Publish recalculated updater manifest SHA256
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tran_tuan_noi_that_free/update_latest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync FREE updater manifest SHA256"
+            git push origin HEAD:main
+          fi
 
       - name: Verify FREE manifest and source hashes
         shell: bash
