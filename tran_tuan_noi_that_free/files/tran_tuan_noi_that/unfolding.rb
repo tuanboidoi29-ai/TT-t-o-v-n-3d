@@ -139,16 +139,18 @@ module TranTuanNoiThat
     # Tính phân bố rãnh theo bán kính đường trung hòa do người dùng cung cấp.
     # Auto dùng giới hạn góc đổi hướng/rãnh; không tự suy đoán bán kính từ mesh.
     def calculate_kerf(data)
-      radius = Float(data['neutral_radius'])
+      thickness = Float(setting('thickness'))
+      skin = Float(setting('remaining_skin'))
+      tool_dia = Float(setting('kerf_tool_dia'))
+      inner_radius = Float(data['inner_radius'] || data['neutral_radius'])
+      k_factor = Float(data['k_factor'] || 0.45)
       sweep = Float(data['sweep_angle'])
       mode = data['pitch_mode'].to_s
       max_step = Float(data['max_angle_step'])
       fixed_pitch = Float(data['fixed_pitch'])
-      thickness = Float(setting('thickness'))
-      skin = Float(setting('remaining_skin'))
-      tool_dia = Float(setting('kerf_tool_dia'))
 
-      raise 'Bán kính đường trung hòa phải lớn hơn 0.' unless radius > 0
+      raise 'Bán kính trong phải lớn hơn 0.' unless inner_radius > 0
+      raise 'Hệ số K phải nằm trong khoảng 0.30–0.50.' unless k_factor >= 0.30 && k_factor <= 0.50
       raise 'Góc uốn phải lớn hơn 0 và không vượt quá 360°.' unless sweep > 0 && sweep <= 360
       raise 'Góc đổi hướng mỗi rãnh phải từ 0.1° đến 30°.' unless max_step >= 0.1 && max_step <= 30
       raise 'Bước rãnh cố định phải lớn hơn 0.' unless fixed_pitch > 0
@@ -156,19 +158,25 @@ module TranTuanNoiThat
       raise 'Dao Kerf lớn hơn hoặc bằng chiều dày ván.' unless tool_dia < thickness
       raise 'Chiều sâu Kerf không hợp lệ với thịt chừa.' unless skin > 0 && skin < thickness
 
+      # Trục trung hòa theo SRS v3.0: Rn = Rtrong + K*T.
+      radius = inner_radius + (k_factor * thickness)
       radians = sweep * Math::PI / 180.0
       arc_length = radius * radians
-      max_pitch = mode == 'auto' ? radius * max_step * Math::PI / 180.0 : fixed_pitch
+      angular_pitch = radius * max_step * Math::PI / 180.0
+      max_pitch = mode == 'auto' ? [[angular_pitch, 2.5].max, 8.0].min : fixed_pitch
       # Trừ epsilon để tránh ceil nhảy thêm một đoạn do sai số số thực ở các tỷ lệ nguyên.
       intervals = [(arc_length / max_pitch - 1.0e-9).ceil, 1].max
       groove_count = [intervals - 1, 0].max
       actual_pitch = arc_length / intervals
       warnings = []
       warnings << 'Bước rãnh nhỏ hơn đường kính dao; các rãnh có thể chồng lấn.' if actual_pitch < tool_dia
-      warnings << 'Đây là phép tính phân bố theo bán kính đường trung hòa nhập tay, chưa sinh đường chạy dao.' 
+      warnings << 'Bán kính đường trung hòa được tính từ R trong + K × T theo SRS v3.0.'
+      warnings << 'Bước AUTO được giới hạn 2.5–8.0 mm; đây là phân bố sơ bộ, chưa sinh đường chạy dao.' 
       warnings << 'Cần xác nhận bán kính, góc uốn và thử mẫu vật liệu trước khi gia công thật.'
       {
         mode: mode,
+        inner_radius_mm: inner_radius.round(3),
+        k_factor: k_factor.round(3),
         neutral_radius_mm: radius.round(3),
         sweep_angle_deg: sweep.round(3),
         arc_length_mm: arc_length.round(3),
@@ -541,9 +549,10 @@ module TranTuanNoiThat
           <div class="field"><label>Giới hạn thịt chừa Kerf (mm)</label><input id="kerf_depth" disabled></div>
           <div class="field full"><label>Thông số đang áp dụng</label><span class="tag">Mặt phủ BOTTOM</span><span class="tag">Rãnh từ mặt TOP</span><span class="tag">Kerf tối đa T - Skin</span></div>
         </div>
-        <div class="field full" style="margin-top:12px"><strong>TÍNH PHÂN BỐ RÃNH KERF</strong><p class="sub">Nhập bán kính đường trung hòa và góc uốn. Chức năng này tính vị trí/bước rãnh sơ bộ, chưa tạo đường dao.</p>
+        <div class="field full" style="margin-top:12px"><strong>TÍNH PHÂN BỐ RÃNH KERF</strong><p class="sub">Nhập bán kính trong R, độ dày T và hệ số K. Bán kính trung hòa Rn = R + K×T; AUTO giới hạn bước rãnh 2.5–8 mm. Chức năng này tính phân bố sơ bộ, chưa tạo đường dao.</p>
           <div class="grid">
-            <div class="field"><label>Bán kính đường trung hòa (mm)</label><input id="neutral_radius" type="number" min="0.1" step="0.1" value="100"></div>
+            <div class="field"><label>Bán kính trong R (mm)</label><input id="inner_radius" type="number" min="0.1" step="0.1" value="100"></div>
+            <div class="field"><label>Hệ số trục trung hòa K</label><input id="k_factor" type="number" min="0.30" max="0.50" step="0.01" value="0.45"></div>
             <div class="field"><label>Góc uốn (độ)</label><input id="sweep_angle" type="number" min="0.1" max="360" step="0.1" value="90"></div>
             <div class="field"><label>Chế độ bước rãnh</label><select id="pitch_mode"><option value="auto">AUTO – theo góc đổi hướng</option><option value="fixed">FIXED – bước tối đa cố định</option></select></div>
             <div class="field"><label>Góc đổi hướng tối đa mỗi rãnh (độ)</label><input id="max_angle_step" type="number" min="0.1" max="30" step="0.1" value="5"></div>
@@ -566,8 +575,8 @@ module TranTuanNoiThat
         function setSettings(s){ids.forEach(k=>{document.getElementById(k).value=s[k]});document.getElementById('kerf_depth').value=(Number(s.thickness)-Number(s.remaining_skin)).toFixed(2);}
         function save(){let d={};ids.forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.save_settings(JSON.stringify(d));}
         function scan(){window.sketchup.scan();}
-        function calculateKerf(){let d={};['neutral_radius','sweep_angle','pitch_mode','max_angle_step','fixed_pitch'].forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.calculate_kerf(JSON.stringify(d));}
-        function createKerfPreview(){let d={};['neutral_radius','sweep_angle','pitch_mode','max_angle_step','fixed_pitch','panel_width'].forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.create_kerf_preview(JSON.stringify(d));}
+        function calculateKerf(){let d={};['inner_radius','k_factor','sweep_angle','pitch_mode','max_angle_step','fixed_pitch'].forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.calculate_kerf(JSON.stringify(d));}
+        function createKerfPreview(){let d={};['inner_radius','k_factor','sweep_angle','pitch_mode','max_angle_step','fixed_pitch','panel_width'].forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.create_kerf_preview(JSON.stringify(d));}
         function exportKerfDxf(){let d={};['neutral_radius','sweep_angle','pitch_mode','max_angle_step','fixed_pitch','panel_width'].forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.export_kerf_dxf(JSON.stringify(d));}
         function calculateVGroove(){window.sketchup.calculate_vgroove(JSON.stringify({fold_angle:document.getElementById('fold_angle').value}));}
         function showVGrooveResult(r){let el=document.getElementById('vgroove_result');el.style.display='block';el.innerHTML='<h3>Kết quả V-Groove lý thuyết</h3><p>Chiều sâu: <b>'+r.groove_depth_mm+' mm</b> · Bề rộng miệng rãnh: <b>'+r.theoretical_opening_mm+' mm</b></p><p>Dao V '+r.bit_angle_deg+'° · Góc gập '+r.fold_angle_deg+'° · Gia công mặt '+r.machining_side+'</p><p>'+r.warning+'</p>';}
