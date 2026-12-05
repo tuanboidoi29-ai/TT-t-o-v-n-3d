@@ -244,12 +244,12 @@
     {
       "path": "tran_tuan_noi_that/rename_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/rename_tool.rb",
-      "sha256": "efd9e218e535851b4636019d74083e2da85a7d35d4833363ea9045d41430a46b"
+      "sha256": "4dfaf8362ab0e25d0fd9bafde29a6223c96c9ee45e79ace6704bd9761dcf4013"
     },
     {
       "path": "tran_tuan_noi_that/rename_ui.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/rename_ui.rb",
-      "sha256": "1088b7e2746c7630dc96c1991099bb1e40750eb9e151c36c73b1b4ab597cfcb6"
+      "sha256": "461ddb2de8a5ef73e33ab5abfcf31901ee5152f2b38d69e1d101792e4670e856"
     },
     {
       "path": "tran_tuan_noi_that/round_smooth_fix.rb",
