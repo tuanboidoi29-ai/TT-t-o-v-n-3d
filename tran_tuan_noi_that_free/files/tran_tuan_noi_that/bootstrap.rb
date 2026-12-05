@@ -245,6 +245,7 @@ module TranTuanNoiThat
         updater
         don_dim_line
         unfolding
+        cnc_workflow
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -588,6 +589,7 @@ module TranTuanNoiThat
       install_model_export_ui
       install_label_tool_ui
       install_unfolding_ui
+      install_cnc_workflow_ui
       refresh_feature_commands
       # 1.9.503: Khôi phục Toolbar kiểu cũ của SketchUp.
       # Không tự mở thư viện gian hàng; giữ toàn bộ command/icon hiện có trên toolbar.
@@ -616,6 +618,23 @@ module TranTuanNoiThat
       true
     rescue StandardError => error
       puts "[TT UI Unfolding] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_cnc_workflow_ui
+      return false unless defined?(TranTuanNoiThat::CNCWorkflow)
+      CNCWorkflow::TOOLS.each do |key, title, icon|
+        ivar = "@cnc_workflow_#{key}_cmd"
+        cmd = instance_variable_get(ivar)
+        unless cmd
+          cmd = command(title, icon, "TRẦN TUẤN CNC Workflow · #{title}") { CNCWorkflow.open(key) }
+          instance_variable_set(ivar, cmd)
+        end
+        add_feature_command_once(cmd, "cnc_workflow_#{key}_menu_installed".to_sym)
+      end
+      true
+    rescue StandardError => error
+      puts "[TT CNC Workflow UI] #{error.class}: #{error.message}"
       false
     end
 
