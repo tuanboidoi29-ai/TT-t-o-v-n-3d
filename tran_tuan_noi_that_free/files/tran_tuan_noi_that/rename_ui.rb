@@ -122,6 +122,12 @@ function clearNames(){let a=ids();if(!a.length)return showError('Chọn ít nh�
 function findPart(){if(!active)return showError('Chọn một đối tượng trước.');sketchup.find_part(active)}
 function saved(data){el('message').textContent=data.message||('Đã đổi tên '+data.count+' đối tượng.');showError('')}
 function selectRows(ids){checked=new Set(ids||[]);active=(ids||[])[0]||null;render()}
+document.addEventListener('keydown',event=>{
+  if(event.key==='F2'){
+    event.preventDefault();
+    if(!busy)sketchup.rename_selection();
+  }
+});
 window.addEventListener('load',()=>sketchup.ready())
 </script>
 </body>
