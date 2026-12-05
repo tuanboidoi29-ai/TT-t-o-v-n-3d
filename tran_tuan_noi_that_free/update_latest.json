@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.499",
+  "version": "1.9.500",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.499: Khởi tạo menu nạp công cụ trễ 1,5 giây sau khi SketchUp hoàn tất khởi động; không nạp module hoặc tạo Toolbar khi mở. RBZ được đóng gói tự động từ danh sách files của manifest. Build RBZ manifest verification. Sửa xác minh SHA256 và loại bỏ file entrypoint bị đóng gói trùng.",
+  "notes": "1.9.500: Thêm thư viện công cụ dạng gian hàng ngang, phân nhóm chức năng, icon SVG gốc, kéo/lăn ngang và gọi trực tiếp lệnh hiện có. Giữ cơ chế nạp module chủ động.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
