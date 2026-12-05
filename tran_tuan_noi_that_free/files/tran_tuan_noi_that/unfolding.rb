@@ -67,6 +67,9 @@ module TranTuanNoiThat
       rescue StandardError => error
         notify("Tính Kerf thất bại: #{error.class}: #{error.message}", 'error')
       end
+      @dialog.add_action_callback('activate_hover') do |_ctx|
+        activate_hover
+      end
       @dialog.add_action_callback('scan') do |_ctx|
         result = scan_selection
         @dialog.execute_script("window.showScanResult(#{JSON.generate(result)})")
@@ -79,6 +82,15 @@ module TranTuanNoiThat
     rescue StandardError => error
       puts "[TT UNFOLDING] #{error.class}: #{error.message}"
       UI.messagebox("Không mở được TT UNFOLDING:\n#{error.message}")
+      false
+    end
+
+    def activate_hover
+      model = Sketchup.active_model
+      model.select_tool(HoverTool.new)
+      true
+    rescue StandardError => error
+      UI.messagebox("Không kích hoạt được rà chuột TT UNFOLDING: #{error.message}")
       false
     end
 
@@ -369,6 +381,99 @@ module TranTuanNoiThat
       }
     end
 
+    # Công cụ rà chuột thời gian thực: nhận diện Face và Group/Component cha
+    # bằng PickHelper, không sửa hình học nguồn.
+    class HoverTool
+      def initialize
+        @face = nil
+        @instance = nil
+        @bounds = nil
+        @thickness = nil
+      end
+
+      def activate
+        Sketchup.status_text = 'TT UNFOLDING: Rà chuột lên tấm ván · Click trái để chọn mặt chuẩn · ESC để thoát'
+      end
+
+      def deactivate(view)
+        view.invalidate if view
+      end
+
+      def onMouseMove(_flags, x, y, view)
+        helper = view.pick_helper
+        helper.do_pick(x, y)
+        @face = nil
+        @instance = nil
+        @bounds = nil
+        @thickness = nil
+
+        path = helper.path_at(0) if helper.count > 0
+        if path && !path.empty?
+          @face = path.reverse.find { |entity| entity.is_a?(Sketchup::Face) }
+          @instance = path.find { |entity| entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance) }
+          if @instance
+            @bounds = @instance.bounds
+            dims = [@bounds.width.to_mm.abs, @bounds.height.to_mm.abs, @bounds.depth.to_mm.abs].sort
+            @thickness = dims[0] if dims[0] > 0.01
+          end
+        end
+
+        if @face
+          text = 'TT UNFOLDING | Mặt chuẩn đã nhận diện'
+          text += " | T≈#{format('%.2f', @thickness)} mm" if @thickness
+          text += ' | Click trái: chọn mặt chuẩn'
+          Sketchup.status_text = text
+        else
+          Sketchup.status_text = 'TT UNFOLDING: Rà chuột lên mặt tấm ván; phụ kiện không có Face phù hợp sẽ bị bỏ qua'
+        end
+        view.invalidate
+      rescue StandardError => error
+        puts "[TT UNFOLDING Hover] #{error.class}: #{error.message}"
+      end
+
+      def draw(view)
+        if @face && @face.valid?
+          view.drawing_color = Sketchup::Color.new(25, 105, 220, 90)
+          view.draw(GL_POLYGON, @face.vertices.map { |vertex| vertex.position })
+          view.drawing_color = Sketchup::Color.new(20, 90, 210)
+          view.line_width = 3
+          view.draw(GL_LINE_LOOP, @face.vertices.map { |vertex| vertex.position })
+        end
+
+        if @bounds
+          corners = (0..7).map { |index| @bounds.corner(index) }
+          pairs = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]]
+          points = pairs.flat_map { |a,b| [corners[a], corners[b]] }
+          view.drawing_color = Sketchup::Color.new(35, 190, 160)
+          view.line_width = 2
+          view.draw(GL_LINES, points)
+          if @thickness
+            view.draw_text(Geom::Point3d.new(@bounds.max.x, @bounds.max.y, @bounds.max.z),
+              "T≈#{format('%.2f', @thickness)} mm")
+          end
+        end
+      rescue StandardError => error
+        puts "[TT UNFOLDING Draw] #{error.class}: #{error.message}"
+      end
+
+      def onLButtonDown(_flags, _x, _y, view)
+        unless @face && @face.valid?
+          UI.beep
+          return
+        end
+        model = Sketchup.active_model
+        model.selection.clear
+        model.selection.add(@instance || @face)
+        UI.messagebox("Đã nhận diện mặt chuẩn và chọn đối tượng.\n\nĐây mới là bước rà chuột/nhận diện: chưa trải phẳng hình học, chưa tạo Kerf/V-Groove và chưa gửi dữ liệu sang ABF/Nesting.")
+        view.invalidate
+      end
+
+      def onKeyDown(key, _repeat, _flags, view)
+        Sketchup.active_model.select_tool(nil) if key == 27
+        view.invalidate
+      end
+    end
+
     def dialog_html
       <<~HTML
         <!doctype html><html lang="vi"><head><meta charset="utf-8">
@@ -415,7 +520,7 @@ module TranTuanNoiThat
           <div class="actions"><button onclick="calculateVGroove()">Tính rãnh V</button></div>
         </div>
         <div id="vgroove_result" class="field full" style="display:none;margin-top:12px"></div>
-        <div class="actions"><button onclick="save()">Lưu cấu hình</button><button class="secondary" onclick="scan()">Quét đối tượng đang chọn</button></div>
+        <div class="actions"><button onclick="window.sketchup.activate_hover()">BẬT RÀ CHUỘT 3D</button><button onclick="save()">Lưu cấu hình</button><button class="secondary" onclick="scan()">Quét đối tượng đang chọn</button></div>
         <div id="notice"></div><div id="result"></div><div id="kerf_result" class="field full" style="display:none;margin-top:12px"></div>
         <script>
         const ids=['thickness','method','laminate_side','remaining_skin','kerf_tool_dia','v_bit_angle','hinge_thickness'];
