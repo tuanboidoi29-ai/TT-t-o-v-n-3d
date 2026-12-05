@@ -31,7 +31,7 @@ module TranTuanNoiThat
         return true
       end
       @dialog = UI::HtmlDialog.new(
-        dialog_title: 'TRẦN TUẤN – TT UNFOLDING',
+        dialog_title: 'TRẦN TUẤN – TRẢI TẤM',
         preferences_key: 'TranTuanNoiThat.Unfolding',
         scrollable: true, resizable: true, width: 800, height: 790,
         style: UI::HtmlDialog::STYLE_DIALOG
@@ -424,7 +424,7 @@ module TranTuanNoiThat
       end
 
       def activate
-        Sketchup.status_text = 'TRẢI TẤM 3D: Rà chuột nhận diện dải mặt bo cong · SHIFT: chỉ mặt dưới trỏ · Click: xác nhận · ESC: thoát'
+        Sketchup.status_text = 'TRẢI TẤM: Rà chuột nhận diện dải mặt bo cong · SHIFT: chỉ mặt dưới trỏ · Click: xác nhận · ESC: thoát'
       end
 
       def deactivate(view)
@@ -488,18 +488,20 @@ module TranTuanNoiThat
         target = @instance || @face
         model.selection.clear
         model.selection.add(target)
-        model.start_operation('TT Trải tấm – xác nhận dải mặt', true)
+        model.start_operation('TRẢI TẤM – ghi nhận dải bo cong', true)
         begin
           target.set_attribute('TT_UNFOLDING', 'is_curved_sheet', @chain.length > 1)
           target.set_attribute('TT_UNFOLDING', 'selected_face_count', @chain.length)
           target.set_attribute('TT_UNFOLDING', 'face_persistent_ids', @chain.map(&:persistent_id).join(','))
           target.set_attribute('TT_UNFOLDING', 'tangent_angle_limit_deg', 25.0)
+          target.set_attribute('TT_UNFOLDING', 'workflow_version', '3.0')
+          target.set_attribute('TT_UNFOLDING', 'status', 'GEOMETRY_ANALYSIS_ONLY')
           model.commit_operation
         rescue StandardError
           model.abort_operation
           raise
         end
-        UI.messagebox("Đã nhận diện dải gồm #{@chain.length} mặt. Đã lưu dấu nhận diện vào đối tượng. Bước trải phẳng hình học thật và chiếu rãnh Kerf lên mặt đối diện vẫn cần xử lý tiếp; chưa xuất phôi CNC ở bước này.")
+        Sketchup.status_text = "TRẢI TẤM: Đã nhận diện #{@chain.length} mặt. Chờ hoàn thiện dựng phôi phẳng và chiếu rãnh Kerf."
         view.invalidate
       rescue StandardError => error
         UI.messagebox("Không thể xác nhận dải mặt: #{error.class}: #{error.message}")
@@ -527,7 +529,7 @@ module TranTuanNoiThat
         .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f1f4f7;padding:10px;border-radius:7px}.stat b{display:block;font-size:20px}
         ul{padding-left:20px;color:#596471}.tag{display:inline-block;background:#e8eef5;padding:5px 8px;border-radius:5px;margin:3px}
         </style></head><body>
-        <h1>TT UNFOLDING</h1><p class="sub">Trải tấm MDF – Kerf Bending / V-Groove / Surface Unfold</p>
+        <h1>TRẢI TẤM</h1><p class="sub">Tự nhận diện dải bo cong – Kerf Bending / V-Groove</p>
         <div class="grid">
           <div class="field"><label>Độ dày ván (mm)</label><input id="thickness" type="number" min="0.1" step="0.1"></div>
           <div class="field"><label>Phương pháp</label><select id="method"><option value="auto">AUTO – Tự nhận diện</option><option value="kerf">Kerf Bending</option><option value="vgroove">V-Groove</option><option value="surface">Surface Unfold</option></select></div>
