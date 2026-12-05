@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.500",
+  "version": "1.9.501",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.500: Thêm thư viện công cụ dạng gian hàng ngang, phân nhóm chức năng, icon SVG gốc, kéo/lăn ngang và gọi trực tiếp lệnh hiện có. Giữ cơ chế nạp module chủ động.",
+  "notes": "1.9.501: Chuyển thư viện icon dạng gian hàng ngang thành giao diện chính sau khi nạp công cụ; ẩn toolbar cũ để tránh trùng giao diện, giữ menu Extensions và toàn bộ lệnh cũ làm đường dự phòng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "f95e2bbe6b009519802b3732ce78c85d821aafa7de97bce3be6b8abfb59e87c6"
+      "sha256": "43768691c665ec702e04d8eb98547d0567ac4282c0dda38cec86aa63832c203b"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "d8802b7bbadad71a8a90e4c823db51c5bc0cb3f1bbddf91bca3f633821b66fe8"
+      "sha256": "55d50229b5c5f39bc6914cfeed26022f624f3d7d712d60ebf6acc07f8da8f437"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
