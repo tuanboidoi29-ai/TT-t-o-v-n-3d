@@ -45,6 +45,7 @@ jobs:
           git add tran_tuan_noi_that_free/update_latest.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: sync FREE updater manifest SHA256"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
 
