@@ -19,7 +19,7 @@ module TranTuanNoiThat
       'kerf_structure' => 'subgroup',
       'clean_name_no_abf' => true,
       'name_suffix' => '_BoCong',
-      'kerf_tag_name' => 'RANH_XE_KERF',
+      'kerf_tag_name' => 'ABF_RANH_XE_KERF',
       'lock_grain' => true,
       'default_edges' => ['top', 'bottom']
     }.freeze
@@ -326,7 +326,6 @@ module TranTuanNoiThat
       skin = Float(opts[:skin_leave_mm] || setting('remaining_skin') || 1.5)
       pitch = Float(opts[:kerf_step_mm] || 4.0)
       layer_name = (setting('abf_layer_name') rescue nil).to_s
-      layer_name = 'ABF_BOCONG' if layer_name.empty?
       groove_structure = (setting('kerf_structure') rescue nil).to_s
       groove_structure = 'subgroup' if groove_structure.empty?
       base_name = (opts[:base_name] || 'TamBoCong').to_s
@@ -335,7 +334,8 @@ module TranTuanNoiThat
       name_suffix = (setting('name_suffix') rescue '_BoCong').to_s
       name_suffix = '_BoCong' if name_suffix.empty?
       groove_tag_name = (setting('kerf_tag_name') rescue 'RANH_XE_KERF').to_s
-      groove_tag_name = 'RANH_XE_KERF' if groove_tag_name.empty?
+      groove_tag_name = 'ABF_RANH_XE_KERF' if groove_tag_name.empty?
+      groove_tag_name = "ABF_#{groove_tag_name}" unless groove_tag_name.match?(/\AABF_/i)
       raise 'Độ dày vỏ ván phải lớn hơn 0.' unless thickness > 0
       raise 'Hệ số K phải trong khoảng 0.30–0.50.' unless k_factor.between?(0.30, 0.50)
       raise 'Lớp chừa mặt phủ phải nhỏ hơn độ dày ván.' unless skin > 0 && skin < thickness
@@ -414,13 +414,11 @@ module TranTuanNoiThat
 
       model.start_operation('TRẢI TẤM BO CONG – ABF v3.6', true)
       begin
-        abf_tag = model.layers[layer_name] || model.layers.add(layer_name)
         groove_tag = model.layers[groove_tag_name] || model.layers.add(groove_tag_name)
 
         group = model.entities.add_group
         group.name = "#{source_name}#{name_suffix}"
         group.definition.name = group.name
-        group.layer = abf_tag
         group.material = source_material if source_material
 
         ents = group.entities
@@ -448,12 +446,16 @@ module TranTuanNoiThat
         if groove_structure == 'subgroup'
           kerf_grp = ents.add_group
           kerf_grp.name = 'RANH_XE_KERF'
-          kerf_grp.layer = groove_tag
+          kerf_grp.layer = model.layers[0] if model.layers[0]
         end
         kerf_entities = kerf_grp ? kerf_grp.entities : ents
         x_pos = kerf_start + pitch.mm
         while x_pos < kerf_end - 0.1.mm
-          kerf_entities.add_line([x_pos, 0, actual_t.mm], [x_pos, width, actual_t.mm])
+          groove_line = kerf_entities.add_line([x_pos, 0, actual_t.mm], [x_pos, width, actual_t.mm])
+          groove_line.layer = groove_tag
+          groove_line.set_attribute('ABF', 'toolpath_type', 'KERF_GROOVE')
+          groove_line.set_attribute('ABF', 'kerf_depth_mm', kerf_depth.round(3))
+          groove_line.set_attribute('ABF', 'kerf_pitch_mm', pitch)
           kerf_count += 1
           x_pos += pitch.mm
         end
@@ -495,7 +497,7 @@ module TranTuanNoiThat
         abf['edge_bottom'] = '1mm'
         abf['edge_left'] = ''
         abf['edge_right'] = ''
-        abf['abf_layer'] = layer_name
+        abf['abf_layer'] = ''
         abf['kerf_tag'] = groove_tag_name
         abf['kerf_structure'] = groove_structure
         abf['kerf_tag'] = groove_tag_name
@@ -504,7 +506,7 @@ module TranTuanNoiThat
         model.commit_operation
         model.selection.clear
         model.selection.add(group)
-        Sketchup.status_text = "ĐÃ DỰNG PHÔI ABF: #{total_length.to_mm.round(1)} × #{width.to_mm.round(1)} × #{actual_t.round(1)} mm · #{kerf_count} rãnh · Tag #{layer_name}"
+        Sketchup.status_text = "ĐÃ TRẢI TẤM: #{total_length.to_mm.round(1)} × #{width.to_mm.round(1)} × #{actual_t.round(1)} mm · #{kerf_count} đường rãnh gán Tag #{groove_tag_name}"
         group
       rescue StandardError
         model.abort_operation
@@ -738,9 +740,86 @@ module TranTuanNoiThat
       end
 
       def onKeyDown(key, _repeat, _flags, view)
-        Sketchup.active_model.select_tool(nil) if key == 27
+        if key == 9
+          TranTuanNoiThat::Unfolding.open_settings
+        elsif key == 27
+          Sketchup.active_model.select_tool(nil)
+        end
         view.invalidate
       end
+    end
+
+    def open_settings
+      if @dialog && @dialog.visible?
+        @dialog.bring_to_front
+        push_settings
+        return @dialog
+      end
+      options = {
+        dialog_title: 'TRẦN TUẤN – CÀI ĐẶT TRẢI TẤM',
+        preferences_key: 'TranTuanNoiThat.Unfolding.Settings',
+        scrollable: true,
+        resizable: true,
+        width: 620,
+        height: 760,
+        style: UI::HtmlDialog::STYLE_DIALOG
+      }
+      @dialog = UI::HtmlDialog.new(options)
+      @dialog.set_html(dialog_html)
+      @dialog.add_action_callback('ready') { |_ctx| push_settings }
+      @dialog.add_action_callback('save_settings') do |_ctx, payload|
+        begin
+          save_settings(JSON.parse(payload.to_s))
+          push_settings
+        rescue StandardError => error
+          notify(error.message, 'error')
+        end
+      end
+      @dialog.add_action_callback('activate_hover') { |_ctx| activate_hover }
+      @dialog.add_action_callback('scan') do |_ctx|
+        begin
+          result = scan_selection
+          @dialog.execute_script("window.showScanResult(#{JSON.generate(result)})")
+        rescue StandardError => error
+          notify(error.message, 'error')
+        end
+      end
+      @dialog.add_action_callback('calculate_kerf') do |_ctx, payload|
+        begin
+          result = calculate_kerf(JSON.parse(payload.to_s))
+          @dialog.execute_script("window.showKerfResult(#{JSON.generate(result)})")
+        rescue StandardError => error
+          notify(error.message, 'error')
+        end
+      end
+      @dialog.add_action_callback('create_kerf_preview') do |_ctx, payload|
+        begin
+          notify(create_kerf_preview(JSON.parse(payload.to_s)), 'ok')
+        rescue StandardError => error
+          notify(error.message, 'error')
+        end
+      end
+      @dialog.add_action_callback('export_kerf_dxf') do |_ctx, payload|
+        begin
+          notify(export_kerf_dxf(JSON.parse(payload.to_s)), 'ok')
+        rescue StandardError => error
+          notify(error.message, 'error')
+        end
+      end
+      @dialog.add_action_callback('calculate_vgroove') do |_ctx, payload|
+        begin
+          result = calculate_vgroove(JSON.parse(payload.to_s))
+          @dialog.execute_script("window.showVGrooveResult(#{JSON.generate(result)})")
+        rescue StandardError => error
+          notify(error.message, 'error')
+        end
+      end
+      @dialog.set_on_closed { @dialog = nil }
+      @dialog.show
+      @dialog
+    rescue StandardError => error
+      UI.messagebox("Không mở được cài đặt Trải Tấm: #{error.message}")
+      nil
     end
 
     def dialog_html
