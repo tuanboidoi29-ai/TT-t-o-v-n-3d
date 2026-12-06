@@ -739,13 +739,29 @@ module TranTuanNoiThat
         Sketchup.status_text = "TRẢI TẤM: Không thể xác nhận dải mặt: #{error.message}"
       end
 
+      # SketchUp forwards TAB as virtual-key 9. Defer HtmlDialog creation
+      # until the tool callback returns so focus changes do not swallow the dialog.
       def onKeyDown(key, _repeat, _flags, view)
-        if key == 9
-          TranTuanNoiThat::Unfolding.open_settings
-        elsif key == 27
+        tab_key = (key.to_i == 9)
+        if tab_key
+          Sketchup.status_text = 'TRẢI TẤM: Đang mở bảng cài đặt...'
+          UI.start_timer(0, false) { TranTuanNoiThat::Unfolding.open_settings }
+        elsif key.to_i == 27
           Sketchup.active_model.select_tool(nil)
         end
         view.invalidate
+      rescue StandardError => error
+        puts "[TT Unfolding TAB] #{error.class}: #{error.message}"
+        Sketchup.status_text = "TRẢI TẤM: Lỗi phím TAB - #{error.message}"
+      end
+
+      def onKeyUp(key, _repeat, _flags, view)
+        if key.to_i == 9
+          UI.start_timer(0, false) { TranTuanNoiThat::Unfolding.open_settings }
+        end
+        view.invalidate
+      rescue StandardError => error
+        puts "[TT Unfolding TAB UP] #{error.class}: #{error.message}"
       end
     end
 
