@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.535",
+  "version": "1.9.536",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.535: sửa nhận phím TAB cả khi focus ở vùng mô hình và cửa sổ HtmlDialog; TAB gọi callback mở hoặc đưa bảng cài đặt lên trước.",
+  "notes": "1.9.536: thêm 2 đường rãnh bảo vệ mép ván; khoảng lùi mặc định bằng đường kính dao và chỉnh được trong cài đặt Trải Tấm.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
