@@ -461,7 +461,8 @@ module TranTuanNoiThat
         kerf_grp.set_attribute('ABF', 'kerf_depth_mm', kerf_depth.round(3)) if kerf_grp
         kerf_grp.set_attribute('ABF', 'kerf_pitch_mm', pitch) if kerf_grp
 
-        group.transform!(Geom::Transformation.new([bbox.min.x, bbox.max.y + 100.mm, bbox.min.z]))
+        # Đặt phôi trải ngay tại góc gốc của khối tham chiếu, không đẩy lệch ra ngoài.
+        group.transform!(Geom::Transformation.new([bbox.min.x, bbox.min.y, bbox.min.z]))
         group.set_attribute('TT_UNFOLDING', 'part_type', 'UNFOLDED_CURVED_PANEL')
         group.set_attribute('TT_UNFOLDING', 'part_name', group.name)
         group.set_attribute('TT_UNFOLDING', 'source_part_name', source_name)
