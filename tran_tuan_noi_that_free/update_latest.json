@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.533",
+  "version": "1.9.534",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.533: chỉ gán Tag ABF_RANH_XE_KERF cho từng đường rãnh Line; không gán ABF_ cho phôi/tấm. Nhấn TAB trong công cụ Rà chuột để mở cửa sổ cài đặt thông số.",
+  "notes": "1.9.534: sửa mở bảng cài đặt bằng TAB trong công cụ Rà chuột Trải Tấm; gọi mở dialog sau khi callback phím kết thúc và bổ sung bắt TAB ở KeyUp.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -563,6 +563,15 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.534",
+      "title": "Sửa phím TAB mở bảng cài đặt",
+      "details": [
+        "Bắt phím TAB ở cả KeyDown và KeyUp trong công cụ Rà chuột.",
+        "Trì hoãn mở HtmlDialog đến sau callback phím để tránh SketchUp nuốt thao tác đổi focus.",
+        "Có thông báo trạng thái khi nhận TAB và ghi log nếu phát sinh lỗi."
+      ]
+    },
     {
       "version": "1.9.533",
       "title": "ABF chỉ gán cho đường rãnh Line và mở cài đặt bằng TAB",
