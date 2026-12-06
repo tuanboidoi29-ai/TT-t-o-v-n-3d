@@ -419,7 +419,7 @@ module TranTuanNoiThat
       source_name = 'TamBoCong' if source_name.empty?
       source_name = source_name.sub(/_BoCong\z/i, '')
 
-      model.start_operation('TRẢI TẤM BO CONG – ABF v3.7', true)
+      model.start_operation('TRẢI TẤM BO CONG – ABF v3.8', true)
       begin
         groove_tag = model.layers[groove_tag_name] || model.layers.add(groove_tag_name)
         edge_protection_tag = model.layers['ABF_RANH_BAO_VE_MEP'] || model.layers.add('ABF_RANH_BAO_VE_MEP')
@@ -444,6 +444,35 @@ module TranTuanNoiThat
         ents.grep(Sketchup::Face).each do |face|
           face.material = source_material if source_material
           face.back_material = source_material if source_material
+        end
+
+        # In tên chi tiết trực tiếp trên mặt trên của phôi; không gắn Tag ABF_ cho Group chữ.
+        label_height = [[width.to_mm * 0.035, 8.0].max, 18.0].min.mm
+        label_group = ents.add_group
+        label_group.name = 'TEN_CHI_TIET_MAT_TREN'
+        label_entities = label_group.entities
+        label_ok = label_entities.add_3d_text(
+          source_name,
+          TextAlignCenter,
+          'Arial',
+          true,
+          false,
+          label_height,
+          0.0,
+          actual_t.mm + 0.05.mm,
+          true,
+          0.0
+        )
+        if label_ok
+          label_bounds = label_group.bounds
+          label_center = label_bounds.center
+          label_target = Geom::Point3d.new(total_length / 2.0, width / 2.0, actual_t.mm + 0.05.mm)
+          label_group.transform!(Geom::Transformation.translation(label_target - label_center))
+          label_group.set_attribute('TT_UNFOLDING', 'label_type', 'PART_NAME_ON_TOP_FACE')
+          label_group.set_attribute('TT_UNFOLDING', 'part_name', source_name)
+        else
+          label_group.erase! if label_group.valid?
+          label_group = nil
         end
 
         kerf_depth = actual_t - skin
@@ -480,9 +509,11 @@ module TranTuanNoiThat
         group.transform!(Geom::Transformation.new([bbox.min.x, bbox.min.y, bbox.min.z]))
         group.set_attribute('TT_UNFOLDING', 'part_type', 'UNFOLDED_CURVED_PANEL')
         group.set_attribute('TT_UNFOLDING', 'part_name', group.name)
+        group.set_attribute('TT_UNFOLDING', 'top_face_label', source_name)
+        group.set_attribute('TT_UNFOLDING', 'top_face_label_created', !!(label_group && label_group.valid?))
         group.set_attribute('TT_UNFOLDING', 'source_part_name', source_name)
         group.set_attribute('TT_UNFOLDING', 'mode', is_shell ? 'SOLID_SHELL' : 'BOARD')
-        group.set_attribute('TT_UNFOLDING', 'workflow_version', '3.7')
+        group.set_attribute('TT_UNFOLDING', 'workflow_version', '3.8')
         group.set_attribute('TT_UNFOLDING', 'solid_check', group.manifold? ? 'MANIFOLD' : 'NOT_MANIFOLD')
         group.set_attribute('TT_UNFOLDING', 'thickness_mm', actual_t.round(3))
         group.set_attribute('TT_UNFOLDING', 'unfolded_length_mm', total_length.to_mm.round(3))
