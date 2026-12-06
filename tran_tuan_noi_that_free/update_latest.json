@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.531",
+  "version": "1.9.532",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.531: tấm trải bo cong được gán trực tiếp vào layer/Tag ABF_BOCONG để hệ thống Nesting nhận diện.",
+  "notes": "1.9.532: tấm trải bo cong được đặt ngay tại vị trí khối tham chiếu, không tự dịch sang bên cạnh.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -563,6 +563,15 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.532",
+      "title": "Đặt tấm trải tại vị trí khối tham chiếu",
+      "details": [
+        "Bỏ khoảng dịch chuyển 100 mm sang trục Y.",
+        "Phôi trải được đặt tại góc tọa độ thấp nhất của khối tham chiếu.",
+        "Giữ Layer/Tag ABF_BOCONG và dữ liệu ABF phục vụ Nesting."
+      ]
+    },
     {
       "version": "1.9.531",
       "title": "Gán layer ABF_BOCONG cho tấm trải",
