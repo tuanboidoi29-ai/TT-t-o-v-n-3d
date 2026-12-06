@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.530",
+  "version": "1.9.531",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.530: sửa lỗi cú pháp module Trải Tấm; đồng bộ SHA256 manifest; tự thêm tiền tố ABF_ khi tạo Tag.",
+  "notes": "1.9.531: tấm trải bo cong được gán trực tiếp vào layer/Tag ABF_BOCONG để hệ thống Nesting nhận diện.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -563,6 +563,15 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.531",
+      "title": "Gán layer ABF_BOCONG cho tấm trải",
+      "details": [
+        "Đối tượng Group/Component instance được tạo sau khi trải bo cong tự động gán vào layer/Tag ABF_BOCONG.",
+        "Tự tạo layer ABF_BOCONG nếu mô hình chưa có.",
+        "Giữ tên đối tượng dạng tên nguồn + _BoCong; giữ thuộc tính ABF để phục vụ Nesting."
+      ]
+    },
     {
       "version": "1.9.530",
       "title": "Sửa cập nhật và chuẩn hóa Tag ABF_",
