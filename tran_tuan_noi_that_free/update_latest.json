@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.534",
+  "version": "1.9.535",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.534: sửa mở bảng cài đặt bằng TAB trong công cụ Rà chuột Trải Tấm; gọi mở dialog sau khi callback phím kết thúc và bổ sung bắt TAB ở KeyUp.",
+  "notes": "1.9.535: sửa nhận phím TAB cả khi focus ở vùng mô hình và cửa sổ HtmlDialog; TAB gọi callback mở hoặc đưa bảng cài đặt lên trước.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -563,6 +563,15 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.535",
+      "title": "Sửa TAB mở bảng cài đặt Trải Tấm",
+      "details": [
+        "Bắt TAB trong HtmlDialog và SketchUp Tool.",
+        "TAB gọi callback Ruby mở hoặc đưa cửa sổ cài đặt lên trước.",
+        "Giữ nguyên các thông số đã lưu."
+      ]
+    },
     {
       "version": "1.9.534",
       "title": "Sửa phím TAB mở bảng cài đặt",
