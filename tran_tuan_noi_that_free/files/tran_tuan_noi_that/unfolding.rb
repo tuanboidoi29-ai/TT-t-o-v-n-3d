@@ -474,9 +474,7 @@ module TranTuanNoiThat
           kerf_count += 1
           x_pos += pitch.mm
         end
-        kerf_grp.set_attribute('ABF', 'toolpath_type', 'KERF_GROOVE') if kerf_grp
-        kerf_grp.set_attribute('ABF', 'kerf_depth_mm', kerf_depth.round(3)) if kerf_grp
-        kerf_grp.set_attribute('ABF', 'kerf_pitch_mm', pitch) if kerf_grp
+        # Chỉ các Line rãnh được gắn Tag/thuộc tính ABF; Group chứa rãnh không gắn ABF.
 
         # Đặt phôi trải ngay tại góc gốc của khối tham chiếu, không đẩy lệch ra ngoài.
         group.transform!(Geom::Transformation.new([bbox.min.x, bbox.min.y, bbox.min.z]))
