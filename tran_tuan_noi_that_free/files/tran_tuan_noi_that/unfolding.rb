@@ -15,7 +15,7 @@ module TranTuanNoiThat
       'v_bit_angle' => 90.0,
       'hinge_thickness' => 0.8,
       'angle_tolerance' => 2.0,
-      'abf_layer_name' => 'TAMBOCONG',
+      'abf_layer_name' => 'ABF_BOCONG',
       'kerf_structure' => 'subgroup',
       'clean_name_no_abf' => true,
       'name_suffix' => '_BoCong',
@@ -326,7 +326,7 @@ module TranTuanNoiThat
       skin = Float(opts[:skin_leave_mm] || setting('remaining_skin') || 1.5)
       pitch = Float(opts[:kerf_step_mm] || 4.0)
       layer_name = (setting('abf_layer_name') rescue nil).to_s
-      layer_name = 'TAMBOCONG' if layer_name.empty?
+      layer_name = 'ABF_BOCONG' if layer_name.empty?
       groove_structure = (setting('kerf_structure') rescue nil).to_s
       groove_structure = 'subgroup' if groove_structure.empty?
       base_name = (opts[:base_name] || 'TamBoCong').to_s
