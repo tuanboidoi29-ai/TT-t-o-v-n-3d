@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.537",
+  "version": "1.9.538",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.537: chuẩn hóa ABF_ chỉ gắn trên các Line rãnh Kerf và hai Line bảo vệ mép; Group tấm và Group chứa rãnh không gắn Tag ABF_.",
+  "notes": "1.9.538: tên đối tượng nguồn được tạo trực tiếp trên mặt trên của tấm trải; Tag ABF_ chỉ gắn trên các Line rãnh Kerf và Line bảo vệ mép.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
