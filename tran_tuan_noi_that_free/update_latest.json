@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.532",
+  "version": "1.9.533",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.532: tấm trải bo cong được đặt ngay tại vị trí khối tham chiếu, không tự dịch sang bên cạnh.",
+  "notes": "1.9.533: chỉ gán Tag ABF_RANH_XE_KERF cho từng đường rãnh Line; không gán ABF_ cho phôi/tấm. Nhấn TAB trong công cụ Rà chuột để mở cửa sổ cài đặt thông số.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -563,6 +563,16 @@
     "tran_tuan_noi_that/push_block_fast_tool.rb"
   ],
   "release_notes": [
+    {
+      "version": "1.9.533",
+      "title": "ABF chỉ gán cho đường rãnh Line và mở cài đặt bằng TAB",
+      "details": [
+        "Chỉ gán Tag ABF_RANH_XE_KERF trực tiếp lên từng Edge/Line rãnh, không gán Tag ABF cho Group tấm trải.",
+        "Mỗi đường rãnh có thuộc tính ABF toolpath_type=KERF_GROOVE, kerf_depth_mm và kerf_pitch_mm.",
+        "Nhấn TAB trong công cụ Rà chuột để mở cửa sổ cài đặt thông số; ESC thoát công cụ.",
+        "Cửa sổ cài đặt cho phép lưu độ dày, thịt chừa, dao, mặt phủ, phương pháp và thông số Kerf/V-Groove."
+      ]
+    },
     {
       "version": "1.9.532",
       "title": "Đặt tấm trải tại vị trí khối tham chiếu",
