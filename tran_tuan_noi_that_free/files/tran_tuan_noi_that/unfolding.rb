@@ -783,6 +783,7 @@ module TranTuanNoiThat
       @dialog = UI::HtmlDialog.new(options)
       @dialog.set_html(dialog_html)
       @dialog.add_action_callback('ready') { |_ctx| push_settings }
+      @dialog.add_action_callback('open_settings') { |_ctx| open_settings }
       @dialog.add_action_callback('save_settings') do |_ctx, payload|
         begin
           save_settings(JSON.parse(payload.to_s))
@@ -900,6 +901,12 @@ module TranTuanNoiThat
         function showKerfResult(r){let el=document.getElementById('kerf_result');el.style.display='block';el.innerHTML='<h3>Kết quả tính Kerf sơ bộ</h3><div class="stats"><div class="stat"><b>'+r.groove_count+'</b>Số rãnh</div><div class="stat"><b>'+r.pitch_mm+'</b>Bước rãnh (mm)</div><div class="stat"><b>'+r.arc_length_mm+'</b>Chiều dài cung (mm)</div></div><p>Dao '+r.groove_width_mm+' mm · Chiều sâu '+r.kerf_depth_mm+' mm · Mặt gia công '+r.machining_side+' · Mặt phủ '+r.protected_side+'</p><ul>'+r.warnings.map(x=>'<li>'+x+'</li>').join('')+'</ul>';}
         function setNotice(msg,kind){let n=document.getElementById('notice');n.className=kind;n.textContent=msg;}
         function showScanResult(r){let el=document.getElementById('result');el.style.display='block';let b=r.bounds||{};el.innerHTML='<h3>Kết quả quét hình học</h3><div class="stats"><div class="stat"><b>'+r.faces+'</b>Faces</div><div class="stat"><b>'+r.curved_faces+'</b>Mặt lưới cong</div><div class="stat"><b>'+r.groups+'</b>Groups</div></div><p>Kích thước bao: X '+(b.x??0)+' × Y '+(b.y??0)+' × Z '+(b.z??0)+' mm</p><p>Gợi ý AUTO: <strong>'+r.method_suggestion+'</strong></p><p>Kerf depth giới hạn: '+r.kerf_depth_limit+' mm · Dao: '+r.kerf_tool_dia+' mm</p><ul>'+r.warnings.map(x=>'<li>'+x+'</li>').join('')+'</ul>';}
+        window.addEventListener('keydown',function(event){
+          if(event.key==='Tab' || event.keyCode===9){
+            event.preventDefault();
+            if(window.sketchup && window.sketchup.open_settings){window.sketchup.open_settings();}
+          }
+        },true);
         window.addEventListener('DOMContentLoaded',()=>window.sketchup.ready());
         </script></body></html>
       HTML
