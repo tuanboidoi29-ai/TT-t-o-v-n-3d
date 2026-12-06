@@ -11,6 +11,7 @@ module TranTuanNoiThat
       'laminate_side' => 'bottom',
       'remaining_skin' => 1.5,
       'kerf_tool_dia' => 6.0,
+      'edge_protection_offset' => 6.0,
       'kerf_depth' => 16.0,
       'v_bit_angle' => 90.0,
       'hinge_thickness' => 0.8,
@@ -106,11 +107,13 @@ module TranTuanNoiThat
       thickness = Float(data['thickness'])
       skin = Float(data['remaining_skin'])
       dia = Float(data['kerf_tool_dia'])
+      edge_offset = Float(data['edge_protection_offset'])
       hinge = Float(data['hinge_thickness'])
       angle = Float(data['v_bit_angle'])
       raise 'Độ dày ván phải lớn hơn 0.' unless thickness > 0
       raise 'Thịt chừa phải lớn hơn 0 và nhỏ hơn độ dày ván.' unless skin > 0 && skin < thickness
       raise 'Đường kính dao Kerf phải lớn hơn 0.' unless dia > 0
+      raise 'Khoảng lùi rãnh bảo vệ mép phải lớn hơn 0.' unless edge_offset > 0
       raise 'Độ sâu Kerf không được vượt quá độ dày trừ thịt chừa.' if thickness - skin <= 0
       raise 'Độ dày bản lề phải lớn hơn 0 và nhỏ hơn độ dày ván.' unless hinge > 0 && hinge < thickness
       raise 'Góc dao V chỉ nhận 45, 60 hoặc 90 độ.' unless [45.0, 60.0, 90.0].include?(angle)
@@ -123,6 +126,7 @@ module TranTuanNoiThat
         'laminate_side' => data['laminate_side'].to_s,
         'remaining_skin' => skin,
         'kerf_tool_dia' => dia,
+        'edge_protection_offset' => edge_offset,
         'kerf_depth' => thickness - skin,
         'v_bit_angle' => angle,
         'hinge_thickness' => hinge,
@@ -388,6 +392,9 @@ module TranTuanNoiThat
       total_length = flat_len + curved_len
       raise 'Chiều dài trải tính được không hợp lệ.' unless total_length > 1.mm
       raise 'Chiều rộng trải tính được không hợp lệ.' unless width > 1.mm
+      edge_offset = Float(setting('edge_protection_offset') || setting('kerf_tool_dia'))
+      edge_offset = Float(setting('kerf_tool_dia')) if edge_offset <= 0
+      raise 'Chiều rộng tấm không đủ cho hai rãnh bảo vệ mép.' unless width > 2.0 * edge_offset.mm
 
       bbox = Geom::BoundingBox.new
       faces.each { |face| bbox.add(face.bounds) }
@@ -412,9 +419,10 @@ module TranTuanNoiThat
       source_name = 'TamBoCong' if source_name.empty?
       source_name = source_name.sub(/_BoCong\z/i, '')
 
-      model.start_operation('TRẢI TẤM BO CONG – ABF v3.6', true)
+      model.start_operation('TRẢI TẤM BO CONG – ABF v3.7', true)
       begin
         groove_tag = model.layers[groove_tag_name] || model.layers.add(groove_tag_name)
+        edge_protection_tag = model.layers['ABF_RANH_BAO_VE_MEP'] || model.layers.add('ABF_RANH_BAO_VE_MEP')
 
         group = model.entities.add_group
         group.name = "#{source_name}#{name_suffix}"
@@ -442,6 +450,13 @@ module TranTuanNoiThat
         kerf_start = [[start_flat_len, 0.0].max, total_length].min
         kerf_end = [[start_flat_len + curved_len, kerf_start].max, total_length].min
         kerf_count = 0
+        [edge_offset.mm, width - edge_offset.mm].each do |y_pos|
+          edge_line = ents.add_line([0, y_pos, actual_t.mm], [total_length, y_pos, actual_t.mm])
+          edge_line.layer = edge_protection_tag
+          edge_line.set_attribute('ABF', 'toolpath_type', 'EDGE_PROTECTION_GROOVE')
+          edge_line.set_attribute('ABF', 'edge_offset_mm', edge_offset)
+          edge_line.set_attribute('ABF', 'tool_diameter_mm', setting('kerf_tool_dia').to_f)
+        end
         kerf_grp = nil
         if groove_structure == 'subgroup'
           kerf_grp = ents.add_group
@@ -469,7 +484,7 @@ module TranTuanNoiThat
         group.set_attribute('TT_UNFOLDING', 'part_name', group.name)
         group.set_attribute('TT_UNFOLDING', 'source_part_name', source_name)
         group.set_attribute('TT_UNFOLDING', 'mode', is_shell ? 'SOLID_SHELL' : 'BOARD')
-        group.set_attribute('TT_UNFOLDING', 'workflow_version', '3.6')
+        group.set_attribute('TT_UNFOLDING', 'workflow_version', '3.7')
         group.set_attribute('TT_UNFOLDING', 'solid_check', group.manifold? ? 'MANIFOLD' : 'NOT_MANIFOLD')
         group.set_attribute('TT_UNFOLDING', 'thickness_mm', actual_t.round(3))
         group.set_attribute('TT_UNFOLDING', 'unfolded_length_mm', total_length.to_mm.round(3))
@@ -478,6 +493,8 @@ module TranTuanNoiThat
         group.set_attribute('TT_UNFOLDING', 'kerf_depth_mm', kerf_depth.round(3))
         group.set_attribute('TT_UNFOLDING', 'kerf_pitch_mm', pitch)
         group.set_attribute('TT_UNFOLDING', 'kerf_count', kerf_count)
+        group.set_attribute('TT_UNFOLDING', 'edge_protection_groove_count', 2)
+        group.set_attribute('TT_UNFOLDING', 'edge_protection_offset_mm', edge_offset)
         group.set_attribute('TT_UNFOLDING', 'bend_angle_deg', bend_angle * 180.0 / Math::PI)
 
         abf = group.attribute_dictionary('ABF', true)
@@ -501,6 +518,9 @@ module TranTuanNoiThat
         abf['kerf_tag'] = groove_tag_name
         abf['kerf_structure'] = groove_structure
         abf['kerf_tag'] = groove_tag_name
+        abf['edge_protection_tag'] = 'ABF_RANH_BAO_VE_MEP'
+        abf['edge_protection_offset_mm'] = edge_offset
+        abf['edge_protection_groove_count'] = 2
         abf['note'] = "Trải tấm bo cong / Kerf sâu #{kerf_depth.round(2)}mm"
 
         model.commit_operation
@@ -862,6 +882,7 @@ module TranTuanNoiThat
           <div class="field"><label>Mặt phủ bảo vệ</label><select id="laminate_side"><option value="bottom">BOTTOM – Mặt dưới</option><option value="top">TOP – Mặt trên</option></select></div>
           <div class="field"><label>Thịt chừa Kerf (mm)</label><input id="remaining_skin" type="number" min="0.1" step="0.1"></div>
           <div class="field"><label>Đường kính dao Kerf (mm)</label><input id="kerf_tool_dia" type="number" min="0.1" step="0.1"></div>
+          <div class="field"><label>Khoảng lùi rãnh bảo vệ mỗi mép (mm)</label><input id="edge_protection_offset" type="number" min="0.1" step="0.1"></div>
           <div class="field"><label>Góc dao V</label><select id="v_bit_angle"><option>90</option><option>60</option><option>45</option></select></div>
           <div class="field"><label>Độ dày bản lề V (mm)</label><input id="hinge_thickness" type="number" min="0.1" step="0.1"></div>
           <div class="field"><label>Giới hạn thịt chừa Kerf (mm)</label><input id="kerf_depth" disabled></div>
@@ -889,7 +910,7 @@ module TranTuanNoiThat
         <div class="actions"><button onclick="window.sketchup.activate_hover()">BẬT RÀ CHUỘT 3D</button><button onclick="save()">Lưu cấu hình</button><button class="secondary" onclick="scan()">Quét đối tượng đang chọn</button></div>
         <div id="notice"></div><div id="result"></div><div id="kerf_result" class="field full" style="display:none;margin-top:12px"></div>
         <script>
-        const ids=['thickness','method','laminate_side','remaining_skin','kerf_tool_dia','v_bit_angle','hinge_thickness'];
+        const ids=['thickness','method','laminate_side','remaining_skin','kerf_tool_dia','edge_protection_offset','v_bit_angle','hinge_thickness'];
         function setSettings(s){ids.forEach(k=>{document.getElementById(k).value=s[k]});document.getElementById('kerf_depth').value=(Number(s.thickness)-Number(s.remaining_skin)).toFixed(2);}
         function save(){let d={};ids.forEach(k=>d[k]=document.getElementById(k).value);window.sketchup.save_settings(JSON.stringify(d));}
         function scan(){window.sketchup.scan();}
