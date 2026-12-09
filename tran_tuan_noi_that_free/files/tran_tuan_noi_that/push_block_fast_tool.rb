@@ -59,6 +59,7 @@ module TranTuanNoiThat
         return unless @armed && @face
         raw = text.to_s.strip
         typed = raw.to_l
+        @direction = typed < 0 ? -1.0 : 1.0
         @distance = typed.abs
         commit
         view.invalidate
@@ -230,36 +231,56 @@ module TranTuanNoiThat
         Sketchup.status_text = "PUSH: bắt điểm SketchUp · #{@direction < 0 ? 'KÉO VÀO' : 'ĐẨY RA'} · #{format_length(@distance)} · Enter thực hiện"
       end
 
+      # Sao chép biên dạng Face sang Group độc lập ở cấp Model trước khi PUSH.
+      # Dùng tọa độ world để hỗ trợ Face nằm trong Group/Component lồng và giữ nguồn nguyên vẹn.
       def commit
-        face = @face
+        source_face = @face
         path = @path
-        return unless face && face.valid? && @armed
+        return unless source_face && source_face.valid? && @armed
 
-        instances = path[0...-1].select do |entity|
-          entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
+        unless source_face.loops.length == 1
+          UI.messagebox('PUSH bản sao hiện chỉ nhận Face không có lỗ bên trong. Face nguồn được giữ nguyên.')
+          return
         end
+
         transform = path_transform(path)
-        transformed_normal = face.normal.transform(transform)
-        scale = transformed_normal.length
-        local_distance = @distance.abs * @direction * (scale > 0.000001 ? scale : 1.0)
+        world_points = source_face.outer_loop.vertices.map { |vertex| vertex.position.transform(transform) }
+        raise 'Biên dạng Face không hợp lệ.' if world_points.length < 3
+
+        normal = world_normal(source_face, transform)
+        signed_distance = @distance.abs * @direction
+        raise 'Khoảng cách PUSH phải khác 0.' if signed_distance.abs < 0.001.mm
 
         model = Sketchup.active_model
-        previous_path = model.active_path
-        model.start_operation('PUSH Xuyên Group/Component', true)
+        model.start_operation('TT PUSH - Sao chép Face và đẩy/kéo', true)
         begin
-          model.active_path = instances unless instances.empty?
-          face.pushpull(local_distance)
+          group = model.entities.add_group
+          group.name = 'TT_PUSH_COPY'
+          copied_face = group.entities.add_face(world_points)
+          raise 'Không thể sao chép Face: biên dạng không đồng phẳng hoặc tự giao nhau.' unless copied_face && copied_face.valid?
+
+          copied_face.reverse! if copied_face.normal.dot(normal) < 0
+          copied_face.material = source_face.material if source_face.material
+          copied_face.back_material = source_face.back_material if source_face.back_material
+          group.set_attribute('TT_PUSH', 'source_operation', 'FACE_COPY_PUSH_PULL')
+          group.set_attribute('TT_PUSH', 'source_face_pid', source_face.persistent_id)
+          group.set_attribute('TT_PUSH', 'distance_mm', signed_distance.to_mm)
+          group.set_attribute('TT_PUSH', 'source_path_depth', path.length)
+
+          copied_face.pushpull(signed_distance)
+          group.set_attribute('TT_PUSH', 'completed', true)
+          model.selection.clear
+          model.selection.add(group)
           model.commit_operation
         rescue StandardError
           model.abort_operation
           raise
-        ensure
-          model.active_path = previous_path
         end
 
         @face = @path = nil
         @armed = false
-        Sketchup.status_text = 'PUSH hoàn tất · rê vào mặt khác để tiếp tục · ESC thoát'
+        @distance = 0.0
+        Sketchup.status_text = 'PUSH hoàn tất · Group bản sao độc lập đã tạo · Face nguồn giữ nguyên · ESC thoát'
       rescue StandardError => e
         UI.messagebox("PUSH không thành công: #{e.class}: #{e.message}")
       end
