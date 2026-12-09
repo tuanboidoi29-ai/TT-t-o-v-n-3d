@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.546'.freeze
+  VERSION = '1.9.547'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -184,6 +184,7 @@ module TranTuanNoiThat
       end
       (@gallery_items ||= {}).delete('DỰNG TRẢI TẤM NGAY')
       remove_const(:Unfolding) if const_defined?(:Unfolding, false)
+      FileUtils.rm_f(File.join(ROOT, 'unfolding.rb'))
       FileUtils.rm_f(File.join(ROOT, 'icons', 'unfolding.svg'))
       true
     rescue StandardError => error
