@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.546",
+  "version": "1.9.547",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "PUSH sao chép Face theo topology: giữ ArcCurve thật, cạnh thẳng, vòng biên và lỗ; giữ hệ tọa độ Group/Component nguồn và không sửa Face nguồn. Cung bị chia sẻ/cắt bởi topology khác sẽ được chặn an toàn thay vì làm sai hình học. Đồng bộ lại SHA256 manifest tự động trước khi đóng gói.",
+  "notes": "Sửa lỗi nạp nóng còn gọi unfolding.rb trên bản cài cũ: dọn tệp/icon Trải Tấm đã gỡ, xác minh SHA-256 bootstrap đúng thư mục đang chạy trước khi reload. Nếu ROOT trỏ nhầm bản cài, báo rõ nguyên nhân thay vì nạp module cũ.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -560,6 +560,15 @@
   ],
   "release_notes": [
     {
+      "version": "1.9.547",
+      "title": "Sửa triệt để lỗi nạp nóng unfolding.rb",
+      "details": [
+        "Trước khi reload, xác minh SHA-256 của bootstrap.rb tại đúng thư mục plugin đang chạy khớp manifest.",
+        "Dọn unfolding.rb và icon cũ còn sót từ các bản trước.",
+        "Chặn nạp nóng nếu SketchUp đang chạy nhầm thư mục cài đặt, hiển thị nguyên nhân cụ thể thay vì báo thiếu module chung chung."
+      ]
+    },
+    {
       "version": "1.9.546",
       "title": "PUSH – bảo toàn hình học khi sao chép",
       "details": [
@@ -751,6 +760,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.547",
+      "date": "2026-12-09",
+      "notes": "Sửa lỗi nạp nóng còn gọi unfolding.rb: xác minh bootstrap thực tế theo SHA-256, dọn tệp Trải Tấm cũ và cảnh báo rõ khi ROOT trỏ sai thư mục."
+    },
     {
       "version": "1.9.546",
       "date": "2026-12-09",
