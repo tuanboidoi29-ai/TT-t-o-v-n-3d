@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.545",
+  "version": "1.9.546",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "PUSH nhận dạng biên dạng 4 cạnh, đa giác và cung tròn ArcCurve trước khi tạo Group bản sao. Ghi metadata loại biên dạng; giữ Face nguồn nguyên vẹn. Biên dạng có lỗ trong hiện vẫn được cảnh báo và chưa PUSH.",
+  "notes": "PUSH sao chép Face theo topology: giữ ArcCurve thật, cạnh thẳng, vòng biên và lỗ; giữ hệ tọa độ Group/Component nguồn và không sửa Face nguồn. Cung bị chia sẻ/cắt bởi topology khác sẽ được chặn an toàn thay vì làm sai hình học.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -560,6 +560,16 @@
   ],
   "release_notes": [
     {
+      "version": "1.9.546",
+      "title": "PUSH – bảo toàn hình học khi sao chép",
+      "details": [
+        "Dựng lại đường bao từ Edge và ArcCurve thật, không lấy riêng các đỉnh rồi nối thành đa giác.",
+        "Sao chép toàn bộ các loop, kiểm tra số lỗ trước khi đẩy/kéo.",
+        "Giữ hình học trong hệ tọa độ cục bộ và áp dụng biến đổi Group/Component nguồn cho Group PUSH mới.",
+        "Face nguồn không bị sửa; ArcCurve bị chia sẻ/cắt không tương thích sẽ báo lỗi và hủy thao tác an toàn."
+      ]
+    },
+    {
       "version": "1.9.545",
       "title": "PUSH – nhận dạng hình học biên dạng",
       "details": [
@@ -741,6 +751,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.546",
+      "date": "2026-12-09",
+      "notes": "PUSH sao chép Face theo topology: giữ ArcCurve thật, cạnh thẳng, vòng biên và lỗ; giữ hệ tọa độ Group/Component nguồn và không sửa Face nguồn. Cung bị chia sẻ/cắt bởi topology khác sẽ được chặn an toàn thay vì làm sai hình học."
+    },
     {
       "version": "1.9.545",
       "date": "2026-12-09",
