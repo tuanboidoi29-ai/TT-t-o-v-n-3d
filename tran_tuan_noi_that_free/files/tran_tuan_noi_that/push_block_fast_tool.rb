@@ -1,4 +1,5 @@
 # encoding: UTF-8
+# 1.9.540: Restore distance-entry PUSH for faces inside Group/Component.
 require 'sketchup.rb'
 
 module TranTuanNoiThat
