@@ -564,8 +564,7 @@
     "tran_tuan_noi_that/icons/production_profile.svg",
     "tran_tuan_noi_that/icons/push_block_fast.svg",
     "tran_tuan_noi_that/library_templates.rb",
-    "tran_tuan_noi_that/icons/library_templates.svg",
-    "tran_tuan_noi_that/push_block_fast_tool.rb"
+    "tran_tuan_noi_that/icons/library_templates.svg"
   ],
   "release_notes": [
     {
