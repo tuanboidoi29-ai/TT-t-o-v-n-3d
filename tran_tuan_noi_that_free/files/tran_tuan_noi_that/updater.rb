@@ -226,6 +226,16 @@ module TranTuanNoiThat
         load(File.join(TranTuanNoiThat::ROOT, 'bootstrap.rb'))
         loaded_version = TranTuanNoiThat.current_version.to_s
         raise "Bootstrap sau cập nhật đang ở #{loaded_version}, mong đợi #{manifest['version']}." unless loaded_version == manifest['version'].to_s
+
+        # Nạp nóng đồng bộ ngay trong lượt cài đặt; không chờ timer khởi động.
+        raise 'Bootstrap thiếu hàm reload_runtime.' unless TranTuanNoiThat.respond_to?(:reload_runtime)
+        raise 'Bootstrap thiếu hàm install_ui.' unless TranTuanNoiThat.respond_to?(:install_ui)
+        raise 'Không thể nạp lại các mô-đun sau cập nhật.' unless TranTuanNoiThat.reload_runtime
+        raise 'Không thể đồng bộ menu/toolbar sau cập nhật.' unless TranTuanNoiThat.install_ui
+        TranTuanNoiThat.instance_variable_set(:@auto_load_started, true)
+        TranTuanNoiThat.instance_variable_set(:@booted_once, true)
+        TranTuanNoiThat.instance_variable_set(:@restart_required, false)
+
         runtime_error = TranTuanNoiThat.last_runtime_error.to_s
         raise "Nạp nóng gặp lỗi mô-đun: #{runtime_error}" unless runtime_error.empty?
         raise 'Không nạp được Updater mới.' unless TranTuanNoiThat.const_defined?(:Updater, false)
