@@ -1,5 +1,5 @@
 # encoding: UTF-8
-# 1.9.545: Nhận dạng biên dạng Face trước khi PUSH.
+# 1.9.546: PUSH bảo toàn topology, ArcCurve và các loop của Face.
 require 'sketchup.rb'
 
 module TranTuanNoiThat
@@ -280,48 +280,51 @@ module TranTuanNoiThat
         Sketchup.status_text = "PUSH: bắt điểm SketchUp · #{@direction < 0 ? 'KÉO VÀO' : 'ĐẨY RA'} · #{format_length(@distance)} · Enter thực hiện"
       end
 
-      # Sao chép biên dạng Face sang Group độc lập ở cấp Model trước khi PUSH.
-      # Dùng tọa độ world để hỗ trợ Face nằm trong Group/Component lồng và giữ nguồn nguyên vẹn.
+      # Sao chép toàn bộ topology Face sang Group độc lập.
+      # Giữ cung ArcCurve thật, các vòng lỗ và hệ tọa độ cục bộ của đối tượng nguồn.
       def commit
         source_face = @face
         path = @path
         return unless source_face && source_face.valid? && @armed
 
-        unless source_face.loops.length == 1
-          UI.messagebox('PUSH bản sao hiện chỉ nhận Face không có lỗ bên trong. Face nguồn được giữ nguyên.')
-          return
-        end
-
         transform = path_transform(path)
-        world_points = source_face.outer_loop.vertices.map { |vertex| vertex.position.transform(transform) }
-        raise 'Biên dạng Face không hợp lệ.' if world_points.length < 3
+        profile = analyze_profile(source_face)
+        signed_world_distance = @distance.abs * @direction
+        raise 'Khoảng cách PUSH phải khác 0.' if signed_world_distance.abs < 0.001.mm
 
-        normal = world_normal(source_face, transform)
-        signed_distance = @distance.abs * @direction
-        raise 'Khoảng cách PUSH phải khác 0.' if signed_distance.abs < 0.001.mm
+        # PushPull thực hiện trong hệ tọa độ cục bộ của Face.
+        # Chia theo hệ số biến đổi pháp tuyến để giữ khoảng đẩy theo đơn vị mô hình.
+        local_normal = source_face.normal
+        transformed_normal = local_normal.transform(transform)
+        normal_scale = transformed_normal.length
+        raise 'Không xác định được tỷ lệ pháp tuyến của đối tượng nguồn.' if normal_scale < 0.000001
+        signed_local_distance = signed_world_distance / normal_scale
 
         model = Sketchup.active_model
-        model.start_operation('TT PUSH - Sao chép Face và đẩy/kéo', true)
+        model.start_operation('TT PUSH - Bảo toàn hình học và đẩy/kéo', true)
         begin
           group = model.entities.add_group
           group.name = 'TT_PUSH_COPY'
-          copied_face = group.entities.add_face(world_points)
-          raise 'Không thể sao chép Face: biên dạng không đồng phẳng hoặc tự giao nhau.' unless copied_face && copied_face.valid?
+          copied_face = copy_face_topology(source_face, group.entities)
+          raise 'Không thể sao chép đầy đủ biên dạng Face.' unless copied_face && copied_face.valid?
 
-          copied_face.reverse! if copied_face.normal.dot(normal) < 0
+          # Đặt Group theo đúng chuỗi biến đổi của Group/Component nguồn.
+          # Hình học bên trong vẫn ở tọa độ cục bộ, nên ArcCurve không bị bẻ thành polyline.
+          group.transformation = transform
           copied_face.material = source_face.material if source_face.material
           copied_face.back_material = source_face.back_material if source_face.back_material
-          group.set_attribute('TT_PUSH', 'source_operation', 'FACE_COPY_PUSH_PULL')
+
+          group.set_attribute('TT_PUSH', 'source_operation', 'TOPOLOGY_COPY_PUSH_PULL')
           group.set_attribute('TT_PUSH', 'source_face_pid', source_face.persistent_id)
-          group.set_attribute('TT_PUSH', 'distance_mm', signed_distance.to_mm)
+          group.set_attribute('TT_PUSH', 'distance_mm', signed_world_distance.to_mm)
           group.set_attribute('TT_PUSH', 'source_path_depth', path.length)
-          profile = analyze_profile(source_face)
           group.set_attribute('TT_PUSH', 'profile_type', profile[:type].to_s)
           group.set_attribute('TT_PUSH', 'profile_line_count', profile[:line_count])
           group.set_attribute('TT_PUSH', 'profile_arc_count', profile[:arc_count])
           group.set_attribute('TT_PUSH', 'profile_inner_loops', profile[:inner_loops])
+          group.set_attribute('TT_PUSH', 'geometry_preserved', true)
 
-          copied_face.pushpull(signed_distance)
+          copied_face.pushpull(signed_local_distance)
           group.set_attribute('TT_PUSH', 'completed', true)
           model.selection.clear
           model.selection.add(group)
@@ -335,9 +338,58 @@ module TranTuanNoiThat
         @geometry_info = nil
         @armed = false
         @distance = 0.0
-        Sketchup.status_text = 'PUSH hoàn tất · Group bản sao độc lập đã tạo · Face nguồn giữ nguyên · ESC thoát'
+        Sketchup.status_text = 'PUSH hoàn tất · Đã giữ biên dạng và cung tròn · Group bản sao độc lập · Face nguồn giữ nguyên · ESC thoát'
       rescue StandardError => e
         UI.messagebox("PUSH không thành công: #{e.class}: #{e.message}")
+      end
+
+      # Tái tạo các loop bằng Edge và ArcCurve thật.
+      # SketchUp tự tạo Face có lỗ khi các loop kín đồng phẳng được dựng đúng topology.
+      def copy_face_topology(source_face, entities)
+        source_loops = source_face.loops
+        raise 'Face nguồn không có đường bao hợp lệ.' if source_loops.empty?
+
+        source_loops.each do |loop|
+          loop_edges = loop.edges
+          processed_arcs = {}
+          loop_edges.each do |edge|
+            curve = edge.curve
+            if curve && curve.is_a?(Sketchup::ArcCurve)
+              key = curve.object_id
+              next if processed_arcs[key]
+
+              # Chỉ sao chép ArcCurve nguyên vẹn nếu toàn bộ cung thuộc loop hiện tại.
+              # Trường hợp cung bị cắt/chia sẻ một phần sẽ báo lỗi thay vì làm sai hình học.
+              unless (curve.edges - loop_edges).empty?
+                raise 'ArcCurve bị chia sẻ/cắt bởi topology khác; cần xử lý cung con để bảo toàn chính xác.'
+              end
+              entities.add_arc(
+                curve.center,
+                curve.xaxis.normalize,
+                curve.normal,
+                curve.radius,
+                curve.start_angle,
+                curve.end_angle,
+                curve.count_edges
+              )
+              processed_arcs[key] = true
+            else
+              entities.add_line(edge.start.position, edge.end.position)
+            end
+          end
+        end
+
+        candidates = entities.grep(Sketchup::Face).select do |face|
+          face.valid? && face.loops.length == source_loops.length
+        end
+        copied = candidates.max_by(&:area)
+        raise 'Không dựng lại được Face với đầy đủ vòng biên và lỗ.' unless copied
+
+        # Kiểm tra số vòng lỗ trước khi chấp nhận bản sao.
+        expected_holes = [source_loops.length - 1, 0].max
+        actual_holes = [copied.loops.length - 1, 0].max
+        raise 'Số lỗ của Face sao chép không khớp Face nguồn.' unless expected_holes == actual_holes
+        copied
       end
 
       def format_length(value)
