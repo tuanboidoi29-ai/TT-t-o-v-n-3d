@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Tương thích ngược với bootstrap cũ còn gọi unfolding.rb: runtime_load nhận diện mô-đun đã gỡ và bỏ qua an toàn, không báo thiếu file hay rollback cập nhật. Giữ xác minh SHA-256 bootstrap thực tế trước nạp nóng.",
+  "notes": "Tương thích ngược với bootstrap cũ còn gọi unfolding.rb: runtime_load nhận diện mô-đun đã gỡ và bỏ qua an toàn, không báo thiếu file hay rollback cập nhật. Giữ xác minh SHA-256 bootstrap thực tế trước nạp nóng. | Manifest SHA256 đã được CI tính lại từ byte gốc của gói FREE.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
