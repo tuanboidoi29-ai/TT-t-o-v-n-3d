@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "PUSH sao chép Face theo topology: giữ ArcCurve thật, cạnh thẳng, vòng biên và lỗ; giữ hệ tọa độ Group/Component nguồn và không sửa Face nguồn. Cung bị chia sẻ/cắt bởi topology khác sẽ được chặn an toàn thay vì làm sai hình học.",
+  "notes": "PUSH sao chép Face theo topology: giữ ArcCurve thật, cạnh thẳng, vòng biên và lỗ; giữ hệ tọa độ Group/Component nguồn và không sửa Face nguồn. Cung bị chia sẻ/cắt bởi topology khác sẽ được chặn an toàn thay vì làm sai hình học. Đồng bộ lại SHA256 manifest tự động trước khi đóng gói.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
