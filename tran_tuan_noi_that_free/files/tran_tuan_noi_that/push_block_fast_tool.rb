@@ -1,5 +1,5 @@
 # encoding: UTF-8
-# 1.9.540: Restore distance-entry PUSH for faces inside Group/Component.
+# 1.9.545: Nhận dạng biên dạng Face trước khi PUSH.
 require 'sketchup.rb'
 
 module TranTuanNoiThat
@@ -12,6 +12,7 @@ module TranTuanNoiThat
         @ip = Sketchup::InputPoint.new
         @face = nil
         @path = nil
+        @geometry_info = nil
         @armed = false
         @direction = 1.0
         @distance = PREVIEW_DISTANCE
@@ -24,6 +25,7 @@ module TranTuanNoiThat
 
       def onCancel(_reason, view)
         @face = @path = nil
+        @geometry_info = nil
         @armed = false
         view.invalidate
         Sketchup.status_text = 'PUSH đã hủy'
@@ -164,8 +166,55 @@ module TranTuanNoiThat
           next unless candidate_face
           @face = candidate_face
           @path = candidate_path
+          @geometry_info = analyze_profile(candidate_face)
+          info = @geometry_info
+          Sketchup.status_text = "PUSH: #{info[:label]} · #{info[:line_count]} cạnh thẳng · #{info[:arc_count]} cung · #{info[:inner_loops]} lỗ · click chọn"
           break
         end
+      end
+
+      # Phân loại biên dạng Face từ topology thật của SketchUp, không đoán chỉ bằng bounding box.
+      # ArcCurve được nhận diện riêng; SketchUp lưu cung tròn dưới dạng chuỗi Edge thuộc Curve.
+      def analyze_profile(face)
+        loops = face.loops
+        edges = loops.flat_map { |loop| loop.edges }
+        arc_edges = edges.select do |edge|
+          curve = edge.curve
+          curve && curve.is_a?(Sketchup::ArcCurve)
+        rescue StandardError
+          false
+        end
+        line_count = edges.length - arc_edges.length
+        outer_edges = face.outer_loop.edges
+        outer_arcs = outer_edges.any? do |edge|
+          edge.curve && edge.curve.is_a?(Sketchup::ArcCurve)
+        rescue StandardError
+          false
+        end
+        type =
+          if outer_arcs
+            :curved_profile
+          elsif outer_edges.length == 4
+            :four_sided_profile
+          else
+            :polygon_profile
+          end
+        label = {
+          curved_profile: 'BIÊN DẠNG CÓ CUNG TRÒN',
+          four_sided_profile: 'BIÊN DẠNG 4 CẠNH',
+          polygon_profile: 'BIÊN DẠNG ĐA GIÁC'
+        }[type]
+        {
+          type: type,
+          label: label,
+          line_count: line_count,
+          arc_count: arc_edges.length,
+          inner_loops: [loops.length - 1, 0].max
+        }
+      rescue StandardError
+        { type: :unknown, label: 'BIÊN DẠNG CHƯA PHÂN LOẠI',
+          line_count: face.edges.length, arc_count: 0,
+          inner_loops: [face.loops.length - 1, 0].max }
       end
 
       def draw_face_fill(view, face, transform, offset_vector)
@@ -266,6 +315,11 @@ module TranTuanNoiThat
           group.set_attribute('TT_PUSH', 'source_face_pid', source_face.persistent_id)
           group.set_attribute('TT_PUSH', 'distance_mm', signed_distance.to_mm)
           group.set_attribute('TT_PUSH', 'source_path_depth', path.length)
+          profile = analyze_profile(source_face)
+          group.set_attribute('TT_PUSH', 'profile_type', profile[:type].to_s)
+          group.set_attribute('TT_PUSH', 'profile_line_count', profile[:line_count])
+          group.set_attribute('TT_PUSH', 'profile_arc_count', profile[:arc_count])
+          group.set_attribute('TT_PUSH', 'profile_inner_loops', profile[:inner_loops])
 
           copied_face.pushpull(signed_distance)
           group.set_attribute('TT_PUSH', 'completed', true)
@@ -278,6 +332,7 @@ module TranTuanNoiThat
         end
 
         @face = @path = nil
+        @geometry_info = nil
         @armed = false
         @distance = 0.0
         Sketchup.status_text = 'PUSH hoàn tất · Group bản sao độc lập đã tạo · Face nguồn giữ nguyên · ESC thoát'
