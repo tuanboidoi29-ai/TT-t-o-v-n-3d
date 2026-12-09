@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "PUSH sao chép Face sang Group độc lập trước khi đẩy/kéo; không sửa Face nguồn. Hỗ trợ mặt trong Group/Component lồng, nhập khoảng cách âm/dương; Face có lỗ trong chưa hỗ trợ.",
+  "notes": "PUSH sao chép Face sang Group độc lập trước khi đẩy/kéo; không sửa Face nguồn. Hỗ trợ Face trong Group/Component lồng và nhập khoảng cách âm/dương; hiện chưa hỗ trợ Face có lỗ bên trong.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -559,6 +559,7 @@
     "tran_tuan_noi_that/icons/unfolding.svg"
   ],
   "release_notes": [
+    "PUSH sao chép Face sang Group độc lập trước khi đẩy/kéo; không sửa Face nguồn. Hỗ trợ Face trong Group/Component lồng và nhập khoảng cách âm/dương; hiện chưa hỗ trợ Face có lỗ bên trong.",
     "PUSH sao chép Face sang Group độc lập trước khi đẩy/kéo; không sửa Face nguồn. Hỗ trợ mặt trong Group/Component lồng, nhập khoảng cách âm/dương; Face có lỗ trong chưa hỗ trợ.",
     {
       "version": "1.9.535",
@@ -727,23 +728,13 @@
         "Chỉ tính các đối tượng có tên thực sự thay đổi; thông báo riêng số đã quét và số đã đổi tên.",
         "Phím F2 gọi lệnh đổi tên ngay cả khi cửa sổ HTML Đổi Tên đang được focus."
       ]
-    },
-    {
-      "version": "1.9.512",
-      "title": "Quick Import DXF / ABF – nhập hình học và ánh xạ Layer",
-      "details": [
-        "Đọc DXF ASCII gồm LINE, LWPOLYLINE, CIRCLE và ARC; giữ tên Layer theo nhóm trong SketchUp.",
-        "Đọc $INSUNITS; khi thiếu khai báo đơn vị thì giả định mm và cảnh báo người dùng.",
-        "Phân loại Layer ABF/KERF/V-GROOVE/DRILL/CUT và đọc chiều sâu dạng Z trong tên Layer.",
-        "Chưa hỗ trợ SPLINE, INSERT/block, bulge cong, bộ tem CSV/XLSX và quy ước layer riêng của xưởng."
-      ]
     }
   ],
   "releases": [
     {
       "version": "1.9.544",
       "date": "2026-12-09",
-      "notes": "PUSH sao chép Face sang Group độc lập trước khi đẩy/kéo; không sửa Face nguồn. Hỗ trợ mặt trong Group/Component lồng, nhập khoảng cách âm/dương; Face có lỗ trong chưa hỗ trợ."
+      "notes": "PUSH sao chép Face sang Group độc lập trước khi đẩy/kéo; không sửa Face nguồn. Hỗ trợ Face trong Group/Component lồng và nhập khoảng cách âm/dương; hiện chưa hỗ trợ Face có lỗ bên trong."
     },
     {
       "version": "1.9.543",
