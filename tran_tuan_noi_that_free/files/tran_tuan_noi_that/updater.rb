@@ -221,6 +221,18 @@ module TranTuanNoiThat
 
         verify_release_version(manifest, stage)
 
+        # Xác minh bootstrap thực tế tại thư mục plugin trước khi nạp nóng.
+        # Tránh trường hợp SketchUp đang giữ ROOT từ bản cài khác và vô tình chạy bootstrap cũ.
+        bootstrap_item = manifest.fetch('files').find { |item| item['path'] == 'tran_tuan_noi_that/bootstrap.rb' }
+        raise 'Manifest thiếu bootstrap.rb.' unless bootstrap_item
+        installed_bootstrap = File.join(TranTuanNoiThat::ROOT, 'bootstrap.rb')
+        raise "Không tìm thấy bootstrap mới tại #{installed_bootstrap}." unless File.file?(installed_bootstrap)
+        installed_sha = Digest::SHA256.file(installed_bootstrap).hexdigest
+        raise "Bootstrap tại thư mục đang chạy không khớp SHA256 manifest (#{installed_sha}). Kiểm tra bản cài trùng thư mục." unless installed_sha == bootstrap_item.fetch('sha256')
+        # Dọn tệp Trải Tấm cũ trước khi khởi động lại runtime.
+        FileUtils.rm_f(File.join(TranTuanNoiThat::ROOT, 'unfolding.rb'))
+        FileUtils.rm_f(File.join(TranTuanNoiThat::ROOT, 'icons', 'unfolding.svg'))
+
         # Nạp nóng trong phiên hiện tại: bootstrap reset runtime cũ, load lại module
         # theo thứ tự và đồng bộ menu/toolbar đang tồn tại.
         load(File.join(TranTuanNoiThat::ROOT, 'bootstrap.rb'))
