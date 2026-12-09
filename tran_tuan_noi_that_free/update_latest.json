@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.547",
+  "version": "1.9.548",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Sửa lỗi nạp nóng còn gọi unfolding.rb trên bản cài cũ: dọn tệp/icon Trải Tấm đã gỡ, xác minh SHA-256 bootstrap đúng thư mục đang chạy trước khi reload. Nếu ROOT trỏ nhầm bản cài, báo rõ nguyên nhân thay vì nạp module cũ.",
+  "notes": "Tương thích ngược với bootstrap cũ còn gọi unfolding.rb: runtime_load nhận diện mô-đun đã gỡ và bỏ qua an toàn, không báo thiếu file hay rollback cập nhật. Giữ xác minh SHA-256 bootstrap thực tế trước nạp nóng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -560,6 +560,15 @@
   ],
   "release_notes": [
     {
+      "version": "1.9.548",
+      "title": "Chặn lỗi cũ runtime_load unfolding.rb",
+      "details": [
+        "runtime_load bỏ qua an toàn yêu cầu nạp unfolding.rb từ bootstrap cũ còn tồn tại trong phiên SketchUp.",
+        "Không ghi lỗi thiếu file cho mô-đun Trải Tấm đã gỡ; không làm updater rollback chỉ vì yêu cầu module cũ.",
+        "Giữ xác minh SHA-256 bootstrap và dọn tệp/icon unfolding cũ trước nạp nóng."
+      ]
+    },
+    {
       "version": "1.9.547",
       "title": "Sửa triệt để lỗi nạp nóng unfolding.rb",
       "details": [
@@ -760,6 +769,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.548",
+      "date": "2026-12-09",
+      "notes": "Sửa tương thích ngược: runtime_load bỏ qua an toàn unfolding.rb từ bootstrap cũ, ngăn lỗi thiếu module gây rollback cập nhật."
+    },
     {
       "version": "1.9.547",
       "date": "2026-12-09",
