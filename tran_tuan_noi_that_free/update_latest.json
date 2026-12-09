@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.544",
+  "version": "1.9.545",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "PUSH sao chép Face sang Group độc lập trước khi đẩy/kéo; không sửa Face nguồn. Hỗ trợ Face trong Group/Component lồng và nhập khoảng cách âm/dương; hiện chưa hỗ trợ Face có lỗ bên trong.",
+  "notes": "PUSH nhận dạng biên dạng 4 cạnh, đa giác và cung tròn ArcCurve trước khi tạo Group bản sao. Ghi metadata loại biên dạng; giữ Face nguồn nguyên vẹn. Biên dạng có lỗ trong hiện vẫn được cảnh báo và chưa PUSH.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -559,6 +559,16 @@
     "tran_tuan_noi_that/icons/unfolding.svg"
   ],
   "release_notes": [
+    {
+      "version": "1.9.545",
+      "title": "PUSH – nhận dạng hình học biên dạng",
+      "details": [
+        "Nhận dạng Face 4 cạnh, đa giác và đường cong ArcCurve khi rê chuột.",
+        "Hiển thị số cạnh thẳng, số cung và số lỗ trước khi chọn.",
+        "Ghi loại biên dạng vào metadata của Group PUSH; Face nguồn không bị sửa.",
+        "Face có lỗ trong vẫn được giữ nguyên và báo chưa hỗ trợ PUSH."
+      ]
+    },
     "PUSH sao chép Face sang Group độc lập trước khi đẩy/kéo; không sửa Face nguồn. Hỗ trợ Face trong Group/Component lồng và nhập khoảng cách âm/dương; hiện chưa hỗ trợ Face có lỗ bên trong.",
     "PUSH sao chép Face sang Group độc lập trước khi đẩy/kéo; không sửa Face nguồn. Hỗ trợ mặt trong Group/Component lồng, nhập khoảng cách âm/dương; Face có lỗ trong chưa hỗ trợ.",
     {
@@ -731,6 +741,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.545",
+      "date": "2026-12-09",
+      "notes": "PUSH nhận dạng biên dạng 4 cạnh, đa giác và cung tròn ArcCurve trước khi tạo Group bản sao. Ghi metadata loại biên dạng; giữ Face nguồn nguyên vẹn. Biên dạng có lỗ trong hiện vẫn được cảnh báo và chưa PUSH."
+    },
     {
       "version": "1.9.544",
       "date": "2026-12-09",
