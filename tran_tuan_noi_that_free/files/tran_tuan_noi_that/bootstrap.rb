@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.547'.freeze
+  VERSION = '1.9.548'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -49,6 +49,15 @@ module TranTuanNoiThat
     def runtime_load(stem)
       path = File.join(ROOT, stem.to_s + '.rb')
       unless File.file?(path)
+        # Tương thích ngược: một số bootstrap cũ còn sót trong phiên SketchUp
+        # có thể yêu cầu unfolding.rb dù tính năng đã bị gỡ khỏi bản hiện hành.
+        # Không coi mô-đun đã nghỉ hưu là lỗi nạp runtime.
+        if stem.to_s == 'unfolding'
+          remove_const(:Unfolding) if const_defined?(:Unfolding, false)
+          FileUtils.rm_f(File.join(ROOT, 'icons', 'unfolding.svg'))
+          puts '[TT runtime_load] Bỏ qua mô-đun đã gỡ: unfolding'
+          return true
+        end
         @last_runtime_error = "#{stem}: thiếu file #{path}"
         return false
       end
