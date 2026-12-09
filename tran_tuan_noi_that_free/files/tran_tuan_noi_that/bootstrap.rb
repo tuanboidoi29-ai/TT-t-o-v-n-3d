@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.539'.freeze
+  VERSION = '1.9.540'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -264,7 +264,8 @@ module TranTuanNoiThat
         grain_board_auto
         updater
         don_dim_line
-        unfolding
+        unfolding,
+        push_block_fast_tool
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -597,7 +598,7 @@ module TranTuanNoiThat
       install_notch_ui
       install_wine_rack_ui
       install_cut_block_ui
-      cleanup_retired_push_block_fast
+      install_push_block_fast_ui
       install_tag_manager_ui
       install_wall_block_ui
       install_cad_walls_ui
