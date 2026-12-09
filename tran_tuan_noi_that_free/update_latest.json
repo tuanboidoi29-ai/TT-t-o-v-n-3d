@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.541",
+  "version": "1.9.542",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.541: sau khi tải và xác minh cập nhật, tự nạp lại toàn bộ module và đồng bộ menu/toolbar ngay trong phiên SketchUp; không cần khởi động lại.",
+  "notes": "1.9.542: loại unfolding.rb khỏi danh sách module phải nạp vì chức năng DỰNG TRẢI TẤM NGAY đã gỡ; tránh lỗi thiếu file khi tự nạp/nạp nóng. Giữ PUSH và các công cụ khác.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "0f43efda4f1113900c3e2801efcab062ff53abb5c3190dd512cd3f5bf7e38de5"
+      "sha256": "515445f44df9406f0f1208a5e3da48e0eabf654d65e551559d9bb82d27e22320"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -972,6 +972,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.542",
+      "date": "2026-12-09",
+      "notes": "Sửa lỗi nạp module unfolding.rb đã bị gỡ: bỏ module này khỏi danh sách runtime_load. Không khôi phục chức năng DỰNG TRẢI TẤM NGAY; giữ công cụ PUSH và các công cụ còn lại."
+    },
     {
       "version": "1.9.541",
       "date": "2026-12-09",
