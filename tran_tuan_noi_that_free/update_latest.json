@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.539",
+  "version": "1.9.540",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.539: gỡ hoàn toàn lệnh DỰNG TRẢI TẤM NGAY khỏi đăng ký giao diện; các chức năng khác được giữ nguyên.",
+  "notes": "1.9.540: khôi phục công cụ PUSH trong Group/Component; rê/chọn mặt, kéo xác định hướng hoặc nhập khoảng cách trực tiếp rồi Enter.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -530,6 +530,11 @@
       "path": "tran_tuan_noi_that/icons/unfold_cnc.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/unfold_cnc.svg",
       "sha256": "8f4dd36320b42d464fb7d8d59a7620feba15ee9bb1e9512ecc610ba5c06ef32f"
+    },
+    {
+      "path": "tran_tuan_noi_that/push_block_fast_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/push_block_fast_tool.rb",
+      "sha256": "PENDING_BUILD_RECALCULATION"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -968,6 +973,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.540",
+      "date": "2026-12-09",
+      "notes": "Khôi phục PUSH trong Group/Component. Click mặt cần đẩy/kéo, nhập khoảng cách (ví dụ 25mm) và nhấn Enter; có thể kéo chuột để xác định hướng, bắt điểm SketchUp."
+    },
     {
       "version": "1.9.539",
       "date": "2026-12-09",
