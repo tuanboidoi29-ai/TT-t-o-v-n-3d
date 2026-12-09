@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.542",
+  "version": "1.9.543",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.542: loại unfolding.rb khỏi danh sách module phải nạp vì chức năng DỰNG TRẢI TẤM NGAY đã gỡ; tránh lỗi thiếu file khi tự nạp/nạp nóng. Giữ PUSH và các công cụ khác.",
+  "notes": "1.9.543: loại hoàn toàn unfolding.rb và icon khỏi gói cập nhật; bootstrap không còn nạp module đã gỡ, trình cập nhật xóa tệp cũ khỏi máy người dùng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "0a9cf25a3f576b28b333239ce1b0dae42f520a340d6a83759a2d6693d598d7b9"
+      "sha256": "889631abd393b32b8cc57aa66cdba469f0e7f624e0300ad62912d4b9600d2155"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -319,7 +319,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "515445f44df9406f0f1208a5e3da48e0eabf654d65e551559d9bb82d27e22320"
+      "sha256": "0b6c206358c38aeb151cbf04a5fe13b8deb90ac7b298681d55b1017e46d3a170"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -517,16 +517,6 @@
       "sha256": "e5092251e385ffe0f0faee7bb4f7791bf959d074af494b0607f6ca2a7e594781"
     },
     {
-      "path": "tran_tuan_noi_that/unfolding.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/unfolding.rb",
-      "sha256": "861646c6eff02f86683f528ee358afd809abb1cf4234bc86cd3c2ac35860623e"
-    },
-    {
-      "path": "tran_tuan_noi_that/icons/unfolding.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/unfolding.svg",
-      "sha256": "30db0210ece6b7066d70b74912cb2884839d7619d3236888dc046edc45d50c99"
-    },
-    {
       "path": "tran_tuan_noi_that/icons/unfold_cnc.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/unfold_cnc.svg",
       "sha256": "8f4dd36320b42d464fb7d8d59a7620feba15ee9bb1e9512ecc610ba5c06ef32f"
@@ -564,7 +554,9 @@
     "tran_tuan_noi_that/icons/production_profile.svg",
     "tran_tuan_noi_that/icons/push_block_fast.svg",
     "tran_tuan_noi_that/library_templates.rb",
-    "tran_tuan_noi_that/icons/library_templates.svg"
+    "tran_tuan_noi_that/icons/library_templates.svg",
+    "tran_tuan_noi_that/unfolding.rb",
+    "tran_tuan_noi_that/icons/unfolding.svg"
   ],
   "release_notes": [
     {
@@ -972,6 +964,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.543",
+      "date": "2026-12-09",
+      "notes": "Xóa unfolding.rb và icon khỏi danh sách tải, đưa chúng vào remove_files để trình cập nhật dọn tệp cũ. Bootstrap đã bỏ module unfolding khỏi danh sách runtime_load."
+    },
     {
       "version": "1.9.542",
       "date": "2026-12-09",
