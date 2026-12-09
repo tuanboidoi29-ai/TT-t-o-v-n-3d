@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.540",
+  "version": "1.9.541",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.540: khôi phục công cụ PUSH trong Group/Component; rê/chọn mặt, kéo xác định hướng hoặc nhập khoảng cách trực tiếp rồi Enter.",
+  "notes": "1.9.541: sau khi tải và xác minh cập nhật, tự nạp lại toàn bộ module và đồng bộ menu/toolbar ngay trong phiên SketchUp; không cần khởi động lại.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -972,6 +972,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.541",
+      "date": "2026-12-09",
+      "notes": "Sau khi cập nhật, trình cài đặt gọi reload_runtime và install_ui ngay lập tức; xác minh lỗi runtime trước khi báo thành công, không cần đóng/mở SketchUp."
+    },
     {
       "version": "1.9.540",
       "date": "2026-12-09",
