@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.548",
+  "version": "1.9.549",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Tương thích ngược với bootstrap cũ còn gọi unfolding.rb: runtime_load nhận diện mô-đun đã gỡ và bỏ qua an toàn, không báo thiếu file hay rollback cập nhật. Giữ xác minh SHA-256 bootstrap thực tế trước nạp nóng. | Manifest SHA256 đã được CI tính lại từ byte gốc của gói FREE.",
+  "notes": "Thêm công cụ CAM CHỐT Minifix Ø15 + chốt vít liên kết: thiết lập số lượng, khoảng cách mép, xem trước và tạo dưỡng đánh dấu.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -560,6 +560,15 @@
   ],
   "release_notes": [
     {
+      "version": "1.9.549",
+      "title": "CAM CHỐT MINIFIX Ø15 + chốt vít",
+      "details": [
+        "Thêm bảng thiết lập số lượng bộ cam/chốt và khoảng cách chừa mép hai đầu ván.",
+        "Xem trước dấu cam trên mặt rộng và dấu chốt vít trên cạnh vuông góc của Group/Component đã chọn.",
+        "Tạo Group dưỡng đánh dấu có metadata; chưa thực hiện khoan/cắt vật liệu."
+      ]
+    },
+    {
       "version": "1.9.548",
       "title": "Chặn lỗi cũ runtime_load unfolding.rb",
       "details": [
@@ -769,6 +778,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.549",
+      "date": "2026-12-14",
+      "notes": "Thêm công cụ CAM CHỐT Minifix Ø15 + chốt vít: thiết lập số lượng, khoảng cách mép, xem trước và tạo dưỡng đánh dấu."
+    },
     {
       "version": "1.9.548",
       "date": "2026-12-09",
