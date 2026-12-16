@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.551",
+  "version": "1.9.552",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Gỡ hoàn toàn hai công cụ KÉO MẶT FACE và CAM CHỐT MINIFIX khỏi giao diện và bộ nạp.",
+  "notes": "Thêm công cụ TẠO TIẾT DIỆN THEO BIÊN DẠNG: chọn đường dẫn cạnh/đường cong, tiết diện vuông/chữ nhật hoặc tròn, bảng thông số xem trước trực tiếp, TAB mở/ẩn, tự gắn Tag ABF_TD và Instance ABF_td.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "8309a36f4fec172c7c61662223825b0abb225f04076c6858cc98e819a749d95f"
+      "sha256": "77dacf899840ab1fb80331cfb414eed23676a178bd798e611cdf238579cb3672"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -515,6 +515,16 @@
       "path": "tran_tuan_noi_that/push_block_fast_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/push_block_fast_tool.rb",
       "sha256": "a41e6c52a152039faa889cd753d5012c5f3b3904e627f6ad24f332a0dd3a81c9"
+    },
+    {
+      "path": "tran_tuan_noi_that/tiet_dien_theo_bien_dang.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tiet_dien_theo_bien_dang.rb",
+      "sha256": "cb0c1b637c8544cc7564bcc7deea43a9417fbc0479429fb3477a7b9015c6f93e"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/tiet_dien.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/tiet_dien.svg",
+      "sha256": "d23a38fc2350f77cdf5314656443ab2a855e0344c4daa96f385b17a23a922e44"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -553,6 +563,11 @@
     "tran_tuan_noi_that/icons/cam_chot.svg"
   ],
   "release_notes": [
+    {
+      "version": "1.9.552",
+      "date": "2026-12-16",
+      "notes": "Thêm công cụ TẠO TIẾT DIỆN THEO BIÊN DẠNG: chọn đường dẫn cạnh/đường cong, tiết diện vuông/chữ nhật hoặc tròn, bảng thông số xem trước trực tiếp, TAB mở/ẩn, tự gắn Tag ABF_TD và Instance ABF_td."
+    },
     {
       "version": "1.9.551",
       "title": "Gỡ KÉO MẶT FACE và CAM CHỐT MINIFIX",
@@ -791,6 +806,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.552",
+      "date": "2026-12-16",
+      "notes": "Thêm công cụ TẠO TIẾT DIỆN THEO BIÊN DẠNG: chọn đường dẫn cạnh/đường cong, tiết diện vuông/chữ nhật hoặc tròn, bảng thông số xem trước trực tiếp, TAB mở/ẩn, tự gắn Tag ABF_TD và Instance ABF_td."
+    },
     {
       "version": "1.9.551",
       "date": "2026-12-16",
