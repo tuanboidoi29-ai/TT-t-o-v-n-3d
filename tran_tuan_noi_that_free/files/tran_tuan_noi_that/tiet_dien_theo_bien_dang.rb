@@ -34,6 +34,7 @@ module TranTuanNoiThat
     end
 
     def onMouseMove(_flags, x, y, view)
+      @selected_offset_points = nil
       return unless @target_instance && @target_instance.valid?
       helper = view.pick_helper
       helper.do_pick(x, y)
