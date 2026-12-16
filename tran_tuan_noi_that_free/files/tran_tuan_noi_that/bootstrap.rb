@@ -274,7 +274,6 @@ module TranTuanNoiThat
         updater
         don_dim_line
         push_block_fast_tool
-        tiet_dien_theo_bien_dang
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -612,8 +611,8 @@ module TranTuanNoiThat
         end
       end
 
+      retire_tiet_dien_ui
       install_box_ui
-      install_tiet_dien_ui
       install_drawer_ui
       install_door_standard_ui
       install_rename_ui
@@ -685,22 +684,23 @@ module TranTuanNoiThat
       false
     end
 
-    def install_tiet_dien_ui
-      return false unless defined?(TranTuanNoiThat::TietDienTheoBienDang)
-      @tiet_dien_cmd ||= command(
-        'TẠO TIẾT DIỆN THEO BIÊN DẠNG',
-        'tiet_dien.svg',
-        'Chọn cạnh/đường cong liên tục làm đường dẫn · vuông/chữ nhật hoặc tròn · xem trước trực tiếp · TAB mở bảng.'
-      ) { TietDienTheoBienDang.activate }
-      icon = File.join(ROOT, 'icons', 'tiet_dien.svg')
-      if File.file?(icon)
-        @tiet_dien_cmd.small_icon = icon
-        @tiet_dien_cmd.large_icon = icon
+    def retire_tiet_dien_ui
+      model = Sketchup.active_model
+      if model && defined?(TietDienTheoBienDang) && model.tools.active_tool == TietDienTheoBienDang
+        model.select_tool(nil)
       end
-      add_feature_command_once(@tiet_dien_cmd, :tiet_dien_menu_installed)
+      if @tiet_dien_cmd
+        @tiet_dien_cmd.set_validation_proc { MF_GRAYED }
+        @tiet_dien_cmd.tooltip = 'TẠO TIẾT DIỆN THEO BIÊN DẠNG (ĐÃ GỠ)'
+        @tiet_dien_cmd.status_bar_text = 'Chức năng đã được gỡ khỏi hệ thống.'
+      end
+      (@gallery_items ||= {}).delete('TẠO TIẾT DIỆN THEO BIÊN DẠNG')
+      remove_const(:TietDienTheoBienDang) if const_defined?(:TietDienTheoBienDang, false)
+      FileUtils.rm_f(File.join(ROOT, 'tiet_dien_theo_bien_dang.rb'))
+      FileUtils.rm_f(File.join(ROOT, 'icons', 'tiet_dien.svg'))
       true
     rescue StandardError => error
-      puts "[TT UI TietDien] #{error.class}: #{error.message}"
+      puts "[TT retire TietDien] #{error.class}: #{error.message}"
       false
     end
 
