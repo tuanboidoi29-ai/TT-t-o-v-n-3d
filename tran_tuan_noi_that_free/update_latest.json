@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.549",
+  "version": "1.9.550",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Thêm công cụ CAM CHỐT Minifix Ø15 + chốt vít liên kết: thiết lập số lượng, khoảng cách mép, xem trước và tạo dưỡng đánh dấu.",
+  "notes": "Tự động kiểm tra GitHub mỗi 60 giây; tự tải, xác minh SHA-256, sao lưu, cài đặt và nạp nóng bản mới trong SketchUp đang mở. Nếu đang dùng công cụ, chờ công cụ kết thúc rồi tự cập nhật.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -570,6 +570,16 @@
   ],
   "release_notes": [
     {
+      "version": "1.9.550",
+      "title": "Tự động cập nhật và nạp nóng không cần khởi động lại",
+      "details": [
+        "Kiểm tra GitHub khi mở plugin và lặp lại mỗi 60 giây khi SketchUp đang mở.",
+        "Khi có bản mới, tự tải và xác minh SHA-256 toàn bộ tệp, sao lưu bản hiện tại, cài đặt rồi nạp lại bootstrap, module, menu và toolbar.",
+        "Không hiện hộp thoại xác nhận khi cập nhật tự động; thông báo trạng thái ở Status Bar.",
+        "Nếu đang chạy công cụ tương tác, hoãn cập nhật đến lần kiểm tra tiếp theo để tránh ngắt thao tác."
+      ]
+    },
+    {
       "version": "1.9.549",
       "title": "CAM CHỐT MINIFIX Ø15 + chốt vít",
       "details": [
@@ -788,6 +798,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.550",
+      "date": "2026-12-16",
+      "notes": "Tự kiểm tra GitHub mỗi 60 giây và tự tải/cài/nạp nóng phiên bản mới trong SketchUp đang mở; hoãn khi công cụ tương tác còn hoạt động."
+    },
     {
       "version": "1.9.549",
       "date": "2026-12-14",
