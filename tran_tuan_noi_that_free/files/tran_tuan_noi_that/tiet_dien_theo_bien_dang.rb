@@ -18,7 +18,9 @@ module TranTuanNoiThat
       @target_entities = @target_instance.is_a?(Sketchup::Group) ? @target_instance.entities : @target_instance.definition.entities
       @path_edges = []
       @selected_face = nil
-      @params = { 'shape' => 'square', 'width' => '20', 'height' => '20', 'radius' => '10' }
+      @selected_offset_points = nil
+      @offset_points = nil
+      @params = { 'shape' => 'square', 'width' => '20', 'height' => '20', 'radius' => '10', 'offset' => '50' }
       @preview_group = nil
       @dialog = nil
       model.select_tool(self)
@@ -31,34 +33,71 @@ module TranTuanNoiThat
       false
     end
 
-    def onLButtonDown(_flags, x, y, view)
+    def onMouseMove(_flags, x, y, view)
       return unless @target_instance && @target_instance.valid?
       helper = view.pick_helper
       helper.do_pick(x, y)
       face = nil
+      edge = nil
       helper.count.times do |index|
         path = helper.path_at(index)
         next unless path && path.include?(@target_instance)
-        candidate = path.reverse.find { |entity| entity.is_a?(Sketchup::Face) }
-        next unless candidate && candidate.valid? && candidate.parent == @target_entities
-        face = candidate
+        candidate_face = path.reverse.find { |item| item.is_a?(Sketchup::Face) }
+        candidate_edge = path.reverse.find { |item| item.is_a?(Sketchup::Edge) }
+        next unless candidate_face && candidate_edge && candidate_face.valid? && candidate_edge.valid?
+        next unless candidate_face.parent == @target_entities && candidate_edge.parent == @target_entities
+        next unless candidate_face.outer_loop.edges.include?(candidate_edge)
+        face, edge = candidate_face, candidate_edge
         break
       end
-      unless face
-        Sketchup.status_text = 'Hãy click trực tiếp vào một mặt thuộc Group đã chọn.'
+      unless face && edge
+        @hover_face = @hover_edge = @offset_points = nil
+        erase_preview
+        view.invalidate
         return
       end
+      @hover_face, @hover_edge = face, edge
+      @offset_points = offset_edge_points(face, edge, @params['offset'])
       @selected_face = face
-      @path_edges = order_loop_edges(face.outer_loop.edges, face.outer_loop.vertices)
-      raise 'Mặt được chọn không có biên dạng hợp lệ.' if @path_edges.length < 3
       update_preview(@params.to_json)
-      Sketchup.status_text = 'Đã chọn mặt. Xem trước tiết diện theo chu vi mặt; chỉnh kích thước trong bảng.'
+      Sketchup.status_text = "Đang xem trước cách mép #{Float(@params['offset'])} mm vào trong · Click cạnh để xác nhận."
+      view.invalidate
+    rescue StandardError => e
+      puts "[TT TietDien hover] #{e.class}: #{e.message}"
+    end
+
+    def onLButtonDown(_flags, x, y, view)
+      onMouseMove(0, x, y, view)
+      unless @hover_face && @hover_edge && @offset_points
+        Sketchup.status_text = 'Rê chuột lên cạnh của mặt Group để xem trước khoảng cách vào trong.'
+        return
+      end
+      @selected_face = @hover_face
+      @selected_edge = @hover_edge
+      @selected_offset_points = @offset_points.map { |point| point.clone }
+      Sketchup.status_text = 'Đã chọn cạnh và khoảng lùi vào trong. Chỉnh thông số hoặc bấm TẠO TIẾT DIỆN.'
       view.invalidate
     rescue StandardError => e
       puts "[TT TietDien pick] #{e.class}: #{e.message}"
-      Sketchup.status_text = "Không chọn được mặt: #{e.message}"
+      Sketchup.status_text = "Không chọn được cạnh: #{e.message}"
     end
 
+    def offset_edge_points(face, edge, value)
+      distance = positive(value, 'Khoảng cách cách mép')
+      a = edge.start.position
+      b = edge.end.position
+      vector = b - a
+      raise 'Cạnh có chiều dài bằng 0.' if vector.length < 0.001
+      vector.normalize!
+      inward = face.normal.cross(vector)
+      raise 'Không xác định được hướng vào trong của mặt.' if inward.length < 0.001
+      inward.normalize!
+      midpoint = Geom::Point3d.linear_combination(0.5, a, 0.5, b)
+      toward_center = face.bounds.center - midpoint
+      toward_center = toward_center - vector.clone.tap { |v| v.length = toward_center.dot(vector) }
+      inward.reverse! if inward.dot(toward_center) < 0
+      [a.offset(inward, distance), b.offset(inward, distance)]
+    end
     def order_loop_edges(edges, vertices)
       ordered = []
       vertices.each_cons(2) do |a, b|
@@ -117,13 +156,13 @@ module TranTuanNoiThat
       <label>Hình tiết diện</label><select id="shape" onchange="fields();send()"><option value="square">Hình vuông / chữ nhật</option><option value="circle">Hình tròn</option></select>
       <div id="rect"><label>Chiều dài (mm)</label><input id="width" type="number" min="0.1" step="0.1" value="20" oninput="send()">
       <label>Chiều rộng (mm)</label><input id="height" type="number" min="0.1" step="0.1" value="20" oninput="send()"></div>
-      <div id="round" style="display:none"><label>Bán kính (mm)</label><input id="radius" type="number" min="0.1" step="0.1" value="10" oninput="send()"></div>
+      <div id="round" style="display:none"><label>Bán kính (mm)</label><input id="radius" type="number" min="0.1" step="0.1" value="10" oninput="send()"></div>\n      <label>Khoảng cách từ cạnh vào trong (mm)</label><input id="offset" type="number" min="0" step="0.1" value="50" oninput="send()">
       <div class="preview"><svg viewBox="0 0 100 100" id="shapeview"><rect x="18" y="18" width="64" height="64" fill="#8bb8df" stroke="#245f9e" stroke-width="3"/></svg><div><b id="shapeName">Tiết diện vuông</b><div class="muted">Xem trước cập nhật theo thông số</div><div class="muted">Tag: ABF_TD<br>Instance: ABF_td</div></div></div>
-      <div class="muted">Chọn Group trước, sau đó click trực tiếp vào mặt cần tạo biên dạng. Nhấn TAB trong vùng làm việc để mở lại bảng.</div>
+      <div class="muted">Chọn Group, rê chuột lên cạnh của mặt: đường xem trước sẽ lùi vào trong theo khoảng cách nhập. Click cạnh để xác nhận. TAB mở/ẩn bảng.</div>
       <div class="actions"><button onclick="sketchup.cancel()">Hủy</button><button class="primary" onclick="sketchup.create()">TẠO TIẾT DIỆN</button></div>
       <script>
       function fields(){let c=shape.value==='circle';rect.style.display=c?'none':'block';round.style.display=c?'block':'none';shapeName.textContent=c?'Tiết diện hình tròn':'Tiết diện vuông / chữ nhật';shapeview.innerHTML=c?'<circle cx="50" cy="50" r="32" fill="#8bb8df" stroke="#245f9e" stroke-width="3"/>':'<rect x="18" y="18" width="64" height="64" fill="#8bb8df" stroke="#245f9e" stroke-width="3"/>';}
-      function send(){sketchup.update(JSON.stringify({shape:shape.value,width:width.value,height:height.value,radius:radius.value}));}
+      function send(){sketchup.update(JSON.stringify({shape:shape.value,width:width.value,height:height.value,radius:radius.value,offset:offset.value}));}
       fields();</script></body></html>
       HTML
     end
@@ -136,7 +175,10 @@ module TranTuanNoiThat
       raise 'Hãy click chọn mặt trên Group trước.' unless @selected_face && @selected_face.valid?
       group = @target_entities.add_group
       @preview_group = group
-      build_sweep(group, data)
+      points = @selected_offset_points || @offset_points
+      raise 'Rê chuột lên cạnh và click để chọn đường dẫn trước.' unless points && points.length == 2
+      preview_edges = group.entities.add_line(points[0], points[1])
+      build_sweep(group, data, [preview_edges])
       mat = model.materials['TT_TD_PREVIEW'] || model.materials.add('TT_TD_PREVIEW')
       mat.color = Sketchup::Color.new(80, 155, 220)
       mat.alpha = 0.42
@@ -150,8 +192,8 @@ module TranTuanNoiThat
       false
     end
 
-    def build_sweep(group, data)
-      edges = @path_edges.select(&:valid?)
+    def build_sweep(group, data, source_edges = nil)
+      edges = (source_edges || @path_edges).select(&:valid?)
       raise 'Không còn đường dẫn hợp lệ.' if edges.empty?
       first = edges.first
       origin = first.start.position
@@ -201,7 +243,10 @@ module TranTuanNoiThat
       model.start_operation(NAME, true)
       raise 'Hãy click chọn mặt trên Group trước.' unless @selected_face && @selected_face.valid?
       group = @target_entities.add_group
-      build_sweep(group, @params)
+      points = @selected_offset_points
+      raise 'Hãy rê chuột lên cạnh và click để xác nhận đường dẫn.' unless points && points.length == 2
+      path_edge = group.entities.add_line(points[0], points[1])
+      build_sweep(group, @params, [path_edge])
       tag = model.layers[TAG_NAME] || model.layers.add(TAG_NAME)
       group.layer = tag
       group.name = INSTANCE_NAME
