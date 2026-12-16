@@ -224,7 +224,6 @@ module TranTuanNoiThat
       safe_cleanup('Đặt lại Layout runtime') { reset_layout_runtime }
       %w[
         board_tool
-        cam_chot_tool
         wine_rack
         door_standard_tool
         rename_ui
@@ -232,7 +231,6 @@ module TranTuanNoiThat
         board_stats_tool
         tam_pro
         bao_gia_tool
-        scale_corner_lock
         slat_wall_tool
         box_tool
         drawer_tool
@@ -567,7 +565,30 @@ module TranTuanNoiThat
       true
     end
 
+    def retire_removed_tools
+      model = Sketchup.active_model
+      if model && model.respond_to?(:tools) && model.tools.respond_to?(:active_tool)
+        active = model.tools.active_tool
+        model.select_tool(nil) if active && ((defined?(ScaleCornerLock::Tool) && active.is_a?(ScaleCornerLock::Tool)) || (defined?(CamChot) && CamChot.const_defined?(:Tool, false) && active.is_a?(CamChot.const_get(:Tool))))
+      end
+      [:@scale_corner_lock_cmd, :@cam_chot_cmd].each do |key|
+        cmd = instance_variable_get(key)
+        next unless cmd
+        begin; @toolbar.remove_item(cmd) if @toolbar && @toolbar.respond_to?(:remove_item); rescue StandardError; end
+        begin; @main_menu.remove_item(cmd) if @main_menu && @main_menu.respond_to?(:remove_item); rescue StandardError; end
+        cmd.set_validation_proc { MF_GRAYED } if cmd.respond_to?(:set_validation_proc)
+      end
+      remove_const(:ScaleCornerLock) if const_defined?(:ScaleCornerLock, false)
+      remove_const(:CamChot) if const_defined?(:CamChot, false)
+      %w[scale_corner_lock.rb cam_chot_tool.rb icons/scale_corner_lock.svg icons/cam_chot.svg].each { |f| FileUtils.rm_f(File.join(ROOT, f)) }
+      true
+    rescue StandardError => error
+      puts "[TT retire removed tools] #{error.class}: #{error.message}"
+      false
+    end
+
     def install_ui
+      retire_removed_tools
       cleanup_retired_chatgpt
       cleanup_retired_wine_rack_data
       cleanup_retired_library
@@ -590,14 +611,12 @@ module TranTuanNoiThat
         end
       end
 
-      install_cam_chot_ui
       install_box_ui
       install_drawer_ui
       install_door_standard_ui
       install_rename_ui
       install_tam_pro_ui
       install_bao_gia_ui
-      install_scale_corner_lock_ui
       install_slat_wall_ui
       install_round_ui
       install_board_check_ui
@@ -661,17 +680,6 @@ module TranTuanNoiThat
       true
     rescue StandardError => error
       puts "[TT UI LabelTool] #{error.class}: #{error.message}"
-      false
-    end
-
-    def install_cam_chot_ui
-      return false unless defined?(TranTuanNoiThat::CamChot)
-      @cam_chot_cmd ||= command('CAM CHỐT MINIFIX', 'cam_chot.svg',
-        'Chọn Group/Component · Minifix Ø15 + chốt vít · xem trước · tạo dưỡng đánh dấu') { CamChot.show }
-      add_feature_command_once(@cam_chot_cmd, :cam_chot_menu_installed)
-      true
-    rescue StandardError => error
-      puts "[TT UI CamChot] #{error.class}: #{error.message}"
       false
     end
 
@@ -782,30 +790,6 @@ module TranTuanNoiThat
       true
     rescue StandardError => error
       puts "[TT UI BaoGia] #{error.class}: #{error.message}"
-      false
-    end
-
-    def install_scale_corner_lock_ui
-      return false unless defined?(TranTuanNoiThat::ScaleCornerLock)
-      @scale_corner_lock_cmd ||= command(
-        'KÉO MẶT FACE',
-        'scale_corner_lock.svg',
-        'Rà Face → preview kích thước mặt → tự khóa hướng theo Face → kéo bắt điểm → click 1 lần tạo'
-      ) { ScaleCornerLock.activate }
-
-      @scale_corner_lock_cmd.tooltip = 'KÉO MẶT FACE'
-      @scale_corner_lock_cmd.status_bar_text = 'Rà Face → sáng cam + kích thước mặt → tự khóa hướng → kéo Endpoint/Edge/Face/Inference → click 1 lần tạo.'
-      @scale_corner_lock_cmd.menu_text = 'KÉO MẶT FACE' if @scale_corner_lock_cmd.respond_to?(:menu_text=)
-      icon = File.join(ROOT, 'icons', 'scale_corner_lock.svg')
-      if File.file?(icon)
-        @scale_corner_lock_cmd.small_icon = icon
-        @scale_corner_lock_cmd.large_icon = icon
-      end
-
-      add_feature_command_once(@scale_corner_lock_cmd, :scale_corner_lock_menu_installed)
-      true
-    rescue StandardError => error
-      puts "[TT UI KeoMatFace] #{error.class}: #{error.message}"
       false
     end
 
