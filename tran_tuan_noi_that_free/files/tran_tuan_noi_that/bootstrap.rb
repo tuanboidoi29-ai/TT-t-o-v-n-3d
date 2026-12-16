@@ -274,6 +274,7 @@ module TranTuanNoiThat
         updater
         don_dim_line
         push_block_fast_tool
+        tiet_dien_theo_bien_dang
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -612,6 +613,7 @@ module TranTuanNoiThat
       end
 
       install_box_ui
+      install_tiet_dien_ui
       install_drawer_ui
       install_door_standard_ui
       install_rename_ui
@@ -680,6 +682,20 @@ module TranTuanNoiThat
       true
     rescue StandardError => error
       puts "[TT UI LabelTool] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_tiet_dien_ui
+      return false unless defined?(TranTuanNoiThat::TietDienTheoBienDang)
+      @tiet_dien_cmd ||= command(
+        'TẠO TIẾT DIỆN THEO BIÊN DẠNG',
+        'tiet_dien.svg',
+        'Chọn cạnh/đường cong liên tục làm đường dẫn · vuông/chữ nhật hoặc tròn · xem trước trực tiếp · TAB mở bảng.'
+      ) { TietDienTheoBienDang.activate }
+      add_feature_command_once(@tiet_dien_cmd, :tiet_dien_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI TietDien] #{error.class}: #{error.message}"
       false
     end
 
