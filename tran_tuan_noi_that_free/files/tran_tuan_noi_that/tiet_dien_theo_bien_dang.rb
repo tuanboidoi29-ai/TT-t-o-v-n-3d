@@ -20,6 +20,7 @@ module TranTuanNoiThat
         UI.messagebox('Các cạnh được chọn chưa tạo thành một đường dẫn liên tục.')
         return false
       end
+      model.select_tool(self)
       @params = { 'shape' => 'square', 'width' => '20', 'height' => '20', 'radius' => '10' }
       @preview_group = nil
       @dialog = nil
@@ -170,6 +171,7 @@ module TranTuanNoiThat
       model.commit_operation
       @dialog.close if @dialog
       @dialog = nil
+      model.select_tool(nil)
       Sketchup.status_text = 'Đã tạo tiết diện theo đường dẫn · Tag ABF_TD · Instance ABF_td.'
       true
     rescue StandardError => e
@@ -191,6 +193,7 @@ module TranTuanNoiThat
       erase_preview
       @dialog.close if @dialog
       @dialog = nil
+      Sketchup.active_model.select_tool(nil)
       Sketchup.active_model.active_view.invalidate
     end
 
