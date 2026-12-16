@@ -17,7 +17,7 @@ module TranTuanNoiThat
     OPEN_TIMEOUT = 15 unless const_defined?(:OPEN_TIMEOUT, false)
     READ_TIMEOUT = 45 unless const_defined?(:READ_TIMEOUT, false)
 
-    def check(interactive = true)
+    def check(interactive = true, automatic_install = false)
       return false if @busy
       @busy = true
       begin
@@ -34,10 +34,16 @@ module TranTuanNoiThat
           UI.messagebox("Bạn đang dùng phiên bản miễn phí mới nhất: #{local}.") if interactive
           return false
         end
-        # Automatic checks announce updates without silently replacing a running tool.
+        # Tự tải/cài/nạp nóng khi phát hiện bản mới; chỉ trì hoãn nếu người dùng đang chạy công cụ tương tác.
         unless interactive
-          Sketchup.status_text = "TRẦN TUẤN: Có cập nhật #{latest}. Bấm Kiểm Tra Cập Nhật để cài."
-          return true
+          model = Sketchup.active_model
+          active_id = model.tools.active_tool_id rescue 0
+          if active_id.to_i != 0
+            Sketchup.status_text = "TRẦN TUẤN: Có bản #{latest}; sẽ tự cập nhật khi công cụ hiện tại kết thúc."
+            return true
+          end
+          Sketchup.status_text = "TRẦN TUẤN: Đang tải và xác minh bản cập nhật #{latest}..."
+          return install(manifest, true)
         end
         release_notes = manifest['notes'].to_s.strip
         release_notes = 'Có tệp cập nhật mới trên GitHub.' if release_notes.empty?
@@ -167,7 +173,7 @@ module TranTuanNoiThat
       end
     end
 
-    def install(manifest)
+    def install(manifest, silent = false)
       validate_manifest(manifest)
       raise 'Không cài lùi phiên bản.' if (normalize(manifest['version']) <=> normalize(TranTuanNoiThat.current_version)) < 0
       stage = Dir.mktmpdir('tt_update_')
@@ -255,11 +261,16 @@ module TranTuanNoiThat
         TranTuanNoiThat.save_setting('installed_version', manifest['version'])
         append_update_history('release', manifest['files'])
         TranTuanNoiThat.instance_variable_set(:@restart_required, false)
-        UI.messagebox(
-          "Đã cập nhật và NẠP NGAY phiên bản #{manifest['version']} trong SketchUp đang mở.\n" \
-          "Đã xác minh SHA256, sao lưu bản cũ và nạp lại mô-đun/menu/toolbar.\n" \
-          "Không cần đóng SketchUp hoặc gỡ plugin."
-        )
+        if silent
+          Sketchup.status_text = "TRẦN TUẤN: Đã tự cập nhật và nạp nóng phiên bản #{manifest['version']}."
+          puts "[TT auto update] Installed and hot-reloaded #{manifest['version']}"
+        else
+          UI.messagebox(
+            "Đã cập nhật và NẠP NGAY phiên bản #{manifest['version']} trong SketchUp đang mở.\n" \
+            "Đã xác minh SHA256, sao lưu bản cũ và nạp lại mô-đun/menu/toolbar.\n" \
+            "Không cần đóng SketchUp hoặc gỡ plugin."
+          )
+        end
         true
       rescue StandardError, ScriptError => error
         rollback_errors = []
