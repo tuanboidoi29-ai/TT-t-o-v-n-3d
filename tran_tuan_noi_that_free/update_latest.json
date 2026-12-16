@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.550",
+  "version": "1.9.551",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Tự động kiểm tra GitHub mỗi 60 giây; tự tải, xác minh SHA-256, sao lưu, cài đặt và nạp nóng bản mới trong SketchUp đang mở. Nếu đang dùng công cụ, chờ công cụ kết thúc rồi tự cập nhật.",
+  "notes": "Gỡ hoàn toàn hai công cụ KÉO MẶT FACE và CAM CHỐT MINIFIX khỏi giao diện và bộ nạp.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -132,11 +132,6 @@
       "sha256": "eb897878055b65237374e80a88c21504bb23cf2a3a0e81b2290caef8939e3cc2"
     },
     {
-      "path": "tran_tuan_noi_that/icons/scale_corner_lock.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/scale_corner_lock.svg",
-      "sha256": "cf0bca7591590e97550df8d148354e3d65d62ecad335622752e2299e28848eb7"
-    },
-    {
       "path": "tran_tuan_noi_that/icons/settings.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/settings.svg",
       "sha256": "2fd039da1a6d4cd6c1f4e779adf12e6456134c885d8a5ad230d831e48c185b84"
@@ -260,11 +255,6 @@
       "path": "tran_tuan_noi_that/round_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/round_tool.rb",
       "sha256": "bbbbc30a3d009a9602ec7a0566774fa3f4eb795f4ef343fbd034c72108686e7d"
-    },
-    {
-      "path": "tran_tuan_noi_that/scale_corner_lock.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/scale_corner_lock.rb",
-      "sha256": "94595287ae31db1dce17dce7b348d56d3bf30f2fe9ad6df1b9332585950cafde"
     },
     {
       "path": "tran_tuan_noi_that/settings.rb",
@@ -525,16 +515,6 @@
       "path": "tran_tuan_noi_that/push_block_fast_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/push_block_fast_tool.rb",
       "sha256": "a41e6c52a152039faa889cd753d5012c5f3b3904e627f6ad24f332a0dd3a81c9"
-    },
-    {
-      "path": "tran_tuan_noi_that/cam_chot_tool.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/cam_chot_tool.rb",
-      "sha256": "ff2b5eb91cb6f129bc61360d85e06076b8aa77e70cfff50d6afff9a0dd07c3e2"
-    },
-    {
-      "path": "tran_tuan_noi_that/icons/cam_chot.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/cam_chot.svg",
-      "sha256": "f58cf64a5e6af35981423d41c565601c761846eae063780261dcd9681044e419"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -566,9 +546,22 @@
     "tran_tuan_noi_that/library_templates.rb",
     "tran_tuan_noi_that/icons/library_templates.svg",
     "tran_tuan_noi_that/unfolding.rb",
-    "tran_tuan_noi_that/icons/unfolding.svg"
+    "tran_tuan_noi_that/icons/unfolding.svg",
+    "tran_tuan_noi_that/scale_corner_lock.rb",
+    "tran_tuan_noi_that/cam_chot_tool.rb",
+    "tran_tuan_noi_that/icons/scale_corner_lock.svg",
+    "tran_tuan_noi_that/icons/cam_chot.svg"
   ],
   "release_notes": [
+    {
+      "version": "1.9.551",
+      "title": "Gỡ KÉO MẶT FACE và CAM CHỐT MINIFIX",
+      "details": [
+        "Xóa hai lệnh khỏi menu, toolbar và danh sách thư viện giao diện.",
+        "Bỏ nạp hai module Ruby; dọn command cũ và tệp/icon còn sót khi cập nhật nóng.",
+        "Giữ nguyên các công cụ khác."
+      ]
+    },
     {
       "version": "1.9.550",
       "title": "Tự động cập nhật và nạp nóng không cần khởi động lại",
@@ -798,6 +791,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.551",
+      "date": "2026-12-16",
+      "notes": "Gỡ hoàn toàn KÉO MẶT FACE và CAM CHỐT MINIFIX khỏi menu, toolbar và runtime."
+    },
     {
       "version": "1.9.550",
       "date": "2026-12-16",
