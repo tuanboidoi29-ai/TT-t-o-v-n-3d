@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.553",
+  "version": "1.9.554",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "TẠO TIẾT DIỆN THEO BIÊN DẠNG: chọn Group/Component trước, click trực tiếp mặt cần tạo biên dạng; tự preview tiết diện theo chu vi mặt trong Group đã chọn.",
+  "notes": "TẠO TIẾT DIỆN THEO BIÊN DẠNG: thêm khoảng cách cách mép mặc định 50 mm; rê chuột lên cạnh mặt Group để xem trước đường dẫn offset vào trong, click cạnh xác nhận và tạo tiết diện.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "bfab309606eb6983933078ca33d4dba925e9dde5737993d5fee96f427cb16ee7"
+      "sha256": "bc8b40cd8fc46c4e422c74e974c9d10aa0b51e79c6ed7a5931f79961ce98aab0"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -519,7 +519,7 @@
     {
       "path": "tran_tuan_noi_that/tiet_dien_theo_bien_dang.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tiet_dien_theo_bien_dang.rb",
-      "sha256": "1f97e8f729edebdb11a776bc65bc1a4483dd4bf1a30987b19cec550c990f1fc0"
+      "sha256": "2d37f627f8ea327d95c8022281908d17fd6cdcb6eeed9c71ea8fdc31ca6e1170"
     },
     {
       "path": "tran_tuan_noi_that/icons/tiet_dien.svg",
@@ -563,6 +563,11 @@
     "tran_tuan_noi_that/icons/cam_chot.svg"
   ],
   "release_notes": [
+    {
+      "version": "1.9.554",
+      "date": "2026-12-16",
+      "notes": "TẠO TIẾT DIỆN THEO BIÊN DẠNG: thêm khoảng cách cách mép mặc định 50 mm; rê chuột lên cạnh mặt Group để xem trước đường dẫn offset vào trong, click cạnh xác nhận và tạo tiết diện."
+    },
     {
       "version": "1.9.553",
       "date": "2026-12-16",
@@ -811,6 +816,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.554",
+      "date": "2026-12-16",
+      "notes": "TẠO TIẾT DIỆN THEO BIÊN DẠNG: thêm khoảng cách cách mép mặc định 50 mm; rê chuột lên cạnh mặt Group để xem trước đường dẫn offset vào trong, click cạnh xác nhận và tạo tiết diện."
+    },
     {
       "version": "1.9.553",
       "date": "2026-12-16",
