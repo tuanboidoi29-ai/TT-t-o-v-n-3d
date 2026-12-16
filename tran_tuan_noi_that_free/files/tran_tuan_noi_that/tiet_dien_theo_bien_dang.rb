@@ -171,6 +171,11 @@ module TranTuanNoiThat
     def update_preview(json)
       data = JSON.parse(json.to_s)
       @params = data
+      if @hover_face && @hover_edge && @hover_face.valid? && @hover_edge.valid?
+        @offset_points = offset_edge_points(@hover_face, @hover_edge, data['offset'])
+      elsif @selected_face && @selected_edge && @selected_face.valid? && @selected_edge.valid?
+        @selected_offset_points = offset_edge_points(@selected_face, @selected_edge, data['offset'])
+      end
       erase_preview
       model = Sketchup.active_model
       raise 'Hãy click chọn mặt trên Group trước.' unless @selected_face && @selected_face.valid?
