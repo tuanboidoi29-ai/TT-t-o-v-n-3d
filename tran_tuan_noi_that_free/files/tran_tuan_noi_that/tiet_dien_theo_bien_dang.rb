@@ -10,21 +10,20 @@ module TranTuanNoiThat
 
     def activate
       model = Sketchup.active_model
-      @path_edges = model.selection.to_a.grep(Sketchup::Edge).select(&:valid?)
-      if @path_edges.empty?
-        UI.messagebox("Hãy chọn trước các cạnh/đường cong liên tục làm biên dạng dẫn, sau đó chạy công cụ.")
+      @target_instance = model.selection.to_a.find { |item| item.is_a?(Sketchup::Group) || item.is_a?(Sketchup::ComponentInstance) }
+      unless @target_instance && @target_instance.valid?
+        UI.messagebox('Hãy chọn một khối Group/Component trước, sau đó chạy công cụ.')
         return false
       end
-      @path_edges = order_edges(@path_edges)
-      unless connected_path?(@path_edges)
-        UI.messagebox('Các cạnh được chọn chưa tạo thành một đường dẫn liên tục.')
-        return false
-      end
-      model.select_tool(self)
+      @target_entities = @target_instance.is_a?(Sketchup::Group) ? @target_instance.entities : @target_instance.definition.entities
+      @path_edges = []
+      @selected_face = nil
       @params = { 'shape' => 'square', 'width' => '20', 'height' => '20', 'radius' => '10' }
       @preview_group = nil
       @dialog = nil
+      model.select_tool(self)
       show_dialog
+      Sketchup.status_text = 'Click trực tiếp vào mặt của Group để chọn biên dạng dẫn · TAB mở/ẩn bảng.'
       true
     rescue StandardError => e
       puts "[TT TietDien] #{e.class}: #{e.message}"
@@ -32,6 +31,45 @@ module TranTuanNoiThat
       false
     end
 
+    def onLButtonDown(_flags, x, y, view)
+      return unless @target_instance && @target_instance.valid?
+      helper = view.pick_helper
+      helper.do_pick(x, y)
+      face = nil
+      helper.count.times do |index|
+        path = helper.path_at(index)
+        next unless path && path.include?(@target_instance)
+        candidate = path.reverse.find { |entity| entity.is_a?(Sketchup::Face) }
+        next unless candidate && candidate.valid? && candidate.parent == @target_entities
+        face = candidate
+        break
+      end
+      unless face
+        Sketchup.status_text = 'Hãy click trực tiếp vào một mặt thuộc Group đã chọn.'
+        return
+      end
+      @selected_face = face
+      @path_edges = order_loop_edges(face.outer_loop.edges, face.outer_loop.vertices)
+      raise 'Mặt được chọn không có biên dạng hợp lệ.' if @path_edges.length < 3
+      update_preview(@params.to_json)
+      Sketchup.status_text = 'Đã chọn mặt. Xem trước tiết diện theo chu vi mặt; chỉnh kích thước trong bảng.'
+      view.invalidate
+    rescue StandardError => e
+      puts "[TT TietDien pick] #{e.class}: #{e.message}"
+      Sketchup.status_text = "Không chọn được mặt: #{e.message}"
+    end
+
+    def order_loop_edges(edges, vertices)
+      ordered = []
+      vertices.each_cons(2) do |a, b|
+        edge = edges.find { |item| (item.start == a && item.end == b) || (item.start == b && item.end == a) }
+        ordered << edge if edge
+      end
+      a, b = vertices.last, vertices.first
+      edge = edges.find { |item| (item.start == a && item.end == b) || (item.start == b && item.end == a) }
+      ordered << edge if edge
+      ordered
+    end
     def order_edges(edges)
       remaining = edges.dup
       ordered = [remaining.shift]
@@ -64,7 +102,7 @@ module TranTuanNoiThat
       @dialog.set_on_closed { erase_preview; @dialog = nil }
       @dialog.set_html(dialog_html)
       @dialog.show
-      update_preview(@params.to_json)
+      update_preview(@params.to_json) if @selected_face
     end
 
     def dialog_html
@@ -81,7 +119,7 @@ module TranTuanNoiThat
       <label>Chiều rộng (mm)</label><input id="height" type="number" min="0.1" step="0.1" value="20" oninput="send()"></div>
       <div id="round" style="display:none"><label>Bán kính (mm)</label><input id="radius" type="number" min="0.1" step="0.1" value="10" oninput="send()"></div>
       <div class="preview"><svg viewBox="0 0 100 100" id="shapeview"><rect x="18" y="18" width="64" height="64" fill="#8bb8df" stroke="#245f9e" stroke-width="3"/></svg><div><b id="shapeName">Tiết diện vuông</b><div class="muted">Xem trước cập nhật theo thông số</div><div class="muted">Tag: ABF_TD<br>Instance: ABF_td</div></div></div>
-      <div class="muted">Đường dẫn: các cạnh/đường cong đã chọn. Nhấn TAB trong vùng làm việc để mở lại bảng.</div>
+      <div class="muted">Chọn Group trước, sau đó click trực tiếp vào mặt cần tạo biên dạng. Nhấn TAB trong vùng làm việc để mở lại bảng.</div>
       <div class="actions"><button onclick="sketchup.cancel()">Hủy</button><button class="primary" onclick="sketchup.create()">TẠO TIẾT DIỆN</button></div>
       <script>
       function fields(){let c=shape.value==='circle';rect.style.display=c?'none':'block';round.style.display=c?'block':'none';shapeName.textContent=c?'Tiết diện hình tròn':'Tiết diện vuông / chữ nhật';shapeview.innerHTML=c?'<circle cx="50" cy="50" r="32" fill="#8bb8df" stroke="#245f9e" stroke-width="3"/>':'<rect x="18" y="18" width="64" height="64" fill="#8bb8df" stroke="#245f9e" stroke-width="3"/>';}
@@ -95,7 +133,8 @@ module TranTuanNoiThat
       @params = data
       erase_preview
       model = Sketchup.active_model
-      group = model.active_entities.add_group
+      raise 'Hãy click chọn mặt trên Group trước.' unless @selected_face && @selected_face.valid?
+      group = @target_entities.add_group
       @preview_group = group
       build_sweep(group, data)
       mat = model.materials['TT_TD_PREVIEW'] || model.materials.add('TT_TD_PREVIEW')
@@ -160,7 +199,8 @@ module TranTuanNoiThat
       model = Sketchup.active_model
       erase_preview
       model.start_operation(NAME, true)
-      group = model.active_entities.add_group
+      raise 'Hãy click chọn mặt trên Group trước.' unless @selected_face && @selected_face.valid?
+      group = @target_entities.add_group
       build_sweep(group, @params)
       tag = model.layers[TAG_NAME] || model.layers.add(TAG_NAME)
       group.layer = tag
@@ -172,7 +212,7 @@ module TranTuanNoiThat
       @dialog.close if @dialog
       @dialog = nil
       model.select_tool(nil)
-      Sketchup.status_text = 'Đã tạo tiết diện theo đường dẫn · Tag ABF_TD · Instance ABF_td.'
+      Sketchup.status_text = 'Đã tạo tiết diện trên Group · Tag ABF_TD · Instance ABF_td.'
       true
     rescue StandardError => e
       model.abort_operation rescue nil
