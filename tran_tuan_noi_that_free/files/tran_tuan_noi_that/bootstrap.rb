@@ -692,6 +692,11 @@ module TranTuanNoiThat
         'tiet_dien.svg',
         'Chọn cạnh/đường cong liên tục làm đường dẫn · vuông/chữ nhật hoặc tròn · xem trước trực tiếp · TAB mở bảng.'
       ) { TietDienTheoBienDang.activate }
+      icon = File.join(ROOT, 'icons', 'tiet_dien.svg')
+      if File.file?(icon)
+        @tiet_dien_cmd.small_icon = icon
+        @tiet_dien_cmd.large_icon = icon
+      end
       add_feature_command_once(@tiet_dien_cmd, :tiet_dien_menu_installed)
       true
     rescue StandardError => error
