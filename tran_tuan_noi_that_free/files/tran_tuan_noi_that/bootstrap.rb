@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.549'.freeze
+  VERSION = '1.9.550'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -632,6 +632,18 @@ module TranTuanNoiThat
       unless @startup_update_check_scheduled
         @startup_update_check_scheduled = true
         UI.start_timer(5.0, false) { Updater.check(false) if setting('auto_update', true) && const_defined?(:Updater, false) }
+      end
+      # Theo dõi GitHub liên tục trong phiên SketchUp; tự cài và nạp nóng mỗi khi có bản mới.
+      unless @auto_update_monitor_started
+        @auto_update_monitor_started = true
+        UI.start_timer(60.0, true) do
+          begin
+            Updater.check(false) if setting('auto_update', true) && const_defined?(:Updater, false)
+          rescue StandardError, ScriptError => error
+            puts "[TT auto update monitor] #{error.class}: #{error.message}"
+            log_runtime_diagnostic('AUTO_UPDATE_MONITOR', "#{error.class}: #{error.message}")
+          end
+        end
       end
       true
     end
