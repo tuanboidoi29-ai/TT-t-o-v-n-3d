@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.565",
+  "version": "1.9.566",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "LIÊN KẾT NGANG 1.9.565: chọn tấm ngang chữ L làm tấm chuẩn (chọn đầu tiên); nhận diện vùng giao mặt phẳng lồi; Preview biên dạng giao/cutting line; thông số cách mép, đường kính lỗ bắt, đường kính lỗ chốt, khoảng cách tâm lỗ và số cụm; chỉ xác nhận mới tạo đường gia công và Tag ABF_ TD_.",
+  "notes": "1.9.566: Gỡ hoàn toàn LIÊN KẾT NGANG khỏi menu, toolbar và runtime; ngừng nạp module, vô hiệu hóa nút cũ khi cập nhật nóng, xóa file Ruby và icon khỏi gói.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "cea3255bd9b517b9162172d687e333151cce9f97d2af8948449f24f73fff4d76"
+      "sha256": "127d4a20e39074486717f5d487ac07d75ae05a890afc341311f4f50e0e35d022"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -515,16 +515,6 @@
       "path": "tran_tuan_noi_that/push_block_fast_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/push_block_fast_tool.rb",
       "sha256": "6a897a998178b14c57c5a666b30c692486222dfdc895b7fd1d98016037b0c17e"
-    },
-    {
-      "path": "tran_tuan_noi_that/horizontal_link_tool.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/horizontal_link_tool.rb",
-      "sha256": "a768c3f5aad9dc2f34dce6541ebb5397e494e6605fabb669566601c9d8467a1f"
-    },
-    {
-      "path": "tran_tuan_noi_that/icons/horizontal_link.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/horizontal_link.svg",
-      "sha256": "29ffde6cd4ba4710d44db64e4eb6667bba8b02b969161ab834c29af4906b056b"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -564,7 +554,9 @@
     "tran_tuan_noi_that/design_assist_tool.rb",
     "tran_tuan_noi_that/icons/ho_tro_thiet_ke.svg",
     "tran_tuan_noi_that/room_cad.rb",
-    "tran_tuan_noi_that/room_cad_ui.rb"
+    "tran_tuan_noi_that/room_cad_ui.rb",
+    "tran_tuan_noi_that/horizontal_link_tool.rb",
+    "tran_tuan_noi_that/icons/horizontal_link.svg"
   ],
   "release_notes": [
     {
@@ -835,6 +827,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.566",
+      "date": "2026-12-17",
+      "notes": "1.9.566: Gỡ hoàn toàn LIÊN KẾT NGANG khỏi menu, toolbar và runtime; ngừng nạp module, vô hiệu hóa nút cũ khi cập nhật nóng, xóa file Ruby và icon khỏi gói."
+    },
     {
       "version": "1.9.565",
       "date": "2026-12-17",
