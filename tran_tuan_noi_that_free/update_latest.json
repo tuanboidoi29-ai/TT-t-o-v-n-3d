@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.556",
+  "version": "1.9.557",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Thêm HỖ TRỢ THIẾT KẾ: cửa sổ nhập mô tả, phân tích kích thước tủ áo cơ bản, yêu cầu bổ sung thông tin và dựng mô hình Group phân cấp sau khi người dùng duyệt. Bộ phân tích hiện là local parser, chưa kết nối AI/API.",
+  "notes": "Kết nối HỖ TRỢ THIẾT KẾ với OpenAI Responses API qua biến môi trường OPENAI_API_KEY; xử lý bất đồng bộ, phân tích yêu cầu tiếng Việt thành JSON có kiểm tra giới hạn, cập nhật trạng thái và sửa hướng dựng tấm hậu tủ áo.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -564,6 +564,11 @@
   ],
   "release_notes": [
     {
+      "version": "1.9.557",
+      "date": "2026-12-17",
+      "notes": "Kết nối HỖ TRỢ THIẾT KẾ với OpenAI Responses API qua biến môi trường OPENAI_API_KEY; xử lý bất đồng bộ, phân tích yêu cầu tiếng Việt thành JSON có kiểm tra giới hạn, cập nhật trạng thái và sửa hướng dựng tấm hậu tủ áo."
+    },
+    {
       "version": "1.9.556",
       "date": "2026-12-17",
       "notes": "Thêm HỖ TRỢ THIẾT KẾ: cửa sổ nhập mô tả, phân tích kích thước tủ áo cơ bản, yêu cầu bổ sung thông tin và dựng mô hình Group phân cấp sau khi người dùng duyệt. Bộ phân tích hiện là local parser, chưa kết nối AI/API."
@@ -826,6 +831,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.557",
+      "date": "2026-12-17",
+      "notes": "Kết nối HỖ TRỢ THIẾT KẾ với OpenAI Responses API qua biến môi trường OPENAI_API_KEY; xử lý bất đồng bộ, phân tích yêu cầu tiếng Việt thành JSON có kiểm tra giới hạn, cập nhật trạng thái và sửa hướng dựng tấm hậu tủ áo."
+    },
     {
       "version": "1.9.556",
       "date": "2026-12-17",
