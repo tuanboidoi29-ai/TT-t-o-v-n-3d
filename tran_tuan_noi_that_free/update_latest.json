@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.558",
+  "version": "1.9.559",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Bổ sung TT ROOM CAD: vẽ mặt bằng phòng 2D theo mm, tạo khung nhà hoặc từng phòng, thêm vách ngăn và dựng tường 3D trong Group riêng; giữ nguyên chức năng Nhập CAD/Dựng tường hiện có. Bản đầu hỗ trợ phòng chữ nhật và vách thẳng ngang/dọc; kiểm tra vị trí cửa và giao tường trước khi sử dụng sản xuất.",
+  "notes": "Gỡ HỖ TRỢ THIẾT KẾ và TT ROOM CAD khỏi menu, toolbar, thư viện công cụ và runtime; giữ nguyên các công cụ CAD/tường khác.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -515,26 +515,6 @@
       "path": "tran_tuan_noi_that/push_block_fast_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/push_block_fast_tool.rb",
       "sha256": "a41e6c52a152039faa889cd753d5012c5f3b3904e627f6ad24f332a0dd3a81c9"
-    },
-    {
-      "path": "tran_tuan_noi_that/design_assist_tool.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/design_assist_tool.rb",
-      "sha256": "e4df9632831057f3b8c5718a3c50345fa92740f13f2e7e789a8f56735245c0b3"
-    },
-    {
-      "path": "tran_tuan_noi_that/icons/ho_tro_thiet_ke.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/ho_tro_thiet_ke.svg",
-      "sha256": "d7686358ad6588939e2ecee4ea0eb0a46f3bfd942e0e55eb7678560ad9878857"
-    },
-    {
-      "path": "tran_tuan_noi_that/room_cad.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/room_cad.rb",
-      "sha256": "71ac9d0ec15f902998e5104c975fc29c06137513dc8b7cc51044a6110e69a6cd"
-    },
-    {
-      "path": "tran_tuan_noi_that/room_cad_ui.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/room_cad_ui.rb",
-      "sha256": "4e71e345a2546668db30911a65d0df658f31cc5920f782ba8aa7de2419b8a001"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -570,7 +550,11 @@
     "tran_tuan_noi_that/scale_corner_lock.rb",
     "tran_tuan_noi_that/cam_chot_tool.rb",
     "tran_tuan_noi_that/icons/scale_corner_lock.svg",
-    "tran_tuan_noi_that/icons/cam_chot.svg"
+    "tran_tuan_noi_that/icons/cam_chot.svg",
+    "tran_tuan_noi_that/design_assist_tool.rb",
+    "tran_tuan_noi_that/icons/ho_tro_thiet_ke.svg",
+    "tran_tuan_noi_that/room_cad.rb",
+    "tran_tuan_noi_that/room_cad_ui.rb"
   ],
   "release_notes": [
     {
@@ -841,6 +825,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.559",
+      "date": "2026-12-17",
+      "notes": "Gỡ HỖ TRỢ THIẾT KẾ và TT ROOM CAD khỏi menu, toolbar, thư viện công cụ và runtime; giữ nguyên các công cụ CAD/tường khác."
+    },
     {
       "version": "1.9.557",
       "date": "2026-12-17",
