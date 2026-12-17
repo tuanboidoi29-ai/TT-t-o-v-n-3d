@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.561",
+  "version": "1.9.562",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Sửa PUSH: dựng Face trực tiếp từ mảng Edge của từng loop bằng Entities#add_face; xử lý loop lỗ riêng, xác minh đủ vòng biên và diện tích trước PushPull.",
+  "notes": "Sửa PUSH theo phản hồi: đảo hướng đùn và thao tác trực tiếp trên Face gốc trong Group/Component chứa Face, không tạo Group bản sao rời; giữ liên kết topology với khối ban đầu.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
