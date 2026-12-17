@@ -1,5 +1,5 @@
 # encoding: UTF-8
-# 1.9.546: PUSH bảo toàn topology, ArcCurve và các loop của Face.
+# 1.9.560: PUSH chọn Face sao chép theo mặt phẳng/diện tích rồi xác minh đủ loop, tránh lọc nhầm Face.
 require 'sketchup.rb'
 
 module TranTuanNoiThat
@@ -379,16 +379,32 @@ module TranTuanNoiThat
           end
         end
 
+        # Không lọc Face chỉ bằng số loop ngay từ đầu: SketchUp có thể
+        # chuẩn hóa loop sau khi các Edge/ArcCurve giao nhau được dựng lại.
+        # Chọn Face đồng phẳng có diện tích gần Face nguồn nhất, sau đó mới
+        # xác nhận số loop/lỗ để không âm thầm làm mất lỗ.
         candidates = entities.grep(Sketchup::Face).select do |face|
-          face.valid? && face.loops.length == source_loops.length
+          face.valid? && face.normal.parallel?(source_face.normal) &&
+            face.plane[0, 3].zip(source_face.plane[0, 3]).all? { |a, b| (a - b).abs < 0.001 }
         end
-        copied = candidates.max_by(&:area)
-        raise 'Không dựng lại được Face với đầy đủ vòng biên và lỗ.' unless copied
+        copied = candidates.min_by { |face| (face.area - source_face.area).abs }
+        unless copied
+          raise "Không dựng lại được Face. Edge đã tạo: #{entities.grep(Sketchup::Edge).length}, Face tạo được: #{entities.grep(Sketchup::Face).length}."
+        end
 
-        # Kiểm tra số vòng lỗ trước khi chấp nhận bản sao.
+        area_error = (copied.area - source_face.area).abs
+        area_tolerance = [source_face.area.abs * 0.0001, 0.000001].max
+        if area_error > area_tolerance
+          raise "Diện tích Face sao chép không khớp (nguồn: #{source_face.area}, bản sao: #{copied.area})."
+        end
+
+        # Bảo toàn toàn bộ lỗ: nếu loop count không trùng thì dừng,
+        # không tạo khối sai hình học.
         expected_holes = [source_loops.length - 1, 0].max
         actual_holes = [copied.loops.length - 1, 0].max
-        raise 'Số lỗ của Face sao chép không khớp Face nguồn.' unless expected_holes == actual_holes
+        unless expected_holes == actual_holes
+          raise "Số lỗ không khớp: Face nguồn #{expected_holes}, bản sao #{actual_holes}."
+        end
         copied
       end
 
