@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.565'.freeze
+  VERSION = '1.9.566'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -201,6 +201,29 @@ module TranTuanNoiThat
       false
     end
 
+    def retire_horizontal_link_ui
+      model = Sketchup.active_model
+      if model && defined?(HorizontalLink::Tool) && model.tools.active_tool.is_a?(HorizontalLink::Tool)
+        model.select_tool(nil)
+      end
+      if defined?(HorizontalLink)
+        dialog = HorizontalLink.instance_variable_get(:@dialog)
+        dialog.close if dialog && dialog.respond_to?(:close)
+        remove_const(:HorizontalLink)
+      end
+      if @horizontal_link_cmd
+        @horizontal_link_cmd.set_validation_proc { MF_GRAYED }
+        @horizontal_link_cmd.tooltip = 'LIÊN KẾT NGANG (ĐÃ GỠ)'
+        @horizontal_link_cmd.status_bar_text = 'Chức năng LIÊN KẾT NGANG đã được gỡ. Khởi động lại SketchUp để xóa nút cũ.'
+      end
+      FileUtils.rm_f(File.join(ROOT, 'horizontal_link_tool.rb'))
+      FileUtils.rm_f(File.join(ROOT, 'icons', 'horizontal_link.svg'))
+      true
+    rescue StandardError => error
+      puts "[TT retire HorizontalLink] #{error.class}: #{error.message}"
+      false
+    end
+
     def reload_runtime
       @runtime_load_errors = []
       @runtime_warnings = []
@@ -221,6 +244,7 @@ module TranTuanNoiThat
       end
       safe_cleanup('Gỡ Vẽ Cục Bo Cong cũ') { retire_curved_block_ui }
       safe_cleanup('Gỡ DỰNG TRẢI TẤM NGAY') { retire_unfolding_ui }
+      safe_cleanup('Gỡ LIÊN KẾT NGANG') { retire_horizontal_link_ui }
       safe_cleanup('Đặt lại Layout runtime') { reset_layout_runtime }
       %w[
         board_tool
@@ -274,7 +298,6 @@ module TranTuanNoiThat
         updater
         don_dim_line
         push_block_fast_tool
-        horizontal_link_tool
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -631,7 +654,6 @@ module TranTuanNoiThat
       install_wine_rack_ui
       install_cut_block_ui
       install_push_block_fast_ui
-      install_horizontal_link_ui
       install_tag_manager_ui
       install_wall_block_ui
       install_cad_walls_ui
@@ -955,13 +977,6 @@ module TranTuanNoiThat
       @push_block_fast_cmd ||= command('PUSH', 'push.svg', 'Rê vào mặt trong Group/Component · click chọn mặt · kéo chuột chọn hướng · nhập khoảng cách · Enter thực hiện') { PushBlockFast.activate }
       @push_block_fast_cmd.status_bar_text = 'PUSH: click mặt · kéo chọn hướng · nhập khoảng cách · Enter thực hiện · ESC hủy'
       add_feature_command_once(@push_block_fast_cmd, :push_block_fast_menu_installed)
-    end
-
-    def install_horizontal_link_ui
-      return false unless defined?(TranTuanNoiThat::HorizontalLink)
-      @horizontal_link_cmd ||= command('LIÊN KẾT NGANG', 'horizontal_link.svg', 'Quét Group/Component đang chọn · SHIFT + click mặt gắn dấu · chỉnh khoảng cách và Preview · xác nhận tạo dấu ABF.') { HorizontalLink.activate }
-      @horizontal_link_cmd.status_bar_text = 'LIÊN KẾT NGANG: chọn từ 2 Group/Component · SHIFT + click mặt gắn dấu · chỉnh Preview · xác nhận tạo.'
-      add_feature_command_once(@horizontal_link_cmd, :horizontal_link_menu_installed)
     end
 
     def install_notch_ui
