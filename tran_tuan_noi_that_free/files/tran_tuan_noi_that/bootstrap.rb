@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.563'.freeze
+  VERSION = '1.9.564'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -274,6 +274,7 @@ module TranTuanNoiThat
         updater
         don_dim_line
         push_block_fast_tool
+        horizontal_link_tool
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -630,6 +631,7 @@ module TranTuanNoiThat
       install_wine_rack_ui
       install_cut_block_ui
       install_push_block_fast_ui
+      install_horizontal_link_ui
       install_tag_manager_ui
       install_wall_block_ui
       install_cad_walls_ui
@@ -955,6 +957,13 @@ module TranTuanNoiThat
       add_feature_command_once(@push_block_fast_cmd, :push_block_fast_menu_installed)
     end
 
+    def install_horizontal_link_ui
+      return false unless defined?(TranTuanNoiThat::HorizontalLink)
+      @horizontal_link_cmd ||= command('LIÊN KẾT NGANG', 'horizontal_link.svg', 'Quét Group/Component đang chọn · SHIFT + click mặt gắn dấu · chỉnh khoảng cách và Preview · xác nhận tạo dấu ABF.') { HorizontalLink.activate }
+      @horizontal_link_cmd.status_bar_text = 'LIÊN KẾT NGANG: chọn từ 2 Group/Component · SHIFT + click mặt gắn dấu · chỉnh Preview · xác nhận tạo.'
+      add_feature_command_once(@horizontal_link_cmd, :horizontal_link_menu_installed)
+    end
+
     def install_notch_ui
       return false unless defined?(TranTuanNoiThat::NotchTool)
       @notch_cmd ||= command('Khấu ván AUTO', 'notch.svg', 'Click khấu ngay; SHIFT đổi khuôn/tấm bị khấu; TAB lưu mở rộng biên và dao; hoàn tất chỉ beep.') { NotchTool.activate }
@@ -1161,7 +1170,7 @@ module TranTuanNoiThat
 
     def gallery_category(title)
       name = title.to_s.downcase
-      return 'Thiết kế & tạo hình' if name.match?(/vẽ|box|cánh|cửa|ngăn kéo|bản lề|bo cong|chia|khối|vách|tường|rượu/)
+      return 'Thiết kế & tạo hình' if name.match?(/vẽ|box|cánh|cửa|ngăn kéo|bản lề|liên kết|bo cong|chia|khối|vách|tường|rượu/)
       return 'Đo đạc & kiểm tra' if name.match?(/đo|kiểm tra|thống kê|tìm tấm|độ dày|kích thước/)
       return 'Vật liệu & hoàn thiện' if name.match?(/vân|màu|texture|dán cạnh|tem nhãn|tag|nhãn/)
       return 'Bản vẽ & xuất file' if name.match?(/layout|xuất|pdf|model|báo giá|g-code|cnc/)
