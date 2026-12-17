@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.563",
+  "version": "1.9.564",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "PUSH theo đúng hướng rê chuột: kéo vào thì đùn vào, kéo ra thì đùn ra; click lần hai chốt đúng khoảng cách tại vị trí click; nhập khoảng cách dương/âm để chốt chính xác.",
+  "notes": "Thêm LIÊN KẾT NGANG: chỉ quét Group/Component đang chọn; nhận diện cặp mặt tiếp xúc; SHIFT + click chọn mặt gắn dấu; chỉnh khoảng cách và xem Preview; chỉ xác nhận mới tạo Instance ABF_ TD-[tên] và Tag ABF_ TD_[tên].",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "0c966913b9bb5c178f881795fcfc5b97e7d6c5bff5358ab23ed28eda6b3e800a"
+      "sha256": "b0f7a5c803a6ae6994e60620e2cad0f1211f74163235e840d0083eea6f889bf9"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -515,6 +515,16 @@
       "path": "tran_tuan_noi_that/push_block_fast_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/push_block_fast_tool.rb",
       "sha256": "6a897a998178b14c57c5a666b30c692486222dfdc895b7fd1d98016037b0c17e"
+    },
+    {
+      "path": "tran_tuan_noi_that/horizontal_link_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/horizontal_link_tool.rb",
+      "sha256": "48ac1c879bfd404dd7f0f8e24b1fbb0d67556c7720a2143aa4afb2fb23bc5dfd"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/horizontal_link.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/horizontal_link.svg",
+      "sha256": "29ffde6cd4ba4710d44db64e4eb6667bba8b02b969161ab834c29af4906b056b"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -825,6 +835,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.564",
+      "date": "2026-12-17",
+      "notes": "Thêm LIÊN KẾT NGANG: chỉ quét Group/Component đang chọn; nhận diện cặp mặt tiếp xúc; SHIFT + click chọn mặt gắn dấu; chỉnh khoảng cách và xem Preview; chỉ xác nhận mới tạo Instance ABF_ TD-[tên] và Tag ABF_ TD_[tên]."
+    },
     {
       "version": "1.9.559",
       "date": "2026-12-17",
