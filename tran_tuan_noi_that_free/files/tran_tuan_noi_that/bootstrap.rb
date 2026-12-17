@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.558'.freeze
+  VERSION = '1.9.559'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -245,8 +245,6 @@ module TranTuanNoiThat
         wall_block
         cad_wall_engine
         cad_walls_ui
-        room_cad_ui
-        room_cad
         cad_walls
         door_open_mark
         grain_tool
@@ -272,7 +270,6 @@ module TranTuanNoiThat
         settings
         model_export_tool
         label_tool
-        design_assist_tool
         grain_board_auto
         updater
         don_dim_line
@@ -636,14 +633,12 @@ module TranTuanNoiThat
       install_tag_manager_ui
       install_wall_block_ui
       install_cad_walls_ui
-      install_room_cad_ui
       install_don_dim_line_ui
       install_divide_boards_ui
       install_layout_stats_ui
       install_dimensions_ui
       install_model_export_ui
       install_label_tool_ui
-      install_design_assist_ui
       refresh_feature_commands
       # 1.9.503: Khôi phục Toolbar kiểu cũ của SketchUp.
       # Không tự mở thư viện gian hàng; giữ toàn bộ command/icon hiện có trên toolbar.
@@ -673,22 +668,6 @@ module TranTuanNoiThat
       true
     end
 
-
-
-
-    def install_design_assist_ui
-      return false unless defined?(TranTuanNoiThat::DesignAssist)
-      @design_assist_cmd ||= command(
-        'HỖ TRỢ THIẾT KẾ',
-        'ho_tro_thiet_ke.svg',
-        'Nhập mô tả tự do · phân tích thông số · duyệt phương án · tạo mô hình có cấu trúc Group'
-      ) { DesignAssist.show }
-      add_feature_command_once(@design_assist_cmd, :design_assist_menu_installed)
-      true
-    rescue StandardError => error
-      puts "[TT UI DesignAssist] #{error.class}: #{error.message}"
-      false
-    end
 
     def install_label_tool_ui
       return false unless defined?(TranTuanNoiThat::LabelTool)
@@ -894,15 +873,6 @@ module TranTuanNoiThat
       add_feature_command_once(@cad_walls_cmd, :cad_walls_menu_installed)
     end
 
-    def install_room_cad_ui
-      return false unless defined?(TranTuanNoiThat::RoomCAD)
-      @room_cad_cmd ||= command('TT ROOM CAD — Thiết kế mặt bằng phòng', 'cad_walls.svg', 'Vẽ khung nhà hoặc từng phòng 2D theo mm; thêm vách ngăn; dựng tường 3D.') { RoomCAD.open }
-      add_feature_command_once(@room_cad_cmd, :room_cad_menu_installed)
-      true
-    rescue StandardError => error
-      puts "[TT UI RoomCAD] #{error.class}: #{error.message}"
-      false
-    end
 
     def install_wall_block_ui
       @wall_block_cmd ||= command('Vẽ Tường Khối', 'wall_block.svg', 'Nhập dày/cao; chọn P1, P2; TAB đổi giữa/trái/phải; vẽ nối tiếp.') { VeTuongKhoi.start_tool }
