@@ -141,51 +141,6 @@ module TranTuanNoiThat
       raise "Không đọc được JSON từ AI: #{error.message}"
     end
 
-    def analyze_request(text)
-      clean = text.to_s.strip
-      raise 'Vui lòng nhập mô tả thiết kế.' if clean.empty?
-      nums = clean.scan(/\d+(?:[.,]\d+)?/).map { |v| v.tr(',', '.').to_f }
-      width = dimension_from(clean, ['rộng', 'ngang', 'width', 'w'])
-      depth = dimension_from(clean, ['sâu', 'sâu', 'depth', 'd'])
-      height = dimension_from(clean, ['cao', 'height', 'h'])
-      if nums.length >= 3 && (!width || !depth || !height)
-        width ||= nums[0]
-        depth ||= nums[1]
-        height ||= nums[2]
-      end
-      missing = []
-      missing << 'Chiều rộng tủ (mm)' unless width && width > 0
-      missing << 'Chiều sâu tủ (mm)' unless depth && depth > 0
-      missing << 'Chiều cao tủ (mm)' unless height && height > 0
-      dims_ok = missing.empty? && width <= 6000 && depth <= 2000 && height <= 4000
-      missing << 'Kích thước vượt giới hạn kiểm tra sơ bộ; vui lòng xác nhận lại.' if missing.empty? && !dims_ok
-      ready = missing.empty? && dims_ok
-      {
-        ready: ready,
-        status: ready ? 'ĐÃ PHÂN TÍCH · CHỜ DUYỆT' : 'CẦN BỔ SUNG THÔNG TIN',
-        request: clean,
-        product: 'TỦ ÁO - CẤU TRÚC CƠ BẢN',
-        dimensions: { width: width, depth: depth, height: height, thickness: 17.5 },
-        missing: missing,
-        plan: ready ? [
-          'Tạo Group cha: TỦ ÁO',
-          'Tạo Group con: THÙNG TỦ',
-          'Tạo từng chi tiết riêng: Hông trái, Hông phải, Nóc, Đáy, Hậu',
-          'Gán Instance Name, Tag và metadata kích thước cho từng chi tiết',
-          'Không tạo hình học rời ngoài các Group'
-        ] : [],
-        note: 'Bộ phân tích hiện tại nhận dạng thông số tủ áo cơ bản. Chưa kết nối AI/API ngôn ngữ lớn; các kiểu đồ nội thất khác chưa được tự dựng.'
-      }
-    end
-
-    def dimension_from(text, labels)
-      labels.each do |label|
-        match = text.match(/#{Regexp.escape(label)}\s*[:=]?\s*(\d+(?:[.,]\d+)?)/i)
-        return match[1].tr(',', '.').to_f if match
-      end
-      nil
-    end
-
     def create_wardrobe(proposal)
       d = proposal[:dimensions]
       w = d[:width].to_f.mm
