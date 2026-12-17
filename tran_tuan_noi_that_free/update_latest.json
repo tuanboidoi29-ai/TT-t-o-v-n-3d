@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Bổ sung TT ROOM CAD: vẽ mặt bằng phòng 2D theo mm, tạo khung nhà hoặc từng phòng, thêm vách ngăn và dựng tường 3D trong Group riêng; giữ nguyên chức năng Nhập CAD/Dựng tường hiện có.",
+  "notes": "Bổ sung TT ROOM CAD: vẽ mặt bằng phòng 2D theo mm, tạo khung nhà hoặc từng phòng, thêm vách ngăn và dựng tường 3D trong Group riêng; giữ nguyên chức năng Nhập CAD/Dựng tường hiện có. Bản đầu hỗ trợ phòng chữ nhật và vách thẳng ngang/dọc; kiểm tra vị trí cửa và giao tường trước khi sử dụng sản xuất.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
