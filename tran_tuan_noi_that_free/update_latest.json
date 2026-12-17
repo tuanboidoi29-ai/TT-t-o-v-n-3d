@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.555",
+  "version": "1.9.556",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Gỡ bỏ hoàn toàn chức năng TẠO TIẾT DIỆN THEO BIÊN DẠNG khỏi gói FREE; ngừng nạp module, vô hiệu hóa nút cũ, xóa file Ruby và icon khỏi package.",
+  "notes": "Thêm HỖ TRỢ THIẾT KẾ: cửa sổ nhập mô tả, phân tích kích thước tủ áo cơ bản, yêu cầu bổ sung thông tin và dựng mô hình Group phân cấp sau khi người dùng duyệt. Bộ phân tích hiện là local parser, chưa kết nối AI/API.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -515,6 +515,16 @@
       "path": "tran_tuan_noi_that/push_block_fast_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/push_block_fast_tool.rb",
       "sha256": "a41e6c52a152039faa889cd753d5012c5f3b3904e627f6ad24f332a0dd3a81c9"
+    },
+    {
+      "path": "tran_tuan_noi_that/design_assist_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/design_assist_tool.rb",
+      "sha256": "2dedd8d52f6100838fc784062ed0aa5985a5bf350846a7557614a209f0c67127"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/ho_tro_thiet_ke.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/ho_tro_thiet_ke.svg",
+      "sha256": "d7686358ad6588939e2ecee4ea0eb0a46f3bfd942e0e55eb7678560ad9878857"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -553,6 +563,11 @@
     "tran_tuan_noi_that/icons/cam_chot.svg"
   ],
   "release_notes": [
+    {
+      "version": "1.9.556",
+      "date": "2026-12-17",
+      "notes": "Thêm HỖ TRỢ THIẾT KẾ: cửa sổ nhập mô tả, phân tích kích thước tủ áo cơ bản, yêu cầu bổ sung thông tin và dựng mô hình Group phân cấp sau khi người dùng duyệt. Bộ phân tích hiện là local parser, chưa kết nối AI/API."
+    },
     {
       "version": "1.9.555",
       "date": "2026-12-16",
@@ -811,6 +826,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.556",
+      "date": "2026-12-17",
+      "notes": "Thêm HỖ TRỢ THIẾT KẾ: cửa sổ nhập mô tả, phân tích kích thước tủ áo cơ bản, yêu cầu bổ sung thông tin và dựng mô hình Group phân cấp sau khi người dùng duyệt. Bộ phân tích hiện là local parser, chưa kết nối AI/API."
+    },
     {
       "version": "1.9.555",
       "date": "2026-12-16",
