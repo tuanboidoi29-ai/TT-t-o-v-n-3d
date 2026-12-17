@@ -1,4 +1,6 @@
 # encoding: UTF-8
+require 'net/http'
+require 'uri'
 # HỖ TRỢ THIẾT KẾ - MVP dựng tủ áo theo thông số đã xác nhận.
 # Bộ phân tích hiện là local parser; chưa giả lập kết nối mô hình AI bên ngoài.
 module TranTuanNoiThat
@@ -204,25 +206,24 @@ module TranTuanNoiThat
       carcass.name = 'THÙNG TỦ'
       carcass.layer = tag_for(model, 'TT_AI_THUNG_TU')
       parts = [
-        ['HÔNG TRÁI', 0, 0, 0, t, depth, h],
-        ['HÔNG PHẢI', w-t, 0, 0, t, depth, h],
-        ['NÓC', t, 0, h-t, w-2*t, depth, t],
-        ['ĐÁY', t, 0, 0, w-2*t, depth, t],
-        ['HẬU', t, depth-t, t, w-2*t, t, h-2*t]
+        ['HÔNG TRÁI', [0, 0, 0], [t, 0, 0], [t, depth, 0], [0, depth, 0], h],
+        ['HÔNG PHẢI', [w-t, 0, 0], [w, 0, 0], [w, depth, 0], [w-t, depth, 0], h],
+        ['NÓC', [t, 0, h-t], [w-t, 0, h-t], [w-t, depth, h-t], [t, depth, h-t], t],
+        ['ĐÁY', [t, 0, 0], [w-t, 0, 0], [w-t, depth, 0], [t, depth, 0], t],
+        ['HẬU', [t, depth, t], [w-t, depth, t], [w-t, depth, h-t], [t, depth, h-t], -t]
       ]
-      parts.each do |name, x, y, z, sx, sy, sz|
+      parts.each do |name, p1, p2, p3, p4, push_depth|
         part = carcass.entities.add_group
         part.name = name
         part.layer = tag_for(model, 'TT_AI_CHI_TIET')
         part.set_attribute('TT_DESIGN_ASSIST', 'instance_name', name)
         part.set_attribute('TT_DESIGN_ASSIST', 'thickness_mm', d[:thickness])
         part.set_attribute('TT_DESIGN_ASSIST', 'part_type', 'panel')
-        face = part.entities.add_face(
-          [x, y, z], [x + sx, y, z], [x + sx, y + sy, z], [x, y + sy, z]
-        )
+        face = part.entities.add_face(p1, p2, p3, p4)
         raise "Không tạo được mặt chi tiết #{name}." unless face
-        face.reverse! if face.normal.z < 0
-        face.pushpull(sz)
+        face.reverse! if face.normal.z < 0 && name != 'HẬU'
+        face.reverse! if face.normal.y > 0 && name == 'HẬU'
+        face.pushpull(push_depth)
       end
       root.layer = tag_for(model, 'TT_AI_SAN_PHAM')
       model.commit_operation
