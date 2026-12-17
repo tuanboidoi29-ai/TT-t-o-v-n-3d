@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.564",
+  "version": "1.9.565",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Thêm LIÊN KẾT NGANG: chỉ quét Group/Component đang chọn; nhận diện cặp mặt tiếp xúc; SHIFT + click chọn mặt gắn dấu; chỉnh khoảng cách và xem Preview; chỉ xác nhận mới tạo Instance ABF_ TD-[tên] và Tag ABF_ TD_[tên].",
+  "notes": "LIÊN KẾT NGANG 1.9.565: chọn tấm ngang chữ L làm tấm chuẩn (chọn đầu tiên); nhận diện vùng giao mặt phẳng lồi; Preview biên dạng giao/cutting line; thông số cách mép, đường kính lỗ bắt, đường kính lỗ chốt, khoảng cách tâm lỗ và số cụm; chỉ xác nhận mới tạo đường gia công và Tag ABF_ TD_.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "b0f7a5c803a6ae6994e60620e2cad0f1211f74163235e840d0083eea6f889bf9"
+      "sha256": "cea3255bd9b517b9162172d687e333151cce9f97d2af8948449f24f73fff4d76"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "3f0ffd59d728f14dbecfa23eab956bc8ac74638ae90119f0a5c4d7a98a1f7b79"
+      "sha256": "a692842875a65c40f523940ccf566c7555e612494e0d81132408944494173163"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -519,7 +519,7 @@
     {
       "path": "tran_tuan_noi_that/horizontal_link_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/horizontal_link_tool.rb",
-      "sha256": "48ac1c879bfd404dd7f0f8e24b1fbb0d67556c7720a2143aa4afb2fb23bc5dfd"
+      "sha256": "a768c3f5aad9dc2f34dce6541ebb5397e494e6605fabb669566601c9d8467a1f"
     },
     {
       "path": "tran_tuan_noi_that/icons/horizontal_link.svg",
@@ -835,6 +835,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.565",
+      "date": "2026-12-17",
+      "notes": "LIÊN KẾT NGANG 1.9.565: chọn tấm ngang chữ L làm tấm chuẩn (chọn đầu tiên); nhận diện vùng giao mặt phẳng lồi; Preview biên dạng giao/cutting line; thông số cách mép, đường kính lỗ bắt, đường kính lỗ chốt, khoảng cách tâm lỗ và số cụm; chỉ xác nhận mới tạo đường gia công và Tag ABF_ TD_."
+    },
     {
       "version": "1.9.564",
       "date": "2026-12-17",
