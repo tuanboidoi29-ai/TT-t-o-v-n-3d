@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.557",
+  "version": "1.9.558",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Kết nối HỖ TRỢ THIẾT KẾ với OpenAI Responses API qua biến môi trường OPENAI_API_KEY; xử lý bất đồng bộ, phân tích yêu cầu tiếng Việt thành JSON có kiểm tra giới hạn, cập nhật trạng thái và sửa hướng dựng tấm hậu tủ áo.",
+  "notes": "Bổ sung TT ROOM CAD: vẽ mặt bằng phòng 2D theo mm, tạo khung nhà hoặc từng phòng, thêm vách ngăn và dựng tường 3D trong Group riêng; giữ nguyên chức năng Nhập CAD/Dựng tường hiện có.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -525,6 +525,16 @@
       "path": "tran_tuan_noi_that/icons/ho_tro_thiet_ke.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/ho_tro_thiet_ke.svg",
       "sha256": "d7686358ad6588939e2ecee4ea0eb0a46f3bfd942e0e55eb7678560ad9878857"
+    },
+    {
+      "path": "tran_tuan_noi_that/room_cad.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/room_cad.rb",
+      "sha256": "71ac9d0ec15f902998e5104c975fc29c06137513dc8b7cc51044a6110e69a6cd"
+    },
+    {
+      "path": "tran_tuan_noi_that/room_cad_ui.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/room_cad_ui.rb",
+      "sha256": "07f8ef47e621217a93dda6aaab2c086550110f67e8eb546e75b0b7ce3d2062cf"
     }
   ],
   "stretch_mode_version": "1.0.1",
