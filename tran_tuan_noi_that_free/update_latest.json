@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.560",
+  "version": "1.9.561",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Sửa PUSH: chọn Face sao chép theo mặt phẳng và diện tích, kiểm tra chính xác loop/lỗ trước khi PushPull; bổ sung thông báo lỗi chi tiết để không tạo khối sai.",
+  "notes": "Sửa PUSH: dựng Face trực tiếp từ mảng Edge của từng loop bằng Entities#add_face; xử lý loop lỗ riêng, xác minh đủ vòng biên và diện tích trước PushPull.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
