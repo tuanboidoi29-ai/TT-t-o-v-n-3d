@@ -349,21 +349,23 @@ module TranTuanNoiThat
         source_loops = source_face.loops
         raise 'Face nguồn không có đường bao hợp lệ.' if source_loops.empty?
 
-        source_loops.each do |loop|
-          loop_edges = loop.edges
+        copied_outer = nil
+        source_loops.each_with_index do |source_loop, loop_index|
+          loop_edges = []
           processed_arcs = {}
-          loop_edges.each do |edge|
+
+          source_loop.edges.each do |edge|
             curve = edge.curve
             if curve && curve.is_a?(Sketchup::ArcCurve)
               key = curve.object_id
               next if processed_arcs[key]
 
-              # Chỉ sao chép ArcCurve nguyên vẹn nếu toàn bộ cung thuộc loop hiện tại.
-              # Trường hợp cung bị cắt/chia sẻ một phần sẽ báo lỗi thay vì làm sai hình học.
-              unless (curve.edges - loop_edges).empty?
-                raise 'ArcCurve bị chia sẻ/cắt bởi topology khác; cần xử lý cung con để bảo toàn chính xác.'
+              # Chỉ chép nguyên cung khi toàn bộ ArcCurve thuộc cùng loop.
+              unless (curve.edges - source_loop.edges).empty?
+                raise 'ArcCurve bị chia sẻ/cắt bởi topology khác; không thể chép nguyên cung an toàn.'
               end
-              entities.add_arc(
+
+              created = entities.add_arc(
                 curve.center,
                 curve.xaxis.normalize,
                 curve.normal,
@@ -372,40 +374,48 @@ module TranTuanNoiThat
                 curve.end_angle,
                 curve.count_edges
               )
+              loop_edges.concat(created)
               processed_arcs[key] = true
             else
-              entities.add_line(edge.start.position, edge.end.position)
+              created = entities.add_line(edge.start.position, edge.end.position)
+              loop_edges << created if created && created.valid?
             end
+          end
+
+          loop_edges.select! { |item| item && item.valid? }
+          raise "Vòng biên #{loop_index + 1}: chỉ tạo được #{loop_edges.length}/#{source_loop.edges.length} cạnh." if loop_edges.empty?
+
+          # Gọi add_face trực tiếp với Edge array. Việc chỉ chờ SketchUp tự
+          # sinh Face khi thêm cạnh không ổn định với ArcCurve/loop phức tạp.
+          loop_face = entities.add_face(loop_edges)
+          unless loop_face && loop_face.valid?
+            detail = $! ? $!.message : 'SketchUp không tạo được Face từ Edge array.'
+            raise "Không khép được vòng biên #{loop_index + 1}: #{detail}"
+          end
+
+          if loop_index.zero?
+            copied_outer = loop_face
+          else
+            # Tạo vòng kín bên trong rồi xóa mặt của nó để giữ lỗ trên Face ngoài.
+            loop_face.erase! if loop_face.valid?
           end
         end
 
-        # Không lọc Face chỉ bằng số loop ngay từ đầu: SketchUp có thể
-        # chuẩn hóa loop sau khi các Edge/ArcCurve giao nhau được dựng lại.
-        # Chọn Face đồng phẳng có diện tích gần Face nguồn nhất, sau đó mới
-        # xác nhận số loop/lỗ để không âm thầm làm mất lỗ.
-        candidates = entities.grep(Sketchup::Face).select do |face|
-          face.valid? && face.normal.parallel?(source_face.normal) &&
-            face.plane[0, 3].zip(source_face.plane[0, 3]).all? { |a, b| (a - b).abs < 0.001 }
-        end
-        copied = candidates.min_by { |face| (face.area - source_face.area).abs }
-        unless copied
-          raise "Không dựng lại được Face. Edge đã tạo: #{entities.grep(Sketchup::Edge).length}, Face tạo được: #{entities.grep(Sketchup::Face).length}."
+        raise 'Không tạo được Face ngoài.' unless copied_outer && copied_outer.valid?
+
+        expected_loops = source_loops.length
+        actual_loops = copied_outer.loops.length
+        unless actual_loops == expected_loops
+          raise "Số vòng biên không khớp: nguồn #{expected_loops}, bản sao #{actual_loops}."
         end
 
-        area_error = (copied.area - source_face.area).abs
+        area_error = (copied_outer.area - source_face.area).abs
         area_tolerance = [source_face.area.abs * 0.0001, 0.000001].max
         if area_error > area_tolerance
-          raise "Diện tích Face sao chép không khớp (nguồn: #{source_face.area}, bản sao: #{copied.area})."
+          raise "Diện tích Face sao chép không khớp (nguồn: #{source_face.area}, bản sao: #{copied_outer.area})."
         end
 
-        # Bảo toàn toàn bộ lỗ: nếu loop count không trùng thì dừng,
-        # không tạo khối sai hình học.
-        expected_holes = [source_loops.length - 1, 0].max
-        actual_holes = [copied.loops.length - 1, 0].max
-        unless expected_holes == actual_holes
-          raise "Số lỗ không khớp: Face nguồn #{expected_holes}, bản sao #{actual_holes}."
-        end
-        copied
+        copied_outer
       end
 
       def format_length(value)
