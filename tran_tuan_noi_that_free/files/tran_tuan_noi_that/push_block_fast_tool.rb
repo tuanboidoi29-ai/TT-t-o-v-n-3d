@@ -1,5 +1,5 @@
 # encoding: UTF-8
-# 1.9.562: PUSH trực tiếp Face gốc, đảo hướng đùn và giữ kết nối topology với khối ban đầu.
+# 1.9.563: PUSH theo đúng hướng rê/click; click thứ hai chốt khoảng cách, nhập số âm/dương để chọn hướng chính xác.
 require 'sketchup.rb'
 
 module TranTuanNoiThat
@@ -44,6 +44,9 @@ module TranTuanNoiThat
 
       def onLButtonDown(_flags, x, y, view)
         if @armed
+          # Lấy đúng vị trí click thứ hai làm điểm kết thúc thao tác kéo,
+          # cập nhật cả chiều và khoảng cách trước khi thực hiện.
+          choose_direction(x, y, view)
           commit
         elsif @face && @path
           @armed = true
@@ -299,8 +302,9 @@ module TranTuanNoiThat
         normal_scale = transformed_normal.length
         raise 'Không xác định được tỷ lệ pháp tuyến của đối tượng nguồn.' if normal_scale < 0.000001
 
-        # Đảo dấu theo phản hồi: hướng kéo/đẩy trước đây đang ngược với mong muốn.
-        signed_local_distance = -(signed_world_distance / normal_scale)
+        # Giữ nguyên dấu theo hướng kéo: dương là ra ngoài theo pháp tuyến
+        # Face, âm là vào trong. Khoảng cách là trị tuyệt đối đã kéo hoặc nhập.
+        signed_local_distance = signed_world_distance / normal_scale
 
         model = Sketchup.active_model
         model.start_operation('TT PUSH - Đùn trực tiếp Face gốc', true)
