@@ -23,12 +23,25 @@ module TranTuanNoiThat
       )
       @dialog.set_html(dialog_html)
       @dialog.add_action_callback('analyze') do |_ctx, request|
-        begin
-          result = analyze_request(request.to_s)
-          @last_proposal = result
-          @dialog.execute_script("window.ttDesignResult(#{JSON.generate(result)})")
-        rescue StandardError => error
-          notify("Phân tích lỗi: #{error.message}", 'error')
+        prompt = request.to_s.strip
+        if prompt.empty?
+          notify('Vui lòng nhập mô tả thiết kế.', 'error')
+          next
+        end
+        @dialog.execute_script("window.ttDesignBusy()")
+        Thread.new do
+          begin
+            result = analyze_with_ai(prompt)
+            UI.start_timer(0, false) do
+              if @dialog && @dialog.visible?
+                @last_proposal = result
+                @dialog.execute_script("window.ttDesignResult(#{JSON.generate(result)})")
+              end
+            end
+          rescue StandardError => error
+            message = error.message.to_s
+            UI.start_timer(0, false) { notify("AI không phân tích được: #{message}", 'error') if @dialog && @dialog.visible? }
+          end
         end
       end
       @dialog.add_action_callback('create_model') do |_ctx|
@@ -41,6 +54,90 @@ module TranTuanNoiThat
         end
       end
       @dialog.show
+    end
+
+    def analyze_with_ai(text)
+      api_key = ENV['OPENAI_API_KEY'].to_s.strip
+      raise 'Chưa cấu hình OPENAI_API_KEY trên Windows. Hãy thêm khóa API vào biến môi trường rồi mở lại SketchUp.' if api_key.empty?
+
+      previous = @last_proposal ? JSON.generate(@last_proposal) : 'Chưa có phương án trước.'
+      instructions = <<~PROMPT
+        Bạn là trợ lý thiết kế nội thất sản xuất cho xưởng đồ gỗ Việt Nam.
+        Phân tích yêu cầu tiếng Việt và chỉ trả về một JSON object hợp lệ, không Markdown.
+        Schema: {"ready":boolean,"product":"tên sản phẩm","product_type":"wardrobe hoặc unsupported","dimensions":{"width":number|null,"depth":number|null,"height":number|null,"thickness":number},"missing":["thông tin cần hỏi"],"plan":["bước/phương án"],"note":"ghi chú giới hạn và giả định"}.
+        Tuyệt đối không tự bịa kích thước hoặc tự biến giả định thành số liệu đã xác nhận.
+        Kích thước đầu ra dùng mm. Chỉ đặt ready=true khi sản phẩm là tủ áo và cả rộng, sâu, cao đều được người dùng nêu rõ hoặc xác nhận trước đó.
+        Độ dày mặc định 17.5 mm nếu người dùng không nêu độ dày. Nếu thiếu kích thước, đặt ready=false và hỏi đúng thông tin còn thiếu.
+        Nếu yêu cầu là loại nội thất khác, product_type=unsupported, ready=false và giải thích chưa hỗ trợ dựng hình loại đó.
+        Phương án cần hướng đến sản xuất, không phải hình minh họa trang trí. Không tuyên bố đã kiểm định tiêu chuẩn nếu chưa có dữ liệu.
+        Phương án MVP hiện chỉ dựng được tủ áo dạng thùng cơ bản gồm hai hông, nóc, đáy, hậu; không tự thêm cánh, ngăn kéo, phụ kiện nếu chưa có module dựng tương ứng.
+        Phương án trước (chỉ dùng làm ngữ cảnh, không coi là xác nhận mới): #{previous}
+      PROMPT
+
+      uri = URI('https://api.openai.com/v1/responses')
+      http = Net::HTTP.new(uri.host, uri.port)
+      http.use_ssl = true
+      http.open_timeout = 20
+      http.read_timeout = 120
+      request = Net::HTTP::Post.new(uri.request_uri)
+      request['Authorization'] = "Bearer #{api_key}"
+      request['Content-Type'] = 'application/json'
+      request['Accept'] = 'application/json'
+      request.body = JSON.generate({
+        model: 'gpt-6.3-astra',
+        instructions: instructions,
+        input: text,
+        store: false,
+        text: { format: { type: 'json_object' } }
+      })
+      response = http.request(request)
+      payload = JSON.parse(response.body.to_s) rescue {}
+      unless response.code.to_i.between?(200, 299)
+        detail = payload.dig('error', 'message') || "HTTP #{response.code}"
+        raise "OpenAI API: #{detail}"
+      end
+
+      output_text = payload['output_text'].to_s
+      if output_text.empty?
+        chunks = Array(payload['output']).flat_map { |item| Array(item['content']) }
+        output_text = chunks.select { |item| item['type'] == 'output_text' }.map { |item| item['text'].to_s }.join("\\n")
+      end
+      raise 'API không trả về nội dung phân tích.' if output_text.strip.empty?
+      parsed = JSON.parse(output_text)
+      dims = parsed['dimensions'].is_a?(Hash) ? parsed['dimensions'] : {}
+      width = dims['width'] || dims['width_mm']
+      depth = dims['depth'] || dims['depth_mm']
+      height = dims['height'] || dims['height_mm']
+      thickness = dims['thickness'] || dims['thickness_mm'] || 17.5
+      width = Float(width) rescue nil
+      depth = Float(depth) rescue nil
+      height = Float(height) rescue nil
+      thickness = Float(thickness) rescue 17.5
+      missing = Array(parsed['missing']).map(&:to_s)
+      type = parsed['product_type'].to_s
+      supported = type == 'wardrobe'
+      dims_ok = [width, depth, height].all? { |v| v && v > 0 } &&
+                width <= 6000 && depth <= 2000 && height <= 4000 && thickness > 0 && thickness < 100
+      ready = parsed['ready'] == true && supported && dims_ok && missing.empty?
+      unless supported
+        missing << 'Hiện bản dựng tự động mới hỗ trợ tủ áo dạng thùng cơ bản.'
+      end
+      unless dims_ok
+        missing << 'Cần xác nhận lại kích thước rộng, sâu, cao và độ dày hợp lệ.'
+      end
+      {
+        ready: ready,
+        status: ready ? 'ĐÃ PHÂN TÍCH · CHỜ DUYỆT' : 'CẦN BỔ SUNG / CHƯA HỖ TRỢ',
+        request: text,
+        product: parsed['product'].to_s.empty? ? 'NỘI THẤT' : parsed['product'].to_s,
+        product_type: type,
+        dimensions: { width: width, depth: depth, height: height, thickness: thickness },
+        missing: missing.uniq,
+        plan: Array(parsed['plan']).map(&:to_s),
+        note: parsed['note'].to_s + ' · Phân tích bởi OpenAI Responses API.'
+      }
+    rescue JSON::ParserError => error
+      raise "Không đọc được JSON từ AI: #{error.message}"
     end
 
     def analyze_request(text)
@@ -164,9 +261,10 @@ module TranTuanNoiThat
         <textarea id="request" placeholder="Ví dụ: Thiết kế tủ áo rộng 2400 mm, sâu 600 mm, cao 2200 mm. Ván dày 17.5 mm..."></textarea>
         <div><button onclick="analyze()">PHÂN TÍCH YÊU CẦU</button><button id="create" class="secondary" disabled onclick="sketchup.create_model()">DUYỆT & TẠO MÔ HÌNH</button></div>
         <section class="panel"><div id="status">TRẠNG THÁI: CHỜ YÊU CẦU</div><div id="result" style="margin-top:10px">Chưa có dữ liệu phân tích.</div></section>
-        <div id="notice"></div><p class="hint">Lưu ý: bản hiện tại mới có bộ phân tích thông số cục bộ và dựng mẫu tủ áo cơ bản; chưa kết nối dịch vụ AI/API, chưa tự thiết kế mọi loại nội thất hoặc tạo bản vẽ kỹ thuật.</p>
+        <div id="notice"></div><p class="hint">AI dùng OpenAI Responses API qua biến môi trường OPENAI_API_KEY. API có thể phát sinh phí riêng. Bản dựng hiện chỉ tạo thùng tủ áo cơ bản; chưa tạo cánh, ngăn kéo, phụ kiện hoặc bản vẽ kỹ thuật.</p>
         <script>
         function analyze(){const v=document.getElementById('request').value;document.getElementById('status').textContent='ĐANG PHÂN TÍCH YÊU CẦU…';document.getElementById('create').disabled=true;sketchup.analyze(v)}
+        window.ttDesignBusy=function(){document.getElementById('status').textContent='TRẠNG THÁI: AI ĐANG PHÂN TÍCH…';document.getElementById('result').textContent='Đang gửi yêu cầu đến AI. Vui lòng chờ…';document.getElementById('create').disabled=true};
         window.ttDesignResult=function(r){document.getElementById('status').textContent='TRẠNG THÁI: '+r.status;let s='Sản phẩm: '+r.product+'\n';if(r.dimensions){s+='Kích thước (mm): Rộng '+(r.dimensions.width||'—')+' × Sâu '+(r.dimensions.depth||'—')+' × Cao '+(r.dimensions.height||'—')+'\nĐộ dày mặc định: '+r.dimensions.thickness+' mm\n'}if(r.missing.length)s+='\nCẦN BỔ SUNG:\n• '+r.missing.join('\n• ');if(r.plan.length)s+='\n\nPHƯƠNG ÁN DỰ KIẾN:\n• '+r.plan.join('\n• ');s+='\n\n'+r.note;document.getElementById('result').textContent=s;document.getElementById('create').disabled=!r.ready};
         window.ttDesignNotice=function(m,k){const e=document.getElementById('notice');e.textContent=m;e.style.color=k==='error'?'#ff9d9d':'#8fd5a8'};
         </script></body></html>
