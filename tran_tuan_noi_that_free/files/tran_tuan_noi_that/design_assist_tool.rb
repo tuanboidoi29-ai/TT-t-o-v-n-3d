@@ -1,8 +1,7 @@
 # encoding: UTF-8
 require 'net/http'
 require 'uri'
-# HỖ TRỢ THIẾT KẾ - MVP dựng tủ áo theo thông số đã xác nhận.
-# Bộ phân tích hiện là local parser; chưa giả lập kết nối mô hình AI bên ngoài.
+# HỖ TRỢ THIẾT KẾ - OpenAI Responses API + MVP dựng tủ áo theo thông số đã xác nhận.
 module TranTuanNoiThat
   module DesignAssist
     extend self
