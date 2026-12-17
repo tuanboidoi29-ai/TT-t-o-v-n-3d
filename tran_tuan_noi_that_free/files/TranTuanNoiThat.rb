@@ -7,7 +7,7 @@ module TranTuanNoiThat
     runtime_folder = 'tran_tuan_noi_that'
 
     ext = SketchupExtension.new('TRẦN TUẤN NỘI THẤT', File.join(runtime_folder, 'bootstrap'))
-    ext.description = 'Bộ công cụ nội thất dùng trực tiếp, không yêu cầu kích hoạt bản quyền.'
+    ext.description = 'Bộ công cụ nội thất dùng trực tiếp, không yêu cầu kích hoạt bản quyền; bổ sung LIÊN KẾT NGANG với Preview và đánh dấu bằng SHIFT.'
     ext.version = '1.9.564'
     ext.creator = 'TRẦN TUẤN'
     ext.copyright = '2026 TRẦN TUẤN'
