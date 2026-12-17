@@ -210,7 +210,7 @@ module TranTuanNoiThat
         ['HÔNG PHẢI', [w-t, 0, 0], [w, 0, 0], [w, depth, 0], [w-t, depth, 0], h],
         ['NÓC', [t, 0, h-t], [w-t, 0, h-t], [w-t, depth, h-t], [t, depth, h-t], t],
         ['ĐÁY', [t, 0, 0], [w-t, 0, 0], [w-t, depth, 0], [t, depth, 0], t],
-        ['HẬU', [t, depth, t], [w-t, depth, t], [w-t, depth, h-t], [t, depth, h-t], -t]
+        ['HẬU', [t, depth, t], [w-t, depth, t], [w-t, depth, h-t], [t, depth, h-t], t]
       ]
       parts.each do |name, p1, p2, p3, p4, push_depth|
         part = carcass.entities.add_group
