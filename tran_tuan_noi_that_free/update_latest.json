@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.571: VẼ ĐƯỜNG DẪN tự động làm mịn các điểm, tạo Curve liên tục tương đương Weld Edges, kiểm tra toàn bộ cạnh cùng thuộc một Curve và bật Soft/Smooth. Gắn metadata TT_PATH.welded để RẢI ĐỐI TƯỢNG nhận diện đường dẫn.",
+  "notes": "1.9.571: VẼ ĐƯỜNG DẪN tự động làm mịn các điểm, tạo Curve liên tục tương đương Weld Edges, kiểm tra toàn bộ cạnh cùng thuộc một Curve và bật Soft/Smooth. Gắn metadata TT_PATH.welded để RẢI ĐỐI TƯỢNG nhận diện đường dẫn. Đồng bộ phiên bản 1.9.571 trong bootstrap và extension entry.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
