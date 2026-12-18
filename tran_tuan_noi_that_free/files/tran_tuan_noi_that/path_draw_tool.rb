@@ -8,8 +8,8 @@ module TranTuanNoiThat
       def activate
         @points = []
         @ip = Sketchup::InputPoint.new
-        @soft = false
-        Sketchup.status_text = 'VẼ ĐƯỜNG DẪN: click liên tiếp để thêm điểm · TAB bật/tắt làm mềm · ENTER hoàn tất · ESC hủy'
+        @soft = true
+        Sketchup.status_text = 'VẼ ĐƯỜNG DẪN: click liên tiếp để thêm điểm · tự động làm mịn + Weld Edges · ENTER hoàn tất · ESC hủy'
       end
 
       def onMouseMove(_flags, x, y, view)
@@ -22,16 +22,12 @@ module TranTuanNoiThat
         return unless @ip && @ip.valid?
         point = @ip.position
         @points << point unless @points.any? { |p| p.distance(point) < 0.1.mm }
-        Sketchup.status_text = "VẼ ĐƯỜNG DẪN: #{@points.length} điểm · TAB làm mềm: #{@soft ? 'BẬT' : 'TẮT'} · ENTER hoàn tất"
+        Sketchup.status_text = "VẼ ĐƯỜNG DẪN: #{@points.length} điểm · tự động làm mịn + Weld Edges · ENTER hoàn tất"
         view.invalidate
       end
 
       def onKeyDown(key, _repeat, _flags, view)
         case key
-        when 9
-          @soft = !@soft
-          Sketchup.status_text = "Làm mềm đường dẫn: #{@soft ? 'BẬT' : 'TẮT'}"
-          view.invalidate
         when 13
           finish
         when 27
@@ -96,19 +92,31 @@ module TranTuanNoiThat
         model.start_operation('TT – Vẽ đường dẫn', true)
         begin
           entities = model.active_entities
-          points = @soft && @points.length >= 3 ? smooth_chain(@points, 12) : @points
+          # Luôn làm mịn tự động trước khi tạo Curve; đường 2 điểm vẫn là đoạn thẳng.
+          points = @points.length >= 3 ? smooth_chain(@points, 12) : @points
           path_id = "TT_PATH_#{Time.now.to_f}_#{points.length}"
           path_edges = entities.add_curve(points)
           raise 'Không tạo được các cạnh đường dẫn.' if path_edges.nil? || path_edges.empty?
+
+          # add_curve tạo một Curve liên tục (tương đương Weld Edges).
+          # Kiểm tra tất cả cạnh cùng thuộc Curve, sau đó bật Soft/Smooth.
+          welded_curve = path_edges.first.curve
+          unless welded_curve && path_edges.all? { |edge| edge.curve == welded_curve }
+            raise 'Weld Edges không thành công: các cạnh chưa thuộc cùng một Curve.'
+          end
+
           path_edges.each do |edge|
+            edge.soft = true
+            edge.smooth = true
             edge.set_attribute('TT_PATH', 'path_id', path_id)
-            edge.set_attribute('TT_PATH', 'soft', @soft)
+            edge.set_attribute('TT_PATH', 'soft', true)
+            edge.set_attribute('TT_PATH', 'welded', true)
             edge.set_attribute('TT_PATH', 'source_points', @points.map { |p| [p.x, p.y, p.z] })
           end
           model.commit_operation
           model.selection.clear
           path_edges.each { |edge| model.selection.add(edge) if edge.valid? }
-          Sketchup.status_text = "Đã tạo đường dẫn dạng Line/Edge #{@soft ? 'làm mềm' : 'đường thẳng'} · #{path_edges.length} cạnh"
+          Sketchup.status_text = "Đã tự động làm mịn + Weld Edges · #{path_edges.length} cạnh"
           model.select_tool(nil)
         rescue StandardError
           model.abort_operation
