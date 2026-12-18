@@ -21,6 +21,9 @@ module TranTuanNoiThat
         @locked = false
         @show_snaps = false
         @path_selected = false
+        @cached_points = nil
+        @cached_length = nil
+        @cached_cumulative = nil
       end
 
       def activate
@@ -99,7 +102,8 @@ module TranTuanNoiThat
         view.draw(GL_LINE_STRIP, pts)
         count = effective_count
         distances = placement_distances(count)
-        markers = distances.map { |d| point_and_tangent(d) }.compact
+        preview_distances = distances.length > 120 ? distances.each_slice((distances.length / 120.0).ceil).map(&:first) : distances
+        markers = preview_distances.map { |d| point_and_tangent(d) }.compact
         markers.each { |point, tangent| draw_preview_instance(view, point, tangent) }
         view.drawing_color = Sketchup::Color.new(40, 180, 95)
         view.draw_points(markers.map(&:first), 8, 2, Sketchup::Color.new(40, 180, 95))
@@ -130,6 +134,8 @@ module TranTuanNoiThat
           @transform = path_transform(path)
           begin
             @edges = collect_chain(edge)
+          invalidate_path_cache
+          ordered_world_points
           rescue ArgumentError => error
             @edges = []
             UI.messagebox("Không thể nhận diện đường dẫn: #{error.message}")
@@ -237,6 +243,7 @@ module TranTuanNoiThat
       # Nội suy Catmull-Rom chỉ làm mềm vùng chuyển hướng, vẫn giữ nguyên
       # các đầu mút và hỗ trợ đường kín.
       def ordered_world_points
+        return @cached_points if @cached_points
         return [] if @edges.empty?
         raw = []
         @edges.each do |segment|
@@ -245,11 +252,17 @@ module TranTuanNoiThat
           raw << a if raw.empty? || raw.last.distance(a) > 0.001.mm
           raw << b
         end
-        return raw if raw.length < 3
+        if raw.length < 3
+          @cached_points = raw
+          return @cached_points
+        end
 
         closed = raw.first.distance(raw.last) <= 0.001.mm
         control = closed ? raw[0...-1] : raw
-        return raw if control.length < 3
+        if control.length < 3
+          @cached_points = raw
+          return @cached_points
+        end
 
         result = []
         count = control.length
@@ -269,7 +282,7 @@ module TranTuanNoiThat
         end
         result << control.first if closed
         result << control.last unless closed || result.last.distance(control.first) <= 0.001.mm
-        result
+        @cached_points = result
       end
 
       def catmull_rom_point(p0, p1, p2, p3, t)
@@ -288,17 +301,27 @@ module TranTuanNoiThat
         Geom::Point3d.new(coords[0], coords[1], coords[2])
       end
 
+      def invalidate_path_cache
+        @cached_points = nil
+        @cached_length = nil
+        @cached_cumulative = nil
+      end
+
       def path_samples
         pts = ordered_world_points
         return [] if pts.length < 2
-        cumulative = [0.0]
-        pts.each_cons(2) { |a, b| cumulative << cumulative[-1] + a.distance(b) }
-        pts.each_with_index.map { |point, index| [cumulative[index], point] }
+        unless @cached_cumulative
+          cumulative = [0.0]
+          pts.each_cons(2) { |a, b| cumulative << cumulative[-1] + a.distance(b) }
+          @cached_cumulative = cumulative
+          @cached_length = cumulative[-1]
+        end
+        pts.each_with_index.map { |point, index| [@cached_cumulative[index], point] }
       end
 
       def path_length
-        samples = path_samples
-        samples.empty? ? 0.0 : samples[-1][0]
+        path_samples if @cached_length.nil?
+        @cached_length || 0.0
       end
 
       def closed_path?
