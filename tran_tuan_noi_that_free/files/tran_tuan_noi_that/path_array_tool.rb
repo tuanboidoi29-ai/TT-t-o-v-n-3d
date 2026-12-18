@@ -325,8 +325,8 @@ module TranTuanNoiThat
         pts = ordered_world_points
         return nil if pts.length < 2
         total = path_length
-        return nil if total <= 0
-        d = [[distance, 0.0].max, total].min
+        return nil if total <= 0.0
+        d = [[distance.to_f, 0.0].max, total].min
         cumulative = 0.0
         index = nil
         fraction = 0.0
@@ -334,38 +334,50 @@ module TranTuanNoiThat
           segment_length = a.distance(b)
           if d <= cumulative + segment_length || i == pts.length - 2
             index = i
-            fraction = segment_length > 0 ? (d - cumulative) / segment_length : 0.0
+            fraction = segment_length > 0.0 ? (d - cumulative) / segment_length : 0.0
             break
           end
           cumulative += segment_length
         end
         a, b = pts[index], pts[index + 1]
-        point = a + (b - a) * fraction
+        point = Geom::Point3d.new(
+          a.x + (b.x - a.x) * fraction,
+          a.y + (b.y - a.y) * fraction,
+          a.z + (b.z - a.z) * fraction + @height.to_f
+        )
         before = pts[[index - 1, 0].max]
         after = pts[[index + 2, pts.length - 1].min]
-        tangent = after - before
-        tangent = b - a if tangent.length < 0.0001
-        tangent.normalize!
-        [point.offset(Geom::Vector3d.new(0, 0, 1), @height), tangent]
+        tx, ty, tz = after.x - before.x, after.y - before.y, after.z - before.z
+        magnitude = Math.sqrt(tx * tx + ty * ty + tz * tz)
+        if magnitude < 0.0001
+          tx, ty, tz = b.x - a.x, b.y - a.y, b.z - a.z
+          magnitude = Math.sqrt(tx * tx + ty * ty + tz * tz)
+        end
+        return nil if magnitude < 0.000001
+        [point, [tx / magnitude, ty / magnitude, tz / magnitude]]
       end
 
+      # Dựng ma trận từ số thực để tránh lỗi chuyển đổi Vector3d.
       def placement_transform(point, tangent)
-        xaxis = tangent
-        zaxis = Geom::Vector3d.new(0,0,1)
-        yaxis = zaxis.cross(xaxis)
-        yaxis = Geom::Vector3d.new(0,1,0) if yaxis.length < 0.0001
-        yaxis.normalize!
-        zaxis = xaxis.cross(yaxis)
-        zaxis.normalize!
+        tx, ty, tz = tangent
+        tlen = Math.sqrt(tx * tx + ty * ty + tz * tz)
+        raise 'Tiếp tuyến đường dẫn không hợp lệ.' if tlen < 0.000001
+        tx, ty, tz = tx / tlen, ty / tlen, tz / tlen
+        ux, uy, uz = 0.0, 0.0, 1.0
+        ux, uy, uz = 0.0, 1.0, 0.0 if (tx * ux + ty * uy + tz * uz).abs > 0.999
+        yx, yy, yz = uy * tz - uz * ty, uz * tx - ux * tz, ux * ty - uy * tx
+        ylen = Math.sqrt(yx * yx + yy * yy + yz * yz)
+        raise 'Không dựng được trục ngang cho đối tượng rải.' if ylen < 0.000001
+        yx, yy, yz = yx / ylen, yy / ylen, yz / ylen
+        zx, zy, zz = ty * yz - tz * yy, tz * yx - tx * yz, tx * yy - ty * yx
         source_t = @source.transformation
         sx, sy, sz = source_t.xaxis.length, source_t.yaxis.length, source_t.zaxis.length
-        # Vector3d#* trong SketchUp là phép nhân vector (tích có hướng),
-        # không phải phép nhân vô hướng. Tạo vector mới theo từng thành phần
-        # để giữ đúng scale của Group/Component mẫu.
-        scaled_x = Geom::Vector3d.new(xaxis.x * sx, xaxis.y * sx, xaxis.z * sx)
-        scaled_y = Geom::Vector3d.new(yaxis.x * sy, yaxis.y * sy, yaxis.z * sy)
-        scaled_z = Geom::Vector3d.new(zaxis.x * sz, zaxis.y * sz, zaxis.z * sz)
-        Geom::Transformation.axes(point, scaled_x, scaled_y, scaled_z)
+        Geom::Transformation.new([
+          tx * sx, ty * sx, tz * sx, 0.0,
+          yx * sy, yy * sy, yz * sy, 0.0,
+          zx * sz, zy * sz, zz * sz, 0.0,
+          point.x, point.y, point.z, 1.0
+        ])
       end
 
       def draw_preview_instance(view, point, tangent)
