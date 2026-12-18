@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.589'.freeze
+  VERSION = '1.9.590'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -674,7 +674,9 @@ module TranTuanNoiThat
       rescue StandardError => toolbar_cleanup_error
         puts "[TT toolbar cleanup] #{toolbar_cleanup_error.class}: #{toolbar_cleanup_error.message}"
       end
-      @toolbar.show if @toolbar && @toolbar.respond_to?(:show)
+      # 1.9.590: thay thanh Toolbar icon-only bằng thanh HTML nổi có nhãn dưới icon.
+      @toolbar.hide if @toolbar && @toolbar.respond_to?(:hide)
+      show_floating_toolbar
       # Kiểm tra phiên bản mới sau khi người dùng chủ động nạp công cụ; không tự cài âm thầm.
       unless @startup_update_check_scheduled
         @startup_update_check_scheduled = true
@@ -1195,6 +1197,72 @@ module TranTuanNoiThat
       end
       false
     rescue StandardError
+      false
+    end
+
+    # Thanh công cụ nổi dạng ngang: icon phía trên, tên chức năng bên dưới.
+    # Các nút gọi trực tiếp block Ruby đã đăng ký trong command(), không tạo lại chức năng.
+    def show_floating_toolbar
+      @gallery_items ||= {}
+      dialog = @floating_toolbar_dialog
+      if dialog && dialog.visible?
+        dialog.bring_to_front
+        return true
+      end
+
+      dialog = UI::HtmlDialog.new(
+        dialog_title: 'TRẦN TUẤN NỘI THẤT – THANH CÔNG CỤ',
+        preferences_key: 'TranTuanNoiThat_FloatingToolbar',
+        scrollable: false, resizable: true, width: 1180, height: 142,
+        style: UI::HtmlDialog::STYLE_UTILITY
+      )
+      @floating_toolbar_dialog = dialog
+      dialog.add_action_callback('run_tool') do |_context, title|
+        item = (@gallery_items || {})[title.to_s]
+        begin
+          item[:action].call if item && item[:action]
+        rescue StandardError, ScriptError => error
+          log_runtime_diagnostic('FLOATING_TOOLBAR_COMMAND', "#{title}: #{error.class}: #{error.message}")
+          UI.messagebox("Không chạy được chức năng #{title}:\\n#{error.class}: #{error.message}")
+        end
+      end
+
+      cards = (@gallery_items || {}).sort_by { |title, _item| title.downcase }.map do |title, item|
+        icon_html = if File.file?(item[:icon].to_s)
+          encoded = Base64.strict_encode64(File.binread(item[:icon].to_s))
+          mime = File.extname(item[:icon].to_s).downcase == '.png' ? 'image/png' : 'image/svg+xml'
+          %(<img class="tool-icon" src="data:#{mime};base64,#{encoded}" alt="">)
+        else
+          %(<span class="missing-icon">TT</span>)
+        end
+        %(<button class="tool" title="#{CGI.escapeHTML(item[:description].to_s)}" onclick="runTool(#{title.to_json})">#{icon_html}<span>#{CGI.escapeHTML(title)}</span></button>)
+      end.join
+
+      html = <<~HTML
+        <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <style>
+        *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
+        body{font:12px 'Segoe UI',Arial,sans-serif;color:#203246;background:#edf2f7;border:1px solid #c8d3df}
+        header{height:25px;padding:4px 10px;background:#203b55;color:#fff;font-weight:700;letter-spacing:.3px}
+        .tools{height:calc(100% - 25px);display:flex;align-items:stretch;gap:5px;padding:6px 8px;overflow-x:auto;overflow-y:hidden;white-space:nowrap}
+        .tool{flex:0 0 82px;min-width:82px;border:1px solid transparent;border-radius:6px;background:transparent;color:#203246;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 4px;cursor:pointer}
+        .tool:hover{background:#fff;border-color:#b9c9d8;box-shadow:0 1px 3px #20324622}
+        .tool-icon,.missing-icon{width:38px;height:38px;object-fit:contain;display:block}
+        .missing-icon{border-radius:7px;background:#dce7f1;display:grid;place-items:center;font-weight:800;color:#1d496b}
+        .tool span:last-child{font-size:10px;line-height:1.15;text-align:center;white-space:normal;max-width:78px;font-weight:600}
+        .tools::-webkit-scrollbar{height:6px}.tools::-webkit-scrollbar-thumb{background:#aabaca;border-radius:8px}
+        </style></head><body><header>TRẦN TUẤN NỘI THẤT · THANH CÔNG CỤ</header>
+        <main class="tools">#{cards}</main>
+        <script>function runTool(title){if(window.sketchup&&window.sketchup.run_tool){window.sketchup.run_tool(title);}}</script>
+        </body></html>
+      HTML
+      dialog.set_html(html)
+      dialog.set_on_closed { @floating_toolbar_dialog = nil if @floating_toolbar_dialog == dialog }
+      dialog.show
+      true
+    rescue StandardError, ScriptError => error
+      log_runtime_diagnostic('FLOATING_TOOLBAR_UI', "#{error.class}: #{error.message}")
+      puts "[TT floating toolbar] #{error.class}: #{error.message}"
       false
     end
 
