@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.582",
+  "version": "1.9.583",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.582: RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN hiển thị preview đầy đủ cho tất cả vị trí. Khi xác nhận, mỗi Group được tạo đúng tại vị trí và hướng đã xem trước; bỏ lấy mẫu thưa tối đa 120 nên không còn vị trí tạo thêm mà preview không hiển thị.",
+  "notes": "1.9.583: Preview RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN hiển thị hình học thật của Group/Component tham chiếu, không còn dùng khung BoundingBox. Giữ nguyên cấu trúc hình học, tỷ lệ và kích thước mẫu; preview và Group tạo ra dùng cùng phép biến đổi và cùng vị trí trên đường dẫn.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
