@@ -63,26 +63,40 @@ module TranTuanNoiThat
         smooth_chain(pts, 8)
       end
 
-      def smooth_chain(points, steps)
+      def smooth_chain(points, _steps = nil)
+        clean = []
+        points.each do |point|
+          clean << point if clean.empty? || clean.last.distance(point) > 0.1.mm
+        end
+        return clean if clean.length < 3
+
         result = []
-        (0...(points.length - 1)).each do |i|
-          p0 = points[[i - 1, 0].max]
-          p1 = points[i]
-          p2 = points[i + 1]
-          p3 = points[[i + 2, points.length - 1].min]
+        (0...(clean.length - 1)).each do |i|
+          p0 = clean[[i - 1, 0].max]
+          p1 = clean[i]
+          p2 = clean[i + 1]
+          p3 = clean[[i + 2, clean.length - 1].min]
+          # Lấy mẫu dày theo chiều dài đoạn để không còn góc gãy dễ thấy.
+          steps = [[(p1.distance(p2) / 3.mm).ceil, 16].max, 96].min
           steps.times do |j|
             t = j.to_f / steps
             t2 = t * t
             t3 = t2 * t
-            coords = 3.times.map do |axis|
-              0.5 * ((2 * p1[axis]) + (-p0[axis] + p2[axis]) * t +
-                (2*p0[axis] - 5*p1[axis] + 4*p2[axis] - p3[axis]) * t2 +
-                (-p0[axis] + 3*p1[axis] - 3*p2[axis] + p3[axis]) * t3)
+            coords = [:x, :y, :z].map do |axis|
+              0.5 * (
+                2.0 * p1.public_send(axis) +
+                (-p0.public_send(axis) + p2.public_send(axis)) * t +
+                (2.0 * p0.public_send(axis) - 5.0 * p1.public_send(axis) +
+                 4.0 * p2.public_send(axis) - p3.public_send(axis)) * t2 +
+                (-p0.public_send(axis) + 3.0 * p1.public_send(axis) -
+                 3.0 * p2.public_send(axis) + p3.public_send(axis)) * t3
+              )
             end
-            result << Geom::Point3d.new(*coords)
+            sample = Geom::Point3d.new(coords[0], coords[1], coords[2])
+            result << sample if result.empty? || result.last.distance(sample) > 0.05.mm
           end
         end
-        result << points.last
+        result << clean.last if result.empty? || result.last.distance(clean.last) > 0.05.mm
         result
       end
 
@@ -93,7 +107,8 @@ module TranTuanNoiThat
         begin
           entities = model.active_entities
           # Luôn làm mịn tự động trước khi tạo Curve; đường 2 điểm vẫn là đoạn thẳng.
-          points = @points.length >= 3 ? smooth_chain(@points, 12) : @points
+          points = @points.length >= 3 ? smooth_chain(@points) : @points
+          raise 'Không đủ điểm sau khi làm mịn đường dẫn.' if points.length < 2
           path_id = "TT_PATH_#{Time.now.to_f}_#{points.length}"
           path_edges = entities.add_curve(points)
           raise 'Không tạo được các cạnh đường dẫn.' if path_edges.nil? || path_edges.empty?
