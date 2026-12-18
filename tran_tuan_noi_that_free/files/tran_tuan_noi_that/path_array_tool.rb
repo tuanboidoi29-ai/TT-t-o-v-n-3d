@@ -122,7 +122,12 @@ module TranTuanNoiThat
           edge = path.reverse.find { |e| e.is_a?(Sketchup::Edge) }
           next unless edge
           @transform = path_transform(path)
-          @edges = collect_chain(edge)
+          begin
+            @edges = collect_chain(edge)
+          rescue ArgumentError => error
+            @edges = []
+            UI.messagebox("Không thể nhận diện đường dẫn: #{error.message}")
+          end
           break
         end
       end
@@ -135,28 +140,59 @@ module TranTuanNoiThat
         t
       end
 
+      # Thu thập toàn bộ thành phần đường nối với cạnh được chọn, sau đó
+      # sắp xếp thành một chuỗi liên tục. Hỗ trợ đoạn thẳng, ArcCurve,
+      # nhiều cung/đoạn nối tiếp và đường kín; không chỉ lấy các cạnh cùng Curve.
       def collect_chain(seed)
-        walk = lambda do |vertex|
-          segments = []
-          current = vertex
-          used = { seed => true }
-          loop do
-            edge = current.edges.find do |candidate|
-              !used[candidate] && (seed.curve ? candidate.curve == seed.curve : candidate.curve.nil?)
+        connected = []
+        queue = [seed]
+        seen = { seed => true }
+
+        until queue.empty?
+          edge = queue.shift
+          connected << edge
+          [edge.start, edge.end].each do |vertex|
+            vertex.edges.each do |candidate|
+              next if seen[candidate]
+              seen[candidate] = true
+              queue << candidate
             end
-            break unless edge
-            used[edge] = true
-            following = edge.start == current ? edge.end : edge.start
-            segments << [current.position, following.position]
-            current = following
           end
-          segments
         end
-        before = walk.call(seed.start)
-        after = walk.call(seed.end)
-        before.reverse.map { |a,b| [b,a] } + [[seed.start.position, seed.end.position]] + after
-      rescue StandardError
-        [[seed.start.position, seed.end.position]]
+
+        adjacency = Hash.new { |hash, key| hash[key] = [] }
+        connected.each do |edge|
+          adjacency[edge.start] << edge
+          adjacency[edge.end] << edge
+        end
+
+        branches = adjacency.select { |_vertex, edges| edges.length > 2 }
+        unless branches.empty?
+          raise ArgumentError, 'Đường dẫn có nhánh giao nhau. Hãy chọn một đường liên tục không phân nhánh.'
+        end
+
+        endpoints = adjacency.select { |_vertex, edges| edges.length == 1 }.keys
+        closed = endpoints.empty?
+        start_vertex = closed ? seed.start : endpoints.first
+
+        ordered = []
+        used = {}
+        current = start_vertex
+        loop do
+          candidates = adjacency[current].reject { |edge| used[edge] }
+          break if candidates.empty?
+          edge = candidates.first
+          used[edge] = true
+          following = edge.start == current ? edge.end : edge.start
+          ordered << [current.position, following.position]
+          current = following
+          break if closed && current == start_vertex
+        end
+
+        unless ordered.length == connected.length
+          raise ArgumentError, 'Không thể sắp xếp toàn bộ các đoạn thành một đường dẫn liên tục.'
+        end
+        ordered
       end
 
       def ordered_world_points
