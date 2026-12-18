@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.590'.freeze
+  VERSION = '1.9.591'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -1200,7 +1200,8 @@ module TranTuanNoiThat
       false
     end
 
-    # Thanh công cụ nổi dạng ngang: icon phía trên, tên chức năng bên dưới.
+    # 1.9.591: Thanh công cụ tự chia cột, co giãn icon/chữ theo kích thước cửa sổ.
+    # Thanh công cụ nổi: icon phía trên, tên chức năng bên dưới.
     # Các nút gọi trực tiếp block Ruby đã đăng ký trong command(), không tạo lại chức năng.
     def show_floating_toolbar
       @gallery_items ||= {}
@@ -1213,7 +1214,7 @@ module TranTuanNoiThat
       dialog = UI::HtmlDialog.new(
         dialog_title: 'TRẦN TUẤN NỘI THẤT – THANH CÔNG CỤ',
         preferences_key: 'TranTuanNoiThat_FloatingToolbar',
-        scrollable: false, resizable: true, width: 1180, height: 142,
+        scrollable: false, resizable: true, width: 1180, height: 190,
         style: UI::HtmlDialog::STYLE_UTILITY
       )
       @floating_toolbar_dialog = dialog
@@ -1244,13 +1245,14 @@ module TranTuanNoiThat
         *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
         body{font:12px 'Segoe UI',Arial,sans-serif;color:#203246;background:#edf2f7;border:1px solid #c8d3df}
         header{height:25px;padding:4px 10px;background:#203b55;color:#fff;font-weight:700;letter-spacing:.3px}
-        .tools{height:calc(100% - 25px);display:flex;align-items:stretch;gap:5px;padding:6px 8px;overflow-x:auto;overflow-y:hidden;white-space:nowrap}
-        .tool{flex:0 0 82px;min-width:82px;border:1px solid transparent;border-radius:6px;background:transparent;color:#203246;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 4px;cursor:pointer}
+        .tools{height:calc(100% - 25px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,72px),1fr));grid-auto-rows:minmax(76px,auto);align-content:start;gap:4px;padding:6px 8px;overflow-x:hidden;overflow-y:auto}
+        .tool{width:100%;min-width:0;min-height:72px;border:1px solid transparent;border-radius:6px;background:transparent;color:#203246;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;cursor:pointer}
         .tool:hover{background:#fff;border-color:#b9c9d8;box-shadow:0 1px 3px #20324622}
-        .tool-icon,.missing-icon{width:38px;height:38px;object-fit:contain;display:block}
+        .tool-icon,.missing-icon{width:clamp(24px,3vw,38px);height:clamp(24px,3vw,38px);object-fit:contain;display:block;flex:0 0 auto}
         .missing-icon{border-radius:7px;background:#dce7f1;display:grid;place-items:center;font-weight:800;color:#1d496b}
-        .tool span:last-child{font-size:10px;line-height:1.15;text-align:center;white-space:normal;max-width:78px;font-weight:600}
-        .tools::-webkit-scrollbar{height:6px}.tools::-webkit-scrollbar-thumb{background:#aabaca;border-radius:8px}
+        .tool span:last-child{font-size:clamp(8px,.8vw,10px);line-height:1.15;text-align:center;white-space:normal;overflow-wrap:anywhere;max-width:100%;font-weight:600}
+        .tools::-webkit-scrollbar{width:6px}.tools::-webkit-scrollbar-thumb{background:#aabaca;border-radius:8px}
+        @media(max-width:520px){header{font-size:10px;padding-left:7px}.tools{grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:2px;padding:4px}.tool{min-height:64px}}
         </style></head><body><header>TRẦN TUẤN NỘI THẤT · THANH CÔNG CỤ</header>
         <main class="tools">#{cards}</main>
         <script>function runTool(title){if(window.sketchup&&window.sketchup.run_tool){window.sketchup.run_tool(title);}}</script>
