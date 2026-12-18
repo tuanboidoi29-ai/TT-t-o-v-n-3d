@@ -16,15 +16,16 @@ module TranTuanNoiThat
         @height = 0.0
         @locked = false
         @show_snaps = false
+        @path_selected = false
       end
 
       def activate
-        Sketchup.status_text = 'RẢI THEO ĐƯỜNG DẪN: click một cạnh của đường dẫn · chuột trái/phải số lượng · TAB chốt số lượng · SHIFT bắt điểm · kéo dọc tăng/giảm cao · nhập khoảng cách · ENTER tạo'
+        Sketchup.status_text = 'RẢI THEO ĐƯỜNG DẪN: click 1 lần lên đường dẫn để chọn toàn bộ · rê trái/phải chỉnh số lượng · ENTER tạo (không cần TAB) · nhập khoảng cách nếu muốn'
       end
 
       def onMouseMove(_flags, x, y, view)
-        if @edges.empty?
-          pick_path(x, y, view)
+        if !@path_selected
+          # Chỉ nhận đường dẫn khi người dùng click, không tự khóa nhầm khi rê chuột.
         elsif !@locked
           delta = x - (@start_x || x)
           @count = [[2 + (delta / 35.0).round, 2].max, 500].min
@@ -40,16 +41,15 @@ module TranTuanNoiThat
       end
 
       def onLButtonDown(_flags, x, y, view)
-        if @edges.empty?
+        unless @path_selected
           pick_path(x, y, view)
           if @edges.any?
+            @path_selected = true
             @start_x, @start_y = x, y
-            Sketchup.status_text = 'Đã chọn đường dẫn · rê trái/phải chỉnh số lượng · TAB chốt · SHIFT bật bắt điểm'
+            Sketchup.status_text = "Đã nhận #{@edges.length} đoạn của đường dẫn · rê chuột chỉnh số lượng · ENTER tạo"
           end
-        elsif @locked
-          commit
         else
-          @start_x, @start_y = x, y
+          commit
         end
         view.invalidate
       end
@@ -58,11 +58,11 @@ module TranTuanNoiThat
         case key
         when 9
           @locked = !@locked
-          Sketchup.status_text = @locked ? 'Đã chốt số lượng · kéo lên/xuống chỉnh cao · ENTER hoặc click để tạo' : 'Đang chỉnh số lượng · rê trái/phải'
+          Sketchup.status_text = @locked ? 'Đã chốt số lượng · kéo lên/xuống chỉnh cao · ENTER tạo' : 'Đang chỉnh số lượng · rê trái/phải · ENTER tạo'
         when 16
           @show_snaps = true
         when 13
-          commit if @edges.any? && @locked
+          commit if @path_selected && @edges.any?
         when 27
           Sketchup.active_model.select_tool(nil)
         end
@@ -103,7 +103,7 @@ module TranTuanNoiThat
           view.drawing_color = Sketchup::Color.new(255, 150, 20)
           view.draw_points([@ip.position], 11, 2, Sketchup::Color.new(255, 150, 20))
         end
-        view.draw_text(pts.first, "RẢI: #{count} đối tượng · cao #{@height.to_l} · TAB chốt số lượng")
+        view.draw_text(pts.first, "ĐƯỜNG DẪN: #{@edges.length} đoạn · RẢI: #{count} đối tượng · ENTER tạo")
       rescue StandardError
       end
 
@@ -387,7 +387,7 @@ module TranTuanNoiThat
       end
 
       def commit
-        raise 'Không tìm thấy đường dẫn hợp lệ.' if @edges.empty?
+        raise 'Chưa chọn đường dẫn. Hãy click một lần lên đường dẫn trước.' unless @path_selected && !@edges.empty?
         count = effective_count
         model = Sketchup.active_model
         model.start_operation('TT – Rải đối tượng theo đường dẫn', true)
