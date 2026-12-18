@@ -424,7 +424,7 @@
     {
       "path": "tran_tuan_noi_that/icons/khau_am_duong.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/khau_am_duong.svg",
-      "sha256": "55a14572ffbb8622c9364cb660ea4a48fa2a328ae1473d000e6921a37dd548e1"
+      "sha256": "bb48684f956243d4289ed025f823d20dfcf645361c7785533ae80123dd3b46eb"
     },
     {
       "path": "tran_tuan_noi_that/material_reset_tool.rb",
@@ -434,7 +434,7 @@
     {
       "path": "tran_tuan_noi_that/icons/reset_material.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/reset_material.svg",
-      "sha256": "b43841557f291df6b4f9b96d66dd581072a9a60a2b97bd075a725f4c9f128370"
+      "sha256": "fc391f4df9f1c79d9490fda5cb6c0cf475c08f27751ce870c5e8a316104ecba2"
     },
     {
       "path": "tran_tuan_noi_that/delete_faces_tool.rb",
