@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.592",
+  "version": "1.9.593",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.592: Sửa callback nút thanh công cụ nổi; chuyển lệnh về UI timer của SketchUp, kiểm tra nút thiếu lệnh và ghi log khi nhấn hoặc phát sinh lỗi.",
+  "notes": "1.9.593: Sửa lỗi HTML của thanh công cụ nổi: bỏ onclick nội tuyến bị vỡ do dấu ngoặc kép lồng nhau; chuyển sang data-title và gắn sự kiện click bằng JavaScript. Giữ callback Ruby và ghi nhận lỗi kết nối.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
