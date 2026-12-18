@@ -30,6 +30,7 @@ module TranTuanNoiThat
           @height = ((@start_y || y) - y) * 1.mm
           @ip.pick(view, x, y) if @show_snaps
         else
+          @height = ((@start_y || y) - y) * 1.mm
           @ip.pick(view, x, y) if @show_snaps
         end
         view.invalidate
@@ -93,6 +94,7 @@ module TranTuanNoiThat
         count = effective_count
         distances = placement_distances(count)
         markers = distances.map { |d| point_and_tangent(d) }.compact
+        markers.each { |point, tangent| draw_preview_instance(view, point, tangent) }
         view.drawing_color = Sketchup::Color.new(40, 180, 95)
         view.draw_points(markers.map(&:first), 8, 2, Sketchup::Color.new(40, 180, 95))
         if @show_snaps && @ip.valid?
@@ -134,30 +136,33 @@ module TranTuanNoiThat
       end
 
       def collect_chain(seed)
-        curve = seed.curve
-        if curve && curve.edges.length > 1
-          return curve.edges.sort_by { |e| e.start.position.distance(seed.start.position) }
+        walk = lambda do |vertex|
+          segments = []
+          current = vertex
+          used = { seed => true }
+          loop do
+            edge = current.edges.find { |candidate| !used[candidate] && candidate.curve.nil? }
+            break unless edge
+            used[edge] = true
+            following = edge.start == current ? edge.end : edge.start
+            segments << [current.position, following.position]
+            current = following
+          end
+          segments
         end
-        edges = [seed]
-        used = { seed => true }
-        loop do
-          tail = edges.last.end
-          next_edge = tail.edges.find { |e| !used[e] }
-          break unless next_edge
-          edges << (next_edge.start == tail ? next_edge : next_edge.reversed_inference)
-          used[next_edge] = true
-        end
-        edges
+        before = walk.call(seed.start)
+        after = walk.call(seed.end)
+        before.reverse.map { |a,b| [b,a] } + [[seed.start.position, seed.end.position]] + after
       rescue StandardError
-        [seed]
+        [[seed.start.position, seed.end.position]]
       end
 
       def ordered_world_points
         return [] if @edges.empty?
         pts = []
-        @edges.each do |edge|
-          a = edge.start.position.transform(@transform)
-          b = edge.end.position.transform(@transform)
+        @edges.each do |segment|
+          a = segment[0].transform(@transform)
+          b = segment[1].transform(@transform)
           pts << a if pts.empty? || pts.last.distance(a) > 0.001.mm
           pts << b
         end
@@ -211,6 +216,24 @@ module TranTuanNoiThat
         source_t = @source.transformation
         sx, sy, sz = source_t.xaxis.length, source_t.yaxis.length, source_t.zaxis.length
         Geom::Transformation.axes(point, xaxis * sx, yaxis * sy, zaxis * sz)
+      end
+
+      def draw_preview_instance(view, point, tangent)
+        transform = placement_transform(point, tangent)
+        bounds = @source.definition.bounds
+        corners = (0..7).map do |i|
+          local = Geom::Point3d.new(
+            (i & 1).zero? ? bounds.min.x : bounds.max.x,
+            (i & 2).zero? ? bounds.min.y : bounds.max.y,
+            (i & 4).zero? ? bounds.min.z : bounds.max.z
+          )
+          local.transform(transform)
+        end
+        edges = [[0,1],[0,2],[1,3],[2,3],[4,5],[4,6],[5,7],[6,7],[0,4],[1,5],[2,6],[3,7]]
+        view.drawing_color = Sketchup::Color.new(50, 190, 110, 150)
+        view.line_width = 2
+        edges.each { |a,b| view.draw(GL_LINES, corners[a], corners[b]) }
+      rescue StandardError
       end
 
       def commit
