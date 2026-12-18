@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.579",
+  "version": "1.9.580",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.579: Tăng độ mượt thực của đường dẫn: làm mềm các điểm điều khiển qua 2 vòng Chaikin (giữ nguyên hai đầu), sau đó nội suy Catmull-Rom với bước lấy mẫu mục tiêu 0,5 mm, tối thiểu 48 và tối đa 512 mẫu/đoạn. Không chỉ tăng mật độ điểm trên đường gãy cũ.",
+  "notes": "1.9.580: RẢI ĐỐI TƯỢNG giữ nguyên kích thước Group/Component mẫu đã chọn; chốt scale X/Y/Z ban đầu và áp dụng đồng nhất cho từng bản sao, không co giãn theo khoảng cách hoặc độ cong. Lưu kích thước nguồn vào metadata từng Group để kiểm tra.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
