@@ -141,7 +141,9 @@ module TranTuanNoiThat
           current = vertex
           used = { seed => true }
           loop do
-            edge = current.edges.find { |candidate| !used[candidate] && candidate.curve.nil? }
+            edge = current.edges.find do |candidate|
+              !used[candidate] && (seed.curve ? candidate.curve == seed.curve : candidate.curve.nil?)
+            end
             break unless edge
             used[edge] = true
             following = edge.start == current ? edge.end : edge.start
