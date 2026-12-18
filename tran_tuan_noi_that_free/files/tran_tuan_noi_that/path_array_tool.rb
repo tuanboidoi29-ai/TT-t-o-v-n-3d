@@ -426,18 +426,11 @@ module TranTuanNoiThat
         scaled_y = Geom::Vector3d.new(yaxis.x * sy, yaxis.y * sy, yaxis.z * sy)
         scaled_z = Geom::Vector3d.new(zaxis.x * sz, zaxis.y * sz, zaxis.z * sz)
 
-        # Đưa tâm đáy của mẫu trùng lên đường dẫn, không đưa gốc định nghĩa
-        # (thường nằm ngoài/ở góc Group) lên đường dẫn.
-        bounds = @source_definition_bounds
-        anchor = Geom::Point3d.new(
-          (bounds.min.x + bounds.max.x) * 0.5,
-          (bounds.min.y + bounds.max.y) * 0.5,
-          bounds.min.z
-        )
+        # Gốc trục (Insertion Point) của đối tượng mẫu bám đúng vào
+        # điểm trên đường dẫn. Không tự dời tâm đáy/tâm BoundingBox nên
+        # vị trí không bị dịch chuyển ngoài ý muốn.
         axes_transform = Geom::Transformation.axes(point, scaled_x, scaled_y, scaled_z)
-        axes_transform * Geom::Transformation.translation(
-          Geom::Vector3d.new(-anchor.x, -anchor.y, -anchor.z)
-        )
+        axes_transform
       end
 
       # Preview dùng trực tiếp hình học thật trong Definition của Group/Component
