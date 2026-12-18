@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.568",
+  "version": "1.9.569",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.568: nâng cấp RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN với lấy mẫu polyline mịn thích ứng, nội suy vị trí theo chiều dài tích lũy, tiếp tuyến trung tâm ổn định và chia đều đường kín không tạo điểm trùng. Chỉ xử lý trên dữ liệu tính toán/preview, không sửa đường dẫn gốc; không gọi Layout::Path.",
+  "notes": "1.9.569: VẼ ĐƯỜNG DẪN tạo Line/Edge trực tiếp trong ngữ cảnh hiện hành, không tự Group; gắn metadata TT_PATH/path_id lên các cạnh. RẢI ĐỐI TƯỢNG nhận diện đúng chuỗi cạnh đã đánh dấu, đồng thời hỗ trợ Line/Edge thủ công và đường dẫn nằm trong Group/Component; không bắt buộc Group.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -580,6 +580,11 @@
   ],
   "release_notes": [
     {
+      "version": "1.9.569",
+      "date": "2026-12-18",
+      "notes": "VẼ ĐƯỜNG DẪN tạo Line/Edge trực tiếp, không tự Group; gắn metadata TT_PATH/path_id lên từng cạnh. RẢI ĐỐI TƯỢNG nhận diện đúng toàn bộ đường dẫn do công cụ tạo, hỗ trợ Line/Edge trực tiếp trong Model và cạnh nằm trong Group/Component; đường dẫn thủ công chưa có metadata vẫn được dò theo chuỗi cạnh liên thông."
+    },
+    {
       "version": "1.9.557",
       "date": "2026-12-17",
       "notes": "Kết nối HỖ TRỢ THIẾT KẾ với OpenAI Responses API qua biến môi trường OPENAI_API_KEY; xử lý bất đồng bộ, phân tích yêu cầu tiếng Việt thành JSON có kiểm tra giới hạn, cập nhật trạng thái và sửa hướng dựng tấm hậu tủ áo."
@@ -847,6 +852,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.569",
+      "date": "2026-12-18",
+      "notes": "VẼ ĐƯỜNG DẪN tạo Line/Edge trực tiếp, không tự Group; gắn metadata TT_PATH/path_id lên từng cạnh. RẢI ĐỐI TƯỢNG nhận diện đúng toàn bộ đường dẫn do công cụ tạo, hỗ trợ Line/Edge trực tiếp trong Model và cạnh nằm trong Group/Component; đường dẫn thủ công chưa có metadata vẫn được dò theo chuỗi cạnh liên thông."
+    },
     {
       "version": "1.9.568",
       "date": "2026-12-18",
