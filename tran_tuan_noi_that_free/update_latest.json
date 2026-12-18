@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.585",
+  "version": "1.9.586",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.585: Đối tượng rải luôn bám theo cao độ Z thực của đường dẫn. Loại bỏ điều khiển kéo chuột lên/xuống làm thay đổi cao độ; TAB chỉ khóa/mở điều chỉnh số lượng. Không tự nâng/hạ đối tượng khỏi đường dẫn.",
+  "notes": "1.9.586: Nhấn TAB bật đường biên điều chỉnh độ cao theo trục Z. Rê chuột lên/xuống để thay đổi cao độ; preview và Group tạo thật dùng cùng cao độ. Nhấn TAB lần nữa ẩn đường biên nhưng giữ nguyên cao độ đã chỉnh; không tự nâng/hạ khi chưa bật chế độ.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
