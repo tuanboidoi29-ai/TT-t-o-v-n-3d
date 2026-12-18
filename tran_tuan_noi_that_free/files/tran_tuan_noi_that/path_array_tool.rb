@@ -440,22 +440,59 @@ module TranTuanNoiThat
         )
       end
 
+      # Preview dùng trực tiếp hình học thật trong Definition của Group/Component
+      # mẫu; không dựng khung BoundingBox thay cho hình dạng đối tượng.
       def draw_preview_instance(view, point, tangent)
         transform = placement_transform(point, tangent)
-        bounds = @source.definition.bounds
-        corners = (0..7).map do |i|
-          local = Geom::Point3d.new(
-            (i & 1).zero? ? bounds.min.x : bounds.max.x,
-            (i & 2).zero? ? bounds.min.y : bounds.max.y,
-            (i & 4).zero? ? bounds.min.z : bounds.max.z
-          )
-          local.transform(transform)
+        draw_preview_definition(view, @source.definition, transform, 0)
+      rescue StandardError => e
+        puts "[TT PathArray preview] #{e.class}: #{e.message}"
+      end
+
+      def draw_preview_definition(view, definition, transform, depth)
+        return if depth > 12
+        entities = definition.respond_to?(:entities) ? definition.entities : nil
+        return unless entities
+
+        faces = entities.grep(Sketchup::Face)
+        unless faces.empty?
+          triangles = []
+          faces.each do |face|
+            mesh = face.mesh(0)
+            mesh.polygons.each do |polygon|
+              indexes = polygon.map(&:abs)
+              next if indexes.length < 3
+              origin = mesh.point_at(indexes[0]).transform(transform)
+              (1...(indexes.length - 1)).each do |i|
+                triangles << origin
+                triangles << mesh.point_at(indexes[i]).transform(transform)
+                triangles << mesh.point_at(indexes[i + 1]).transform(transform)
+              end
+            end
+          end
+          unless triangles.empty?
+            view.drawing_color = Sketchup::Color.new(125, 205, 155, 95)
+            view.draw(GL_TRIANGLES, triangles)
+          end
         end
-        edges = [[0,1],[0,2],[1,3],[2,3],[4,5],[4,6],[5,7],[6,7],[0,4],[1,5],[2,6],[3,7]]
-        view.drawing_color = Sketchup::Color.new(50, 190, 110, 150)
-        view.line_width = 2
-        edges.each { |a,b| view.draw(GL_LINES, corners[a], corners[b]) }
-      rescue StandardError
+
+        edge_points = []
+        entities.grep(Sketchup::Edge).each do |edge|
+          next unless edge.valid?
+          edge_points << edge.start.position.transform(transform)
+          edge_points << edge.end.position.transform(transform)
+        end
+        unless edge_points.empty?
+          view.drawing_color = Sketchup::Color.new(35, 145, 95)
+          view.line_width = 2
+          view.draw(GL_LINES, edge_points)
+        end
+
+        entities.each do |entity|
+          next unless entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
+          child_transform = transform * entity.transformation
+          draw_preview_definition(view, entity.definition, child_transform, depth + 1)
+        end
       end
 
       def commit
