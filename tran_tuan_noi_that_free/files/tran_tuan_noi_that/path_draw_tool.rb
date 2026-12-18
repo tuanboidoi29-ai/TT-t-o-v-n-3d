@@ -77,7 +77,7 @@ module TranTuanNoiThat
           p2 = clean[i + 1]
           p3 = clean[[i + 2, clean.length - 1].min]
           # Lấy mẫu dày theo chiều dài đoạn để không còn góc gãy dễ thấy.
-          steps = [[(p1.distance(p2) / 3.mm).ceil, 16].max, 96].min
+          steps = [[(p1.distance(p2) / 1.0.mm).ceil, 32].max, 256].min
           steps.times do |j|
             t = j.to_f / steps
             t2 = t * t
@@ -126,12 +126,14 @@ module TranTuanNoiThat
             edge.set_attribute('TT_PATH', 'path_id', path_id)
             edge.set_attribute('TT_PATH', 'soft', true)
             edge.set_attribute('TT_PATH', 'welded', true)
+            edge.set_attribute('TT_PATH', 'sample_count', path_edges.length)
             edge.set_attribute('TT_PATH', 'source_points', @points.map { |p| [p.x, p.y, p.z] })
           end
           model.commit_operation
           model.selection.clear
-          path_edges.each { |edge| model.selection.add(edge) if edge.valid? }
-          Sketchup.status_text = "Đã tự động làm mịn + Weld Edges · #{path_edges.length} cạnh"
+          # Không chọn xanh toàn bộ cạnh sau khi tạo; selection highlight làm
+          # người dùng tưởng các cạnh Soft/Smooth vẫn còn góc gãy.
+          Sketchup.status_text = "Đã làm mịn + Weld Edges · #{path_edges.length} đoạn mẫu (bước tối đa khoảng 1 mm)"
           model.select_tool(nil)
         rescue StandardError
           model.abort_operation
