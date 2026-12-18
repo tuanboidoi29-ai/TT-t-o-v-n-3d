@@ -17,7 +17,6 @@ module TranTuanNoiThat
         @transform = Geom::Transformation.new
         @count = 2
         @spacing = nil
-        @height = 0.0
         @locked = false
         @show_snaps = false
         @path_selected = false
@@ -36,10 +35,8 @@ module TranTuanNoiThat
         elsif !@locked
           delta = x - (@start_x || x)
           @count = [[2 + (delta / 35.0).round, 2].max, 500].min
-          @height = ((@start_y || y) - y) * 1.mm
           @ip.pick(view, x, y) if @show_snaps
         else
-          @height = ((@start_y || y) - y) * 1.mm
           @ip.pick(view, x, y) if @show_snaps
         end
         view.invalidate
@@ -53,7 +50,7 @@ module TranTuanNoiThat
           if @edges.any?
             @path_selected = true
             @count = default_count_for_path
-            @start_x, @start_y = x, y
+            @start_x = x
             Sketchup.status_text = "Đã nhận #{@edges.length} đoạn của đường dẫn · rê chuột chỉnh số lượng · ENTER tạo"
           end
         else
@@ -66,7 +63,7 @@ module TranTuanNoiThat
         case key
         when 9
           @locked = !@locked
-          Sketchup.status_text = @locked ? 'Đã chốt số lượng · kéo lên/xuống chỉnh cao · ENTER tạo' : 'Đang chỉnh số lượng · rê trái/phải · ENTER tạo'
+          Sketchup.status_text = @locked ? 'Đã chốt số lượng · đối tượng luôn bám đường dẫn · ENTER tạo' : 'Đang chỉnh số lượng · rê trái/phải · ENTER tạo'
         when 16
           @show_snaps = true
         when 13
@@ -388,7 +385,7 @@ module TranTuanNoiThat
         point = Geom::Point3d.new(
           a.x + (b.x - a.x) * fraction,
           a.y + (b.y - a.y) * fraction,
-          a.z + (b.z - a.z) * fraction + @height.to_f
+          a.z + (b.z - a.z) * fraction
         )
         before = pts[[index - 1, 0].max]
         after = pts[[index + 2, pts.length - 1].min]
