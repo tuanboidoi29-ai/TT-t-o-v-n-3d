@@ -217,7 +217,13 @@ module TranTuanNoiThat
         zaxis.normalize!
         source_t = @source.transformation
         sx, sy, sz = source_t.xaxis.length, source_t.yaxis.length, source_t.zaxis.length
-        Geom::Transformation.axes(point, xaxis * sx, yaxis * sy, zaxis * sz)
+        # Vector3d#* trong SketchUp là phép nhân vector (tích có hướng),
+        # không phải phép nhân vô hướng. Tạo vector mới theo từng thành phần
+        # để giữ đúng scale của Group/Component mẫu.
+        scaled_x = Geom::Vector3d.new(xaxis.x * sx, xaxis.y * sx, xaxis.z * sx)
+        scaled_y = Geom::Vector3d.new(yaxis.x * sy, yaxis.y * sy, yaxis.z * sy)
+        scaled_z = Geom::Vector3d.new(zaxis.x * sz, zaxis.y * sz, zaxis.z * sz)
+        Geom::Transformation.axes(point, scaled_x, scaled_y, scaled_z)
       end
 
       def draw_preview_instance(view, point, tangent)
