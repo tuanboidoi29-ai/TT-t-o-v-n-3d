@@ -195,52 +195,126 @@ module TranTuanNoiThat
         ordered
       end
 
+      # Xây dựng polyline lấy mẫu mịn từ chuỗi cạnh đã sắp xếp.
+      # Đây là hình học tính toán/preview; tuyệt đối không sửa đường dẫn gốc.
+      # Nội suy Catmull-Rom chỉ làm mềm vùng chuyển hướng, vẫn giữ nguyên
+      # các đầu mút và hỗ trợ đường kín.
       def ordered_world_points
         return [] if @edges.empty?
-        pts = []
+        raw = []
         @edges.each do |segment|
           a = segment[0].transform(@transform)
           b = segment[1].transform(@transform)
-          pts << a if pts.empty? || pts.last.distance(a) > 0.001.mm
-          pts << b
+          raw << a if raw.empty? || raw.last.distance(a) > 0.001.mm
+          raw << b
         end
-        pts
+        return raw if raw.length < 3
+
+        closed = raw.first.distance(raw.last) <= 0.001.mm
+        control = closed ? raw[0...-1] : raw
+        return raw if control.length < 3
+
+        result = []
+        count = control.length
+        (0...(closed ? count : count - 1)).each do |i|
+          p1 = control[i]
+          p2 = control[(i + 1) % count]
+          p0 = closed ? control[(i - 1) % count] : control[[i - 1, 0].max]
+          p3 = closed ? control[(i + 2) % count] : control[[i + 2, count - 1].min]
+
+          # Số mẫu thích ứng theo chiều dài đoạn, tối đa 24 mẫu/đoạn.
+          steps = [[(p1.distance(p2) / 20.mm).ceil, 4].max, 24].min
+          (0...steps).each do |step|
+            t = step.to_f / steps
+            point = catmull_rom_point(p0, p1, p2, p3, t)
+            result << point if result.empty? || result.last.distance(point) > 0.001.mm
+          end
+        end
+        result << control.first if closed
+        result << control.last unless closed || result.last.distance(control.first) <= 0.001.mm
+        result
+      end
+
+      def catmull_rom_point(p0, p1, p2, p3, t)
+        t2 = t * t
+        t3 = t2 * t
+        coords = [:x, :y, :z].map do |axis|
+          0.5 * (
+            2.0 * p1.public_send(axis) +
+            (-p0.public_send(axis) + p2.public_send(axis)) * t +
+            (2.0 * p0.public_send(axis) - 5.0 * p1.public_send(axis) +
+             4.0 * p2.public_send(axis) - p3.public_send(axis)) * t2 +
+            (-p0.public_send(axis) + 3.0 * p1.public_send(axis) -
+             3.0 * p2.public_send(axis) + p3.public_send(axis)) * t3
+          )
+        end
+        Geom::Point3d.new(coords[0], coords[1], coords[2])
+      end
+
+      def path_samples
+        pts = ordered_world_points
+        return [] if pts.length < 2
+        cumulative = [0.0]
+        pts.each_cons(2) { |a, b| cumulative << cumulative[-1] + a.distance(b) }
+        pts.each_with_index.map { |point, index| [cumulative[index], point] }
       end
 
       def path_length
+        samples = path_samples
+        samples.empty? ? 0.0 : samples[-1][0]
+      end
+
+      def closed_path?
         pts = ordered_world_points
-        pts.each_cons(2).sum { |a,b| a.distance(b) }
+        pts.length > 2 && pts.first.distance(pts.last) <= 0.001.mm
       end
 
       def effective_count
         return @count unless @spacing && @spacing > 0
-        [[(path_length / @spacing).floor + 1, 2].max, 500].min
+        base = (path_length / @spacing).floor
+        [[closed_path? ? base : base + 1, 2].max, 500].min
       end
 
       def placement_distances(count)
         length = path_length
         return [] if length <= 0
-        gap = @spacing || (count > 1 ? length / (count - 1).to_f : length)
-        (0...count).map { |i| [i * gap, length].min }
+        if closed_path?
+          # Đường kín chia đều theo chu vi, không đặt trùng tại điểm đầu/cuối.
+          (0...count).map { |i| i * length / count.to_f }
+        else
+          gap = @spacing || (count > 1 ? length / (count - 1).to_f : length)
+          (0...count).map { |i| [i * gap, length].min }
+        end
       end
 
+      # Nội suy vị trí theo chiều dài tích lũy và lấy tiếp tuyến trung tâm
+      # để hướng đối tượng ổn định hơn tại các đoạn cong.
       def point_and_tangent(distance)
         pts = ordered_world_points
-        remain = distance
-        pts.each_cons(2) do |a,b|
-          seg = a.distance(b)
-          next if seg <= 0.001.mm
-          if remain <= seg
-            tangent = b - a
-            tangent.normalize!
-            point = a.offset(tangent, remain)
-            return [point.offset(Geom::Vector3d.new(0,0,1), @height), tangent]
+        return nil if pts.length < 2
+        total = path_length
+        return nil if total <= 0
+        d = [[distance, 0.0].max, total].min
+        cumulative = 0.0
+        index = nil
+        fraction = 0.0
+        pts.each_cons(2).with_index do |(a, b), i|
+          segment_length = a.distance(b)
+          if d <= cumulative + segment_length || i == pts.length - 2
+            index = i
+            fraction = segment_length > 0 ? (d - cumulative) / segment_length : 0.0
+            break
           end
-          remain -= seg
+          cumulative += segment_length
         end
-        tangent = pts[-1] - pts[-2]
+        a, b = pts[index], pts[index + 1]
+        point = a + (b - a) * fraction
+        before = pts[[index - 1, 0].max]
+        after = pts[[index + 2, pts.length - 1].min]
+        tangent = after - before
+        tangent = b - a if tangent.length < 0.0001
         tangent.normalize!
-        [pts[-1].offset(Geom::Vector3d.new(0,0,1), @height), tangent]
+        [point.offset(Geom::Vector3d.new(0, 0, 1), @height), tangent]
       end
 
       def placement_transform(point, tangent)
