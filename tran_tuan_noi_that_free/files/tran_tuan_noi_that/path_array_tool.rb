@@ -370,14 +370,33 @@ module TranTuanNoiThat
         begin
           entities = model.active_entities
           placements = placement_distances(count)
+          parent = entities.add_group
+          parent.name = 'TT_RAI_THEO_DUONG_DAN'
+          parent.set_attribute('TT_PATH_ARRAY', 'version', '1.9.570')
+          parent.set_attribute('TT_PATH_ARRAY', 'item_count', placements.length)
+
+          created = 0
           placements.each do |distance|
             pair = point_and_tangent(distance)
             next unless pair
             point, tangent = pair
-            entities.add_instance(@source.definition, placement_transform(point, tangent))
+            item_group = parent.entities.add_group
+            created += 1
+            item_group.name = "Instance Group #{created}"
+            item_group.set_attribute('TT_PATH_ARRAY', 'index', created)
+            item_group.set_attribute('TT_PATH_ARRAY', 'parent', parent.name)
+            item_group.entities.add_instance(
+              @source.definition,
+              placement_transform(point, tangent)
+            )
           end
+
+          raise 'Không tạo được đối tượng nào theo đường dẫn.' if created.zero?
+          parent.set_attribute('TT_PATH_ARRAY', 'item_count', created)
           model.commit_operation
-          Sketchup.status_text = "Đã rải #{count} đối tượng theo đường dẫn · xoay theo tiếp tuyến"
+          model.selection.clear
+          model.selection.add(parent)
+          Sketchup.status_text = "Đã rải #{created} đối tượng · mỗi đối tượng là một Group riêng trong Group cha"
           model.select_tool(nil)
         rescue StandardError
           model.abort_operation
