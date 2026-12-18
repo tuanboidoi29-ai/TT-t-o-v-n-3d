@@ -45,6 +45,7 @@ module TranTuanNoiThat
           pick_path(x, y, view)
           if @edges.any?
             @path_selected = true
+            @count = default_count_for_path
             @start_x, @start_y = x, y
             Sketchup.status_text = "Đã nhận #{@edges.length} đoạn của đường dẫn · rê chuột chỉnh số lượng · ENTER tạo"
           end
@@ -301,6 +302,15 @@ module TranTuanNoiThat
         pts.length > 2 && pts.first.distance(pts.last) <= 0.001.mm
       end
 
+      # Mặc định tự phân bố đủ đối tượng theo chiều dài đường dẫn,
+      # dựa trên chiều dài đối tượng mẫu theo trục local X.
+      def default_count_for_path
+        bounds = @source.definition.bounds
+        object_length = bounds.max.x - bounds.min.x
+        object_length = [object_length, 1.mm].max
+        [[(path_length / object_length).floor + 1, 2].max, 500].min
+      end
+
       def effective_count
         return @count unless @spacing && @spacing > 0
         base = (path_length / @spacing).floor
@@ -358,26 +368,30 @@ module TranTuanNoiThat
       end
 
       # Dựng ma trận từ số thực để tránh lỗi chuyển đổi Vector3d.
+      # Trục local X của đối tượng mẫu luôn bám theo tiếp tuyến đường dẫn.
+      # Dùng Vector3d thực sự cho API SketchUp, không truyền Array vào phép vector.
       def placement_transform(point, tangent)
         tx, ty, tz = tangent
-        tlen = Math.sqrt(tx * tx + ty * ty + tz * tz)
-        raise 'Tiếp tuyến đường dẫn không hợp lệ.' if tlen < 0.000001
-        tx, ty, tz = tx / tlen, ty / tlen, tz / tlen
-        ux, uy, uz = 0.0, 0.0, 1.0
-        ux, uy, uz = 0.0, 1.0, 0.0 if (tx * ux + ty * uy + tz * uz).abs > 0.999
-        yx, yy, yz = uy * tz - uz * ty, uz * tx - ux * tz, ux * ty - uy * tx
-        ylen = Math.sqrt(yx * yx + yy * yy + yz * yz)
-        raise 'Không dựng được trục ngang cho đối tượng rải.' if ylen < 0.000001
-        yx, yy, yz = yx / ylen, yy / ylen, yz / ylen
-        zx, zy, zz = ty * yz - tz * yy, tz * yx - tx * yz, tx * yy - ty * yx
+        xaxis = Geom::Vector3d.new(tx.to_f, ty.to_f, tz.to_f)
+        raise 'Tiếp tuyến đường dẫn không hợp lệ.' if xaxis.length < 0.000001
+        xaxis.normalize!
+
+        up = Geom::Vector3d.new(0, 0, 1)
+        up = Geom::Vector3d.new(0, 1, 0) if xaxis.dot(up).abs > 0.999
+        yaxis = up.cross(xaxis)
+        raise 'Không dựng được trục ngang cho đối tượng rải.' if yaxis.length < 0.000001
+        yaxis.normalize!
+        zaxis = xaxis.cross(yaxis)
+        zaxis.normalize!
+
         source_t = @source.transformation
-        sx, sy, sz = source_t.xaxis.length, source_t.yaxis.length, source_t.zaxis.length
-        Geom::Transformation.new([
-          tx * sx, ty * sx, tz * sx, 0.0,
-          yx * sy, yy * sy, yz * sy, 0.0,
-          zx * sz, zy * sz, zz * sz, 0.0,
-          point.x, point.y, point.z, 1.0
-        ])
+        sx = source_t.xaxis.length
+        sy = source_t.yaxis.length
+        sz = source_t.zaxis.length
+        scaled_x = Geom::Vector3d.new(xaxis.x * sx, xaxis.y * sx, xaxis.z * sx)
+        scaled_y = Geom::Vector3d.new(yaxis.x * sy, yaxis.y * sy, yaxis.z * sy)
+        scaled_z = Geom::Vector3d.new(zaxis.x * sz, zaxis.y * sz, zaxis.z * sz)
+        Geom::Transformation.axes(point, scaled_x, scaled_y, scaled_z)
       end
 
       def draw_preview_instance(view, point, tangent)
