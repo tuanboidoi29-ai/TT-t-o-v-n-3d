@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.592'.freeze
+  VERSION = '1.9.593'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -1248,7 +1248,7 @@ module TranTuanNoiThat
         else
           %(<span class="missing-icon">TT</span>)
         end
-        %(<button class="tool" title="#{CGI.escapeHTML(item[:description].to_s)}" onclick="runTool(#{title.to_json})">#{icon_html}<span>#{CGI.escapeHTML(title)}</span></button>)
+        %(<button type="button" class="tool" data-title="#{CGI.escapeHTML(title)}" title="#{CGI.escapeHTML(item[:description].to_s)}">#{icon_html}<span>#{CGI.escapeHTML(title)}</span></button>)
       end.join
 
       html = <<~HTML
@@ -1267,7 +1267,34 @@ module TranTuanNoiThat
         @media(max-width:520px){header{font-size:10px;padding-left:7px}.tools{grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:2px;padding:4px}.tool{min-height:64px}}
         </style></head><body><header>TRẦN TUẤN NỘI THẤT · THANH CÔNG CỤ</header>
         <main class="tools">#{cards}</main>
-        <script>function runTool(title){if(window.sketchup&&window.sketchup.run_tool){window.sketchup.run_tool(title);}}</script>
+        <script>
+        (function(){
+          function dispatchTool(button){
+            var title = button.getAttribute('data-title') || '';
+            if (!title) return;
+            button.disabled = true;
+            button.classList.add('busy');
+            try {
+              if (window.sketchup && typeof window.sketchup.run_tool === 'function') {
+                window.sketchup.run_tool(title);
+              } else {
+                button.disabled = false;
+                button.classList.remove('busy');
+                button.title = 'Không kết nối được SketchUp. Hãy đóng và mở lại thanh công cụ.';
+              }
+            } catch (error) {
+              button.disabled = false;
+              button.classList.remove('busy');
+              button.title = 'Lỗi gửi lệnh: ' + error.message;
+            }
+          }
+          document.addEventListener('DOMContentLoaded', function(){
+            document.querySelectorAll('button.tool[data-title]').forEach(function(button){
+              button.addEventListener('click', function(){ dispatchTool(button); });
+            });
+          });
+        })();
+        </script>
         </body></html>
       HTML
       dialog.set_html(html)
