@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.573",
+  "version": "1.9.574",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.573: Sửa thao tác RẢI ĐỐI TƯỢNG: chỉ chọn đường dẫn khi click, tránh tự nhận nhầm lúc rê chuột; click lần đầu chọn toàn bộ đường, rê chỉnh số lượng, Enter tạo ngay không bắt buộc TAB; click lần hai cũng tạo đối tượng.",
+  "notes": "1.9.574: Sửa lỗi Cannot convert argument to Geom::Vector3d bằng ma trận biến đổi số học; tính tiếp tuyến và tọa độ đặt đối tượng không tạo Vector3d; tăng mật độ lấy mẫu Catmull-Rom thích ứng và lọc đoạn quá ngắn khi vẽ đường dẫn để đường cong mượt, liên tục hơn.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
