@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.567: Đưa hai icon VẼ ĐƯỜNG DẪN và RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN vào nhánh thử nghiệm. Chưa tích hợp module thao tác SketchUp.",
+  "notes": "1.9.567 thử nghiệm: thêm VẼ ĐƯỜNG DẪN (click điểm, TAB bật/tắt làm mềm) và RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN (preview khung, chỉnh số lượng, chiều cao, khoảng cách; xoay theo tiếp tuyến). Tích hợp menu và toolbar; cần kiểm tra tương tác thực tế trên SketchUp 2022 trước khi phát hành chính thức.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -525,6 +525,16 @@
       "path": "tran_tuan_noi_that/icons/path_array.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/feature-path-draw-array-1.9.567/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/path_array.svg",
       "sha256": "6946ee4c02474ffa3937d18fd5ff201d067a17decb79aa0b4f154f960f7cb48a"
+    },
+    {
+      "path": "tran_tuan_noi_that/path_draw_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/feature-path-draw-array-1.9.567/tran_tuan_noi_that_free/files/tran_tuan_noi_that/path_draw_tool.rb",
+      "sha256": ""
+    },
+    {
+      "path": "tran_tuan_noi_that/path_array_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/feature-path-draw-array-1.9.567/tran_tuan_noi_that_free/files/tran_tuan_noi_that/path_array_tool.rb",
+      "sha256": ""
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -840,7 +850,7 @@
     {
       "version": "1.9.567",
       "date": "2026-12-18",
-      "notes": "Nhánh thử nghiệm: thêm hai icon riêng cho VẼ ĐƯỜNG DẪN và RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN. Module công cụ chưa được tích hợp."
+      "notes": "Thử nghiệm hai công cụ VẼ ĐƯỜNG DẪN và RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN; tích hợp menu/toolbar và icon. Chờ kiểm thử trực tiếp SketchUp 2022."
     },
     {
       "version": "1.9.566",
