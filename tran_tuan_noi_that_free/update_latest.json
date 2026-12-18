@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.571",
+  "version": "1.9.572",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.571: VẼ ĐƯỜNG DẪN tự động làm mịn các điểm, tạo Curve liên tục tương đương Weld Edges, kiểm tra toàn bộ cạnh cùng thuộc một Curve và bật Soft/Smooth. Gắn metadata TT_PATH.welded để RẢI ĐỐI TƯỢNG nhận diện đường dẫn. Đồng bộ phiên bản 1.9.571 trong bootstrap và extension entry.",
+  "notes": "1.9.572: Sửa nhận diện đường dẫn trong RẢI ĐỐI TƯỢNG: ưu tiên lấy toàn bộ Curve.edges của cạnh được nhấp, quét tất cả cạnh cùng TT_PATH.path_id trong ngữ cảnh chứa đường dẫn, mở rộng chuỗi liên thông khi thiếu metadata và báo rõ số cạnh nếu đường bị đứt.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
