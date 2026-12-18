@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.570",
+  "version": "1.9.571",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.570: RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN tạo Group cha; mỗi vị trí là một Group riêng đặt tên Group 1 đến Group N; bên trong mỗi Group là một Component Instance độc lập từ đối tượng mẫu. Tự tạo Tag TT_RAI_THEO_DUONG_DAN và gán cho Group cha, Group con và Instance.",
+  "notes": "1.9.571: VẼ ĐƯỜNG DẪN tự động làm mịn các điểm, tạo Curve liên tục tương đương Weld Edges, kiểm tra toàn bộ cạnh cùng thuộc một Curve và bật Soft/Smooth. Gắn metadata TT_PATH.welded để RẢI ĐỐI TƯỢNG nhận diện đường dẫn.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -852,6 +852,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.571",
+      "date": "2026-12-18",
+      "notes": "1.9.571: VẼ ĐƯỜNG DẪN tự động làm mịn các điểm, tạo Curve liên tục tương đương Weld Edges, kiểm tra toàn bộ cạnh cùng thuộc một Curve và bật Soft/Smooth. Gắn metadata TT_PATH.welded để RẢI ĐỐI TƯỢNG nhận diện đường dẫn."
+    },
     {
       "version": "1.9.570",
       "date": "2026-12-18",
