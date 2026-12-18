@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.567",
+  "version": "1.9.568",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.567: thêm VẼ ĐƯỜNG DẪN (click điểm, TAB bật/tắt làm mềm) và RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN (preview khung, chỉnh số lượng, chiều cao, khoảng cách; xoay theo tiếp tuyến). Tích hợp menu và toolbar. Khuyến nghị kiểm tra thao tác thực tế trên SketchUp 2022 sau khi cập nhật.",
+  "notes": "1.9.568: nâng cấp RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN với lấy mẫu polyline mịn thích ứng, nội suy vị trí theo chiều dài tích lũy, tiếp tuyến trung tâm ổn định và chia đều đường kín không tạo điểm trùng. Chỉ xử lý trên dữ liệu tính toán/preview, không sửa đường dẫn gốc; không gọi Layout::Path.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -847,6 +847,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.568",
+      "date": "2026-12-18",
+      "notes": "RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN: làm mịn đường dẫn bằng Catmull-Rom với mật độ lấy mẫu thích ứng; tính vị trí theo chiều dài tích lũy; lấy tiếp tuyến trung tâm để xoay ổn định; đường kín chia đều theo chu vi, không lặp điểm đầu/cuối. Không thay đổi hình học gốc và không gọi Layout::Path."
+    },
     {
       "version": "1.9.567",
       "date": "2026-12-18",
