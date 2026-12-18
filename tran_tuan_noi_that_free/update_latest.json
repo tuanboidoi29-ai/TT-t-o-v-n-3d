@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.583",
+  "version": "1.9.584",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.583: Preview RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN hiển thị hình học thật của Group/Component tham chiếu, không còn dùng khung BoundingBox. Giữ nguyên cấu trúc hình học, tỷ lệ và kích thước mẫu; preview và Group tạo ra dùng cùng phép biến đổi và cùng vị trí trên đường dẫn.",
+  "notes": "1.9.584: Điểm gốc (Insertion Point) của đối tượng tham chiếu bám chính xác vào điểm trên đường dẫn. Bỏ dịch tự động tâm đáy theo BoundingBox; không tự ý dời vị trí đối tượng. Giữ nguyên tỷ lệ và kích thước mẫu.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
