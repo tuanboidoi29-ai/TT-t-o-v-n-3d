@@ -17,6 +17,11 @@ module TranTuanNoiThat
         @transform = Geom::Transformation.new
         @count = 2
         @spacing = nil
+        @height = 0.0
+        @height_mode = false
+        @mouse_y = nil
+        @height_start_y = nil
+        @height_base = 0.0
         @locked = false
         @show_snaps = false
         @path_selected = false
@@ -30,8 +35,13 @@ module TranTuanNoiThat
       end
 
       def onMouseMove(_flags, x, y, view)
+        @last_mouse_x = x
         if !@path_selected
           # Chỉ nhận đường dẫn khi người dùng click, không tự khóa nhầm khi rê chuột.
+        elsif @height_mode
+          @mouse_y = y
+          @height = @height_base + ((@height_start_y || y) - y) * 1.mm
+          @ip.pick(view, x, y) if @show_snaps
         elsif !@locked
           delta = x - (@start_x || x)
           @count = [[2 + (delta / 35.0).round, 2].max, 500].min
@@ -62,8 +72,19 @@ module TranTuanNoiThat
       def onKeyDown(key, _repeat, _flags, view)
         case key
         when 9
-          @locked = !@locked
-          Sketchup.status_text = @locked ? 'Đã chốt số lượng · đối tượng luôn bám đường dẫn · ENTER tạo' : 'Đang chỉnh số lượng · rê trái/phải · ENTER tạo'
+          @height_mode = !@height_mode
+          if @height_mode
+            @locked = true
+            @height_start_y = @mouse_y || @start_y || 0
+            @height_base = @height.to_f
+            Sketchup.status_text = 'ĐÃ BẬT ĐƯỜNG BIÊN ĐỘ CAO · rê chuột lên/xuống để nâng/hạ theo trục Z · TAB thoát'
+          else
+            @locked = false
+            @height = 0.0
+            @height_base = 0.0
+            @start_x = @last_mouse_x || @start_x
+            Sketchup.status_text = 'Đã tắt điều chỉnh độ cao · đối tượng bám đường dẫn · rê trái/phải chỉnh số lượng'
+          end
         when 16
           @show_snaps = true
         when 13
@@ -97,6 +118,23 @@ module TranTuanNoiThat
         view.drawing_color = Sketchup::Color.new(30, 130, 235)
         view.line_width = 2
         view.draw(GL_LINE_STRIP, pts)
+        if @height_mode
+          elevated = pts.map { |p| Geom::Point3d.new(p.x, p.y, p.z + @height.to_f) }
+          view.drawing_color = Sketchup::Color.new(235, 145, 35)
+          view.line_width = 2
+          view.draw(GL_LINE_STRIP, elevated)
+          boundary_lines = []
+          stride = [[pts.length / 24, 1].max, 1].max
+          pts.each_with_index do |p, i|
+            next unless (i % stride).zero? || i == pts.length - 1
+            boundary_lines << p
+            boundary_lines << elevated[i]
+          end
+          view.drawing_color = Sketchup::Color.new(235, 145, 35)
+          view.line_width = 1
+          view.draw(GL_LINES, boundary_lines) unless boundary_lines.empty?
+          view.draw_text(elevated.first, "ĐỘ CAO Z: #{@height.to_l} · TAB thoát")
+        end
         count = effective_count
         # Preview hiển thị TẤT CẢ vị trí sẽ tạo, không lấy mẫu thưa.
         # Cùng một hàm placement_pairs được dùng lại khi commit để bảo đảm
@@ -385,7 +423,7 @@ module TranTuanNoiThat
         point = Geom::Point3d.new(
           a.x + (b.x - a.x) * fraction,
           a.y + (b.y - a.y) * fraction,
-          a.z + (b.z - a.z) * fraction
+          a.z + (b.z - a.z) * fraction + @height.to_f
         )
         before = pts[[index - 1, 0].max]
         after = pts[[index + 2, pts.length - 1].min]
