@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.575",
+  "version": "1.9.576",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.575: Tăng mật độ lấy mẫu spline Catmull-Rom cho đường dẫn (bước mục tiêu khoảng 1 mm, giới hạn 256 mẫu/đoạn), lọc điểm gần nhau; bỏ chọn xanh toàn bộ cạnh sau khi tạo để dễ quan sát kết quả Soft/Smooth và đường cong.",
+  "notes": "1.9.576: RẢI ĐỐI TƯỢNG: mỗi bản sao xoay trục local X theo tiếp tuyến đường dẫn tại vị trí đặt; dựng trục bằng Geom::Vector3d hợp lệ và Geom::Transformation.axes; tự tính số lượng mặc định theo chiều dài đường dẫn và chiều dài mẫu theo trục X.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
