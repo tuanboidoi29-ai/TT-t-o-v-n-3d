@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.567 thử nghiệm: thêm VẼ ĐƯỜNG DẪN (click điểm, TAB bật/tắt làm mềm) và RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN (preview khung, chỉnh số lượng, chiều cao, khoảng cách; xoay theo tiếp tuyến). Tích hợp menu và toolbar; cần kiểm tra tương tác thực tế trên SketchUp 2022 trước khi phát hành chính thức.",
+  "notes": "1.9.567: thêm VẼ ĐƯỜNG DẪN (click điểm, TAB bật/tắt làm mềm) và RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN (preview khung, chỉnh số lượng, chiều cao, khoảng cách; xoay theo tiếp tuyến). Tích hợp menu và toolbar. Khuyến nghị kiểm tra thao tác thực tế trên SketchUp 2022 sau khi cập nhật.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -518,22 +518,22 @@
     },
     {
       "path": "tran_tuan_noi_that/icons/path_draw.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/feature-path-draw-array-1.9.567/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/path_draw.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/path_draw.svg",
       "sha256": "5d79f1ab4f8bd4a9d9f81911d54c27df95f3d0ef03c693c2b7bc1aae8c119618"
     },
     {
       "path": "tran_tuan_noi_that/icons/path_array.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/feature-path-draw-array-1.9.567/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/path_array.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/path_array.svg",
       "sha256": "6946ee4c02474ffa3937d18fd5ff201d067a17decb79aa0b4f154f960f7cb48a"
     },
     {
       "path": "tran_tuan_noi_that/path_draw_tool.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/feature-path-draw-array-1.9.567/tran_tuan_noi_that_free/files/tran_tuan_noi_that/path_draw_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/path_draw_tool.rb",
       "sha256": "36108d4f1e89cbf6452fd6c84e23c0c60f9c2119ff23b0db7b3992da2687f6c5"
     },
     {
       "path": "tran_tuan_noi_that/path_array_tool.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/feature-path-draw-array-1.9.567/tran_tuan_noi_that_free/files/tran_tuan_noi_that/path_array_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/path_array_tool.rb",
       "sha256": "7daec80d36de065a20d1076ff022a1109083908686044075f22ae1106e5b78e4"
     }
   ],
