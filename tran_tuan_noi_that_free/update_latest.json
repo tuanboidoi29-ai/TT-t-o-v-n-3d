@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.578",
+  "version": "1.9.579",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.578: Đặt tâm đáy của mỗi Group trùng lên đường dẫn (thay vì đưa gốc định nghĩa mẫu lên đường); tăng mật độ lấy mẫu đường cong lên bước mục tiêu 2 mm, tối thiểu 24 và tối đa 256 mẫu mỗi đoạn để vị trí và tiếp tuyến rải bám sát biên dạng hơn.",
+  "notes": "1.9.579: Tăng độ mượt thực của đường dẫn: làm mềm các điểm điều khiển qua 2 vòng Chaikin (giữ nguyên hai đầu), sau đó nội suy Catmull-Rom với bước lấy mẫu mục tiêu 0,5 mm, tối thiểu 48 và tối đa 512 mẫu/đoạn. Không chỉ tăng mật độ điểm trên đường gãy cũ.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
