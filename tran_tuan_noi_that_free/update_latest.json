@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.591",
+  "version": "1.9.592",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.591: Thanh công cụ HTML tự sắp xếp lại số cột theo chiều rộng cửa sổ; tự co giãn kích thước icon và chữ, tự xuống hàng khi cửa sổ hẹp, có cuộn dọc khi cần. Giữ nguyên các lệnh chức năng.",
+  "notes": "1.9.592: Sửa callback nút thanh công cụ nổi; chuyển lệnh về UI timer của SketchUp, kiểm tra nút thiếu lệnh và ghi log khi nhấn hoặc phát sinh lỗi.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
