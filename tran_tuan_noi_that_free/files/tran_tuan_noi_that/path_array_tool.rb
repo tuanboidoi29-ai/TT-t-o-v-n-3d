@@ -145,28 +145,52 @@ module TranTuanNoiThat
       # sắp xếp thành một chuỗi liên tục. Hỗ trợ đoạn thẳng, ArcCurve,
       # nhiều cung/đoạn nối tiếp và đường kín; không chỉ lấy các cạnh cùng Curve.
       def collect_chain(seed)
-        connected = []
-        queue = [seed]
-        seen = { seed => true }
-        # Cạnh do VẼ ĐƯỜNG DẪN tạo có cùng path_id. Ưu tiên đúng bộ cạnh
-        # này để không gom nhầm cạnh hình học khác chỉ vì chung một đỉnh.
-        # Với Line/Edge vẽ thủ công chưa có metadata, dò toàn chuỗi liên thông.
         path_id = seed.get_attribute('TT_PATH', 'path_id')
+        connected = []
 
-        until queue.empty?
-          edge = queue.shift
-          connected << edge
-          [edge.start, edge.end].each do |vertex|
-            vertex.edges.each do |candidate|
-              next if seen[candidate]
-              if path_id && candidate.get_attribute('TT_PATH', 'path_id') != path_id
-                next
+        # Ưu tiên lấy nguyên Curve của cạnh được nhấp. Không phụ thuộc
+        # vertex.edges nên tránh chỉ thu được một phần khi Curve bị chia nhỏ.
+        begin
+          curve = seed.curve
+          connected.concat(curve.edges.to_a) if curve && curve.valid?
+        rescue StandardError
+        end
+
+        # Đường do TT tạo có path_id. Quét toàn bộ cạnh cùng ngữ cảnh
+        # để gom đủ các đoạn kể cả khi SketchUp tách Curve thành nhiều phần.
+        if path_id && seed.parent
+          begin
+            seed.parent.grep(Sketchup::Edge).each do |candidate|
+              next unless candidate.valid?
+              connected << candidate if candidate.get_attribute('TT_PATH', 'path_id') == path_id
+            end
+          rescue StandardError
+          end
+        end
+
+        # Với cạnh thủ công hoặc thiếu metadata: mở rộng qua các đỉnh nối.
+        if connected.empty? || !path_id
+          queue = connected.empty? ? [seed] : connected.dup
+          seen = {}
+          queue.each { |edge| seen[edge] = true }
+          until queue.empty?
+            edge = queue.shift
+            connected << edge
+            [edge.start, edge.end].each do |vertex|
+              vertex.edges.each do |candidate|
+                next if seen[candidate]
+                if path_id && candidate.get_attribute('TT_PATH', 'path_id') != path_id
+                  next
+                end
+                seen[candidate] = true
+                queue << candidate
               end
-              seen[candidate] = true
-              queue << candidate
             end
           end
         end
+
+        connected = connected.select { |edge| edge && edge.valid? }.uniq
+        raise ArgumentError, 'Không tìm thấy các cạnh của đường dẫn. Hãy nhấp trực tiếp lên nét đường dẫn.' if connected.empty?
 
         adjacency = Hash.new { |hash, key| hash[key] = [] }
         connected.each do |edge|
@@ -198,7 +222,7 @@ module TranTuanNoiThat
         end
 
         unless ordered.length == connected.length
-          raise ArgumentError, 'Không thể sắp xếp toàn bộ các đoạn thành một đường dẫn liên tục.'
+          raise ArgumentError, "Chỉ sắp xếp được #{ordered.length}/#{connected.length} cạnh. Đường dẫn đang bị đứt đoạn hoặc gồm nhiều Curve rời."
         end
         ordered
       end
