@@ -370,8 +370,14 @@ module TranTuanNoiThat
         begin
           entities = model.active_entities
           placements = placement_distances(count)
+          # Tạo một Tag dùng chung để quản lý toàn bộ bộ rải.
+          tag_name = 'TT_RAI_THEO_DUONG_DAN'
+          tag = model.layers[tag_name] || model.layers.add(tag_name)
+
+          # Cấu trúc kết quả: Group cha -> Group 1..N -> Component Instance.
           parent = entities.add_group
           parent.name = 'TT_RAI_THEO_DUONG_DAN'
+          parent.layer = tag
           parent.set_attribute('TT_PATH_ARRAY', 'version', '1.9.570')
           parent.set_attribute('TT_PATH_ARRAY', 'item_count', placements.length)
 
@@ -380,15 +386,21 @@ module TranTuanNoiThat
             pair = point_and_tangent(distance)
             next unless pair
             point, tangent = pair
-            item_group = parent.entities.add_group
             created += 1
-            item_group.name = "Instance Group #{created}"
+
+            item_group = parent.entities.add_group
+            item_group.name = "Group #{created}"
+            item_group.layer = tag
             item_group.set_attribute('TT_PATH_ARRAY', 'index', created)
             item_group.set_attribute('TT_PATH_ARRAY', 'parent', parent.name)
-            item_group.entities.add_instance(
+            item_group.set_attribute('TT_PATH_ARRAY', 'instance_type', 'component_instance')
+
+            instance = item_group.entities.add_instance(
               @source.definition,
               placement_transform(point, tangent)
             )
+            instance.layer = tag if instance && instance.valid?
+            instance.name = "Instance #{created}" if instance && instance.valid?
           end
 
           raise 'Không tạo được đối tượng nào theo đường dẫn.' if created.zero?
