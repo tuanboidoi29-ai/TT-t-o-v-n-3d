@@ -96,16 +96,19 @@ module TranTuanNoiThat
         model.start_operation('TT – Vẽ đường dẫn', true)
         begin
           entities = model.active_entities
-          group = entities.add_group
-          group.name = 'TT_DUONG_DAN'
           points = @soft && @points.length >= 3 ? smooth_chain(@points, 12) : @points
-          group.entities.add_curve(points)
-          group.set_attribute('TT_PATH', 'soft', @soft)
-          group.set_attribute('TT_PATH', 'source_points', @points.map { |p| [p.x, p.y, p.z] })
+          path_id = "TT_PATH_#{Time.now.to_f}_#{points.length}"
+          path_edges = entities.add_curve(points)
+          raise 'Không tạo được các cạnh đường dẫn.' if path_edges.nil? || path_edges.empty?
+          path_edges.each do |edge|
+            edge.set_attribute('TT_PATH', 'path_id', path_id)
+            edge.set_attribute('TT_PATH', 'soft', @soft)
+            edge.set_attribute('TT_PATH', 'source_points', @points.map { |p| [p.x, p.y, p.z] })
+          end
           model.commit_operation
           model.selection.clear
-          model.selection.add(group)
-          Sketchup.status_text = "Đã tạo đường dẫn #{@soft ? 'làm mềm' : 'đường thẳng'} · #{points.length} điểm"
+          path_edges.each { |edge| model.selection.add(edge) if edge.valid? }
+          Sketchup.status_text = "Đã tạo đường dẫn dạng Line/Edge #{@soft ? 'làm mềm' : 'đường thẳng'} · #{path_edges.length} cạnh"
           model.select_tool(nil)
         rescue StandardError
           model.abort_operation
