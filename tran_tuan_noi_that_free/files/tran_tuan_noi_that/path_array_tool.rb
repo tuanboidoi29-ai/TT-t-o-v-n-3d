@@ -8,6 +8,10 @@ module TranTuanNoiThat
     class Tool
       def initialize(source)
         @source = source
+        # Chốt tỷ lệ gốc của đối tượng được chọn; mọi bản sao dùng đúng tỷ lệ này.
+        source_transform = @source.transformation
+        @source_scale = [source_transform.xaxis.length, source_transform.yaxis.length, source_transform.zaxis.length]
+        @source_definition_bounds = @source.definition.bounds
         @ip = Sketchup::InputPoint.new
         @edges = []
         @transform = Geom::Transformation.new
@@ -384,17 +388,16 @@ module TranTuanNoiThat
         zaxis = xaxis.cross(yaxis)
         zaxis.normalize!
 
-        source_t = @source.transformation
-        sx = source_t.xaxis.length
-        sy = source_t.yaxis.length
-        sz = source_t.zaxis.length
+        # Không scale theo khoảng cách rải hay độ cong. Giữ nguyên kích thước
+        # theo ba trục local của Group/Component mẫu đã chọn.
+        sx, sy, sz = @source_scale
         scaled_x = Geom::Vector3d.new(xaxis.x * sx, xaxis.y * sx, xaxis.z * sx)
         scaled_y = Geom::Vector3d.new(yaxis.x * sy, yaxis.y * sy, yaxis.z * sy)
         scaled_z = Geom::Vector3d.new(zaxis.x * sz, zaxis.y * sz, zaxis.z * sz)
 
         # Đưa tâm đáy của mẫu trùng lên đường dẫn, không đưa gốc định nghĩa
         # (thường nằm ngoài/ở góc Group) lên đường dẫn.
-        bounds = @source.definition.bounds
+        bounds = @source_definition_bounds
         anchor = Geom::Point3d.new(
           (bounds.min.x + bounds.max.x) * 0.5,
           (bounds.min.y + bounds.max.y) * 0.5,
@@ -451,6 +454,12 @@ module TranTuanNoiThat
             item_group.layer = tag
             item_group.set_attribute('TT_PATH_ARRAY', 'index', created)
             item_group.set_attribute('TT_PATH_ARRAY', 'instance_type', 'component_instance')
+            item_group.set_attribute('TT_PATH_ARRAY', 'source_scale_x', @source_scale[0])
+            item_group.set_attribute('TT_PATH_ARRAY', 'source_scale_y', @source_scale[1])
+            item_group.set_attribute('TT_PATH_ARRAY', 'source_scale_z', @source_scale[2])
+            item_group.set_attribute('TT_PATH_ARRAY', 'source_size_x', (@source_definition_bounds.max.x - @source_definition_bounds.min.x) * @source_scale[0])
+            item_group.set_attribute('TT_PATH_ARRAY', 'source_size_y', (@source_definition_bounds.max.y - @source_definition_bounds.min.y) * @source_scale[1])
+            item_group.set_attribute('TT_PATH_ARRAY', 'source_size_z', (@source_definition_bounds.max.z - @source_definition_bounds.min.z) * @source_scale[2])
 
             instance = item_group.entities.add_instance(
               @source.definition,
