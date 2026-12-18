@@ -1273,7 +1273,7 @@ module TranTuanNoiThat
         .shelf-track::-webkit-scrollbar{height:6px}.shelf-track::-webkit-scrollbar-thumb{background:#c2c8cf;border-radius:8px}.shelf-track::-webkit-scrollbar-track{background:#e5e8ec}
         body.list-view .shelf-track{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));overflow:visible}
         body.list-view .tool-card{min-height:48px;flex:initial;flex-direction:row;justify-content:flex-start;text-align:left;padding:6px 10px}
-        body.list-view .tool-icon,.body.list-view .missing-icon{width:28px;height:28px;flex:0 0 28px}
+        body.list-view .tool-icon,body.list-view .missing-icon{width:28px;height:28px;flex:0 0 28px}
         body.list-view .tool-card span{text-align:left;font-size:12px}
         @media(max-width:700px){header{align-items:flex-start;flex-direction:column}.hint{display:none}}
         </style></head><body>
