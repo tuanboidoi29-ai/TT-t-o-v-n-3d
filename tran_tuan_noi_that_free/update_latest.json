@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.589",
+  "version": "1.9.590",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.589: Thay bộ icon đồng bộ cho toàn bộ chức năng trên Toolbar SketchUp. Không tạo thư viện công cụ riêng; giữ các nút chức năng trên Toolbar hiện có. Giao diện icon mới nét rõ, đồng nhất màu xanh navy/xanh cyan.",
+  "notes": "1.9.590: Thay Toolbar gốc icon-only bằng thanh công cụ HTML nổi dạng ngang; mỗi chức năng có icon và tên ngay bên dưới, nhấn nút gọi trực tiếp lệnh Ruby hiện có. Giữ nguyên các chức năng và không tạo thư viện công cụ dạng gian hàng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
