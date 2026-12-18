@@ -101,9 +101,11 @@ module TranTuanNoiThat
         view.line_width = 2
         view.draw(GL_LINE_STRIP, pts)
         count = effective_count
-        distances = placement_distances(count)
-        preview_distances = distances.length > 120 ? distances.each_slice((distances.length / 120.0).ceil).map(&:first) : distances
-        markers = preview_distances.map { |d| point_and_tangent(d) }.compact
+        # Preview hiển thị TẤT CẢ vị trí sẽ tạo, không lấy mẫu thưa.
+        # Cùng một hàm placement_pairs được dùng lại khi commit để bảo đảm
+        # vị trí và tiếp tuyến của Group cuối trùng khớp preview.
+        placements = placement_pairs(placement_distances(count))
+        markers = placements
         markers.each { |point, tangent| draw_preview_instance(view, point, tangent) }
         view.drawing_color = Sketchup::Color.new(40, 180, 95)
         view.draw_points(markers.map(&:first), 8, 2, Sketchup::Color.new(40, 180, 95))
@@ -356,6 +358,12 @@ module TranTuanNoiThat
         end
       end
 
+      # Bộ tính vị trí duy nhất cho cả preview và tạo Group thật.
+      # Không làm tròn/tách mẫu ở bất kỳ giai đoạn nào.
+      def placement_pairs(distances)
+        distances.map { |distance| point_and_tangent(distance) }.compact
+      end
+
       # Nội suy vị trí theo chiều dài tích lũy và lấy tiếp tuyến trung tâm
       # để hướng đối tượng ổn định hơn tại các đoạn cong.
       def point_and_tangent(distance)
@@ -457,7 +465,7 @@ module TranTuanNoiThat
         model.start_operation('TT – Rải đối tượng theo đường dẫn', true)
         begin
           entities = model.active_entities
-          placements = placement_distances(count)
+          placements = placement_pairs(placement_distances(count))
           # Tạo một Tag dùng chung để quản lý toàn bộ bộ rải.
           tag_name = 'TT_RAI_THEO_DUONG_DAN'
           tag = model.layers[tag_name] || model.layers.add(tag_name)
@@ -466,10 +474,7 @@ module TranTuanNoiThat
           # Không tạo Group cha và không lồng các Group kết quả vào nhau.
           created = 0
           result_groups = []
-          placements.each do |distance|
-            pair = point_and_tangent(distance)
-            next unless pair
-            point, tangent = pair
+          placements.each do |point, tangent|
             created += 1
 
             item_group = entities.add_group
