@@ -147,6 +147,10 @@ module TranTuanNoiThat
         connected = []
         queue = [seed]
         seen = { seed => true }
+        # Cạnh do VẼ ĐƯỜNG DẪN tạo có cùng path_id. Ưu tiên đúng bộ cạnh
+        # này để không gom nhầm cạnh hình học khác chỉ vì chung một đỉnh.
+        # Với Line/Edge vẽ thủ công chưa có metadata, dò toàn chuỗi liên thông.
+        path_id = seed.get_attribute('TT_PATH', 'path_id')
 
         until queue.empty?
           edge = queue.shift
@@ -154,6 +158,9 @@ module TranTuanNoiThat
           [edge.start, edge.end].each do |vertex|
             vertex.edges.each do |candidate|
               next if seen[candidate]
+              if path_id && candidate.get_attribute('TT_PATH', 'path_id') != path_id
+                next
+              end
               seen[candidate] = true
               queue << candidate
             end
