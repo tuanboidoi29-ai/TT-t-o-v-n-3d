@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.580",
+  "version": "1.9.581",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.580: RẢI ĐỐI TƯỢNG giữ nguyên kích thước Group/Component mẫu đã chọn; chốt scale X/Y/Z ban đầu và áp dụng đồng nhất cho từng bản sao, không co giãn theo khoảng cách hoặc độ cong. Lưu kích thước nguồn vào metadata từng Group để kiểm tra.",
+  "notes": "1.9.581: Tối ưu RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN: cache danh sách điểm và chiều dài đường dẫn, tái sử dụng dữ liệu khi rê chuột; giới hạn tối đa 120 đối tượng ở xem trước để giảm tải, khi xác nhận vẫn tạo đủ số lượng. Giữ nguyên kích thước nguồn và hướng xoay theo tiếp tuyến đường dẫn.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
