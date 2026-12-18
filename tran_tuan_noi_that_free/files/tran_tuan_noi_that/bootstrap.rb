@@ -298,6 +298,8 @@ module TranTuanNoiThat
         updater
         don_dim_line
         push_block_fast_tool
+        path_draw_tool
+        path_array_tool
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -654,6 +656,8 @@ module TranTuanNoiThat
       install_wine_rack_ui
       install_cut_block_ui
       install_push_block_fast_ui
+      install_path_draw_ui
+      install_path_array_ui
       install_tag_manager_ui
       install_wall_block_ui
       install_cad_walls_ui
@@ -1110,6 +1114,34 @@ module TranTuanNoiThat
       true
     rescue StandardError => error
       puts "[TT UI ModelExport] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_path_draw_ui
+      return false unless defined?(TranTuanNoiThat::PathDraw)
+      @path_draw_cmd ||= command(
+        'VẼ ĐƯỜNG DẪN',
+        'path_draw.svg',
+        'Click liên tiếp tạo đường dẫn · TAB bật/tắt điểm làm mềm · ENTER hoàn tất · ESC hủy'
+      ) { PathDraw.activate }
+      add_feature_command_once(@path_draw_cmd, :path_draw_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI PathDraw] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_path_array_ui
+      return false unless defined?(TranTuanNoiThat::PathArray)
+      @path_array_cmd ||= command(
+        'RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN',
+        'path_array.svg',
+        'Chọn Group/Component mẫu · click đường dẫn · rê trái/phải chỉnh số lượng · TAB chốt · SHIFT bắt điểm · nhập khoảng cách · ENTER tạo'
+      ) { PathArray.activate }
+      add_feature_command_once(@path_array_cmd, :path_array_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI PathArray] #{error.class}: #{error.message}"
       false
     end
 
