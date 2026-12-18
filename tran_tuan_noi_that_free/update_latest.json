@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.584",
+  "version": "1.9.585",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.584: Điểm gốc (Insertion Point) của đối tượng tham chiếu bám chính xác vào điểm trên đường dẫn. Bỏ dịch tự động tâm đáy theo BoundingBox; không tự ý dời vị trí đối tượng. Giữ nguyên tỷ lệ và kích thước mẫu.",
+  "notes": "1.9.585: Đối tượng rải luôn bám theo cao độ Z thực của đường dẫn. Loại bỏ điều khiển kéo chuột lên/xuống làm thay đổi cao độ; TAB chỉ khóa/mở điều chỉnh số lượng. Không tự nâng/hạ đối tượng khỏi đường dẫn.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
