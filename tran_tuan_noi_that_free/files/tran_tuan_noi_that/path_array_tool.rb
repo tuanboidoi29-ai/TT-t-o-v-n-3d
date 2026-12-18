@@ -1,5 +1,6 @@
 # encoding: UTF-8
 # RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN – SketchUp 2022
+# Hỗ trợ Line/Edge trực tiếp và cạnh trong Group/Component; không bắt buộc Group.
 require 'sketchup.rb'
 
 module TranTuanNoiThat
