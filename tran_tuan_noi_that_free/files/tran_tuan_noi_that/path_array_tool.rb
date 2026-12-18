@@ -255,8 +255,8 @@ module TranTuanNoiThat
           p0 = closed ? control[(i - 1) % count] : control[[i - 1, 0].max]
           p3 = closed ? control[(i + 2) % count] : control[[i + 2, count - 1].min]
 
-          # Số mẫu thích ứng theo chiều dài đoạn, tối đa 24 mẫu/đoạn.
-          steps = [[(p1.distance(p2) / 20.mm).ceil, 4].max, 24].min
+          # Lấy mẫu dày hơn để tiếp tuyến và vị trí rải bám sát biên dạng.
+          steps = [[(p1.distance(p2) / 2.mm).ceil, 24].max, 256].min
           (0...steps).each do |step|
             t = step.to_f / steps
             point = catmull_rom_point(p0, p1, p2, p3, t)
@@ -391,7 +391,19 @@ module TranTuanNoiThat
         scaled_x = Geom::Vector3d.new(xaxis.x * sx, xaxis.y * sx, xaxis.z * sx)
         scaled_y = Geom::Vector3d.new(yaxis.x * sy, yaxis.y * sy, yaxis.z * sy)
         scaled_z = Geom::Vector3d.new(zaxis.x * sz, zaxis.y * sz, zaxis.z * sz)
-        Geom::Transformation.axes(point, scaled_x, scaled_y, scaled_z)
+
+        # Đưa tâm đáy của mẫu trùng lên đường dẫn, không đưa gốc định nghĩa
+        # (thường nằm ngoài/ở góc Group) lên đường dẫn.
+        bounds = @source.definition.bounds
+        anchor = Geom::Point3d.new(
+          (bounds.min.x + bounds.max.x) * 0.5,
+          (bounds.min.y + bounds.max.y) * 0.5,
+          bounds.min.z
+        )
+        axes_transform = Geom::Transformation.axes(point, scaled_x, scaled_y, scaled_z)
+        axes_transform * Geom::Transformation.translation(
+          Geom::Vector3d.new(-anchor.x, -anchor.y, -anchor.z)
+        )
       end
 
       def draw_preview_instance(view, point, tangent)
