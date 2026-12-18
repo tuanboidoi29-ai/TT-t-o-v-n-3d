@@ -48,7 +48,7 @@ module TranTuanNoiThat
       hex = color['hex'].to_s
       raise 'Mã màu phải có dạng #RRGGBB.' unless hex.match?(/\\A#[0-9a-fA-F]{6}\\z/)
       rgb = hex[1..-1].scan(/../).map { |v| v.to_i(16) }
-      name = [color['code'], color['name']].reject(&:empty?).join(' - ')
+      name = [color['code'].to_s, color['name'].to_s].reject(&:empty?).join(' - ')
       materials = Sketchup.active_model.materials
       material = materials[name.empty? ? "TT_COLOR_#{hex}" : name]
       material ||= materials.add(name.empty? ? "TT_COLOR_#{hex}" : name)
@@ -77,7 +77,7 @@ module TranTuanNoiThat
         ph = view.pick_helper
         ph.do_pick(x, y)
         path = ph.path_at(0)
-        target = path && path.reverse.find { |e| e.is_a?(Sketchup::Face) || e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance) }
+        target = path && (path.find { |e| e.is_a?(Sketchup::Face) } || path.reverse.find { |e| e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance) })
         unless target
           UI.beep
           return
@@ -93,7 +93,7 @@ module TranTuanNoiThat
         model.commit_operation
         Sketchup.status_text = "Đã đổ màu #{@color['name']}. Nhấp tiếp để tô đối tượng khác; ESC để kết thúc."
       rescue StandardError => e
-        model.abort_operation if model && model.active_operation
+        model.abort_operation if model
         UI.messagebox("Không đổ màu được: #{e.class}: #{e.message}")
       end
       def onKeyDown(key, _repeat, _flags, _view)
