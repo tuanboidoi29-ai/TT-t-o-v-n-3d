@@ -424,25 +424,20 @@ module TranTuanNoiThat
           tag_name = 'TT_RAI_THEO_DUONG_DAN'
           tag = model.layers[tag_name] || model.layers.add(tag_name)
 
-          # Cấu trúc kết quả: Group cha -> Group 1..N -> Component Instance.
-          parent = entities.add_group
-          parent.name = 'TT_RAI_THEO_DUONG_DAN'
-          parent.layer = tag
-          parent.set_attribute('TT_PATH_ARRAY', 'version', '1.9.570')
-          parent.set_attribute('TT_PATH_ARRAY', 'item_count', placements.length)
-
+          # Mỗi đối tượng là một Group độc lập trực tiếp trong ngữ cảnh hiện hành.
+          # Không tạo Group cha và không lồng các Group kết quả vào nhau.
           created = 0
+          result_groups = []
           placements.each do |distance|
             pair = point_and_tangent(distance)
             next unless pair
             point, tangent = pair
             created += 1
 
-            item_group = parent.entities.add_group
+            item_group = entities.add_group
             item_group.name = "Group #{created}"
             item_group.layer = tag
             item_group.set_attribute('TT_PATH_ARRAY', 'index', created)
-            item_group.set_attribute('TT_PATH_ARRAY', 'parent', parent.name)
             item_group.set_attribute('TT_PATH_ARRAY', 'instance_type', 'component_instance')
 
             instance = item_group.entities.add_instance(
@@ -451,14 +446,14 @@ module TranTuanNoiThat
             )
             instance.layer = tag if instance && instance.valid?
             instance.name = "Instance #{created}" if instance && instance.valid?
+            result_groups << item_group
           end
 
           raise 'Không tạo được đối tượng nào theo đường dẫn.' if created.zero?
-          parent.set_attribute('TT_PATH_ARRAY', 'item_count', created)
-          model.commit_operation
+                    model.commit_operation
           model.selection.clear
-          model.selection.add(parent)
-          Sketchup.status_text = "Đã rải #{created} đối tượng · mỗi đối tượng là một Group riêng trong Group cha"
+          result_groups.each { |group| model.selection.add(group) if group.valid? }
+          Sketchup.status_text = "Đã rải #{created} đối tượng · mỗi đối tượng là một Group độc lập, không có Group cha"
           model.select_tool(nil)
         rescue StandardError
           model.abort_operation
