@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.576",
+  "version": "1.9.577",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.576: RẢI ĐỐI TƯỢNG: mỗi bản sao xoay trục local X theo tiếp tuyến đường dẫn tại vị trí đặt; dựng trục bằng Geom::Vector3d hợp lệ và Geom::Transformation.axes; tự tính số lượng mặc định theo chiều dài đường dẫn và chiều dài mẫu theo trục X.",
+  "notes": "1.9.577: RẢI ĐỐI TƯỢNG: bỏ Group cha; mỗi bản sao được tạo thành một Group độc lập trực tiếp trong ngữ cảnh hiện hành, đặt tên Group 1..N và không lồng các Group kết quả.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
