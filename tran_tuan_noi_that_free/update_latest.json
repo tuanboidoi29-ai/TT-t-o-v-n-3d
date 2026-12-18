@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.577",
+  "version": "1.9.578",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.577: RẢI ĐỐI TƯỢNG: bỏ Group cha; mỗi bản sao được tạo thành một Group độc lập trực tiếp trong ngữ cảnh hiện hành, đặt tên Group 1..N và không lồng các Group kết quả.",
+  "notes": "1.9.578: Đặt tâm đáy của mỗi Group trùng lên đường dẫn (thay vì đưa gốc định nghĩa mẫu lên đường); tăng mật độ lấy mẫu đường cong lên bước mục tiêu 2 mm, tối thiểu 24 và tối đa 256 mẫu mỗi đoạn để vị trí và tiếp tuyến rải bám sát biên dạng hơn.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
