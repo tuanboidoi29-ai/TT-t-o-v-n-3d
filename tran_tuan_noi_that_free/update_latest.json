@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.569",
+  "version": "1.9.570",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.569: VẼ ĐƯỜNG DẪN tạo Line/Edge trực tiếp trong ngữ cảnh hiện hành, không tự Group; gắn metadata TT_PATH/path_id lên các cạnh. RẢI ĐỐI TƯỢNG nhận diện đúng chuỗi cạnh đã đánh dấu, đồng thời hỗ trợ Line/Edge thủ công và đường dẫn nằm trong Group/Component; không bắt buộc Group. Đồng bộ VERSION của bootstrap và extension manifest lên 1.9.569.",
+  "notes": "1.9.570: RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN tạo Group cha; mỗi vị trí là một Group riêng đặt tên Group 1 đến Group N; bên trong mỗi Group là một Component Instance độc lập từ đối tượng mẫu. Tự tạo Tag TT_RAI_THEO_DUONG_DAN và gán cho Group cha, Group con và Instance.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -852,6 +852,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.570",
+      "date": "2026-12-18",
+      "notes": "RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN: đầu ra phân cấp Group cha → Group 1..N → Component Instance; tự tạo Tag TT_RAI_THEO_DUONG_DAN và gán cho toàn bộ cấu trúc. Mỗi đối tượng rải độc lập, dễ chọn, đổi tên, ẩn/hiện và quản lý bằng Tag."
+    },
     {
       "version": "1.9.569",
       "date": "2026-12-18",
