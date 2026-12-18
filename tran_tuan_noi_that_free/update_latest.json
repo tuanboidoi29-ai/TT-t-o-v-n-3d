@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.593",
+  "version": "1.9.594",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.593: Sửa lỗi HTML của thanh công cụ nổi: bỏ onclick nội tuyến bị vỡ do dấu ngoặc kép lồng nhau; chuyển sang data-title và gắn sự kiện click bằng JavaScript. Giữ callback Ruby và ghi nhận lỗi kết nối.",
+  "notes": "1.9.594: Thêm chức năng ĐỔ MÀU: thư viện mã màu lưu cục bộ, nhập/xuất JSON và CSV, chọn màu rồi nhấp trực tiếp lên mặt hoặc Group/Component trong SketchUp.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -535,6 +535,11 @@
       "path": "tran_tuan_noi_that/path_array_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/path_array_tool.rb",
       "sha256": "89db21a13a8494b39bf344d741b1130682928fdf003e8f4ebc025d17c01b3da1"
+    },
+    {
+      "path": "tran_tuan_noi_that/color_fill_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/color_fill_tool.rb",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
     }
   ],
   "stretch_mode_version": "1.0.1",
