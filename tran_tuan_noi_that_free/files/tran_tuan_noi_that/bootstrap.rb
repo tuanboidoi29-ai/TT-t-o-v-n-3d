@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.593'.freeze
+  VERSION = '1.9.594'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -272,6 +272,7 @@ module TranTuanNoiThat
         cad_walls
         door_open_mark
         grain_tool
+        color_fill_tool
         material_reset_tool
         delete_faces_tool
         grain_material_fix
@@ -649,6 +650,7 @@ module TranTuanNoiThat
       install_board_check_ui
       install_stretch_mode_ui
       install_grain_ui
+      install_color_fill_ui
       install_material_reset_ui
       install_delete_faces_ui
       install_door_open_mark_ui
@@ -697,6 +699,20 @@ module TranTuanNoiThat
       true
     end
 
+
+    def install_color_fill_ui
+      return false unless defined?(TranTuanNoiThat::ColorFill)
+      @color_fill_cmd ||= command(
+        'ĐỔ MÀU',
+        'material_catalog.svg',
+        'Mở thư viện mã màu · chọn màu · nhấp trực tiếp lên mặt hoặc đối tượng'
+      ) { ColorFill.show }
+      add_feature_command_once(@color_fill_cmd, :color_fill_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI ColorFill] #{error.class}: #{error.message}"
+      false
+    end
 
     def install_label_tool_ui
       return false unless defined?(TranTuanNoiThat::LabelTool)
