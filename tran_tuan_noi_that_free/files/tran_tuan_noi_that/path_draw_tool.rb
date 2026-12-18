@@ -70,14 +70,35 @@ module TranTuanNoiThat
         end
         return clean if clean.length < 3
 
+        # Làm mượt hình dáng điều khiển trước khi nội suy:
+        # Chaikin 2 vòng giảm góc gãy nhưng giữ nguyên hai đầu đường dẫn.
+        2.times do
+          refined = [clean.first]
+          clean.each_cons(2) do |p1, p2|
+            q = Geom::Point3d.new(
+              0.75 * p1.x + 0.25 * p2.x,
+              0.75 * p1.y + 0.25 * p2.y,
+              0.75 * p1.z + 0.25 * p2.z
+            )
+            r = Geom::Point3d.new(
+              0.25 * p1.x + 0.75 * p2.x,
+              0.25 * p1.y + 0.75 * p2.y,
+              0.25 * p1.z + 0.75 * p2.z
+            )
+            refined << q << r
+          end
+          refined << clean.last
+          clean = refined
+        end
+
         result = []
         (0...(clean.length - 1)).each do |i|
           p0 = clean[[i - 1, 0].max]
           p1 = clean[i]
           p2 = clean[i + 1]
           p3 = clean[[i + 2, clean.length - 1].min]
-          # Lấy mẫu dày theo chiều dài đoạn để không còn góc gãy dễ thấy.
-          steps = [[(p1.distance(p2) / 1.0.mm).ceil, 32].max, 256].min
+          # Mật độ cao: bước tối đa khoảng 0.5 mm, đủ mịn khi zoom gần.
+          steps = [[(p1.distance(p2) / 0.5.mm).ceil, 48].max, 512].min
           steps.times do |j|
             t = j.to_f / steps
             t2 = t * t
@@ -93,10 +114,10 @@ module TranTuanNoiThat
               )
             end
             sample = Geom::Point3d.new(coords[0], coords[1], coords[2])
-            result << sample if result.empty? || result.last.distance(sample) > 0.05.mm
+            result << sample if result.empty? || result.last.distance(sample) > 0.02.mm
           end
         end
-        result << clean.last if result.empty? || result.last.distance(clean.last) > 0.05.mm
+        result << clean.last if result.empty? || result.last.distance(clean.last) > 0.02.mm
         result
       end
 
@@ -133,7 +154,7 @@ module TranTuanNoiThat
           model.selection.clear
           # Không chọn xanh toàn bộ cạnh sau khi tạo; selection highlight làm
           # người dùng tưởng các cạnh Soft/Smooth vẫn còn góc gãy.
-          Sketchup.status_text = "Đã làm mịn + Weld Edges · #{path_edges.length} đoạn mẫu (bước tối đa khoảng 1 mm)"
+          Sketchup.status_text = "Đã làm mịn + Weld Edges · #{path_edges.length} đoạn mẫu (bước tối đa khoảng 0,5 mm)"
           model.select_tool(nil)
         rescue StandardError
           model.abort_operation
