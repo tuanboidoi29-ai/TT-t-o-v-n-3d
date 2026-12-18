@@ -80,10 +80,9 @@ module TranTuanNoiThat
             Sketchup.status_text = 'ĐÃ BẬT ĐƯỜNG BIÊN ĐỘ CAO · rê chuột lên/xuống để nâng/hạ theo trục Z · TAB thoát'
           else
             @locked = false
-            @height = 0.0
-            @height_base = 0.0
+            @height_base = @height.to_f
             @start_x = @last_mouse_x || @start_x
-            Sketchup.status_text = 'Đã tắt điều chỉnh độ cao · đối tượng bám đường dẫn · rê trái/phải chỉnh số lượng'
+            Sketchup.status_text = "Đã ẩn đường biên · giữ nguyên cao độ #{@height.to_l} · rê trái/phải chỉnh số lượng"
           end
         when 16
           @show_snaps = true
