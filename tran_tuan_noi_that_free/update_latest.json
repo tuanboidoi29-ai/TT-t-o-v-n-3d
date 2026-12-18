@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.566",
+  "version": "1.9.567",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.566: Gỡ hoàn toàn LIÊN KẾT NGANG khỏi menu, toolbar và runtime; ngừng nạp module, vô hiệu hóa nút cũ khi cập nhật nóng, xóa file Ruby và icon khỏi gói.",
+  "notes": "1.9.567 thử nghiệm: thêm VẼ ĐƯỜNG DẪN (click điểm, TAB bật/tắt làm mềm) và RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN (preview khung, chỉnh số lượng, chiều cao, khoảng cách; xoay theo tiếp tuyến). Tích hợp menu và toolbar; cần kiểm tra tương tác thực tế trên SketchUp 2022 trước khi phát hành chính thức.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "127d4a20e39074486717f5d487ac07d75ae05a890afc341311f4f50e0e35d022"
+      "sha256": "6ca079ecfdec541e3b806be944f56dde20d069ab3a0555e8f060e3464b342687"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "76dd3e0c69b0c6d26f5bfbf7c58f36876adfe12c3c723d0b97d2273598c381b9"
+      "sha256": "a6785c35e9cc6001f9d2efd63ed1be87fdb0d5412b0a182edc5e3551d3eb25ba"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -515,6 +515,26 @@
       "path": "tran_tuan_noi_that/push_block_fast_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/push_block_fast_tool.rb",
       "sha256": "6a897a998178b14c57c5a666b30c692486222dfdc895b7fd1d98016037b0c17e"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/path_draw.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/feature-path-draw-array-1.9.567/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/path_draw.svg",
+      "sha256": "5d79f1ab4f8bd4a9d9f81911d54c27df95f3d0ef03c693c2b7bc1aae8c119618"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/path_array.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/feature-path-draw-array-1.9.567/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/path_array.svg",
+      "sha256": "6946ee4c02474ffa3937d18fd5ff201d067a17decb79aa0b4f154f960f7cb48a"
+    },
+    {
+      "path": "tran_tuan_noi_that/path_draw_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/feature-path-draw-array-1.9.567/tran_tuan_noi_that_free/files/tran_tuan_noi_that/path_draw_tool.rb",
+      "sha256": "36108d4f1e89cbf6452fd6c84e23c0c60f9c2119ff23b0db7b3992da2687f6c5"
+    },
+    {
+      "path": "tran_tuan_noi_that/path_array_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/feature-path-draw-array-1.9.567/tran_tuan_noi_that_free/files/tran_tuan_noi_that/path_array_tool.rb",
+      "sha256": "7daec80d36de065a20d1076ff022a1109083908686044075f22ae1106e5b78e4"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -827,6 +847,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.567",
+      "date": "2026-12-18",
+      "notes": "Thử nghiệm hai công cụ VẼ ĐƯỜNG DẪN và RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN; tích hợp menu/toolbar và icon. Chờ kiểm thử trực tiếp SketchUp 2022."
+    },
     {
       "version": "1.9.566",
       "date": "2026-12-17",

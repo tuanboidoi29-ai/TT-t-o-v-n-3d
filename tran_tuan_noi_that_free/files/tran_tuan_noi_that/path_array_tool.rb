@@ -1,0 +1,278 @@
+# encoding: UTF-8
+# RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN – SketchUp 2022
+require 'sketchup.rb'
+
+module TranTuanNoiThat
+  module PathArray
+    class Tool
+      def initialize(source)
+        @source = source
+        @ip = Sketchup::InputPoint.new
+        @edges = []
+        @transform = Geom::Transformation.new
+        @count = 2
+        @spacing = nil
+        @height = 0.0
+        @locked = false
+        @show_snaps = false
+      end
+
+      def activate
+        Sketchup.status_text = 'RẢI THEO ĐƯỜNG DẪN: click một cạnh của đường dẫn · chuột trái/phải số lượng · TAB chốt số lượng · SHIFT bắt điểm · kéo dọc tăng/giảm cao · nhập khoảng cách · ENTER tạo'
+      end
+
+      def onMouseMove(_flags, x, y, view)
+        if @edges.empty?
+          pick_path(x, y, view)
+        elsif !@locked
+          delta = x - (@start_x || x)
+          @count = [[2 + (delta / 35.0).round, 2].max, 500].min
+          @height = ((@start_y || y) - y) * 1.mm
+          @ip.pick(view, x, y) if @show_snaps
+        else
+          @height = ((@start_y || y) - y) * 1.mm
+          @ip.pick(view, x, y) if @show_snaps
+        end
+        view.invalidate
+      rescue StandardError => e
+        puts "[TT PathArray move] #{e.class}: #{e.message}"
+      end
+
+      def onLButtonDown(_flags, x, y, view)
+        if @edges.empty?
+          pick_path(x, y, view)
+          if @edges.any?
+            @start_x, @start_y = x, y
+            Sketchup.status_text = 'Đã chọn đường dẫn · rê trái/phải chỉnh số lượng · TAB chốt · SHIFT bật bắt điểm'
+          end
+        elsif @locked
+          commit
+        else
+          @start_x, @start_y = x, y
+        end
+        view.invalidate
+      end
+
+      def onKeyDown(key, _repeat, _flags, view)
+        case key
+        when 9
+          @locked = !@locked
+          Sketchup.status_text = @locked ? 'Đã chốt số lượng · kéo lên/xuống chỉnh cao · ENTER hoặc click để tạo' : 'Đang chỉnh số lượng · rê trái/phải'
+        when 16
+          @show_snaps = true
+        when 13
+          commit if @edges.any? && @locked
+        when 27
+          Sketchup.active_model.select_tool(nil)
+        end
+        view.invalidate
+      end
+
+      def onKeyUp(key, _repeat, _flags, view)
+        @show_snaps = false if key == 16
+        view.invalidate
+      end
+
+      def onUserText(text, view)
+        value = text.to_s.strip.to_l
+        raise 'Khoảng cách phải lớn hơn 0.' unless value > 0
+        @spacing = value
+        @count = [[(path_length / value).floor + 1, 2].max, 500].min
+        Sketchup.status_text = "Khoảng cách #{@spacing.to_l} · #{@count} đối tượng dự kiến · ENTER tạo"
+        view.invalidate
+      rescue StandardError => e
+        UI.messagebox("Khoảng cách rải không hợp lệ: #{e.message}")
+      end
+
+      def draw(view)
+        return if @edges.empty?
+        pts = ordered_world_points
+        return if pts.length < 2
+        view.drawing_color = Sketchup::Color.new(30, 130, 235)
+        view.line_width = 2
+        view.draw(GL_LINE_STRIP, pts)
+        count = effective_count
+        distances = placement_distances(count)
+        markers = distances.map { |d| point_and_tangent(d) }.compact
+        markers.each { |point, tangent| draw_preview_instance(view, point, tangent) }
+        view.drawing_color = Sketchup::Color.new(40, 180, 95)
+        view.draw_points(markers.map(&:first), 8, 2, Sketchup::Color.new(40, 180, 95))
+        if @show_snaps && @ip.valid?
+          @ip.draw(view)
+          view.drawing_color = Sketchup::Color.new(255, 150, 20)
+          view.draw_points([@ip.position], 11, 2, Sketchup::Color.new(255, 150, 20))
+        end
+        view.draw_text(pts.first, "RẢI: #{count} đối tượng · cao #{@height.to_l} · TAB chốt số lượng")
+      rescue StandardError
+      end
+
+      def getExtents
+        box = Geom::BoundingBox.new
+        ordered_world_points.each { |p| box.add(p) } unless @edges.empty?
+        box
+      end
+
+      private
+
+      def pick_path(x, y, view)
+        helper = view.pick_helper
+        helper.do_pick(x, y)
+        helper.count.times do |i|
+          path = helper.path_at(i)
+          edge = path.reverse.find { |e| e.is_a?(Sketchup::Edge) }
+          next unless edge
+          @transform = path_transform(path)
+          @edges = collect_chain(edge)
+          break
+        end
+      end
+
+      def path_transform(path)
+        t = Geom::Transformation.new
+        path.each do |entity|
+          t = t * entity.transformation if entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
+        end
+        t
+      end
+
+      def collect_chain(seed)
+        walk = lambda do |vertex|
+          segments = []
+          current = vertex
+          used = { seed => true }
+          loop do
+            edge = current.edges.find do |candidate|
+              !used[candidate] && (seed.curve ? candidate.curve == seed.curve : candidate.curve.nil?)
+            end
+            break unless edge
+            used[edge] = true
+            following = edge.start == current ? edge.end : edge.start
+            segments << [current.position, following.position]
+            current = following
+          end
+          segments
+        end
+        before = walk.call(seed.start)
+        after = walk.call(seed.end)
+        before.reverse.map { |a,b| [b,a] } + [[seed.start.position, seed.end.position]] + after
+      rescue StandardError
+        [[seed.start.position, seed.end.position]]
+      end
+
+      def ordered_world_points
+        return [] if @edges.empty?
+        pts = []
+        @edges.each do |segment|
+          a = segment[0].transform(@transform)
+          b = segment[1].transform(@transform)
+          pts << a if pts.empty? || pts.last.distance(a) > 0.001.mm
+          pts << b
+        end
+        pts
+      end
+
+      def path_length
+        pts = ordered_world_points
+        pts.each_cons(2).sum { |a,b| a.distance(b) }
+      end
+
+      def effective_count
+        return @count unless @spacing && @spacing > 0
+        [[(path_length / @spacing).floor + 1, 2].max, 500].min
+      end
+
+      def placement_distances(count)
+        length = path_length
+        return [] if length <= 0
+        gap = @spacing || (count > 1 ? length / (count - 1).to_f : length)
+        (0...count).map { |i| [i * gap, length].min }
+      end
+
+      def point_and_tangent(distance)
+        pts = ordered_world_points
+        remain = distance
+        pts.each_cons(2) do |a,b|
+          seg = a.distance(b)
+          next if seg <= 0.001.mm
+          if remain <= seg
+            tangent = b - a
+            tangent.normalize!
+            point = a.offset(tangent, remain)
+            return [point.offset(Geom::Vector3d.new(0,0,1), @height), tangent]
+          end
+          remain -= seg
+        end
+        tangent = pts[-1] - pts[-2]
+        tangent.normalize!
+        [pts[-1].offset(Geom::Vector3d.new(0,0,1), @height), tangent]
+      end
+
+      def placement_transform(point, tangent)
+        xaxis = tangent
+        zaxis = Geom::Vector3d.new(0,0,1)
+        yaxis = zaxis.cross(xaxis)
+        yaxis = Geom::Vector3d.new(0,1,0) if yaxis.length < 0.0001
+        yaxis.normalize!
+        zaxis = xaxis.cross(yaxis)
+        zaxis.normalize!
+        source_t = @source.transformation
+        sx, sy, sz = source_t.xaxis.length, source_t.yaxis.length, source_t.zaxis.length
+        Geom::Transformation.axes(point, xaxis * sx, yaxis * sy, zaxis * sz)
+      end
+
+      def draw_preview_instance(view, point, tangent)
+        transform = placement_transform(point, tangent)
+        bounds = @source.definition.bounds
+        corners = (0..7).map do |i|
+          local = Geom::Point3d.new(
+            (i & 1).zero? ? bounds.min.x : bounds.max.x,
+            (i & 2).zero? ? bounds.min.y : bounds.max.y,
+            (i & 4).zero? ? bounds.min.z : bounds.max.z
+          )
+          local.transform(transform)
+        end
+        edges = [[0,1],[0,2],[1,3],[2,3],[4,5],[4,6],[5,7],[6,7],[0,4],[1,5],[2,6],[3,7]]
+        view.drawing_color = Sketchup::Color.new(50, 190, 110, 150)
+        view.line_width = 2
+        edges.each { |a,b| view.draw(GL_LINES, corners[a], corners[b]) }
+      rescue StandardError
+      end
+
+      def commit
+        raise 'Không tìm thấy đường dẫn hợp lệ.' if @edges.empty?
+        count = effective_count
+        model = Sketchup.active_model
+        model.start_operation('TT – Rải đối tượng theo đường dẫn', true)
+        begin
+          entities = model.active_entities
+          placements = placement_distances(count)
+          placements.each do |distance|
+            pair = point_and_tangent(distance)
+            next unless pair
+            point, tangent = pair
+            entities.add_instance(@source.definition, placement_transform(point, tangent))
+          end
+          model.commit_operation
+          Sketchup.status_text = "Đã rải #{count} đối tượng theo đường dẫn · xoay theo tiếp tuyến"
+          model.select_tool(nil)
+        rescue StandardError
+          model.abort_operation
+          raise
+        end
+      rescue StandardError => e
+        UI.messagebox("RẢI THEO ĐƯỜNG DẪN: #{e.class}: #{e.message}")
+      end
+    end
+
+    def self.activate
+      model = Sketchup.active_model
+      source = model.selection.find { |e| e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance) }
+      unless source && source.valid?
+        UI.messagebox('Hãy chọn một Group/Component làm đối tượng mẫu trước khi chạy RẢI THEO ĐƯỜNG DẪN.')
+        return false
+      end
+      model.select_tool(Tool.new(source))
+      true
+    end
+  end
+end

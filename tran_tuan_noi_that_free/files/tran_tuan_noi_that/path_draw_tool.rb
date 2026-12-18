@@ -1,0 +1,123 @@
+# encoding: UTF-8
+# VẼ ĐƯỜNG DẪN – SketchUp 2022
+require 'sketchup.rb'
+
+module TranTuanNoiThat
+  module PathDraw
+    class Tool
+      def activate
+        @points = []
+        @ip = Sketchup::InputPoint.new
+        @soft = false
+        Sketchup.status_text = 'VẼ ĐƯỜNG DẪN: click liên tiếp để thêm điểm · TAB bật/tắt làm mềm · ENTER hoàn tất · ESC hủy'
+      end
+
+      def onMouseMove(_flags, x, y, view)
+        @ip.pick(view, x, y)
+        @cursor = @ip.position if @ip.valid?
+        view.invalidate
+      end
+
+      def onLButtonDown(_flags, _x, _y, view)
+        return unless @ip && @ip.valid?
+        point = @ip.position
+        @points << point unless @points.any? { |p| p.distance(point) < 0.1.mm }
+        Sketchup.status_text = "VẼ ĐƯỜNG DẪN: #{@points.length} điểm · TAB làm mềm: #{@soft ? 'BẬT' : 'TẮT'} · ENTER hoàn tất"
+        view.invalidate
+      end
+
+      def onKeyDown(key, _repeat, _flags, view)
+        case key
+        when 9
+          @soft = !@soft
+          Sketchup.status_text = "Làm mềm đường dẫn: #{@soft ? 'BẬT' : 'TẮT'}"
+          view.invalidate
+        when 13
+          finish
+        when 27
+          Sketchup.active_model.select_tool(nil)
+        end
+      end
+
+      def draw(view)
+        @ip.draw(view) if @ip && @ip.valid?
+        pts = preview_points
+        return if pts.length < 2
+        view.drawing_color = Sketchup::Color.new(30, 130, 235)
+        view.line_width = 3
+        view.draw(GL_LINE_STRIP, pts)
+        view.drawing_color = Sketchup::Color.new(255, 150, 30)
+        view.draw_points(@points, 9, 2, Sketchup::Color.new(255, 150, 30)) unless @points.empty?
+      rescue StandardError
+      end
+
+      def getExtents
+        box = Geom::BoundingBox.new
+        (@points || []).each { |p| box.add(p) }
+        box.add(@cursor) if @cursor
+        box
+      end
+
+      private
+
+      def preview_points
+        pts = (@points || []).dup
+        pts << @cursor if @cursor && (pts.empty? || pts.last.distance(@cursor) > 0.1.mm)
+        return pts unless @soft && pts.length >= 3
+        smooth_chain(pts, 8)
+      end
+
+      def smooth_chain(points, steps)
+        result = []
+        (0...(points.length - 1)).each do |i|
+          p0 = points[[i - 1, 0].max]
+          p1 = points[i]
+          p2 = points[i + 1]
+          p3 = points[[i + 2, points.length - 1].min]
+          steps.times do |j|
+            t = j.to_f / steps
+            t2 = t * t
+            t3 = t2 * t
+            coords = 3.times.map do |axis|
+              0.5 * ((2 * p1[axis]) + (-p0[axis] + p2[axis]) * t +
+                (2*p0[axis] - 5*p1[axis] + 4*p2[axis] - p3[axis]) * t2 +
+                (-p0[axis] + 3*p1[axis] - 3*p2[axis] + p3[axis]) * t3)
+            end
+            result << Geom::Point3d.new(*coords)
+          end
+        end
+        result << points.last
+        result
+      end
+
+      def finish
+        raise 'Cần ít nhất 2 điểm để tạo đường dẫn.' if @points.length < 2
+        model = Sketchup.active_model
+        model.start_operation('TT – Vẽ đường dẫn', true)
+        begin
+          entities = model.active_entities
+          group = entities.add_group
+          group.name = 'TT_DUONG_DAN'
+          points = @soft && @points.length >= 3 ? smooth_chain(@points, 12) : @points
+          group.entities.add_curve(points)
+          group.set_attribute('TT_PATH', 'soft', @soft)
+          group.set_attribute('TT_PATH', 'source_points', @points.map { |p| [p.x, p.y, p.z] })
+          model.commit_operation
+          model.selection.clear
+          model.selection.add(group)
+          Sketchup.status_text = "Đã tạo đường dẫn #{@soft ? 'làm mềm' : 'đường thẳng'} · #{points.length} điểm"
+          model.select_tool(nil)
+        rescue StandardError
+          model.abort_operation
+          raise
+        end
+      rescue StandardError => e
+        UI.messagebox("VẼ ĐƯỜNG DẪN: #{e.class}: #{e.message}")
+      end
+    end
+
+    def self.activate
+      Sketchup.active_model.select_tool(Tool.new)
+    end
+  end
+end
