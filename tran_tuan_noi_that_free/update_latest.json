@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "4053b8536171f4a0245f1730f22fbea43e7de791a924900f8c01d8f9dab10f3f"
+      "sha256": "95eb3d19cfc9c05bd18d6cd3ccc752a365d9f8c7aad0ea19a231f07aa18e5d3d"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -534,7 +534,7 @@
     {
       "path": "tran_tuan_noi_that/path_array_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/path_array_tool.rb",
-      "sha256": "766ad8853628706bdd0d34a5136876f1469178d2d81d33e9cde750ef080b6a81"
+      "sha256": "ee2d6a302b8eea40fdb4ad024333e6cfb6577107050b9eefe9e1fa3c16abff37"
     }
   ],
   "stretch_mode_version": "1.0.1",
