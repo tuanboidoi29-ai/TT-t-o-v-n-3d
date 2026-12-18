@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.591'.freeze
+  VERSION = '1.9.592'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -1219,12 +1219,24 @@ module TranTuanNoiThat
       )
       @floating_toolbar_dialog = dialog
       dialog.add_action_callback('run_tool') do |_context, title|
-        item = (@gallery_items || {})[title.to_s]
-        begin
-          item[:action].call if item && item[:action]
-        rescue StandardError, ScriptError => error
-          log_runtime_diagnostic('FLOATING_TOOLBAR_COMMAND', "#{title}: #{error.class}: #{error.message}")
-          UI.messagebox("Không chạy được chức năng #{title}:\\n#{error.class}: #{error.message}")
+        tool_title = title.to_s
+        item = (@gallery_items || {})[tool_title]
+        unless item && item[:action]
+          log_runtime_diagnostic('FLOATING_TOOLBAR_MISSING_COMMAND', tool_title)
+          UI.messagebox("Không tìm thấy lệnh cho nút: #{tool_title}")
+          next
+        end
+
+        # Chuyển lệnh ra khỏi callback HtmlDialog để SketchUp xử lý an toàn
+        # các thao tác UI / Tool.activate / HtmlDialog từ vòng lặp giao diện.
+        UI.start_timer(0, false) do
+          begin
+            log_runtime_diagnostic('FLOATING_TOOLBAR_CLICK', tool_title)
+            item[:action].call
+          rescue StandardError, ScriptError => error
+            log_runtime_diagnostic('FLOATING_TOOLBAR_COMMAND', "#{tool_title}: #{error.class}: #{error.message}")
+            UI.messagebox("Không chạy được chức năng #{tool_title}:\\n#{error.class}: #{error.message}")
+          end
         end
       end
 
