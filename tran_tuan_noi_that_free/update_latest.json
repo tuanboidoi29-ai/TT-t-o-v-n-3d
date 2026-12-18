@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.587",
+  "version": "1.9.588",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.587: Sửa điểm bám đối tượng: tâm mặt đáy của khối tham chiếu nằm đúng trên đường dẫn hoặc đường biên cao độ Z khi bật TAB. Giữ nguyên hình học, tỷ lệ và kích thước.",
+  "notes": "1.9.588: Bật lại thư viện công cụ dạng gian hàng icon ngang; bổ sung chuyển đổi ICON/DANH SÁCH ngay trong cửa sổ. Giữ Toolbar icon gốc của SketchUp, công cụ tự nạp và gọi trực tiếp từ thư viện.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
