@@ -668,13 +668,8 @@ module TranTuanNoiThat
       install_model_export_ui
       install_label_tool_ui
       refresh_feature_commands
-      # 1.9.503: Khôi phục Toolbar kiểu cũ của SketchUp.
-      # Không tự mở thư viện gian hàng; giữ toàn bộ command/icon hiện có trên toolbar.
-      begin
-        @toolbar.remove_item(@gallery_command) if @toolbar && @gallery_command && @toolbar.respond_to?(:remove_item)
-      rescue StandardError => toolbar_cleanup_error
-        puts "[TT toolbar cleanup] #{toolbar_cleanup_error.class}: #{toolbar_cleanup_error.message}"
-      end
+      # Giữ Toolbar icon chuẩn của SketchUp và bổ sung cửa sổ thư viện icon mới.
+      install_gallery_command
       @toolbar.show if @toolbar && @toolbar.respond_to?(:show)
       # Kiểm tra phiên bản mới sau khi người dùng chủ động nạp công cụ; không tự cài âm thầm.
       unless @startup_update_check_scheduled
@@ -1257,7 +1252,7 @@ module TranTuanNoiThat
           else
             %(<div class="missing-icon">TT</div>)
           end
-          %(<button class="tool-card" onclick="runTool(#{title.to_json})">#{icon_html}<span>#{CGI.escapeHTML(title)}</span></button>)
+          %(<button class="tool-card" data-title="#{CGI.escapeHTML(title)}" onclick="runTool(#{title.to_json})">#{icon_html}<span>#{CGI.escapeHTML(title)}</span></button>)
         end.join
         %(<section class="shelf"><h2>#{CGI.escapeHTML(category)}</h2><div class="shelf-track">#{cards}</div></section>)
       end.join
@@ -1266,19 +1261,27 @@ module TranTuanNoiThat
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <style>
         *{box-sizing:border-box}body{margin:0;padding:14px 16px 18px;background:#f1f2f4;color:#25282d;font:14px "Segoe UI",Arial,sans-serif}
-        header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+        header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
         h1{font-size:17px;margin:0;font-weight:650}.hint{color:#69717c;font-size:12px}
+        .head-tools{display:flex;align-items:center;gap:8px}.view-toggle{border:1px solid #cbd2da;background:#fff;border-radius:7px;padding:7px 11px;color:#26313b;font-weight:600;cursor:pointer}
+        .view-toggle.active{background:#263b50;color:#fff;border-color:#263b50}
         .shelf{margin:0 0 14px}.shelf h2{font-size:12px;font-weight:650;margin:0 0 10px;color:#343a40}
         .shelf-track{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 10px;scrollbar-width:thin;scroll-snap-type:x proximity}
         .tool-card{flex:0 0 96px;min-height:96px;border:1px solid #d7dbe0;border-radius:7px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 6px;cursor:pointer;color:#25282d;scroll-snap-align:start}
         .tool-card:hover{border-color:#8c9aaa;background:#f9fbfd}.tool-icon{width:36px;height:36px;object-fit:contain}.tool-card span{font-size:11px;line-height:1.3;text-align:center;font-weight:600}
         .missing-icon{width:36px;height:36px;display:grid;place-items:center;background:#e8ebef;border-radius:6px;font-weight:700}
-        .shelf-track::-webkit-scrollbar{height:6px}.shelf-track::-webkit-scrollbar-thumb{background:#c2c8cf;border-radius:8px}.shelf-track::-webkit-scrollbar-track{background:#e5e8ec;border-radius:8px}
+        .shelf-track::-webkit-scrollbar{height:6px}.shelf-track::-webkit-scrollbar-thumb{background:#c2c8cf;border-radius:8px}.shelf-track::-webkit-scrollbar-track{background:#e5e8ec}
+        body.list-view .shelf-track{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));overflow:visible}
+        body.list-view .tool-card{min-height:48px;flex:initial;flex-direction:row;justify-content:flex-start;text-align:left;padding:6px 10px}
+        body.list-view .tool-icon,.body.list-view .missing-icon{width:28px;height:28px;flex:0 0 28px}
+        body.list-view .tool-card span{text-align:left;font-size:12px}
+        @media(max-width:700px){header{align-items:flex-start;flex-direction:column}.hint{display:none}}
         </style></head><body>
-        <header><h1>TRẦN TUẤN NỘI THẤT</h1><div class="hint">Kéo hoặc lăn chuột để trượt ngang từng gian hàng</div></header>
+        <header><h1>TRẦN TUẤN NỘI THẤT</h1><div class="head-tools"><div class="hint">Gian hàng công cụ · trượt ngang để xem thêm</div><button id="iconMode" class="view-toggle active" onclick="setView('icon')">▦ ICON</button><button id="listMode" class="view-toggle" onclick="setView('list')">☷ DANH SÁCH</button></div></header>
         #{sections}
         <script>
         function runTool(title){if(window.sketchup&&window.sketchup.run_tool){window.sketchup.run_tool(title);}}
+        function setView(mode){document.body.classList.toggle('list-view',mode==='list');document.getElementById('iconMode').classList.toggle('active',mode==='icon');document.getElementById('listMode').classList.toggle('active',mode==='list');}
         document.querySelectorAll('.shelf-track').forEach(function(track){track.addEventListener('wheel',function(e){if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){track.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});});
         </script></body></html>
       HTML
