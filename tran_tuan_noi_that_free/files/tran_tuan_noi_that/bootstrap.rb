@@ -668,8 +668,12 @@ module TranTuanNoiThat
       install_model_export_ui
       install_label_tool_ui
       refresh_feature_commands
-      # Giữ Toolbar icon chuẩn của SketchUp và bổ sung cửa sổ thư viện icon mới.
-      install_gallery_command
+      # Không tạo thư viện công cụ riêng; dùng trực tiếp Toolbar icon của SketchUp.
+      begin
+        @toolbar.remove_item(@gallery_command) if @toolbar && @gallery_command && @toolbar.respond_to?(:remove_item)
+      rescue StandardError => toolbar_cleanup_error
+        puts "[TT toolbar cleanup] #{toolbar_cleanup_error.class}: #{toolbar_cleanup_error.message}"
+      end
       @toolbar.show if @toolbar && @toolbar.respond_to?(:show)
       # Kiểm tra phiên bản mới sau khi người dùng chủ động nạp công cụ; không tự cài âm thầm.
       unless @startup_update_check_scheduled
