@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.572",
+  "version": "1.9.573",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.572: Sửa nhận diện đường dẫn trong RẢI ĐỐI TƯỢNG: ưu tiên lấy toàn bộ Curve.edges của cạnh được nhấp, quét tất cả cạnh cùng TT_PATH.path_id trong ngữ cảnh chứa đường dẫn, mở rộng chuỗi liên thông khi thiếu metadata và báo rõ số cạnh nếu đường bị đứt.",
+  "notes": "1.9.573: Sửa thao tác RẢI ĐỐI TƯỢNG: chỉ chọn đường dẫn khi click, tránh tự nhận nhầm lúc rê chuột; click lần đầu chọn toàn bộ đường, rê chỉnh số lượng, Enter tạo ngay không bắt buộc TAB; click lần hai cũng tạo đối tượng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
