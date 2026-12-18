@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.569: VẼ ĐƯỜNG DẪN tạo Line/Edge trực tiếp trong ngữ cảnh hiện hành, không tự Group; gắn metadata TT_PATH/path_id lên các cạnh. RẢI ĐỐI TƯỢNG nhận diện đúng chuỗi cạnh đã đánh dấu, đồng thời hỗ trợ Line/Edge thủ công và đường dẫn nằm trong Group/Component; không bắt buộc Group.",
+  "notes": "1.9.569: VẼ ĐƯỜNG DẪN tạo Line/Edge trực tiếp trong ngữ cảnh hiện hành, không tự Group; gắn metadata TT_PATH/path_id lên các cạnh. RẢI ĐỐI TƯỢNG nhận diện đúng chuỗi cạnh đã đánh dấu, đồng thời hỗ trợ Line/Edge thủ công và đường dẫn nằm trong Group/Component; không bắt buộc Group. Đồng bộ VERSION của bootstrap và extension manifest lên 1.9.569.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
