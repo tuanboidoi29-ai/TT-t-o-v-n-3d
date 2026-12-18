@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.590",
+  "version": "1.9.591",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.590: Thay Toolbar gốc icon-only bằng thanh công cụ HTML nổi dạng ngang; mỗi chức năng có icon và tên ngay bên dưới, nhấn nút gọi trực tiếp lệnh Ruby hiện có. Giữ nguyên các chức năng và không tạo thư viện công cụ dạng gian hàng.",
+  "notes": "1.9.591: Thanh công cụ HTML tự sắp xếp lại số cột theo chiều rộng cửa sổ; tự co giãn kích thước icon và chữ, tự xuống hàng khi cửa sổ hẹp, có cuộn dọc khi cần. Giữ nguyên các lệnh chức năng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
