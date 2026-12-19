@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.595",
+  "version": "1.9.596",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.595: Thêm THƯ VIỆN MFC độc lập, liên kết thư mục ảnh ngoài RBZ, tìm mã MFC và áp ảnh vân trực tiếp lên tấm đã chọn; tự nhận diện chiều dày, cạnh dài và căn UV theo khổ 1220 × 2440 mm.",
+  "notes": "1.9.596: Đồng bộ nạp runtime cho THƯ VIỆN VẬT LIỆU (material_catalog_tool + material_catalog_seed), bổ sung nút mở thư viện; giữ THƯ VIỆN MFC độc lập, kiểm tra manifest/SHA và dữ liệu mẫu trước phát hành.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
