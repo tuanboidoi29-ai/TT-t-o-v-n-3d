@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.597",
+  "version": "1.9.593",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.597: Khôi phục nền hệ thống theo bản ổn định 1.9.593; gỡ hoàn toàn chức năng ĐỔ MÀU và module bổ sung sau mốc nền. Đồng bộ bootstrap, manifest và gói FREE để build lại.",
+  "notes": "1.9.593: Sửa lỗi HTML của thanh công cụ nổi: bỏ onclick nội tuyến bị vỡ do dấu ngoặc kép lồng nhau; chuyển sang data-title và gắn sự kiện click bằng JavaScript. Giữ callback Ruby và ghi nhận lỗi kết nối.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "d38529e8278e07ff3808157d443a29ccee8e162c76582aea8ef3f5c224e660bd"
+      "sha256": "d4596c839053e6da4caa778ebfdf7abd14d8d424d41537d3a55c632049919e11"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "9ee6fff8621016fd5cd47d3304cd29d21916789e1f7d3eafced126c2575d94a3"
+      "sha256": "6595b9934713b184ef7b416f3a4e3e7d412312f32487accfa43703507f51142e"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -579,16 +579,6 @@
     "tran_tuan_noi_that/icons/horizontal_link.svg"
   ],
   "release_notes": [
-    {
-      "version": "1.9.597",
-      "title": "Khôi phục nền 1.9.593 – gỡ ĐỔ MÀU",
-      "details": [
-        "Khôi phục chuỗi runtime và danh sách module theo mốc ổn định 1.9.593.",
-        "Gỡ hoàn toàn chức năng ĐỔ MÀU khỏi runtime và gói cài đặt.",
-        "Loại bỏ module MFC được thêm sau mốc 1.9.593 để khôi phục đúng nền đã chốt.",
-        "Đồng bộ phiên bản bootstrap, extension wrapper và manifest lên 1.9.597."
-      ]
-    },
     {
       "version": "1.9.569",
       "date": "2026-12-18",
