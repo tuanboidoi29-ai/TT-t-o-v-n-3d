@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.595'.freeze
+  VERSION = '1.9.596'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -273,6 +273,7 @@ module TranTuanNoiThat
         door_open_mark
         grain_tool
         color_fill_tool
+        material_catalog_tool
         mfc_library_tool
         material_reset_tool
         delete_faces_tool
@@ -652,6 +653,7 @@ module TranTuanNoiThat
       install_stretch_mode_ui
       install_grain_ui
       install_color_fill_ui
+      install_material_catalog_ui
       install_mfc_library_ui
       install_material_reset_ui
       install_delete_faces_ui
@@ -713,6 +715,20 @@ module TranTuanNoiThat
       true
     rescue StandardError => error
       puts "[TT UI ColorFill] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_material_catalog_ui
+      return false unless defined?(TranTuanNoiThat::MaterialCatalog)
+      @material_catalog_cmd ||= command(
+        'THƯ VIỆN VẬT LIỆU',
+        'material_catalog.svg',
+        'Quản lý danh mục vật liệu, mã màu, kích thước, giá và nhà cung cấp'
+      ) { MaterialCatalog.show }
+      add_feature_command_once(@material_catalog_cmd, :material_catalog_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI MaterialCatalog] #{error.class}: #{error.message}"
       false
     end
 
