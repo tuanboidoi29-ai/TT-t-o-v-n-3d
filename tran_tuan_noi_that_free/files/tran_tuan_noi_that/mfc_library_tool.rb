@@ -3,6 +3,7 @@
 # Thư viện ảnh cài riêng; không nhúng ảnh vào RBZ.
 require 'json'
 require 'fileutils'
+require 'cgi'
 
 module TranTuanNoiThat
   module MFCLibrary
