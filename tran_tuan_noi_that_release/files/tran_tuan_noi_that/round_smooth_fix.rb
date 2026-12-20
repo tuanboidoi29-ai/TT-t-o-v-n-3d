@@ -30,19 +30,43 @@ module TranTuanNoiThat
         UI.messagebox("Không thể xác định đối tượng để bo:\n#{error.message}")
       end
 
-      def make_unique_pick_path(view, x, y)
+      def picked_instance_entities(view, x, y)
         @ip.pick(view, x, y)
-        first_path = @ip.instance_path
-        raise 'Không lấy được đường dẫn Group/Component tại điểm chọn.' unless first_path && first_path.valid?
-        depth = [first_path.length - 1, 0].max
-        depth.times do |index|
-          @ip.pick(view, x, y)
-          path = @ip.instance_path
-          raise 'Đường dẫn đối tượng không còn hợp lệ sau Make Unique.' unless path && path.valid?
-          instance = path.to_a[index]
-          next unless instance.is_a?(Sketchup::Group) || instance.is_a?(Sketchup::ComponentInstance)
-          instance.make_unique
+        instance_path = @ip.instance_path if @ip.valid?
+        if instance_path
+          begin
+            list = instance_path.to_a
+            return list if list && !list.empty?
+          rescue StandardError
+            # Fall through to PickHelper; InstancePath copies can be stale.
+          end
         end
+
+        ph = view.pick_helper
+        ph.do_pick(x, y, Round::SNAP)
+        paths = (0...ph.count).map { |i| ph.path_at(i) }.compact
+        target = @ip.face || @ip.edge
+        chosen = paths.find { |path| target && path.include?(target) }
+        chosen ||= paths.max_by(&:length)
+        raise 'Không lấy được đường dẫn Group/Component tại điểm chọn.' unless chosen && !chosen.empty?
+        chosen
+      end
+
+      def make_unique_pick_path(view, x, y)
+        # Re-pick after each Make Unique: never reuse stale nested instance refs.
+        20.times do
+          path = picked_instance_entities(view, x, y)
+          instances = path.select do |entity|
+            entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
+          end
+          shared = instances.find do |instance|
+            definition = instance.definition
+            definition && definition.instances.length > 1
+          end
+          break unless shared
+          shared.make_unique
+        end
+
         @ip.pick(view, x, y)
         candidate = candidate_from_ip || nearby(view, x, y)
         raise 'Không bắt lại được mặt/đỉnh sau Make Unique. Thao tác đã được hủy.' unless candidate && candidate[:valid]
