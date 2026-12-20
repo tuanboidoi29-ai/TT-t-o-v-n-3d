@@ -16,6 +16,39 @@ module TranTuanNoiThat
     BOUNDARY_KEY  = 'duong_bien_cung'.freeze unless const_defined?(:BOUNDARY_KEY, false)
 
     class Tool
+      # Make Unique đúng đường dẫn được click, từ instance ngoài vào trong.
+      def onLButtonDown(_flags, x, y, view)
+        @last_view, @last_x, @last_y = view, x, y
+        @ip.pick(view, x, y)
+        @candidate = candidate_from_ip || nearby(view, x, y)
+        return UI.beep unless @candidate && @candidate[:valid]
+        apply_round(@candidate, view, x, y)
+        @candidate = nil
+        view.invalidate
+      rescue StandardError => error
+        puts "[TT Round click V#{Round::VERSION}] #{error.class}: #{error.message}"
+        UI.messagebox("Không thể xác định đối tượng để bo:\n#{error.message}")
+      end
+
+      def make_unique_pick_path(view, x, y)
+        @ip.pick(view, x, y)
+        first_path = @ip.instance_path
+        raise 'Không lấy được đường dẫn Group/Component tại điểm chọn.' unless first_path && first_path.valid?
+        depth = [first_path.length - 1, 0].max
+        depth.times do |index|
+          @ip.pick(view, x, y)
+          path = @ip.instance_path
+          raise 'Đường dẫn đối tượng không còn hợp lệ sau Make Unique.' unless path && path.valid?
+          instance = path.to_a[index]
+          next unless instance.is_a?(Sketchup::Group) || instance.is_a?(Sketchup::ComponentInstance)
+          instance.make_unique
+        end
+        @ip.pick(view, x, y)
+        candidate = candidate_from_ip || nearby(view, x, y)
+        raise 'Không bắt lại được mặt/đỉnh sau Make Unique. Thao tác đã được hủy.' unless candidate && candidate[:valid]
+        candidate
+      end
+
       # Preview: hiện đúng 2 đường biên đầu/cuối của cung.
       def draw(view)
         return unless @candidate
@@ -101,26 +134,21 @@ module TranTuanNoiThat
       # Cho phép bo liên tiếp trên khối đã có nhiều segment cong.
       def prism_reason(entities, face)
         return 'Mặt có lỗ chưa được hỗ trợ.' unless face.loops.length == 1
-        if entities.any? { |e| e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance) || e.is_a?(Sketchup::Image) }
-          return 'Khối có Group/Component con; hãy bo từng khối trực tiếp.'
-        end
-
-        parent = entities.respond_to?(:parent) ? entities.parent : nil
-        if parent.is_a?(Sketchup::ComponentDefinition) && parent.instances.length > 1
-          return 'Component có nhiều bản sao. Hãy Make Unique trước khi bo.'
-        end
-
+        # Giữ nguyên các Group/Component con; chỉ tái dựng Face/Edge trong
+        # Entities chứa mặt được chọn, không xóa các instance con.
         edges = entities.grep(Sketchup::Edge)
         return 'Khối đang có cạnh hở.' if edges.empty? || edges.any? { |e| !e.valid? || e.faces.length != 2 }
         nil
       end
 
-      def apply_round(data)
+      def apply_round(data, view = nil, x = nil, y = nil)
         model = Sketchup.active_model
-        entities = data[:entities]
         model.start_operation("TRẦN TUẤN - BO CONG V#{Round::VERSION}", true)
 
         begin
+          # Make Unique và bo cùng một operation để Ctrl+Z chỉ hoàn tác một lần.
+          data = make_unique_pick_path(view, x, y) if view && !x.nil? && !y.nil?
+          entities = data[:entities]
           unless entities.grep(Sketchup::Face).length == data[:face_count] &&
                  entities.grep(Sketchup::Edge).length == data[:edge_count]
             raise 'Hình học đã đổi sau preview. Hãy rê chuột bắt lại góc.'
