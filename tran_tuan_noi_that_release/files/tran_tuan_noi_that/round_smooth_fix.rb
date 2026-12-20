@@ -10,7 +10,7 @@
 module TranTuanNoiThat
   module Round
     remove_const(:VERSION) if const_defined?(:VERSION, false)
-    VERSION = '2.2.7'.freeze
+    VERSION = '2.2.9'.freeze
 
     BOUNDARY_DICT = 'TRẦN TUẤN BO CONG'.freeze unless const_defined?(:BOUNDARY_DICT, false)
     BOUNDARY_KEY  = 'duong_bien_cung'.freeze unless const_defined?(:BOUNDARY_KEY, false)
@@ -47,27 +47,55 @@ module TranTuanNoiThat
 
       # Sau khi khối đã có cung, Face dưới con trỏ có thể là một mặt segment cong.
       # Chỉ nhận Face có thể xuyên qua khối theo một vector song song ổn định.
+      # Chọn đúng mặt phẳng đầu khối: ưu tiên mặt có góc thật sự chứa được bán kính hiện tại.
+      # Tránh bắt nhầm mặt bên khi con trỏ nằm sát đỉnh chung nhiều mặt.
       def pick_face(vertex, direct_face, tr)
         candidates = vertex.faces.select { |f| f.valid? && f.loops.length == 1 }
         return nil if candidates.empty?
 
-        if direct_face && direct_face.valid? &&
-           direct_face.outer_loop.vertices.include?(vertex) &&
-           prism_depth(direct_face, vertex)
-          return direct_face
-        end
-
         viable = candidates.select { |face| prism_depth(face, vertex) }
         return nil if viable.empty?
 
+        fitting = viable.select { |face| corner_fits_radius?(face, vertex) }
+        return nil if fitting.empty?
+
+        if direct_face && direct_face.valid? && fitting.include?(direct_face)
+          return direct_face
+        end
+
         camera = Sketchup.active_model.active_view.camera.direction
-        viable.max_by do |face|
+        fitting.max_by do |face|
           n = face.normal.transform(tr)
           n.normalize! if n.length > 0.001
           [n.dot(camera).abs, face.outer_loop.edges.length]
         end
-      rescue StandardError
+      rescue StandardError => error
+        puts "[TT Round pick_face V#{Round::VERSION}] #{error.class}: #{error.message}"
         nil
+      end
+
+      # Tính góc trong tại đỉnh và kiểm tra khoảng lùi tiếp tuyến theo bán kính.
+      def corner_fits_radius?(face, vertex)
+        vertices = face.outer_loop.vertices
+        index = vertices.index(vertex)
+        return false unless index
+
+        a = vertices[(index - 1) % vertices.length].position - vertex.position
+        b = vertices[(index + 1) % vertices.length].position - vertex.position
+        return false if a.length < 0.001 || b.length < 0.001
+
+        a.normalize!
+        b.normalize!
+        dot = [[a.dot(b), -1.0].max, 1.0].min
+        angle = Math.acos(dot)
+        return false if angle <= 0.02 || angle >= Math::PI - 0.02
+
+        tangent = @mode == :convex ? @radius / Math.tan(angle * 0.5) : @radius
+        tangent.finite? && tangent > 0.0 &&
+          tangent < [vertices[(index - 1) % vertices.length].position.distance(vertex.position),
+                     vertices[(index + 1) % vertices.length].position.distance(vertex.position)].min - 0.01.mm
+      rescue StandardError
+        false
       end
 
       # Cho phép bo liên tiếp trên khối đã có nhiều segment cong.
