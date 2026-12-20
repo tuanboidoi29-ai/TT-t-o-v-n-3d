@@ -1,12 +1,13 @@
 {
-  "locked": true,
-  "round_version": "2.2.7",
+  "locked": false,
+  "round_version": "2.2.9",
   "system_version": "1.9.43",
   "round_tool_path": "tran_tuan_noi_that_release/files/tran_tuan_noi_that/round_tool.rb",
   "round_tool_blob_sha": "85ac8374f383d307c5b5f69aa8f40b66cd98014b",
   "round_smooth_fix_path": "tran_tuan_noi_that_release/files/tran_tuan_noi_that/round_smooth_fix.rb",
   "round_smooth_fix_blob_sha": "14ea3a8001840859dfbb0667ce81e592af59ce8f",
-  "policy": "ĐÃ KHÓA theo yêu cầu TRẦN TUẤN. Không sửa code Bo Cong Khối nếu chưa có yêu cầu mở khóa rõ ràng.",
+  "policy": "ĐÃ MỞ KHÓA theo yêu cầu TRẦN TUẤN ngày 2026-12-21. Cho phép tinh chỉnh và sửa lỗi Bo Cong Khối.",
   "stable_behavior": "Giữ hiện đúng 2 đường biên đầu/cuối của mỗi cung bằng topology mặt thật; chỉ làm mịn/ẩn các đường chia ở giữa cung. Nếu không xác định đủ 2 biên thì Abort để tránh tạo hình lỗi.",
-  "protected_from_future_updates": true
+  "protected_from_future_updates": false,
+  "last_change": "Sửa chọn mặt tại đỉnh: chỉ chọn mặt lăng trụ có góc đủ điều kiện chứa bán kính hiện tại, tránh bắt nhầm mặt bên làm preview cung lệch/méo."
 }
