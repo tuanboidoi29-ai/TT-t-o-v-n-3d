@@ -134,12 +134,14 @@ module TranTuanNoiThat
         inv = @start_transform.inverse
         local = hit.transform(inv)
         anchor = @anchor
+        grip_b = (@axis_b == Y_AXIS ? @start_grip.y : @start_grip.z)
+        anchor_b = (@axis_b == Y_AXIS ? anchor.y : anchor.z)
+        local_b = (@axis_b == Y_AXIS ? local.y : local.z)
         da = (@start_grip.x - anchor.x).abs
-        db = (@start_grip.y - anchor.y).abs
+        db = (grip_b - anchor_b).abs
         return if da < 1e-6 || db < 1e-6
         fa = ((local.x - anchor.x).abs / da).clamp(0.01,100.0)
-        fb = ((local.y - anchor.y).abs / db).clamp(0.01,100.0) if @axis_b == Y_AXIS
-        fb = ((local.z - anchor.z).abs / db).clamp(0.01,100.0) if @axis_b == Z_AXIS
+        fb = ((local_b - anchor_b).abs / db).clamp(0.01,100.0)
         # The selected grip controls both in-plane dimensions; thickness scale is 1.
         sc = if @axis_b == Y_AXIS
           Geom::Transformation.scaling(anchor, fa, fb, 1.0)
