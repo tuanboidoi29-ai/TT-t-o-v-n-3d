@@ -1,5 +1,6 @@
 # encoding: UTF-8
 require 'sketchup.rb'
+require 'json'
 
 module TranTuanNoiThat
   module PanelReady
@@ -20,7 +21,8 @@ module TranTuanNoiThat
       'hoi_sau' => ['TẤM HẬU', :back],
       'tam_ngang_tren' => ['TẤM NGANG TRÊN', :horizontal],
       'tam_ngang_duoi' => ['TẤM NGANG DƯỚI', :horizontal],
-      'xa_ngang' => ['THANH XÀ NGANG', :horizontal]
+      'xa_ngang' => ['THANH XÀ NGANG', :horizontal],
+      'phao_chu_l' => ['THANH PHÀO CHỮ L', :l_profile]
     }.freeze
 
     def show
@@ -28,13 +30,29 @@ module TranTuanNoiThat
       @dialog = UI::HtmlDialog.new(dialog_title: 'THƯ VIỆN TẤM DỰNG SẴN',
         preferences_key: 'TT.PanelReady', width: 500, height: 440,
         resizable: true, style: UI::HtmlDialog::STYLE_DIALOG)
+      @dialog.add_action_callback('save_params') do |_ctx, payload|
+        begin
+          data = JSON.parse(payload.to_s)
+          key = data['key'].to_s
+          raise 'Đối tượng không hợp lệ.' unless TYPES.key?(key)
+          %w[width height thickness].each do |field|
+            value = data[field].to_f
+            raise 'Thông số phải lớn hơn 0.' unless value > 0
+            TranTuanNoiThat.save_setting("panel_ready_#{key}_#{field}", value)
+          end
+          @dialog.execute_script("saved('#{key}')")
+        rescue StandardError => e
+          UI.messagebox("Thông số: #{e.message}")
+        end
+      end
       @dialog.add_action_callback('choose') do |_ctx, key|
         begin
           label, kind = TYPES.fetch(key.to_s)
           is_xa = key.to_s == 'xa_ngang'
-          width = TranTuanNoiThat.setting(is_xa ? 'panel_ready_xa_length' : 'panel_ready_width', 600).to_f.mm
-          height = TranTuanNoiThat.setting(is_xa ? 'panel_ready_xa_height' : 'panel_ready_height', is_xa ? 100 : 720).to_f.mm
-          thickness = TranTuanNoiThat.setting('panel_ready_thickness', 17.5).to_f.mm
+          is_l = key.to_s == 'phao_chu_l'
+          width = TranTuanNoiThat.setting("panel_ready_#{key}_width", is_xa ? 600 : (is_l ? 600 : 600)).to_f.mm
+          height = TranTuanNoiThat.setting("panel_ready_#{key}_height", is_xa ? 100 : (is_l ? 50 : 720)).to_f.mm
+          thickness = TranTuanNoiThat.setting("panel_ready_#{key}_thickness", is_l ? 17.5 : 17.5).to_f.mm
           @dialog.close
           Sketchup.active_model.select_tool(PlacementTool.new(key.to_s, label, kind, width, height, thickness))
         rescue StandardError => e
@@ -48,16 +66,20 @@ module TranTuanNoiThat
     def html
       cards = TYPES.map { |key, pair|
         kind = pair[1]
-        klass = key == 'xa_ngang' ? 'slab xa' : (kind == :horizontal ? 'slab horizontal' : (kind == :back ? 'slab back' : 'slab vertical'))
-        %(<button class="card" data-key="#{key}" onclick="chooseCard(this)"><span class="preview" title="Giữ chuột và kéo để xoay mẫu 3D"><i class="#{klass}"><em></em><b class="edge"></b></i></span><b>#{pair[0]}</b><small>Kéo để xoay 3D · Click để đặt</small></button>)
+        klass = key == 'xa_ngang' ? 'slab xa' : (key == 'phao_chu_l' ? 'slab lprofile' : (kind == :horizontal ? 'slab horizontal' : (kind == :back ? 'slab back' : 'slab vertical')))
+        default_w = key == 'xa_ngang' ? 600 : (key == 'phao_chu_l' ? 600 : 600)
+        default_h = key == 'xa_ngang' ? 100 : (key == 'phao_chu_l' ? 50 : 720)
+        default_t = 17.5
+        %(<section class="card"><button class="pick" data-key="#{key}" onclick="chooseCard(this)"><span class="preview" title="Giữ chuột và kéo để xoay mẫu 3D"><i class="#{klass}"><em></em><b class="edge"></b></i></span><b>#{pair[0]}</b><small>Click mẫu để đặt</small></button><div class="params"><label>Dài / Rộng <input id="#{key}_width" type="number" value="#{default_w}" min="1"></label><label>Cao <input id="#{key}_height" type="number" value="#{default_h}" min="1"></label><label>Dày <input id="#{key}_thickness" type="number" value="#{default_t}" min="1" step="0.5"></label><button class="save" onclick="saveParams('#{key}')">Lưu thông số</button></div></section>)
       }.join
       <<~HTML
       <!doctype html><html><head><meta charset="utf-8"><style>
       *{box-sizing:border-box}body{font:14px Arial;background:#edf3f8;color:#17324a;padding:14px;margin:0}
       h2{margin:0 0 7px;font-size:19px;color:#17324a}.hint{color:#536d82;margin-bottom:13px;line-height:1.4}
       .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-      button.card{height:164px;border:1px solid #c5d3df;border-radius:11px;background:#fff;color:#17324a;cursor:pointer;font-size:14px;padding:8px;box-shadow:0 2px 5px #193b5518}
-      button.card:hover{background:#f5faff;border-color:#2e83bd;transform:translateY(-1px)}
+      .card{border:1px solid #c5d3df;border-radius:11px;background:#fff;color:#17324a;padding:8px;box-shadow:0 2px 5px #193b5518;min-width:0}
+      button.pick{width:100%;height:150px;border:0;background:transparent;color:#17324a;cursor:pointer;font-size:14px;padding:0}
+      button.pick:hover b{color:#1479b8}
       .preview{height:105px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(145deg,#f5f8fb,#dce7f0);border-radius:7px;margin-bottom:7px;perspective:650px;cursor:grab;touch-action:none}
       .preview:active{cursor:grabbing}
       .slab{position:relative;display:block;width:128px;height:65px;background:linear-gradient(145deg,#f0d9b5,#c99d69);border:1px solid #98734d;transform:rotateX(58deg) rotateZ(-28deg);box-shadow:9px 12px 0 #92704f;transform-style:preserve-3d;transition:transform .08s linear}
@@ -70,8 +92,12 @@ module TranTuanNoiThat
       .slab.back:before{background:#8195a4}.slab.back:after{background:#9aafbd}
       .slab.horizontal{height:58px;width:140px}
       .slab.xa{height:30px;width:148px;background:linear-gradient(145deg,#e8c99c,#bd8d59);box-shadow:8px 8px 0 #92704f}
+      .slab.lprofile{height:58px;width:120px;background:linear-gradient(145deg,#e8c99c,#bd8d59);clip-path:polygon(0 0,100% 0,100% 28%,28% 28%,28% 100%,0 100%);box-shadow:7px 8px 0 #92704f}
       .slab.xa:before{bottom:-8px;height:8px;background:#a97f55}.slab.xa:after{right:-8px;width:8px;background:#b88b5d}
       b{display:block;font-size:13px}small{display:block;margin-top:4px;color:#637d91;font-size:11px}
+      .params{border-top:1px solid #e1e8ee;padding-top:7px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+      .params label{font-size:10px;color:#61778a}.params input{width:100%;margin-top:3px;padding:5px 2px;border:1px solid #c8d4de;border-radius:5px}
+      .save{grid-column:1/-1;border:0;border-radius:5px;padding:6px;background:#e1edf6;color:#174b70;cursor:pointer;font-weight:bold}
       </style></head><body><h2>THƯ VIỆN TẤM DỰNG SẴN</h2>
       <div class="hint">Giữ chuột trái trên mẫu để xoay xem khối ván 3D. Click mẫu để kích hoạt công cụ đặt trực tiếp trong SketchUp. Tấm hậu cho phép nhập độ dày tại VCB.</div>
       <div class="grid">#{cards}</div>
@@ -94,6 +120,11 @@ module TranTuanNoiThat
         box.addEventListener('pointercancel',function(){active=null;});
       });
       function chooseCard(card){if(moved){moved=false;return;}sketchup.choose(card.dataset.key);}
+      function saveParams(key){
+        const value=id=>document.getElementById(key+'_'+id).value;
+        sketchup.save_params(JSON.stringify({key:key,width:value('width'),height:value('height'),thickness:value('thickness')}));
+      }
+      function saved(key){const b=document.querySelector('[data-key="'+key+'"]');if(b){b.closest('.card').querySelector('.save').textContent='ĐÃ LƯU ✓';}}
       </script></body></html>
       HTML
     end
