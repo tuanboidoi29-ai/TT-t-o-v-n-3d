@@ -208,6 +208,7 @@ module TranTuanNoiThat
         @key, @label, @kind = key, label, kind
         @width, @height, @thickness = width, height, thickness
         @rotation = 0
+        @placement_plane = (kind == :horizontal ? :horizontal : :vertical)
         @ip = Sketchup::InputPoint.new
       end
 
@@ -276,10 +277,12 @@ module TranTuanNoiThat
           Sketchup.active_model.select_tool(PanelScaleTool.new(selected, @kind))
         elsif [16,160,161].include?(code) # Shift
           @rotation = (@rotation + 90) % 360
-        elsif code == 37 || code == 40 # Left / Down
-          @rotation = (@rotation - 90) % 360
-        elsif code == 38 || code == 39 # Up / Right
-          @rotation = (@rotation + 90) % 360
+        elsif code == 38 || code == 40 # Up / Down: dựng đứng
+          @placement_plane = :vertical
+          @rotation = 0
+        elsif code == 37 || code == 39 # Left / Right: lật nằm ngang
+          @placement_plane = :horizontal
+          @rotation = 0
         else
           return
         end
@@ -313,7 +316,7 @@ module TranTuanNoiThat
       private
 
       def outline(origin)
-        if @kind == :horizontal
+        if @placement_plane == :horizontal
           [origin, origin.offset(X_AXIS,@width), origin.offset(X_AXIS,@width).offset(Y_AXIS,@height), origin.offset(Y_AXIS,@height)]
         else
           [origin, origin.offset(X_AXIS,@width), origin.offset(X_AXIS,@width).offset(Z_AXIS,@height), origin.offset(Z_AXIS,@height)]
@@ -326,7 +329,7 @@ module TranTuanNoiThat
         a = @rotation.degrees
         c, sn = Math.cos(a), Math.sin(a)
         axis_u = X_AXIS
-        axis_v = @kind == :horizontal ? Y_AXIS : Z_AXIS
+        axis_v = @placement_plane == :horizontal ? Y_AXIS : Z_AXIS
         center = points[0].offset(axis_u, @width / 2.0).offset(axis_v, @height / 2.0)
         points.map do |pt|
           d = pt - center
@@ -339,7 +342,7 @@ module TranTuanNoiThat
       end
 
       def preview_normal
-        @kind == :horizontal ? Z_AXIS : Y_AXIS
+        @placement_plane == :horizontal ? Z_AXIS : Y_AXIS
       end
 
       def create_instance(origin)
