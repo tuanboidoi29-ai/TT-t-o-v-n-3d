@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.598",
+  "version": "1.9.599",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.598: Sửa tương thích setting/save_setting cho PanelReady; giữ sửa nhập độ dày tấm hậu qua VCB.",
+  "notes": "1.9.599: Sửa lỗi PanelReady undefined method setting; bổ sung cầu nối setting/save_setting và đồng bộ bản cập nhật.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "40e3f2b7f82478712dbc038f7f7dccabf6da1ea8c01257d5eb7c3286eeacf35e"
+      "sha256": "1394ea926f497094d989af0268ace9a980ad8ec30793b4c3ed0f1d2798628f33"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "a09160417a855cab6cb4c7bfc8774d7511284f7203f314cefa000e1fe4e1406e"
+      "sha256": "085cfeac66489d71dcc490cef2b6df6c4c032f5b10db002064a275a2e11c4def"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -891,6 +891,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.599",
+      "date": "2026-12-22",
+      "notes": "1.9.599: Sửa lỗi PanelReady undefined method setting; bổ sung cầu nối setting/save_setting và đồng bộ bản cập nhật."
+    },
     {
       "version": "1.9.598",
       "date": "2026-12-22",
