@@ -316,10 +316,21 @@ module TranTuanNoiThat
       private
 
       def outline(origin)
+        # origin is the pivot at the geometric center of the board.
+        half_w = @width / 2.0
+        half_h = @height / 2.0
+        left = origin.offset(X_AXIS, -half_w)
+        right = origin.offset(X_AXIS, half_w)
         if @placement_plane == :horizontal
-          [origin, origin.offset(X_AXIS,@width), origin.offset(X_AXIS,@width).offset(Y_AXIS,@height), origin.offset(Y_AXIS,@height)]
+          [left.offset(Y_AXIS, -half_h),
+           right.offset(Y_AXIS, -half_h),
+           right.offset(Y_AXIS, half_h),
+           left.offset(Y_AXIS, half_h)]
         else
-          [origin, origin.offset(X_AXIS,@width), origin.offset(X_AXIS,@width).offset(Z_AXIS,@height), origin.offset(Z_AXIS,@height)]
+          [left.offset(Z_AXIS, -half_h),
+           right.offset(Z_AXIS, -half_h),
+           right.offset(Z_AXIS, half_h),
+           left.offset(Z_AXIS, half_h)]
         end
       end
 
