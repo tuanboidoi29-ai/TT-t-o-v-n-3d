@@ -144,27 +144,6 @@ module TranTuanNoiThat
         nil
       end
 
-      # Shift rotates the preview 90 degrees. Arrow keys rotate left/right
-      # in the board plane and tilt the board between horizontal/upright views.
-      def onKeyDown(key, _repeat, flags, view)
-        code = key.to_i
-        if code == 16 || code == 160 || code == 161 # Shift
-          @rotation = (@rotation + 90) % 360
-        elsif code == 37 # Left
-          @rotation = (@rotation - 90) % 360
-        elsif code == 39 # Right
-          @rotation = (@rotation + 90) % 360
-        elsif code == 38 # Up
-          @tilt = (@tilt + 90) % 360
-        elsif code == 40 # Down
-          @tilt = (@tilt - 90) % 360
-        else
-          return
-        end
-        Sketchup.status_text = "#{@label}: xoay #{@rotation}° · nghiêng #{@tilt}°. Shift/←/→ xoay 90°, ↑/↓ đổi hướng."
-        view.invalidate
-      end
-
       def onLButtonDown(_flags, x, y, view)
         return unless @instance.valid?
         points = grips.map { |p| view.screen_coords(@instance.transformation * p) }
@@ -229,7 +208,6 @@ module TranTuanNoiThat
         @key, @label, @kind = key, label, kind
         @width, @height, @thickness = width, height, thickness
         @rotation = 0
-        @tilt = 0
         @ip = Sketchup::InputPoint.new
       end
 
@@ -285,16 +263,27 @@ module TranTuanNoiThat
         view.invalidate
       end
 
-      # TAB opens the dedicated four-grip panel scaler.
+      # TAB enters custom four-grip scale; Shift/arrows rotate preview by 90 degrees.
       def onKeyDown(key, _repeat, _flags, view)
-        return unless key.to_i == 9 # VK_TAB
-        selected = Sketchup.active_model.selection.grep(Sketchup::ComponentInstance).last
-        unless selected && selected.valid?
-          Sketchup.status_text = 'TT: Chọn Component tấm rồi nhấn TAB để SCALE.'
-          UI.beep
+        code = key.to_i
+        if code == 9 # TAB
+          selected = Sketchup.active_model.selection.grep(Sketchup::ComponentInstance).last
+          unless selected && selected.valid?
+            Sketchup.status_text = 'TT: Chọn Component tấm rồi nhấn TAB để SCALE.'
+            UI.beep
+            return
+          end
+          Sketchup.active_model.select_tool(PanelScaleTool.new(selected, @kind))
+        elsif [16,160,161].include?(code) # Shift
+          @rotation = (@rotation + 90) % 360
+        elsif code == 37 || code == 40 # Left / Down
+          @rotation = (@rotation - 90) % 360
+        elsif code == 38 || code == 39 # Up / Right
+          @rotation = (@rotation + 90) % 360
+        else
           return
         end
-        Sketchup.active_model.select_tool(PanelScaleTool.new(selected, @kind))
+        Sketchup.status_text = "#{@label}: xoay #{@rotation}°. Shift/↑/→ xoay phải 90°, ←/↓ xoay trái 90°."
         view.invalidate if view
       end
 
