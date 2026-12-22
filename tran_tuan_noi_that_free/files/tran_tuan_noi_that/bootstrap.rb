@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.593'.freeze
+  VERSION = '1.9.594'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -701,9 +701,9 @@ module TranTuanNoiThat
     def install_label_tool_ui
       return false unless defined?(TranTuanNoiThat::LabelTool)
       @label_tool_cmd ||= command(
-        'THIẾT KẾ & IN TEM NHÃN',
+        'GẮN NHÃN',
         'label.svg',
-        'Chọn Group/Component · lấy kích thước và dữ liệu cạnh dán · tạo QR · in tem'
+        'Đặt tên đối tượng · chuẩn hóa Component thành Group riêng · tạo QR và in nhãn'
       ) { LabelTool.show }
       add_feature_command_once(@label_tool_cmd, :label_tool_menu_installed)
       true

@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.593",
+  "version": "1.9.594",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.593: Sửa lỗi HTML của thanh công cụ nổi: bỏ onclick nội tuyến bị vỡ do dấu ngoặc kép lồng nhau; chuyển sang data-title và gắn sự kiện click bằng JavaScript. Giữ callback Ruby và ghi nhận lỗi kết nối.",
+  "notes": "1.9.594: Đổi chức năng thành GẮN NHÃN; cho phép đặt tên đối tượng trước khi in; quét Group/Component lồng nhau; chuẩn hóa đối tượng được chọn thành Group riêng ở cấp Model, giữ nguyên hình học/vị trí, tách khỏi Group cha và chỉ giữ thuộc tính của chính đối tượng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "4294282624572d69d23def0cce6741be8ff3df826b876f4e172ce939507c478a"
+      "sha256": "565b7457f99b5364c7169ae11eb77c733c67c9e3fc3fedf4c11c8b241594e92b"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "e13ddd9245f20adbda0537ea93eacc56addd8a5952cc55bfcf9644d6ff89d84f"
+      "sha256": "1bc47a70cc3e81373cf1dee36ec6cd769b056fc8527322513e26d21ceb001a2d"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -474,7 +474,7 @@
     {
       "path": "tran_tuan_noi_that/label_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/label_tool.rb",
-      "sha256": "9f8b6cce9806250a5598774f1e53eea7f9654124a564475d37b5f5418a474f52"
+      "sha256": "6f4af8b0fd17d4497c65bc394f8d1f839e46dc4292b1fab4846d147538ca6b20"
     },
     {
       "path": "tran_tuan_noi_that/icons/label.svg",
