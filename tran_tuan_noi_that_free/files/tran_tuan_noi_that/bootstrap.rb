@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.601'.freeze
+  VERSION = '1.9.602'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -676,9 +676,16 @@ module TranTuanNoiThat
       rescue StandardError => toolbar_cleanup_error
         puts "[TT toolbar cleanup] #{toolbar_cleanup_error.class}: #{toolbar_cleanup_error.message}"
       end
-      # 1.9.590: thay thanh Toolbar icon-only bằng thanh HTML nổi có nhãn dưới icon.
-      @toolbar.hide if @toolbar && @toolbar.respond_to?(:hide)
-      show_floating_toolbar
+      # 1.9.602: gỡ giao diện HTML nổi "THANH CÔNG CỤ".
+      # Đóng cửa sổ cũ nếu đang mở và chỉ giữ toolbar native của SketchUp.
+      begin
+        @floating_toolbar_dialog.close if @floating_toolbar_dialog && @floating_toolbar_dialog.visible?
+      rescue StandardError => toolbar_close_error
+        puts "[TT close floating toolbar] #{toolbar_close_error.class}: #{toolbar_close_error.message}"
+      ensure
+        @floating_toolbar_dialog = nil
+      end
+      @toolbar.show if @toolbar && @toolbar.respond_to?(:show)
       # Kiểm tra phiên bản mới sau khi người dùng chủ động nạp công cụ; không tự cài âm thầm.
       unless @startup_update_check_scheduled
         @startup_update_check_scheduled = true
