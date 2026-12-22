@@ -234,8 +234,11 @@ module TranTuanNoiThat
           [base[2],base[3],top[3],top[2]],
           [base[3],base[0],top[0],top[3]]
         ]
-        view.drawing_color = Sketchup::Color.new(205, 190, 165, 105)
-        faces.each { |face| view.draw(GL_POLYGON, face) }
+        # GL_QUADS draws each planar side as a closed four-vertex surface.
+        # Avoid GL_POLYGON here: some SketchUp/OpenGL camera projections can
+        # triangulate these preview faces inconsistently when viewed edge-on.
+        view.drawing_color = Sketchup::Color.new(205, 190, 165)
+        view.draw(GL_QUADS, faces.flatten)
         view.drawing_color = Sketchup::Color.new(55, 155, 235)
         view.line_width = 2
         edges = [[base[0],base[1]],[base[1],base[2]],[base[2],base[3]],[base[3],base[0]],
