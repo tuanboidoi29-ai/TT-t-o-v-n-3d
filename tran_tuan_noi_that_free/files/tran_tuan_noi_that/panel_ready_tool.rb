@@ -404,7 +404,7 @@ module TranTuanNoiThat
       def l_profile_section(t, leg)
         left = [[0,0,0],[0,leg,0],[0,leg,t],[0,t,t],[0,t,leg],[0,0,leg]]
         right = [[0,0,0],[0,leg-t,0],[0,leg-t,t],[0,leg,t],[0,leg,leg],[0,leg-t,leg]]
-        both = [[0,0,0],[0,leg,0],[0,leg,t],[0,leg,leg],[0,0,leg],[0,0,t]]
+        both = [[0,0,0],[0,leg,0],[0,leg,leg],[0,leg-t,leg],[0,leg-t,t],[0,t,t],[0,t,leg],[0,0,leg]]
         case @key
         when 'phao_l_phai' then right
         when 'phao_l_hai_ben' then both
@@ -478,8 +478,9 @@ module TranTuanNoiThat
           when 'phao_l_phai'
             [['CANH_DUNG_PHAI', vertical_right], ['CANH_NGANG_PHAI', horizontal_right]]
           when 'phao_l_hai_ben'
-            [['CANH_DUNG_TRAI', vertical_left], ['CANH_NGANG_TRAI', horizontal_left],
-             ['CANH_DUNG_PHAI', vertical_right], ['CANH_NGANG_PHAI', horizontal_right]]
+            [['CANH_DUNG_TRAI', vertical_left],
+             ['CANH_NGANG_CHUNG', [Geom::Point3d.new(0,0,0), Geom::Point3d.new(0,leg,0), Geom::Point3d.new(0,leg,t), Geom::Point3d.new(0,0,t)]],
+             ['CANH_DUNG_PHAI', vertical_right]]
           else
             [['CANH_DUNG', vertical_left], ['CANH_NGANG', horizontal_left]]
           end
