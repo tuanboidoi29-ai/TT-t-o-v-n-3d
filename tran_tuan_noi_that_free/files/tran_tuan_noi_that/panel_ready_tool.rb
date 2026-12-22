@@ -434,22 +434,34 @@ module TranTuanNoiThat
         place_v = (@placement_plane == :horizontal ? Y_AXIS.clone : Z_AXIS.clone)
         definition = model.definitions.add("#{@key.upcase}_#{Time.now.to_i}_#{rand(10000)}")
         if @key == 'phao_chu_l'
-          # L-angle moulding: two perpendicular 50 mm legs, each @thickness
-          # thick, extruded along the requested length.
+          # Build the L profile from two distinct solids (two editable groups)
+          # that meet at 90 degrees. Their overlap at the corner avoids a gap.
           t = @thickness
           leg = @height
-          section = [
-            Geom::Point3d.new(0, 0, 0),
-            Geom::Point3d.new(0, leg, 0),
-            Geom::Point3d.new(0, leg, t),
-            Geom::Point3d.new(0, t, t),
-            Geom::Point3d.new(0, t, leg),
-            Geom::Point3d.new(0, 0, leg)
+          parts = [
+            ['CANH_DUNG', [
+              Geom::Point3d.new(0, 0, 0),
+              Geom::Point3d.new(0, t, 0),
+              Geom::Point3d.new(0, t, leg),
+              Geom::Point3d.new(0, 0, leg)
+            ]],
+            ['CANH_NGANG', [
+              Geom::Point3d.new(0, 0, 0),
+              Geom::Point3d.new(0, leg, 0),
+              Geom::Point3d.new(0, leg, t),
+              Geom::Point3d.new(0, 0, t)
+            ]]
           ]
-          face = definition.entities.add_face(section)
-          raise 'Không tạo được tiết diện phào chữ L.' unless face
-          face.reverse! if face.normal.x < 0
-          face.pushpull(@width)
+          parts.each do |part_name, corners|
+            group = definition.entities.add_group
+            group.name = "PHAO_L_#{part_name}"
+            face = group.entities.add_face(corners)
+            raise "Không tạo được #{part_name} của phào chữ L." unless face
+            face.reverse! if face.normal.x < 0
+            face.pushpull(@width)
+            group.set_attribute('TT_PANEL_READY', 'part', part_name)
+          end
+          definition.set_attribute('TT_PANEL_READY', 'split_parts', 2)
         else
           pts = rotate_preview(outline(ORIGIN, place_u, place_v), place_u, place_v)
           normal = place_u.cross(place_v)
