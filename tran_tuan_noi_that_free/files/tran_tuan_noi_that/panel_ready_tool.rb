@@ -421,9 +421,9 @@ module TranTuanNoiThat
         a = section.map { |x,y,z| origin.offset(X_AXIS,x).offset(Y_AXIS,y).offset(Z_AXIS,z) }
         b = section.map { |x,y,z| origin.offset(X_AXIS,x+length).offset(Y_AXIS,y).offset(Z_AXIS,z) }
         faces = []
-        6.times do |i|
-          j = (i+1)%6
-          faces << [a[i],a[j],b[j],b[i]]
+        section.length.times do |i|
+          j = (i + 1) % section.length
+          faces << [a[i], a[j], b[j], b[i]]
         end
         faces
       end
@@ -432,11 +432,15 @@ module TranTuanNoiThat
         t = @thickness
         leg = @height
         length = @width
-        section = [[0,0,0],[0,leg,0],[0,leg,t],[0,t,t],[0,t,leg],[0,0,leg]]
+        section = l_profile_section(t, leg)
         a = section.map { |x,y,z| origin.offset(X_AXIS,x).offset(Y_AXIS,y).offset(Z_AXIS,z) }
         b = section.map { |x,y,z| origin.offset(X_AXIS,x+length).offset(Y_AXIS,y).offset(Z_AXIS,z) }
-        [[a[0],a[1],a[2]],[a[0],a[2],a[3]],[a[0],a[3],a[4]],[a[0],a[4],a[5]],
-         [b[0],b[2],b[1]],[b[0],b[3],b[2]],[b[0],b[4],b[3]],[b[0],b[5],b[4]]]
+        caps = []
+        (1...(a.length - 1)).each do |i|
+          caps << [a[0], a[i], a[i + 1]]
+          caps << [b[0], b[i + 1], b[i]]
+        end
+        caps
       end
 
       def create_instance(origin)
@@ -451,7 +455,7 @@ module TranTuanNoiThat
         place_u = X_AXIS.clone
         place_v = (@placement_plane == :horizontal ? Y_AXIS.clone : Z_AXIS.clone)
         definition = model.definitions.add("#{@key.upcase}_#{Time.now.to_i}_#{rand(10000)}")
-        if @key == 'phao_chu_l'
+        if @key.start_with?('phao_')
           # Build the L profile from two distinct solids (two editable groups)
           # that meet at 90 degrees. Their overlap at the corner avoids a gap.
           t = @thickness
