@@ -144,6 +144,27 @@ module TranTuanNoiThat
         nil
       end
 
+      # Shift rotates the preview 90 degrees. Arrow keys rotate left/right
+      # in the board plane and tilt the board between horizontal/upright views.
+      def onKeyDown(key, _repeat, flags, view)
+        code = key.to_i
+        if code == 16 || code == 160 || code == 161 # Shift
+          @rotation = (@rotation + 90) % 360
+        elsif code == 37 # Left
+          @rotation = (@rotation - 90) % 360
+        elsif code == 39 # Right
+          @rotation = (@rotation + 90) % 360
+        elsif code == 38 # Up
+          @tilt = (@tilt + 90) % 360
+        elsif code == 40 # Down
+          @tilt = (@tilt - 90) % 360
+        else
+          return
+        end
+        Sketchup.status_text = "#{@label}: xoay #{@rotation}° · nghiêng #{@tilt}°. Shift/←/→ xoay 90°, ↑/↓ đổi hướng."
+        view.invalidate
+      end
+
       def onLButtonDown(_flags, x, y, view)
         return unless @instance.valid?
         points = grips.map { |p| view.screen_coords(@instance.transformation * p) }
@@ -207,6 +228,8 @@ module TranTuanNoiThat
       def initialize(key, label, kind, width, height, thickness)
         @key, @label, @kind = key, label, kind
         @width, @height, @thickness = width, height, thickness
+        @rotation = 0
+        @tilt = 0
         @ip = Sketchup::InputPoint.new
       end
 
@@ -226,7 +249,8 @@ module TranTuanNoiThat
         @ip.draw(view) if @ip.display?
         return unless @ip.valid?
         base = outline(@ip.position)
-        normal = @kind == :horizontal ? Z_AXIS : Y_AXIS
+        base = rotate_preview(base)
+        normal = preview_normal
         offset = normal.clone
         offset.length = @thickness
         top = base.map { |pt| pt.offset(offset) }
@@ -307,12 +331,33 @@ module TranTuanNoiThat
         end
       end
 
+      def rotate_preview(points)
+        # Rotate in the panel plane around its first corner; keep dimensions intact.
+        a = @rotation.degrees
+        c, sn = Math.cos(a), Math.sin(a)
+        origin = points[0]
+        axis_u = X_AXIS
+        axis_v = @kind == :horizontal ? Y_AXIS : Z_AXIS
+        points.map do |pt|
+          d = pt - origin
+          u = d.dot(axis_u)
+          v = d.dot(axis_v)
+          nu = u * c - v * sn
+          nv = u * sn + v * c
+          origin.offset(axis_u, nu).offset(axis_v, nv)
+        end
+      end
+
+      def preview_normal
+        @kind == :horizontal ? Z_AXIS : Y_AXIS
+      end
+
       def create_instance(origin)
         return unless origin
         model = Sketchup.active_model
         model.start_operation("Tạo #{@label}", true)
-        pts = outline(ORIGIN)
-        normal = @kind == :horizontal ? Z_AXIS : Y_AXIS
+        pts = rotate_preview(outline(ORIGIN))
+        normal = preview_normal
         definition = model.definitions.add("#{@key.upcase}_#{Time.now.to_i}_#{rand(10000)}")
         face = definition.entities.add_face(pts)
         raise 'Không tạo được mặt tấm.' unless face
