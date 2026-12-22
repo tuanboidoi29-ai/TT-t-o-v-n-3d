@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.609: Xoay preview và tấm quanh tâm hình học của tấm, không xoay quanh góc đặt.",
+  "notes": "Đồng bộ SHA-256 Panel Ready sau sửa lỗi cập nhật và hướng Preview.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -539,7 +539,7 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": "126e71cb04adb14b3d78f5a80e79ae4d671a914e0f0134141c2a914f6a7044ab"
+      "sha256": "9f071a2087cf345ee71d3844169d17765f431dc0a209f4150f339a7163d82339"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
