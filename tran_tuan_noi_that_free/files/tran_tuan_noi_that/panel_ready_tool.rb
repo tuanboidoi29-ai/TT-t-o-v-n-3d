@@ -45,17 +45,29 @@ module TranTuanNoiThat
 
     def html
       cards = TYPES.map { |key, pair|
-        %(<button onclick="sketchup.choose('#{key}')"><b>#{pair[0]}</b><small>Click để chọn và đặt ngay</small></button>)
+        kind = pair[1]
+        klass = kind == :horizontal ? 'slab horizontal' : (kind == :back ? 'slab back' : 'slab vertical')
+        %(<button class="card" onclick="sketchup.choose('#{key}')"><span class="preview"><i class="#{klass}"><em></em></i></span><b>#{pair[0]}</b><small>3D · Click để đặt ngay</small></button>)
       }.join
       <<~HTML
       <!doctype html><html><head><meta charset="utf-8"><style>
-      *{box-sizing:border-box}body{font:14px Arial;background:#10243a;color:#fff;padding:16px;margin:0}
-      h2{margin:0 0 8px}.hint{color:#bdd2e7;margin-bottom:14px}
-      .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-      button{height:112px;border:1px solid #5282aa;border-radius:9px;background:#173d60;color:white;cursor:pointer;font-size:15px}
-      button:hover{background:#205783}small{display:block;margin-top:12px;color:#b9d8f5}
+      *{box-sizing:border-box}body{font:14px Arial;background:#edf3f8;color:#17324a;padding:14px;margin:0}
+      h2{margin:0 0 7px;font-size:19px;color:#17324a}.hint{color:#536d82;margin-bottom:13px;line-height:1.4}
+      .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+      button.card{height:164px;border:1px solid #c5d3df;border-radius:11px;background:#fff;color:#17324a;cursor:pointer;font-size:14px;padding:8px;box-shadow:0 2px 5px #193b5518}
+      button.card:hover{background:#f5faff;border-color:#2e83bd;transform:translateY(-1px)}
+      .preview{height:105px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(145deg,#f5f8fb,#dce7f0);border-radius:7px;margin-bottom:7px;perspective:450px}
+      .slab{position:relative;display:block;width:128px;height:65px;background:linear-gradient(145deg,#e6cba2,#c99d69);border:1px solid #98734d;transform:rotateX(58deg) rotateZ(-28deg);box-shadow:9px 12px 0 #92704f;transform-style:preserve-3d}
+      .slab:before{content:"";position:absolute;left:0;right:0;bottom:-11px;height:11px;background:#a97f55;transform:skewX(40deg);transform-origin:top}
+      .slab:after{content:"";position:absolute;top:0;right:-11px;width:11px;height:100%;background:#b88b5d;transform:skewY(40deg);transform-origin:left}
+      .slab em{position:absolute;inset:8px;border:1px solid #f4e4cb;opacity:.7}
+      .slab.vertical{height:76px;width:105px;transform:rotateX(58deg) rotateZ(-28deg) rotateY(-8deg)}
+      .slab.back{height:84px;width:112px;background:linear-gradient(145deg,#d9e5ec,#aebfcb);border-color:#8499a8;box-shadow:8px 10px 0 #8195a4}
+      .slab.back:before{background:#8195a4}.slab.back:after{background:#9aafbd}
+      .slab.horizontal{height:58px;width:140px}
+      b{display:block;font-size:13px}small{display:block;margin-top:4px;color:#637d91;font-size:11px}
       </style></head><body><h2>THƯ VIỆN TẤM DỰNG SẴN</h2>
-      <div class="hint">Chọn loại tấm để kích hoạt công cụ đặt trực tiếp trong SketchUp. Tấm hậu cho phép nhập độ dày tại VCB.</div>
+      <div class="hint">Xem trước hình khối 3D của từng loại tấm. Click vào mẫu để kích hoạt công cụ đặt trực tiếp trong SketchUp. Tấm hậu cho phép nhập độ dày tại VCB.</div>
       <div class="grid">#{cards}</div></body></html>
       HTML
     end
