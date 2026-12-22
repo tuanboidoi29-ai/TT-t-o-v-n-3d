@@ -97,6 +97,24 @@ module TranTuanNoiThat
         view.invalidate
       end
 
+      # TAB switches the placed/selected component to SketchUp Scale tool.
+      # The component is kept as a separate instance and its thickness is not
+      # modified by the panel placement tool itself.
+      def onKeyDown(key, _repeat, _flags, view)
+        return unless key.to_i == 9 # VK_TAB
+        model = Sketchup.active_model
+        selected = model.selection.grep(Sketchup::ComponentInstance).last
+        unless selected
+          Sketchup.status_text = 'TT: Chọn một tấm Component rồi nhấn TAB để SCALE.'
+          UI.beep
+          return
+        end
+        model.select_tool(nil)
+        Sketchup.send_action('selectScaleTool:')
+        Sketchup.status_text = 'TT SCALE: đang dùng công cụ Scale của SketchUp. Lưu ý: công cụ chuẩn hiển thị tay nắm mặc định.'
+        view.invalidate if view
+      end
+
       def onUserText(text, view)
         value = text.to_s.to_l
         raise ArgumentError, 'Độ dày phải lớn hơn 0.' unless value > 0
