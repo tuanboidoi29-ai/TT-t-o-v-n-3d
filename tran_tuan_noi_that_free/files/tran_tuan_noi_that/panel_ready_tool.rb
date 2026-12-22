@@ -21,9 +21,9 @@ module TranTuanNoiThat
       @dialog.add_action_callback('choose') do |_ctx, key|
         begin
           label, kind = TYPES.fetch(key.to_s)
-          width = setting('panel_ready_width', 600).to_f.mm
-          height = setting('panel_ready_height', 720).to_f.mm
-          thickness = setting('panel_ready_thickness', 17.5).to_f.mm
+          width = TranTuanNoiThat.setting('panel_ready_width', 600).to_f.mm
+          height = TranTuanNoiThat.setting('panel_ready_height', 720).to_f.mm
+          thickness = TranTuanNoiThat.setting('panel_ready_thickness', 17.5).to_f.mm
           @dialog.close
           Sketchup.active_model.select_tool(PlacementTool.new(key.to_s, label, kind, width, height, thickness))
         rescue StandardError => e
