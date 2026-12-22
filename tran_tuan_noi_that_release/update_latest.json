@@ -24,13 +24,55 @@
     "layout_stats": "0.9.0"
   },
   "files": [
-    {"path":"TT_TranTuan_UpdateLoader.rb","url":"https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/TT_TranTuan_UpdateLoader.rb","sha256":""},
-    {"path":"TranTuanNoiThat.rb","url":"https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/TranTuanNoiThat.rb","sha256":""},
-    {"path":"tran_tuan_noi_that/bootstrap.rb","url":"https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/bootstrap.rb","sha256":""},
-    {"path":"tran_tuan_noi_that/updater.rb","url":"https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/updater.rb","sha256":""},
-    {"path":"tran_tuan_noi_that/license_rsa_offline_v200.rb","url":"https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/license_rsa_offline_v200.rb","sha256":""},
-    {"path":"tran_tuan_noi_that/license_rsa_offline_v201_patch.rb","url":"https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/license_rsa_offline_v201_patch.rb","sha256":""},
-    {"path":"tran_tuan_noi_that/license_rsa_offline_v202_patch.rb","url":"https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/license_rsa_offline_v202_patch.rb","sha256":""},
-    {"path":"tran_tuan_noi_that/settings.rb","url":"https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/settings.rb","sha256":""}
+    {
+      "path": "TT_TranTuan_UpdateLoader.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/TT_TranTuan_UpdateLoader.rb",
+      "sha256": ""
+    },
+    {
+      "path": "TranTuanNoiThat.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/TranTuanNoiThat.rb",
+      "sha256": ""
+    },
+    {
+      "path": "tran_tuan_noi_that/bootstrap.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/bootstrap.rb",
+      "sha256": ""
+    },
+    {
+      "path": "tran_tuan_noi_that/updater.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/updater.rb",
+      "sha256": ""
+    },
+    {
+      "path": "tran_tuan_noi_that/license_rsa_offline_v200.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/license_rsa_offline_v200.rb",
+      "sha256": ""
+    },
+    {
+      "path": "tran_tuan_noi_that/license_rsa_offline_v201_patch.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/license_rsa_offline_v201_patch.rb",
+      "sha256": ""
+    },
+    {
+      "path": "tran_tuan_noi_that/license_rsa_offline_v202_patch.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/license_rsa_offline_v202_patch.rb",
+      "sha256": ""
+    },
+    {
+      "path": "tran_tuan_noi_that/settings.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/settings.rb",
+      "sha256": ""
+    },
+    {
+      "path": "tran_tuan_noi_that/round_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/round_tool.rb",
+      "sha256": ""
+    },
+    {
+      "path": "tran_tuan_noi_that/round_smooth_fix.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/round_smooth_fix.rb",
+      "sha256": ""
+    }
   ]
 }
