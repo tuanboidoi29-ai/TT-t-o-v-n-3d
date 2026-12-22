@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.599",
+  "version": "1.9.600",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.599: Sửa lỗi PanelReady undefined method setting; bổ sung cầu nối setting/save_setting và đồng bộ bản cập nhật.",
+  "notes": "1.9.600: Thêm phím TAB kích hoạt công cụ SCALE cho Component tấm dựng sẵn.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "40e3f2b7f82478712dbc038f7f7dccabf6da1ea8c01257d5eb7c3286eeacf35e"
+      "sha256": "3d6bb963d36850ed49b539567af406d77fd4e5184b218a40b73ca2289861e520"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "5da38d225ca3d2da0b5929d75e8cc6d6f4479e2605382057675de2b392c5ff2d"
+      "sha256": "fcbd74269c6b8b6e9c62412530b9db3f1707840cbd737c062cef67c10ccc2ab6"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -539,7 +539,7 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": "f0200b0a5bc4165ee7dce5c90b9e530345a37ff4ec1ee40ef4202ca8b9833356"
+      "sha256": "48b2b5af6c78698d8a6c6b62f6b057125526623d48d8a1078e8f8a6e23649f3f"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
@@ -891,6 +891,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.600",
+      "date": "2026-12-22",
+      "notes": "1.9.600: Thêm phím TAB kích hoạt công cụ SCALE cho Component tấm dựng sẵn."
+    },
     {
       "version": "1.9.599",
       "date": "2026-12-22",
