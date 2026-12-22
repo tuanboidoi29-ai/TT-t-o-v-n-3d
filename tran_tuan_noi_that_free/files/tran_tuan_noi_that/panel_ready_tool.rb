@@ -209,6 +209,8 @@ module TranTuanNoiThat
         @width, @height, @thickness = width, height, thickness
         @rotation = 0
         @placement_plane = (kind == :horizontal ? :horizontal : :vertical)
+        @axis_u = X_AXIS.clone
+        @axis_v = (kind == :horizontal ? Y_AXIS.clone : Z_AXIS.clone)
         @ip = Sketchup::InputPoint.new
       end
 
@@ -217,6 +219,7 @@ module TranTuanNoiThat
       end
 
       def onMouseMove(_flags, x, y, view)
+        update_camera_axes(view)
         @ip.pick(view, x, y)
         view.tooltip = @ip.tooltip if @ip.valid?
         view.invalidate
@@ -227,6 +230,7 @@ module TranTuanNoiThat
       def draw(view)
         @ip.draw(view) if @ip.display?
         return unless @ip.valid?
+        update_camera_axes(view)
         base = outline(@ip.position)
         base = rotate_preview(base)
         normal = preview_normal
@@ -257,6 +261,7 @@ module TranTuanNoiThat
       end
 
       def onLButtonDown(_flags, x, y, view)
+        update_camera_axes(view)
         @ip.pick(view, x, y)
         return UI.beep unless @ip.valid?
         @origin = @ip.position
@@ -315,23 +320,29 @@ module TranTuanNoiThat
 
       private
 
+      # Keep preview and placed board parallel to the camera screen.
+      def update_camera_axes(view)
+        camera = view.camera
+        u = camera.xaxis.clone
+        v = camera.yaxis.clone
+        u.normalize!
+        v.normalize!
+        @axis_u = u
+        @axis_v = v
+      rescue StandardError
+        nil
+      end
+
       def outline(origin)
         # origin is the pivot at the geometric center of the board.
         half_w = @width / 2.0
         half_h = @height / 2.0
-        left = origin.offset(X_AXIS, -half_w)
-        right = origin.offset(X_AXIS, half_w)
-        if @placement_plane == :horizontal
-          [left.offset(Y_AXIS, -half_h),
-           right.offset(Y_AXIS, -half_h),
-           right.offset(Y_AXIS, half_h),
-           left.offset(Y_AXIS, half_h)]
-        else
-          [left.offset(Z_AXIS, -half_h),
-           right.offset(Z_AXIS, -half_h),
-           right.offset(Z_AXIS, half_h),
-           left.offset(Z_AXIS, half_h)]
-        end
+        left = origin.offset(@axis_u, -half_w)
+        right = origin.offset(@axis_u, half_w)
+        [left.offset(@axis_v, -half_h),
+         right.offset(@axis_v, -half_h),
+         right.offset(@axis_v, half_h),
+         left.offset(@axis_v, half_h)]
       end
 
       def rotate_preview(points)
@@ -339,8 +350,8 @@ module TranTuanNoiThat
         # The cursor remains the placement reference while the panel turns in place.
         a = @rotation.degrees
         c, sn = Math.cos(a), Math.sin(a)
-        axis_u = X_AXIS
-        axis_v = @placement_plane == :horizontal ? Y_AXIS : Z_AXIS
+        axis_u = @axis_u
+        axis_v = @axis_v
         center = points[0].offset(axis_u, @width / 2.0).offset(axis_v, @height / 2.0)
         points.map do |pt|
           d = pt - center
@@ -353,7 +364,7 @@ module TranTuanNoiThat
       end
 
       def preview_normal
-        @placement_plane == :horizontal ? Z_AXIS : Y_AXIS
+        @axis_u.cross(@axis_v)
       end
 
       def create_instance(origin)
