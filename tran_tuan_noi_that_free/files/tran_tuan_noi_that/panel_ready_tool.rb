@@ -321,19 +321,20 @@ module TranTuanNoiThat
       end
 
       def rotate_preview(points)
-        # Rotate in the panel plane around its first corner; keep dimensions intact.
+        # Rotate around the geometric center of the board, not its first corner.
+        # The cursor remains the placement reference while the panel turns in place.
         a = @rotation.degrees
         c, sn = Math.cos(a), Math.sin(a)
-        origin = points[0]
         axis_u = X_AXIS
         axis_v = @kind == :horizontal ? Y_AXIS : Z_AXIS
+        center = points[0].offset(axis_u, @width / 2.0).offset(axis_v, @height / 2.0)
         points.map do |pt|
-          d = pt - origin
+          d = pt - center
           u = d.dot(axis_u)
           v = d.dot(axis_v)
           nu = u * c - v * sn
           nv = u * sn + v * c
-          origin.offset(axis_u, nu).offset(axis_v, nv)
+          center.offset(axis_u, nu).offset(axis_v, nv)
         end
       end
 
