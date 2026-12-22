@@ -216,14 +216,32 @@ module TranTuanNoiThat
         view.invalidate
       end
 
+      # Preview is a true 3D prism using the exact placement dimensions.
+      # It stays full-size regardless of camera angle or whether the panel is upright.
       def draw(view)
         @ip.draw(view) if @ip.display?
         return unless @ip.valid?
-        pts = outline(@ip.position)
-        view.drawing_color = Sketchup::Color.new(70, 170, 255)
+        base = outline(@ip.position)
+        normal = @kind == :horizontal ? Z_AXIS : Y_AXIS
+        offset = normal.clone
+        offset.length = @thickness
+        top = base.map { |pt| pt.offset(offset) }
+        faces = [
+          [base[0],base[1],base[2],base[3]],
+          [top[0],top[1],top[2],top[3]],
+          [base[0],base[1],top[1],top[0]],
+          [base[1],base[2],top[2],top[1]],
+          [base[2],base[3],top[3],top[2]],
+          [base[3],base[0],top[0],top[3]]
+        ]
+        view.drawing_color = Sketchup::Color.new(205, 190, 165, 105)
+        faces.each { |face| view.draw(GL_POLYGON, face) }
+        view.drawing_color = Sketchup::Color.new(55, 155, 235)
         view.line_width = 2
-        view.draw(GL_LINE_STRIP, pts + [pts.first])
-        view.invalidate
+        edges = [[base[0],base[1]],[base[1],base[2]],[base[2],base[3]],[base[3],base[0]],
+                 [top[0],top[1]],[top[1],top[2]],[top[2],top[3]],[top[3],top[0]],
+                 [base[0],top[0]],[base[1],top[1]],[base[2],top[2]],[base[3],top[3]]]
+        edges.each { |edge| view.draw(GL_LINES, edge) }
       rescue StandardError
         nil
       end
