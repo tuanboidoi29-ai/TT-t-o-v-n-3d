@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.596'.freeze
+  VERSION = '1.9.597'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -300,6 +300,7 @@ module TranTuanNoiThat
         push_block_fast_tool
         path_draw_tool
         path_array_tool
+        panel_ready_tool
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -667,6 +668,7 @@ module TranTuanNoiThat
       install_dimensions_ui
       install_model_export_ui
       install_label_tool_ui
+      install_panel_ready_ui
       refresh_feature_commands
       # Không tạo thư viện công cụ riêng; dùng trực tiếp Toolbar icon của SketchUp.
       begin
@@ -1090,6 +1092,20 @@ module TranTuanNoiThat
       true
     rescue StandardError => error
       puts "[TT UI G-code] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_panel_ready_ui
+      return false unless defined?(TranTuanNoiThat::PanelReady)
+      @panel_ready_cmd ||= command(
+        'TẤM HỒI DỰNG SẴN',
+        'panel_ready.svg',
+        'Chọn hồi đứng hoặc hồi nằm, nhập kích thước và click vị trí để đặt tấm'
+      ) { PanelReady.show }
+      add_feature_command_once(@panel_ready_cmd, :panel_ready_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI PanelReady] #{error.class}: #{error.message}"
       false
     end
 
