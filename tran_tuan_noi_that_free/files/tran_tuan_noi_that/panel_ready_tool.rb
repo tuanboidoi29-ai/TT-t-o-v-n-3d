@@ -320,17 +320,12 @@ module TranTuanNoiThat
 
       private
 
-      # Keep preview and placed board parallel to the camera screen.
-      def update_camera_axes(view)
-        camera = view.camera
-        u = camera.xaxis.clone
-        v = camera.yaxis.clone
-        u.normalize!
-        v.normalize!
-        @axis_u = u
-        @axis_v = v
-      rescue StandardError
-        nil
+      # Preview must use the exact same world-space orientation as the
+      # component that will be created. Camera orbit changes only projection,
+      # never the board's actual placement direction.
+      def update_camera_axes(_view = nil)
+        @axis_u = X_AXIS.clone
+        @axis_v = (@placement_plane == :horizontal ? Y_AXIS.clone : Z_AXIS.clone)
       end
 
       def outline(origin, axis_u = @axis_u, axis_v = @axis_v)
