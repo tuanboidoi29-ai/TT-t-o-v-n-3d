@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Đồng bộ SHA-256 Panel Ready sau sửa lỗi cập nhật và hướng Preview.",
+  "notes": "1.9.609: Đồng bộ SHA-256 chính xác của panel_ready_tool.rb để khắc phục lỗi xác minh khi cập nhật.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
