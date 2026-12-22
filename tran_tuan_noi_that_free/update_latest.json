@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.595",
+  "version": "1.9.596",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.595: AUTO CNC quét cấu kiện và xuất CSV; chưa phát sinh G-code NCStudio.",
+  "notes": "1.9.596: Gỡ AUTO CNC khỏi runtime, thư viện công cụ và gói cài đặt theo yêu cầu.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -535,16 +535,6 @@
       "path": "tran_tuan_noi_that/path_array_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/path_array_tool.rb",
       "sha256": "89db21a13a8494b39bf344d741b1130682928fdf003e8f4ebc025d17c01b3da1"
-    },
-    {
-      "path": "tran_tuan_noi_that/auto_cnc_tool.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/auto_cnc_tool.rb",
-      "sha256": "a6cf8e56b8d9c7ba05d546b84c7e2962a3a14e1cd03fcc245d67304f94c9dac6"
-    },
-    {
-      "path": "tran_tuan_noi_that/icons/auto_cnc.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/auto_cnc.svg",
-      "sha256": "ab1bdd2ac6121e7826e088bdb1e1103067bb7131ce773faf127d0c60341c249d"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -586,9 +576,19 @@
     "tran_tuan_noi_that/room_cad.rb",
     "tran_tuan_noi_that/room_cad_ui.rb",
     "tran_tuan_noi_that/horizontal_link_tool.rb",
-    "tran_tuan_noi_that/icons/horizontal_link.svg"
+    "tran_tuan_noi_that/icons/horizontal_link.svg",
+    "tran_tuan_noi_that/auto_cnc_tool.rb",
+    "tran_tuan_noi_that/icons/auto_cnc.svg"
   ],
   "release_notes": [
+    {
+      "version": "1.9.596",
+      "title": "Gỡ AUTO CNC",
+      "details": [
+        "Bỏ nạp module AUTO CNC và lệnh trên giao diện.",
+        "Xóa file Ruby và icon AUTO CNC khi cập nhật."
+      ]
+    },
     {
       "version": "1.9.595",
       "title": "AUTO CNC – quét cấu kiện",
@@ -872,6 +872,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.596",
+      "date": "2026-12-22",
+      "notes": "1.9.596: Gỡ AUTO CNC khỏi runtime, thư viện công cụ và gói cài đặt theo yêu cầu."
+    },
     {
       "version": "1.9.595",
       "date": "2026-12-22",
