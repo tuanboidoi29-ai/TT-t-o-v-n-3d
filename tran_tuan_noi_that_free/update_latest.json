@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.604",
+  "version": "1.9.605",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.604: Thư viện Tấm Dựng Sẵn có mẫu ván 3D xoay được bằng cách giữ chuột và kéo; click mẫu để đặt.",
+  "notes": "1.9.605: Preview khi đặt tấm hiển thị khối 3D đủ chiều dài, chiều cao và độ dày; kích thước không đổi khi dựng đứng hoặc đổi góc nhìn.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "69df8e8102bf2b57ca0db51f4731d7b5ba368622a547f405ce5e805feb34970c"
+      "sha256": "0f03b8ce56645ecdfa34db609a7f3a6ea70ca8ac86a215d545369924b390669d"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "7c5f22bf19aa0589586d6c18d0f6b440be230d534372c12dfb7c0222ac8f50c6"
+      "sha256": "893ed5a7eaf9a70a60bbb199db2e70957384fae0fe80f163696cd8d738b82fed"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -539,7 +539,7 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": "7f572df1e36d7b9a1a4c2945280bb8fd4fe537a001b7fd398b9e4e5446b73a70"
+      "sha256": "5ed3f30c38895b678191aaa2d94195509c9411e553c3b24e59839cc24d02061c"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
@@ -891,6 +891,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.605",
+      "date": "2026-12-22",
+      "notes": "1.9.605: Preview khi đặt tấm hiển thị khối 3D đủ chiều dài, chiều cao và độ dày; kích thước không đổi khi dựng đứng hoặc đổi góc nhìn."
+    },
     {
       "version": "1.9.604",
       "date": "2026-12-22",
