@@ -300,6 +300,7 @@ module TranTuanNoiThat
         push_block_fast_tool
         path_draw_tool
         path_array_tool
+        auto_cnc_tool
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -666,6 +667,7 @@ module TranTuanNoiThat
       install_layout_stats_ui
       install_dimensions_ui
       install_model_export_ui
+      install_auto_cnc_ui
       install_label_tool_ui
       refresh_feature_commands
       # Không tạo thư viện công cụ riêng; dùng trực tiếp Toolbar icon của SketchUp.
@@ -1090,6 +1092,20 @@ module TranTuanNoiThat
       true
     rescue StandardError => error
       puts "[TT UI G-code] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_auto_cnc_ui
+      return false unless defined?(TranTuanNoiThat::AutoCNC)
+      @auto_cnc_cmd ||= command(
+        'AUTO CNC – QUÉT CẤU KIỆN',
+        'auto_cnc.svg',
+        'Quét Group/Component · đọc tên và kích thước hộp bao · xuất danh sách CSV'
+      ) { AutoCNC.show }
+      add_feature_command_once(@auto_cnc_cmd, :auto_cnc_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI AutoCNC] #{error.class}: #{error.message}"
       false
     end
 
