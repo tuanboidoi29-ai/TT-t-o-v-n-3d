@@ -19,7 +19,8 @@ module TranTuanNoiThat
       'hoi_phai' => ['HỒI PHẢI', :vertical],
       'hoi_sau' => ['TẤM HẬU', :back],
       'tam_ngang_tren' => ['TẤM NGANG TRÊN', :horizontal],
-      'tam_ngang_duoi' => ['TẤM NGANG DƯỚI', :horizontal]
+      'tam_ngang_duoi' => ['TẤM NGANG DƯỚI', :horizontal],
+      'xa_ngang' => ['THANH XÀ NGANG', :horizontal]
     }.freeze
 
     def show
@@ -30,8 +31,9 @@ module TranTuanNoiThat
       @dialog.add_action_callback('choose') do |_ctx, key|
         begin
           label, kind = TYPES.fetch(key.to_s)
-          width = TranTuanNoiThat.setting('panel_ready_width', 600).to_f.mm
-          height = TranTuanNoiThat.setting('panel_ready_height', 720).to_f.mm
+          is_xa = key.to_s == 'xa_ngang'
+          width = TranTuanNoiThat.setting(is_xa ? 'panel_ready_xa_length' : 'panel_ready_width', 600).to_f.mm
+          height = TranTuanNoiThat.setting(is_xa ? 'panel_ready_xa_height' : 'panel_ready_height', is_xa ? 100 : 720).to_f.mm
           thickness = TranTuanNoiThat.setting('panel_ready_thickness', 17.5).to_f.mm
           @dialog.close
           Sketchup.active_model.select_tool(PlacementTool.new(key.to_s, label, kind, width, height, thickness))
@@ -46,7 +48,7 @@ module TranTuanNoiThat
     def html
       cards = TYPES.map { |key, pair|
         kind = pair[1]
-        klass = kind == :horizontal ? 'slab horizontal' : (kind == :back ? 'slab back' : 'slab vertical')
+        klass = key == 'xa_ngang' ? 'slab xa' : (kind == :horizontal ? 'slab horizontal' : (kind == :back ? 'slab back' : 'slab vertical'))
         %(<button class="card" data-key="#{key}" onclick="chooseCard(this)"><span class="preview" title="Giữ chuột và kéo để xoay mẫu 3D"><i class="#{klass}"><em></em><b class="edge"></b></i></span><b>#{pair[0]}</b><small>Kéo để xoay 3D · Click để đặt</small></button>)
       }.join
       <<~HTML
@@ -67,6 +69,8 @@ module TranTuanNoiThat
       .slab.back{height:84px;width:112px;background:linear-gradient(145deg,#d9e5ec,#aebfcb);border-color:#8499a8;box-shadow:8px 10px 0 #8195a4}
       .slab.back:before{background:#8195a4}.slab.back:after{background:#9aafbd}
       .slab.horizontal{height:58px;width:140px}
+      .slab.xa{height:30px;width:148px;background:linear-gradient(145deg,#e8c99c,#bd8d59);box-shadow:8px 8px 0 #92704f}
+      .slab.xa:before{bottom:-8px;height:8px;background:#a97f55}.slab.xa:after{right:-8px;width:8px;background:#b88b5d}
       b{display:block;font-size:13px}small{display:block;margin-top:4px;color:#637d91;font-size:11px}
       </style></head><body><h2>THƯ VIỆN TẤM DỰNG SẴN</h2>
       <div class="hint">Giữ chuột trái trên mẫu để xoay xem khối ván 3D. Click mẫu để kích hoạt công cụ đặt trực tiếp trong SketchUp. Tấm hậu cho phép nhập độ dày tại VCB.</div>
