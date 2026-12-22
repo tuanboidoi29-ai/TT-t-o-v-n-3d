@@ -22,7 +22,10 @@ module TranTuanNoiThat
       'tam_ngang_tren' => ['TẤM NGANG TRÊN', :horizontal],
       'tam_ngang_duoi' => ['TẤM NGANG DƯỚI', :horizontal],
       'xa_ngang' => ['THANH XÀ NGANG', :horizontal],
-      'phao_chu_l' => ['THANH PHÀO CHỮ L', :l_profile]
+      'phao_chu_l' => ['THANH PHÀO CHỮ L', :l_profile],
+      'phao_l_trai' => ['PHÀO L VUÔNG GÓC TRÁI', :l_profile],
+      'phao_l_phai' => ['PHÀO L VUÔNG GÓC PHẢI', :l_profile],
+      'phao_l_hai_ben' => ['PHÀO L VUÔNG GÓC TRÁI VÀ PHẢI', :l_profile]
     }.freeze
 
     def show
@@ -49,7 +52,7 @@ module TranTuanNoiThat
         begin
           label, kind = TYPES.fetch(key.to_s)
           is_xa = key.to_s == 'xa_ngang'
-          is_l = key.to_s == 'phao_chu_l'
+          is_l = key.to_s.start_with?('phao_')
           width = TranTuanNoiThat.setting("panel_ready_#{key}_width", is_xa ? 600 : (is_l ? 600 : 600)).to_f.mm
           height = TranTuanNoiThat.setting("panel_ready_#{key}_height", is_xa ? 100 : (is_l ? 50 : 720)).to_f.mm
           thickness = TranTuanNoiThat.setting("panel_ready_#{key}_thickness", is_l ? 17.5 : 17.5).to_f.mm
@@ -66,9 +69,9 @@ module TranTuanNoiThat
     def html
       cards = TYPES.map { |key, pair|
         kind = pair[1]
-        klass = key == 'xa_ngang' ? 'slab xa' : (key == 'phao_chu_l' ? 'slab lprofile' : (kind == :horizontal ? 'slab horizontal' : (kind == :back ? 'slab back' : 'slab vertical')))
-        default_w = key == 'xa_ngang' ? 600 : (key == 'phao_chu_l' ? 600 : 600)
-        default_h = key == 'xa_ngang' ? 100 : (key == 'phao_chu_l' ? 50 : 720)
+        klass = key == 'xa_ngang' ? 'slab xa' : (key.start_with?('phao_') ? 'slab lprofile' : (kind == :horizontal ? 'slab horizontal' : (kind == :back ? 'slab back' : 'slab vertical')))
+        default_w = key == 'xa_ngang' ? 600 : (key.start_with?('phao_') ? 600 : 600)
+        default_h = key == 'xa_ngang' ? 100 : (key.start_with?('phao_') ? 50 : 720)
         default_t = 17.5
         %(<section class="card"><button class="pick" data-key="#{key}" onclick="chooseCard(this)"><span class="preview" title="Giữ chuột và kéo để xoay mẫu 3D"><i class="#{klass}"><em></em><b class="edge"></b></i></span><b>#{pair[0]}</b><small>Click mẫu để đặt</small></button><div class="params"><label>Dài / Rộng <input id="#{key}_width" type="number" value="#{default_w}" min="1"></label><label>Cao <input id="#{key}_height" type="number" value="#{default_h}" min="1"></label><label>Dày <input id="#{key}_thickness" type="number" value="#{default_t}" min="1" step="0.5"></label><button class="save" onclick="saveParams('#{key}')">Lưu thông số</button></div></section>)
       }.join
@@ -262,7 +265,7 @@ module TranTuanNoiThat
         @ip.draw(view) if @ip.display?
         return unless @ip.valid?
         update_camera_axes(view)
-        if @key == 'phao_chu_l'
+        if @key.start_with?('phao_')
           faces = l_profile_preview_faces(@ip.position)
           caps = l_profile_preview_caps(@ip.position)
         else
@@ -438,22 +441,33 @@ module TranTuanNoiThat
           # that meet at 90 degrees. Their overlap at the corner avoids a gap.
           t = @thickness
           leg = @height
-          parts = [
-            ['CANH_DUNG', [
-              Geom::Point3d.new(0, 0, 0),
-              Geom::Point3d.new(0, t, 0),
-              Geom::Point3d.new(0, t, leg),
-              Geom::Point3d.new(0, 0, leg)
-            ]],
-            ['CANH_NGANG', [
-              # Butt joint: horizontal leg starts at the outer face of
-              # the vertical leg (Y=t), so the two solids touch without overlap.
-              Geom::Point3d.new(0, t, 0),
-              Geom::Point3d.new(0, leg, 0),
-              Geom::Point3d.new(0, leg, t),
-              Geom::Point3d.new(0, t, t)
-            ]]
+          vertical_left = [
+            Geom::Point3d.new(0, 0, 0), Geom::Point3d.new(0, t, 0),
+            Geom::Point3d.new(0, t, leg), Geom::Point3d.new(0, 0, leg)
           ]
+          vertical_right = [
+            Geom::Point3d.new(0, leg-t, 0), Geom::Point3d.new(0, leg, 0),
+            Geom::Point3d.new(0, leg, leg), Geom::Point3d.new(0, leg-t, leg)
+          ]
+          horizontal_left = [
+            Geom::Point3d.new(0, t, 0), Geom::Point3d.new(0, leg, 0),
+            Geom::Point3d.new(0, leg, t), Geom::Point3d.new(0, t, t)
+          ]
+          horizontal_right = [
+            Geom::Point3d.new(0, 0, 0), Geom::Point3d.new(0, leg-t, 0),
+            Geom::Point3d.new(0, leg-t, t), Geom::Point3d.new(0, 0, t)
+          ]
+          parts = case @key
+          when 'phao_l_trai'
+            [['CANH_DUNG_TRAI', vertical_left], ['CANH_NGANG_TRAI', horizontal_left]]
+          when 'phao_l_phai'
+            [['CANH_DUNG_PHAI', vertical_right], ['CANH_NGANG_PHAI', horizontal_right]]
+          when 'phao_l_hai_ben'
+            [['CANH_DUNG_TRAI', vertical_left], ['CANH_NGANG_TRAI', horizontal_left],
+             ['CANH_DUNG_PHAI', vertical_right], ['CANH_NGANG_PHAI', horizontal_right]]
+          else
+            [['CANH_DUNG', vertical_left], ['CANH_NGANG', horizontal_left]]
+          end
           parts.each do |part_name, corners|
             group = definition.entities.add_group
             group.name = "PHAO_L_#{part_name}"
@@ -463,7 +477,7 @@ module TranTuanNoiThat
             face.pushpull(@width)
             group.set_attribute('TT_PANEL_READY', 'part', part_name)
           end
-          definition.set_attribute('TT_PANEL_READY', 'split_parts', 2)
+          definition.set_attribute('TT_PANEL_READY', 'split_parts', parts.length)
         else
           pts = rotate_preview(outline(ORIGIN, place_u, place_v), place_u, place_v)
           normal = place_u.cross(place_v)
