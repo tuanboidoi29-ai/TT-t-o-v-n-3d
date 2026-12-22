@@ -382,7 +382,10 @@ module TranTuanNoiThat
         raise 'Không tạo được mặt tấm.' unless face
         face.reverse! if face.normal.dot(normal) < 0
         face.pushpull(@thickness)
-        instance = model.active_entities.add_instance(definition, IDENTITY)
+        # Geometry is centered around local ORIGIN; move the component center
+        # to the picked point. Keep world upright/flat axes, not camera tilt.
+        tr = Geom::Transformation.translation(origin)
+        instance = model.active_entities.add_instance(definition, tr)
         instance.name = @label
         instance.set_attribute('TT_PANEL_READY','type',@key)
         instance.set_attribute('TT_PANEL_READY','width_mm',@width.to_mm)
