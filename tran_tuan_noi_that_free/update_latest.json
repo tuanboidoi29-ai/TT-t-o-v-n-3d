@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.609: Đồng bộ SHA-256 chính xác của panel_ready_tool.rb để khắc phục lỗi xác minh khi cập nhật.",
+  "notes": "Thêm tiết diện phào chữ L dạng khối đùn và Preview 3D trùng hình học; thông số lưu riêng từng đối tượng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
