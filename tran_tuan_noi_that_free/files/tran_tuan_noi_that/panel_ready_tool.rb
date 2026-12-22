@@ -1,30 +1,33 @@
 # encoding: UTF-8
 require 'sketchup.rb'
-require 'json'
 
 module TranTuanNoiThat
   module PanelReady
     extend self
 
+    TYPES = {
+      'hoi_trai' => ['HỒI TRÁI', :vertical],
+      'hoi_phai' => ['HỒI PHẢI', :vertical],
+      'hoi_sau' => ['TẤM HẬU', :back],
+      'tam_ngang_tren' => ['TẤM NGANG TRÊN', :horizontal],
+      'tam_ngang_duoi' => ['TẤM NGANG DƯỚI', :horizontal]
+    }.freeze
+
     def show
       @dialog.close if @dialog && @dialog.visible?
-      @dialog = UI::HtmlDialog.new(dialog_title: 'TẤM HỒI DỰNG SẴN', preferences_key: 'TT.PanelReady', width: 430, height: 520, resizable: false, style: UI::HtmlDialog::STYLE_DIALOG)
-      @dialog.add_action_callback('place_panel') do |_ctx, json|
+      @dialog = UI::HtmlDialog.new(dialog_title: 'THƯ VIỆN TẤM DỰNG SẴN',
+        preferences_key: 'TT.PanelReady', width: 500, height: 440,
+        resizable: true, style: UI::HtmlDialog::STYLE_DIALOG)
+      @dialog.add_action_callback('choose') do |_ctx, key|
         begin
-          data = JSON.parse(json)
-          width = Float(data['width'])
-          height = Float(data['height'])
-          thickness = Float(data['thickness'])
-          kind = data['kind'].to_s == 'horizontal' ? :horizontal : :vertical
-          raise 'Kích thước phải lớn hơn 0 mm.' unless [width, height, thickness].all? { |v| v > 0 && v < 10000 }
-          TranTuanNoiThat.save_setting('panel_ready_width', width)
-          TranTuanNoiThat.save_setting('panel_ready_height', height)
-          TranTuanNoiThat.save_setting('panel_ready_thickness', thickness)
-          TranTuanNoiThat.save_setting('panel_ready_kind', kind.to_s)
+          label, kind = TYPES.fetch(key.to_s)
+          width = setting('panel_ready_width', 600).to_f.mm
+          height = setting('panel_ready_height', 720).to_f.mm
+          thickness = setting('panel_ready_thickness', 17.5).to_f.mm
           @dialog.close
-          Sketchup.active_model.select_tool(PlacementTool.new(width.mm, height.mm, thickness.mm, kind))
+          Sketchup.active_model.select_tool(PlacementTool.new(key.to_s, label, kind, width, height, thickness))
         rescue StandardError => e
-          @dialog.execute_script("showError(#{JSON.generate(e.message)})")
+          UI.messagebox("Thư viện tấm: #{e.message}")
         end
       end
       @dialog.set_html(html)
@@ -32,39 +35,31 @@ module TranTuanNoiThat
     end
 
     def html
-      w = TranTuanNoiThat.setting('panel_ready_width', 600).to_f
-      h = TranTuanNoiThat.setting('panel_ready_height', 720).to_f
-      t = TranTuanNoiThat.setting('panel_ready_thickness', 17.5).to_f
-      kind = TranTuanNoiThat.setting('panel_ready_kind', 'vertical').to_s
+      cards = TYPES.map { |key, pair|
+        %(<button onclick="sketchup.choose('#{key}')"><b>#{pair[0]}</b><small>Click để chọn và đặt ngay</small></button>)
+      }.join
       <<~HTML
       <!doctype html><html><head><meta charset="utf-8"><style>
-      *{box-sizing:border-box}body{font:14px Arial;background:#071d35;color:#fff;padding:20px;margin:0}
-      h2{margin:0 0 8px;color:#fff}.muted{color:#b9d8f5;margin-bottom:16px}
-      .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice{padding:14px;border:1px solid #397caf;border-radius:8px;background:#0b3158}
-      label{display:block;margin:14px 0 6px;font-weight:bold}input{width:100%;padding:10px;border:1px solid #3f7fb5;border-radius:6px;background:#06182d;color:white;font-size:15px}
-      button{margin-top:18px;width:100%;padding:13px;background:#1677e8;color:white;border:0;border-radius:7px;font-weight:bold;font-size:15px}
-      #err{color:#ffd9eb;margin-top:10px}
-      </style></head><body><h2>TẤM HỒI DỰNG SẴN</h2><div class="muted">Chọn loại tấm, nhập kích thước rồi click vị trí đặt trong mô hình.</div>
-      <div class="choices">
-      <label class="choice"><input type="radio" name="kind" value="vertical" #{kind == 'vertical' ? 'checked' : ''}> HỒI ĐỨNG</label>
-      <label class="choice"><input type="radio" name="kind" value="horizontal" #{kind == 'horizontal' ? 'checked' : ''}> HỒI NẰM</label>
-      </div>
-      <label>Dài / Rộng (mm)</label><input id="width" type="number" min="1" value="#{w}">
-      <label>Cao / Sâu (mm)</label><input id="height" type="number" min="1" value="#{h}">
-      <label>Độ dày (mm)</label><input id="thickness" type="number" min="1" value="#{t}">
-      <button onclick="sketchup.place_panel(JSON.stringify({kind:document.querySelector('input[name=kind]:checked').value,width:width.value,height:height.value,thickness:thickness.value}))">CHỌN VỊ TRÍ VÀ ĐẶT TẤM</button><div id="err"></div>
-      <script>function showError(s){document.getElementById('err').textContent=s}</script></body></html>
+      *{box-sizing:border-box}body{font:14px Arial;background:#10243a;color:#fff;padding:16px;margin:0}
+      h2{margin:0 0 8px}.hint{color:#bdd2e7;margin-bottom:14px}
+      .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      button{height:112px;border:1px solid #5282aa;border-radius:9px;background:#173d60;color:white;cursor:pointer;font-size:15px}
+      button:hover{background:#205783}small{display:block;margin-top:12px;color:#b9d8f5}
+      </style></head><body><h2>THƯ VIỆN TẤM DỰNG SẴN</h2>
+      <div class="hint">Chọn loại tấm để kích hoạt công cụ đặt trực tiếp trong SketchUp. Tấm hậu cho phép nhập độ dày tại VCB.</div>
+      <div class="grid">#{cards}</div></body></html>
       HTML
     end
 
     class PlacementTool
-      def initialize(width, height, thickness, kind)
-        @width, @height, @thickness, @kind = width, height, thickness, kind
+      def initialize(key, label, kind, width, height, thickness)
+        @key, @label, @kind = key, label, kind
+        @width, @height, @thickness = width, height, thickness
         @ip = Sketchup::InputPoint.new
       end
 
       def activate
-        Sketchup.status_text = 'TẤM HỒI DỰNG SẴN: Di chuột chọn vị trí · Click đặt tấm · ESC thoát.'
+        Sketchup.status_text = "TT #{@label}: rê chuột xem trước · click đặt · #{@kind == :back ? 'nhập độ dày tại Measurements/VCB rồi Enter' : 'nhập kích thước tại Measurements nếu cần'} · ESC thoát."
       end
 
       def onMouseMove(_flags, x, y, view)
@@ -76,9 +71,11 @@ module TranTuanNoiThat
       def draw(view)
         @ip.draw(view) if @ip.display?
         return unless @ip.valid?
-        view.drawing_color = Sketchup::Color.new(70, 160, 255, 100)
+        pts = outline(@ip.position)
+        view.drawing_color = Sketchup::Color.new(70, 170, 255)
         view.line_width = 2
-        view.draw(GL_LINES, preview_points)
+        view.draw(GL_LINE_STRIP, pts + [pts.first])
+        view.invalidate
       rescue StandardError
         nil
       end
@@ -86,8 +83,27 @@ module TranTuanNoiThat
       def onLButtonDown(_flags, x, y, view)
         @ip.pick(view, x, y)
         return UI.beep unless @ip.valid?
-        create_panel(@ip.position)
+        @origin = @ip.position
+        create_instance(@origin)
         view.invalidate
+      end
+
+      def onUserText(text, view)
+        value = text.to_s.to_l
+        raise ArgumentError, 'Độ dày phải lớn hơn 0.' unless value > 0
+        if @kind == :back
+          @thickness = value
+          TranTuanNoiThat.save_setting('panel_ready_thickness', value.to_mm)
+          create_instance(@origin) if @origin
+          Sketchup.status_text = "TẤM HẬU: độ dày #{@thickness.to_mm.round(2)} mm. Click để đặt tấm tiếp theo."
+        else
+          @width = value
+          Sketchup.status_text = "Kích thước đã nhận: #{value.to_mm.round(2)} mm. Click để đặt."
+        end
+        view.invalidate
+      rescue StandardError => e
+        UI.beep
+        Sketchup.status_text = "Giá trị không hợp lệ: #{e.message}"
       end
 
       def onCancel(_reason, view)
@@ -97,46 +113,39 @@ module TranTuanNoiThat
 
       private
 
-      def preview_points
-        p = @ip.position
-        if @kind == :vertical
-          a=[p, p.offset(X_AXIS,@width), p.offset(X_AXIS,@width).offset(Z_AXIS,@height), p.offset(Z_AXIS,@height)]
+      def outline(origin)
+        if @kind == :horizontal
+          [origin, origin.offset(X_AXIS,@width), origin.offset(X_AXIS,@width).offset(Y_AXIS,@height), origin.offset(Y_AXIS,@height)]
         else
-          a=[p, p.offset(X_AXIS,@width), p.offset(X_AXIS,@width).offset(Y_AXIS,@height), p.offset(Y_AXIS,@height)]
+          [origin, origin.offset(X_AXIS,@width), origin.offset(X_AXIS,@width).offset(Z_AXIS,@height), origin.offset(Z_AXIS,@height)]
         end
-        [[0,1],[1,2],[2,3],[3,0]].flat_map{|i,j|[a[i],a[j]]}
       end
 
-      def create_panel(origin)
+      def create_instance(origin)
+        return unless origin
         model = Sketchup.active_model
-        model.start_operation('Tạo tấm hồi dựng sẵn', true)
-        group = model.active_entities.add_group
-        entities = group.entities
-        if @kind == :vertical
-          pts=[origin,origin.offset(X_AXIS,@width),origin.offset(X_AXIS,@width).offset(Z_AXIS,@height),origin.offset(Z_AXIS,@height)]
-          normal=Y_AXIS
-          name='TAM_HOI_DUNG'
-        else
-          pts=[origin,origin.offset(X_AXIS,@width),origin.offset(X_AXIS,@width).offset(Y_AXIS,@height),origin.offset(Y_AXIS,@height)]
-          normal=Z_AXIS
-          name='TAM_HOI_NAM'
-        end
-        face=entities.add_face(pts)
-        raise 'Không tạo được mặt tấm tại vị trí này.' unless face
-        face.reverse! if face.normal.dot(normal)<0
+        model.start_operation("Tạo #{@label}", true)
+        pts = outline(ORIGIN)
+        normal = @kind == :horizontal ? Z_AXIS : Y_AXIS
+        definition = model.definitions.add("#{@key.upcase}_#{Time.now.to_i}_#{rand(10000)}")
+        face = definition.entities.add_face(pts)
+        raise 'Không tạo được mặt tấm.' unless face
+        face.reverse! if face.normal.dot(normal) < 0
         face.pushpull(@thickness)
-        group.name=name
-        group.set_attribute('TT_PANEL_READY','kind',@kind.to_s)
-        group.set_attribute('TT_PANEL_READY','width_mm',@width.to_mm)
-        group.set_attribute('TT_PANEL_READY','height_mm',@height.to_mm)
-        group.set_attribute('TT_PANEL_READY','thickness_mm',@thickness.to_mm)
+        tr = Geom::Transformation.translation(origin - ORIGIN)
+        instance = model.active_entities.add_instance(definition, tr)
+        instance.name = @label
+        instance.set_attribute('TT_PANEL_READY','type',@key)
+        instance.set_attribute('TT_PANEL_READY','width_mm',@width.to_mm)
+        instance.set_attribute('TT_PANEL_READY','height_mm',@height.to_mm)
+        instance.set_attribute('TT_PANEL_READY','thickness_mm',@thickness.to_mm)
         model.selection.clear
-        model.selection.add(group)
+        model.selection.add(instance)
         model.commit_operation
-        Sketchup.status_text='Đã tạo tấm. Click tiếp để đặt tấm khác · ESC kết thúc.'
+        Sketchup.status_text = "#{@label} đã tạo thành Component Instance riêng. Click tiếp để đặt; ESC thoát."
       rescue StandardError => e
         model.abort_operation
-        UI.messagebox("TẤM HỒI DỰNG SẴN: #{e.message}")
+        UI.messagebox("TT #{@label}: #{e.message}")
       end
     end
   end
