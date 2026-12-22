@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.600",
+  "version": "1.9.601",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.600: Thêm phím TAB kích hoạt công cụ SCALE cho Component tấm dựng sẵn.",
+  "notes": "1.9.601: Thêm SCALE 4 tay nắm tùy chỉnh tại trung điểm 4 cạnh độ dày; kéo để co giãn hai trục mặt tấm, giữ nguyên độ dày.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "f7a2689ee16a9a6724448c2b6ee051bac8f8046a0e0307f800548b036fc57920"
+      "sha256": "3d6bb963d36850ed49b539567af406d77fd4e5184b218a40b73ca2289861e520"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "95953e12b430c5f563042f4f0d67f8dbd44936c1261e484724cfe63c4310ec06"
+      "sha256": "fcbd74269c6b8b6e9c62412530b9db3f1707840cbd737c062cef67c10ccc2ab6"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -539,7 +539,7 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": "471b604c2aaa1b0a3a382d5a8c6f809b97009f4aa7abe5ffe1699e2b1b0ee60e"
+      "sha256": "23393cb5456e5fafa25e3ae85aa0fc95297728d48badb56c989ae928d846a5fc"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
@@ -891,6 +891,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.601",
+      "date": "2026-12-22",
+      "notes": "1.9.601: Thêm SCALE 4 tay nắm tùy chỉnh tại trung điểm 4 cạnh độ dày; kéo để co giãn hai trục mặt tấm, giữ nguyên độ dày."
+    },
     {
       "version": "1.9.600",
       "date": "2026-12-22",
