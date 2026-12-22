@@ -539,12 +539,12 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": ""
+      "sha256": "0330658a9643e98cd94808a89f573f004862305b6ec5a13f900f6d5a3a3b87ec"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/panel_ready.svg",
-      "sha256": ""
+      "sha256": "23842136c434fc4cb35b6d9a2a859a20b90489dd01a28f30a7430c59cd92a725"
     }
   ],
   "stretch_mode_version": "1.0.1",
