@@ -94,7 +94,7 @@ module TranTuanNoiThat
         if @kind == :back
           @thickness = value
           TranTuanNoiThat.save_setting('panel_ready_thickness', value.to_mm)
-          create_instance(@origin) if @origin
+          # Chỉ cập nhật thông số cho lần đặt tiếp theo; không tạo bản sao ngoài ý muốn.
           Sketchup.status_text = "TẤM HẬU: độ dày #{@thickness.to_mm.round(2)} mm. Click để đặt tấm tiếp theo."
         else
           @width = value
