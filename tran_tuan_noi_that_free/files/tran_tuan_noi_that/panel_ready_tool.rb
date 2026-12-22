@@ -467,10 +467,13 @@ module TranTuanNoiThat
           ridge_h = [t * 0.18, 2.mm].max
           rails = case @key
           when 'phao_l_phai'
-            [[:vertical, 0, 0, len], [:horizontal, 0, 0, len]]
+            # Mirrored L: upright at left, horizontal rail at the top.
+            [[:vertical, 0, 0, len], [:horizontal, 0, len - w, len]]
           when 'phao_l_hai_ben'
-            [[:vertical, 0, 0, len], [:horizontal, 0, 0, len], [:horizontal, 0, w - t, len]]
+            # U profile: one upright plus top and bottom horizontal rails.
+            [[:vertical, 0, 0, len], [:horizontal, 0, 0, len], [:horizontal, 0, len - w, len]]
           else
+            # Left L: upright at left, horizontal rail at the bottom.
             [[:vertical, 0, 0, len], [:horizontal, 0, 0, len]]
           end
           rails.each_with_index do |(direction, xoff, zoff, rail_len), idx|
