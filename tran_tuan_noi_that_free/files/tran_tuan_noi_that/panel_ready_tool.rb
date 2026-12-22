@@ -47,7 +47,7 @@ module TranTuanNoiThat
       cards = TYPES.map { |key, pair|
         kind = pair[1]
         klass = kind == :horizontal ? 'slab horizontal' : (kind == :back ? 'slab back' : 'slab vertical')
-        %(<button class="card" onclick="sketchup.choose('#{key}')"><span class="preview"><i class="#{klass}"><em></em></i></span><b>#{pair[0]}</b><small>3D · Click để đặt ngay</small></button>)
+        %(<button class="card" data-key="#{key}" onclick="chooseCard(this)"><span class="preview" title="Giữ chuột và kéo để xoay mẫu 3D"><i class="#{klass}"><em></em><b class="edge"></b></i></span><b>#{pair[0]}</b><small>Kéo để xoay 3D · Click để đặt</small></button>)
       }.join
       <<~HTML
       <!doctype html><html><head><meta charset="utf-8"><style>
@@ -56,19 +56,41 @@ module TranTuanNoiThat
       .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
       button.card{height:164px;border:1px solid #c5d3df;border-radius:11px;background:#fff;color:#17324a;cursor:pointer;font-size:14px;padding:8px;box-shadow:0 2px 5px #193b5518}
       button.card:hover{background:#f5faff;border-color:#2e83bd;transform:translateY(-1px)}
-      .preview{height:105px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(145deg,#f5f8fb,#dce7f0);border-radius:7px;margin-bottom:7px;perspective:450px}
-      .slab{position:relative;display:block;width:128px;height:65px;background:linear-gradient(145deg,#e6cba2,#c99d69);border:1px solid #98734d;transform:rotateX(58deg) rotateZ(-28deg);box-shadow:9px 12px 0 #92704f;transform-style:preserve-3d}
+      .preview{height:105px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(145deg,#f5f8fb,#dce7f0);border-radius:7px;margin-bottom:7px;perspective:650px;cursor:grab;touch-action:none}
+      .preview:active{cursor:grabbing}
+      .slab{position:relative;display:block;width:128px;height:65px;background:linear-gradient(145deg,#f0d9b5,#c99d69);border:1px solid #98734d;transform:rotateX(58deg) rotateZ(-28deg);box-shadow:9px 12px 0 #92704f;transform-style:preserve-3d;transition:transform .08s linear}
       .slab:before{content:"";position:absolute;left:0;right:0;bottom:-11px;height:11px;background:#a97f55;transform:skewX(40deg);transform-origin:top}
       .slab:after{content:"";position:absolute;top:0;right:-11px;width:11px;height:100%;background:#b88b5d;transform:skewY(40deg);transform-origin:left}
-      .slab em{position:absolute;inset:8px;border:1px solid #f4e4cb;opacity:.7}
+      .slab em{position:absolute;inset:8px;border:1px solid #f4e4cb;opacity:.7;pointer-events:none}
+      .slab .edge{position:absolute;left:0;right:0;bottom:-11px;height:11px;background:#a97f55;display:block}
       .slab.vertical{height:76px;width:105px;transform:rotateX(58deg) rotateZ(-28deg) rotateY(-8deg)}
       .slab.back{height:84px;width:112px;background:linear-gradient(145deg,#d9e5ec,#aebfcb);border-color:#8499a8;box-shadow:8px 10px 0 #8195a4}
       .slab.back:before{background:#8195a4}.slab.back:after{background:#9aafbd}
       .slab.horizontal{height:58px;width:140px}
       b{display:block;font-size:13px}small{display:block;margin-top:4px;color:#637d91;font-size:11px}
       </style></head><body><h2>THƯ VIỆN TẤM DỰNG SẴN</h2>
-      <div class="hint">Xem trước hình khối 3D của từng loại tấm. Click vào mẫu để kích hoạt công cụ đặt trực tiếp trong SketchUp. Tấm hậu cho phép nhập độ dày tại VCB.</div>
-      <div class="grid">#{cards}</div></body></html>
+      <div class="hint">Giữ chuột trái trên mẫu để xoay xem khối ván 3D. Click mẫu để kích hoạt công cụ đặt trực tiếp trong SketchUp. Tấm hậu cho phép nhập độ dày tại VCB.</div>
+      <div class="grid">#{cards}</div>
+      <script>
+      let moved=false,active=null,startX=0,startY=0,rx=58,rz=-28;
+      document.querySelectorAll('.preview').forEach(function(box){
+        box.addEventListener('pointerdown',function(e){
+          e.preventDefault();active=box;startX=e.clientX;startY=e.clientY;moved=false;
+          const slab=box.querySelector('.slab');const st=slab.style.transform;
+          const mx=st.match(/rotateX\((-?[0-9.]+)deg\).*rotateZ\((-?[0-9.]+)deg\)/);
+          rx=mx?parseFloat(mx[1]):58;rz=mx?parseFloat(mx[2]):-28;box.setPointerCapture(e.pointerId);
+        });
+        box.addEventListener('pointermove',function(e){
+          if(active!==box)return;
+          const dx=e.clientX-startX,dy=e.clientY-startY;
+          if(Math.abs(dx)+Math.abs(dy)>3)moved=true;
+          box.querySelector('.slab').style.transform='rotateX('+(rx-dy*.8)+'deg) rotateZ('+(rz+dx*.8)+'deg)';
+        });
+        box.addEventListener('pointerup',function(){active=null;});
+        box.addEventListener('pointercancel',function(){active=null;});
+      });
+      function chooseCard(card){if(moved){moved=false;return;}sketchup.choose(card.dataset.key);}
+      </script></body></html>
       HTML
     end
 
