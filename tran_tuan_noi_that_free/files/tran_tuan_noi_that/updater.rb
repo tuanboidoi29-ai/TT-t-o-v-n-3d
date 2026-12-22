@@ -342,7 +342,7 @@ module TranTuanNoiThat
       begin
         uri = URI.parse(url)
         if uri.host == 'raw.githubusercontent.com'
-          parts = uri.path.sub(%r{\\A/}, '').split('/')
+          parts = uri.path.sub(%r{\A/}, '').split('/')
           if parts.length >= 4
             owner, repo, ref = parts.shift(3)
             path = parts.join('/')
