@@ -339,20 +339,20 @@ module TranTuanNoiThat
       end
 
       def rotate_preview(points, axis_u = @axis_u, axis_v = @axis_v)
-        # Rotate around the geometric center using the supplied plane basis.
+        # Keep the picked lower corner fixed while rotating the board.
+        # Axes are world X/Z (upright) or X/Y (flat), independent of camera.
         a = @rotation.degrees
         c, sn = Math.cos(a), Math.sin(a)
-        center = points[0].offset(axis_u, @width / 2.0).offset(axis_v, @height / 2.0)
+        pivot = points[0]
         points.map do |pt|
-          d = pt - center
+          d = pt - pivot
           u = d.dot(axis_u)
           v = d.dot(axis_v)
           nu = u * c - v * sn
           nv = u * sn + v * c
-          center.offset(axis_u, nu).offset(axis_v, nv)
+          pivot.offset(axis_u, nu).offset(axis_v, nv)
         end
       end
-
       def preview_normal
         @axis_u.cross(@axis_v)
       end
