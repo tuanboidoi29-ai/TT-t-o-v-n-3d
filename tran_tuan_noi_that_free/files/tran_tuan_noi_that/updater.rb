@@ -346,6 +346,9 @@ module TranTuanNoiThat
           if parts.length >= 4
             owner, repo, ref = parts.shift(3)
             path = parts.join('/')
+            # Separate GitHub browser route as a fallback when raw host is blocked.
+            github_raw = "https://github.com/#{owner}/#{repo}/raw/refs/heads/#{ref}/#{path}"
+            list << fresh_url(github_raw)
             jsdelivr = "https://cdn.jsdelivr.net/gh/#{owner}/#{repo}@#{ref}/#{path}"
             list << fresh_url(jsdelivr)
           end
@@ -402,7 +405,7 @@ module TranTuanNoiThat
       raise 'Quá nhiều lần chuyển hướng.' if limit <= 0
       uri = URI.parse(url)
       raise 'Chỉ cho phép cập nhật HTTPS.' unless uri.is_a?(URI::HTTPS)
-      raise 'Máy chủ cập nhật không hợp lệ.' unless %w[raw.githubusercontent.com cdn.jsdelivr.net api.github.com].include?(uri.host)
+      raise 'Máy chủ cập nhật không hợp lệ.' unless %w[raw.githubusercontent.com github.com cdn.jsdelivr.net api.github.com].include?(uri.host)
 
       headers = {
         'User-Agent' => 'TranTuanNoiThat-SketchUp/1.9.331',
