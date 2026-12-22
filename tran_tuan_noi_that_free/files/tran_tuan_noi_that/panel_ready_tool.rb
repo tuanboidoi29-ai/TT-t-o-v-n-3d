@@ -456,48 +456,64 @@ module TranTuanNoiThat
         place_v = (@placement_plane == :horizontal ? Y_AXIS.clone : Z_AXIS.clone)
         definition = model.definitions.add("#{@key.upcase}_#{Time.now.to_i}_#{rand(10000)}")
         if @key.start_with?('phao_')
-          # Build the L profile from two distinct solids (two editable groups)
-          # that meet at 90 degrees. Their overlap at the corner avoids a gap.
+          # Build the moulding as separate rectangular rails, matching the
+          # supplied reference: left L, mirrored L, and three-sided U.
+          # The rails are individual groups inside one parent component.
           t = @thickness
-          leg = @height
-          vertical_left = [
-            Geom::Point3d.new(0, 0, 0), Geom::Point3d.new(0, t, 0),
-            Geom::Point3d.new(0, t, leg), Geom::Point3d.new(0, 0, leg)
-          ]
-          vertical_right = [
-            Geom::Point3d.new(0, leg-t, 0), Geom::Point3d.new(0, leg, 0),
-            Geom::Point3d.new(0, leg, leg), Geom::Point3d.new(0, leg-t, leg)
-          ]
-          horizontal_left = [
-            Geom::Point3d.new(0, t, 0), Geom::Point3d.new(0, leg, 0),
-            Geom::Point3d.new(0, leg, t), Geom::Point3d.new(0, t, t)
-          ]
-          horizontal_right = [
-            Geom::Point3d.new(0, 0, 0), Geom::Point3d.new(0, leg-t, 0),
-            Geom::Point3d.new(0, leg-t, t), Geom::Point3d.new(0, 0, t)
-          ]
-          parts = case @key
-          when 'phao_l_trai'
-            [['CANH_DUNG_TRAI', vertical_left], ['CANH_NGANG_TRAI', horizontal_left]]
+          w = @height
+          len = @width
+          rail_w = w
+          ridge_w = [t * 0.22, 3.mm].max
+          ridge_h = [t * 0.18, 2.mm].max
+          rails = case @key
           when 'phao_l_phai'
-            [['CANH_DUNG_PHAI', vertical_right], ['CANH_NGANG_PHAI', horizontal_right]]
+            [[:vertical, 0, 0, len], [:horizontal, 0, 0, len]]
           when 'phao_l_hai_ben'
-            [['CANH_DUNG_TRAI', vertical_left],
-             ['CANH_NGANG_CHUNG', [Geom::Point3d.new(0,0,0), Geom::Point3d.new(0,leg,0), Geom::Point3d.new(0,leg,t), Geom::Point3d.new(0,0,t)]],
-             ['CANH_DUNG_PHAI', vertical_right]]
+            [[:vertical, 0, 0, len], [:horizontal, 0, 0, len], [:horizontal, 0, w - t, len]]
           else
-            [['CANH_DUNG', vertical_left], ['CANH_NGANG', horizontal_left]]
+            [[:vertical, 0, 0, len], [:horizontal, 0, 0, len]]
           end
-          parts.each do |part_name, corners|
+          rails.each_with_index do |(direction, xoff, zoff, rail_len), idx|
             group = definition.entities.add_group
-            group.name = "PHAO_L_#{part_name}"
-            face = group.entities.add_face(corners)
-            raise "Không tạo được #{part_name} của phào chữ L." unless face
-            face.reverse! if face.normal.x < 0
-            face.pushpull(@width)
-            group.set_attribute('TT_PANEL_READY', 'part', part_name)
+            group.name = "PHAO_L_THANH_#{idx + 1}"
+            ents = group.entities
+            if direction == :vertical
+              # Upright rail: long axis Z, width X, thickness Y.
+              base = ents.add_face(
+                [xoff, 0, zoff], [xoff + rail_w, 0, zoff],
+                [xoff + rail_w, t, zoff], [xoff, t, zoff]
+              )
+              raise 'Không tạo được thanh đứng phào L.' unless base
+              base.reverse! if base.normal.z < 0
+              base.pushpull(rail_len)
+              # Raised narrow bead along the visible outer face.
+              bead = ents.add_face(
+                [xoff + rail_w * 0.38, -ridge_h, zoff],
+                [xoff + rail_w * 0.38 + ridge_w, -ridge_h, zoff],
+                [xoff + rail_w * 0.38 + ridge_w, 0, zoff],
+                [xoff + rail_w * 0.38, 0, zoff]
+              )
+              bead.pushpull(rail_len) if bead
+            else
+              # Horizontal rail: long axis X, width Z, thickness Y.
+              base = ents.add_face(
+                [xoff, 0, zoff], [xoff, t, zoff],
+                [xoff, t, zoff + rail_w], [xoff, 0, zoff + rail_w]
+              )
+              raise 'Không tạo được thanh ngang phào L.' unless base
+              base.reverse! if base.normal.x < 0
+              base.pushpull(rail_len)
+              bead = ents.add_face(
+                [xoff, -ridge_h, zoff + rail_w * 0.38],
+                [xoff, -ridge_h, zoff + rail_w * 0.38 + ridge_w],
+                [xoff, 0, zoff + rail_w * 0.38 + ridge_w],
+                [xoff, 0, zoff + rail_w * 0.38]
+              )
+              bead.pushpull(rail_len) if bead
+            end
+            group.set_attribute('TT_PANEL_READY', 'part', "PHAO_L_THANH_#{idx + 1}")
           end
-          definition.set_attribute('TT_PANEL_READY', 'split_parts', parts.length)
+          definition.set_attribute('TT_PANEL_READY', 'split_parts', rails.length)
         else
           pts = rotate_preview(outline(ORIGIN, place_u, place_v), place_u, place_v)
           normal = place_u.cross(place_v)
