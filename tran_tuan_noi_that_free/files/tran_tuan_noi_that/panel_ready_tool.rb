@@ -60,6 +60,109 @@ module TranTuanNoiThat
       HTML
     end
 
+    # Custom scale tool: exactly four grips, each at the midpoint of a
+    # thickness edge. Scaling is limited to the two board-plane axes.
+    class PanelScaleTool
+      GRIP_PX = 9
+      def initialize(instance, kind)
+        @instance, @kind = instance, kind
+        @base_transform = instance.transformation
+        @bounds = instance.definition.bounds
+        @axis_a = X_AXIS
+        @axis_b = (kind == :horizontal ? Y_AXIS : Z_AXIS)
+        @axis_t = (kind == :horizontal ? Z_AXIS : Y_AXIS)
+        @drag_index = nil
+      end
+
+      def activate
+        Sketchup.status_text = 'TT SCALE 4 ĐIỂM: kéo 1 trong 4 tay nắm ở giữa cạnh độ dày; ESC kết thúc.'
+      end
+
+      def grips
+        a0, a1 = @bounds.min.x, @bounds.max.x
+        b0 = @axis_b == Y_AXIS ? @bounds.min.y : @bounds.min.z
+        b1 = @axis_b == Y_AXIS ? @bounds.max.y : @bounds.max.z
+        t0 = @axis_t == Y_AXIS ? @bounds.min.y : @bounds.min.z
+        t1 = @axis_t == Y_AXIS ? @bounds.max.y : @bounds.max.z
+        tm = (t0 + t1) / 2.0
+        [[a0,b0,tm],[a1,b0,tm],[a1,b1,tm],[a0,b1,tm]].map { |a,b,t|
+          Geom::Point3d.new(a, @axis_b == Y_AXIS ? b : t, @axis_b == Z_AXIS ? b : t)
+        }
+      end
+
+      def draw(view)
+        return unless @instance.valid?
+        points = grips.map { |p| view.screen_coords(@instance.transformation * p) }
+        points.each do |p|
+          x, y = p.x, p.y
+          q = [Geom::Point3d.new(x-GRIP_PX,y-GRIP_PX,0),Geom::Point3d.new(x+GRIP_PX,y-GRIP_PX,0),
+               Geom::Point3d.new(x+GRIP_PX,y+GRIP_PX,0),Geom::Point3d.new(x-GRIP_PX,y+GRIP_PX,0)]
+          view.drawing_color = Sketchup::Color.new(20, 190, 90)
+          view.draw2d(GL_QUADS, q)
+          view.drawing_color = Sketchup::Color.new(0, 70, 35)
+          view.draw2d(GL_LINE_LOOP, q)
+        end
+      rescue StandardError
+        nil
+      end
+
+      def onLButtonDown(_flags, x, y, view)
+        return unless @instance.valid?
+        points = grips.map { |p| view.screen_coords(@instance.transformation * p) }
+        hit = points.each_with_index.min_by { |p,i| (p.x-x)**2 + (p.y-y)**2 }
+        return UI.beep unless hit && (hit[0].x-x)**2 + (hit[0].y-y)**2 <= (GRIP_PX*2)**2
+        @drag_index = hit[1]
+        @start_transform = @instance.transformation
+        @start_grip = grips[@drag_index]
+        @anchor = grips[(@drag_index + 2) % 4]
+        @start_a = @drag_index == 0 || @drag_index == 3 ? @bounds.max.x : @bounds.min.x
+        @start_b = @drag_index == 0 || @drag_index == 1 ? (@axis_b == Y_AXIS ? @bounds.max.y : @bounds.max.z) : (@axis_b == Y_AXIS ? @bounds.min.y : @bounds.min.z)
+        @start_distance_a = (@start_grip.x - @anchor.x).abs
+        @start_distance_b = (@start_grip.y - @anchor.y).abs
+        @plane_origin = @start_transform * Geom::Point3d.new(0,0,0)
+        @plane_normal = @start_transform * @axis_t
+        @drag_plane = [@start_transform * @start_grip, @plane_normal]
+        @dragging = true
+        view.invalidate
+      end
+
+      def onMouseMove(_flags, x, y, view)
+        return unless @dragging && @instance.valid?
+        ray = view.pickray(x,y)
+        hit = Geom.intersect_line_plane(ray, @drag_plane)
+        return unless hit
+        inv = @start_transform.inverse
+        local = hit.transform(inv)
+        anchor = @anchor
+        da = (@start_grip.x - anchor.x).abs
+        db = (@start_grip.y - anchor.y).abs
+        return if da < 1e-6 || db < 1e-6
+        fa = ((local.x - anchor.x).abs / da).clamp(0.01,100.0)
+        fb = ((local.y - anchor.y).abs / db).clamp(0.01,100.0) if @axis_b == Y_AXIS
+        fb = ((local.z - anchor.z).abs / db).clamp(0.01,100.0) if @axis_b == Z_AXIS
+        # The selected grip controls both in-plane dimensions; thickness scale is 1.
+        sc = if @axis_b == Y_AXIS
+          Geom::Transformation.scaling(anchor, fa, fb, 1.0)
+        else
+          Geom::Transformation.scaling(anchor, fa, 1.0, fb)
+        end
+        @instance.transformation = @start_transform * sc
+        view.invalidate
+      rescue StandardError
+        nil
+      end
+
+      def onLButtonUp(_flags, _x, _y, view)
+        @dragging = false
+        view.invalidate
+      end
+
+      def onCancel(_reason, view)
+        Sketchup.active_model.select_tool(nil)
+        view.invalidate
+      end
+    end
+
     class PlacementTool
       def initialize(key, label, kind, width, height, thickness)
         @key, @label, @kind = key, label, kind
@@ -97,21 +200,16 @@ module TranTuanNoiThat
         view.invalidate
       end
 
-      # TAB switches the placed/selected component to SketchUp Scale tool.
-      # The component is kept as a separate instance and its thickness is not
-      # modified by the panel placement tool itself.
+      # TAB opens the dedicated four-grip panel scaler.
       def onKeyDown(key, _repeat, _flags, view)
         return unless key.to_i == 9 # VK_TAB
-        model = Sketchup.active_model
-        selected = model.selection.grep(Sketchup::ComponentInstance).last
-        unless selected
-          Sketchup.status_text = 'TT: Chọn một tấm Component rồi nhấn TAB để SCALE.'
+        selected = Sketchup.active_model.selection.grep(Sketchup::ComponentInstance).last
+        unless selected && selected.valid?
+          Sketchup.status_text = 'TT: Chọn Component tấm rồi nhấn TAB để SCALE.'
           UI.beep
           return
         end
-        model.select_tool(nil)
-        Sketchup.send_action('selectScaleTool:')
-        Sketchup.status_text = 'TT SCALE: đang dùng công cụ Scale của SketchUp. Lưu ý: công cụ chuẩn hiển thị tay nắm mặc định.'
+        Sketchup.active_model.select_tool(PanelScaleTool.new(selected, @kind))
         view.invalidate if view
       end
 
