@@ -371,15 +371,17 @@ module TranTuanNoiThat
         return unless origin
         model = Sketchup.active_model
         model.start_operation("Tạo #{@label}", true)
-        pts = rotate_preview(outline(ORIGIN))
+        # Build the definition in the same world-space coordinates as the
+        # preview, then insert it with identity transform. This prevents a
+        # second origin/basis conversion from shifting the placed component.
+        pts = rotate_preview(outline(origin))
         normal = preview_normal
         definition = model.definitions.add("#{@key.upcase}_#{Time.now.to_i}_#{rand(10000)}")
         face = definition.entities.add_face(pts)
         raise 'Không tạo được mặt tấm.' unless face
         face.reverse! if face.normal.dot(normal) < 0
         face.pushpull(@thickness)
-        tr = Geom::Transformation.translation(origin - ORIGIN)
-        instance = model.active_entities.add_instance(definition, tr)
+        instance = model.active_entities.add_instance(definition, IDENTITY)
         instance.name = @label
         instance.set_attribute('TT_PANEL_READY','type',@key)
         instance.set_attribute('TT_PANEL_READY','width_mm',@width.to_mm)
