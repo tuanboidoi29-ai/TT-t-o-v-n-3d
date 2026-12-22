@@ -446,10 +446,12 @@ module TranTuanNoiThat
               Geom::Point3d.new(0, 0, leg)
             ]],
             ['CANH_NGANG', [
-              Geom::Point3d.new(0, 0, 0),
+              # Butt joint: horizontal leg starts at the outer face of
+              # the vertical leg (Y=t), so the two solids touch without overlap.
+              Geom::Point3d.new(0, t, 0),
               Geom::Point3d.new(0, leg, 0),
               Geom::Point3d.new(0, leg, t),
-              Geom::Point3d.new(0, 0, t)
+              Geom::Point3d.new(0, t, t)
             ]]
           ]
           parts.each do |part_name, corners|
