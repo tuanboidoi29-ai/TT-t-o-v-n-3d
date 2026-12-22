@@ -333,25 +333,22 @@ module TranTuanNoiThat
         nil
       end
 
-      def outline(origin)
+      def outline(origin, axis_u = @axis_u, axis_v = @axis_v)
         # origin is the pivot at the geometric center of the board.
         half_w = @width / 2.0
         half_h = @height / 2.0
-        left = origin.offset(@axis_u, -half_w)
-        right = origin.offset(@axis_u, half_w)
-        [left.offset(@axis_v, -half_h),
-         right.offset(@axis_v, -half_h),
-         right.offset(@axis_v, half_h),
-         left.offset(@axis_v, half_h)]
+        left = origin.offset(axis_u, -half_w)
+        right = origin.offset(axis_u, half_w)
+        [left.offset(axis_v, -half_h),
+         right.offset(axis_v, -half_h),
+         right.offset(axis_v, half_h),
+         left.offset(axis_v, half_h)]
       end
 
-      def rotate_preview(points)
-        # Rotate around the geometric center of the board, not its first corner.
-        # The cursor remains the placement reference while the panel turns in place.
+      def rotate_preview(points, axis_u = @axis_u, axis_v = @axis_v)
+        # Rotate around the geometric center using the supplied plane basis.
         a = @rotation.degrees
         c, sn = Math.cos(a), Math.sin(a)
-        axis_u = @axis_u
-        axis_v = @axis_v
         center = points[0].offset(axis_u, @width / 2.0).offset(axis_v, @height / 2.0)
         points.map do |pt|
           d = pt - center
@@ -374,8 +371,12 @@ module TranTuanNoiThat
         # Build the definition in the same world-space coordinates as the
         # preview, then insert it with identity transform. This prevents a
         # second origin/basis conversion from shifting the placed component.
-        pts = rotate_preview(outline(origin))
-        normal = preview_normal
+        # Preview follows the camera, but the real board must use world axes:
+        # upright = X/Z plane; flat = X/Y plane. Never bake camera tilt into geometry.
+        place_u = X_AXIS.clone
+        place_v = (@placement_plane == :horizontal ? Y_AXIS.clone : Z_AXIS.clone)
+        pts = rotate_preview(outline(ORIGIN, place_u, place_v), place_u, place_v)
+        normal = place_u.cross(place_v)
         definition = model.definitions.add("#{@key.upcase}_#{Time.now.to_i}_#{rand(10000)}")
         face = definition.entities.add_face(pts)
         raise 'Không tạo được mặt tấm.' unless face
