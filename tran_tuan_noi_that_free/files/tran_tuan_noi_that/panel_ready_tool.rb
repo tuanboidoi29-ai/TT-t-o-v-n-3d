@@ -329,15 +329,13 @@ module TranTuanNoiThat
       end
 
       def outline(origin, axis_u = @axis_u, axis_v = @axis_v)
-        # origin is the pivot at the geometric center of the board.
-        half_w = @width / 2.0
-        half_h = @height / 2.0
-        left = origin.offset(axis_u, -half_w)
-        right = origin.offset(axis_u, half_w)
-        [left.offset(axis_v, -half_h),
-         right.offset(axis_v, -half_h),
-         right.offset(axis_v, half_h),
-         left.offset(axis_v, half_h)]
+        # InputPoint is the lower corner of the board (snap/placement point).
+        # Width and height extend from that corner along the selected axes.
+        p0 = origin
+        p1 = origin.offset(axis_u, @width)
+        p2 = p1.offset(axis_v, @height)
+        p3 = origin.offset(axis_v, @height)
+        [p0, p1, p2, p3]
       end
 
       def rotate_preview(points, axis_u = @axis_u, axis_v = @axis_v)
