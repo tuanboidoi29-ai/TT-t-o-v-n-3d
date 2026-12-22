@@ -339,6 +339,20 @@ module TranTuanNoiThat
 
     def candidate_urls(url)
       list = [fresh_url(url)]
+      begin
+        uri = URI.parse(url)
+        if uri.host == 'raw.githubusercontent.com'
+          parts = uri.path.sub(%r{\\A/}, '').split('/')
+          if parts.length >= 4
+            owner, repo, ref = parts.shift(3)
+            path = parts.join('/')
+            jsdelivr = "https://cdn.jsdelivr.net/gh/#{owner}/#{repo}@#{ref}/#{path}"
+            list << fresh_url(jsdelivr)
+          end
+        end
+      rescue StandardError
+        nil
+      end
       api = raw_to_api(url)
       list << fresh_url(api) if api
       list.uniq
@@ -388,7 +402,7 @@ module TranTuanNoiThat
       raise 'Quá nhiều lần chuyển hướng.' if limit <= 0
       uri = URI.parse(url)
       raise 'Chỉ cho phép cập nhật HTTPS.' unless uri.is_a?(URI::HTTPS)
-      raise 'Máy chủ cập nhật không hợp lệ.' unless %w[raw.githubusercontent.com api.github.com].include?(uri.host)
+      raise 'Máy chủ cập nhật không hợp lệ.' unless %w[raw.githubusercontent.com cdn.jsdelivr.net api.github.com].include?(uri.host)
 
       headers = {
         'User-Agent' => 'TranTuanNoiThat-SketchUp/1.9.331',
