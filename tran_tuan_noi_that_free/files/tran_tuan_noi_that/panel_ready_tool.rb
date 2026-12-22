@@ -5,6 +5,15 @@ module TranTuanNoiThat
   module PanelReady
     extend self
 
+    # Compatibility bridge: old callbacks may still resolve settings inside PanelReady.
+    def setting(key, default = nil)
+      TranTuanNoiThat.setting(key, default)
+    end
+
+    def save_setting(key, value)
+      TranTuanNoiThat.save_setting(key, value)
+    end
+
     TYPES = {
       'hoi_trai' => ['HỒI TRÁI', :vertical],
       'hoi_phai' => ['HỒI PHẢI', :vertical],
