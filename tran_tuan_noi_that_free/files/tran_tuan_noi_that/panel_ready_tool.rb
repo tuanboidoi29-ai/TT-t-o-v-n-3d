@@ -262,20 +262,24 @@ module TranTuanNoiThat
         @ip.draw(view) if @ip.display?
         return unless @ip.valid?
         update_camera_axes(view)
-        base = outline(@ip.position)
-        base = rotate_preview(base)
-        normal = preview_normal
-        offset = normal.clone
-        offset.length = @thickness
-        top = base.map { |pt| pt.offset(offset) }
-        faces = [
-          [base[0],base[1],base[2],base[3]],
-          [top[0],top[1],top[2],top[3]],
-          [base[0],base[1],top[1],top[0]],
-          [base[1],base[2],top[2],top[1]],
-          [base[2],base[3],top[3],top[2]],
-          [base[3],base[0],top[0],top[3]]
-        ]
+        if @key == 'phao_chu_l'
+          faces = l_profile_preview_faces(@ip.position)
+        else
+          base = outline(@ip.position)
+          base = rotate_preview(base)
+          normal = preview_normal
+          offset = normal.clone
+          offset.length = @thickness
+          top = base.map { |pt| pt.offset(offset) }
+          faces = [
+            [base[0],base[1],base[2],base[3]],
+            [top[0],top[1],top[2],top[3]],
+            [base[0],base[1],top[1],top[0]],
+            [base[1],base[2],top[2],top[1]],
+            [base[2],base[3],top[3],top[2]],
+            [base[3],base[0],top[0],top[3]]
+          ]
+        end
         # GL_QUADS draws each planar side as a closed four-vertex surface.
         # Avoid GL_POLYGON here: some SketchUp/OpenGL camera projections can
         # triangulate these preview faces inconsistently when viewed edge-on.
@@ -388,6 +392,24 @@ module TranTuanNoiThat
         @axis_u.cross(@axis_v)
       end
 
+      def l_profile_preview_faces(origin)
+        # Preview uses the same world-space L section and extrusion as creation.
+        t = @thickness
+        leg = @height
+        length = @width
+        section = [[0,0,0],[0,leg,0],[0,leg,t],[0,t,t],[0,t,leg],[0,0,leg]]
+        a = section.map { |x,y,z| origin.offset(X_AXIS,x).offset(Y_AXIS,y).offset(Z_AXIS,z) }
+        b = section.map { |x,y,z| origin.offset(X_AXIS,x+length).offset(Y_AXIS,y).offset(Z_AXIS,z) }
+        faces = []
+        faces << [a[0],a[1],a[2],a[3],a[4],a[5]]
+        faces << [b[0],b[1],b[2],b[3],b[4],b[5]]
+        6.times do |i|
+          j = (i+1)%6
+          faces << [a[i],a[j],b[j],b[i]]
+        end
+        faces
+      end
+
       def create_instance(origin)
         return unless origin
         model = Sketchup.active_model
@@ -399,13 +421,32 @@ module TranTuanNoiThat
         # upright = X/Z plane; flat = X/Y plane. Never bake camera tilt into geometry.
         place_u = X_AXIS.clone
         place_v = (@placement_plane == :horizontal ? Y_AXIS.clone : Z_AXIS.clone)
-        pts = rotate_preview(outline(ORIGIN, place_u, place_v), place_u, place_v)
-        normal = place_u.cross(place_v)
         definition = model.definitions.add("#{@key.upcase}_#{Time.now.to_i}_#{rand(10000)}")
-        face = definition.entities.add_face(pts)
-        raise 'Không tạo được mặt tấm.' unless face
-        face.reverse! if face.normal.dot(normal) < 0
-        face.pushpull(@thickness)
+        if @key == 'phao_chu_l'
+          # L-angle moulding: two perpendicular 50 mm legs, each @thickness
+          # thick, extruded along the requested length.
+          t = @thickness
+          leg = @height
+          section = [
+            Geom::Point3d.new(0, 0, 0),
+            Geom::Point3d.new(0, leg, 0),
+            Geom::Point3d.new(0, leg, t),
+            Geom::Point3d.new(0, t, t),
+            Geom::Point3d.new(0, t, leg),
+            Geom::Point3d.new(0, 0, leg)
+          ]
+          face = definition.entities.add_face(section)
+          raise 'Không tạo được tiết diện phào chữ L.' unless face
+          face.reverse! if face.normal.x < 0
+          face.pushpull(@width)
+        else
+          pts = rotate_preview(outline(ORIGIN, place_u, place_v), place_u, place_v)
+          normal = place_u.cross(place_v)
+          face = definition.entities.add_face(pts)
+          raise 'Không tạo được mặt tấm.' unless face
+          face.reverse! if face.normal.dot(normal) < 0
+          face.pushpull(@thickness)
+        end
         # Geometry is centered around local ORIGIN; move the component center
         # to the picked point. Keep world upright/flat axes, not camera tilt.
         tr = Geom::Transformation.translation(origin)
