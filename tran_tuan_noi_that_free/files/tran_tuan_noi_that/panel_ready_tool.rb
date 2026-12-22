@@ -292,9 +292,13 @@ module TranTuanNoiThat
         view.draw(GL_TRIANGLES, caps.flatten) if caps && !caps.empty?
         view.drawing_color = Sketchup::Color.new(55, 155, 235)
         view.line_width = 2
-        edges = [[base[0],base[1]],[base[1],base[2]],[base[2],base[3]],[base[3],base[0]],
-                 [top[0],top[1]],[top[1],top[2]],[top[2],top[3]],[top[3],top[0]],
-                 [base[0],top[0]],[base[1],top[1]],[base[2],top[2]],[base[3],top[3]]]
+        if @key.start_with?('phao_')
+          edges = (faces + caps).flat_map { |face| face.each_with_index.map { |pt, i| [pt, face[(i + 1) % face.length]] } }
+        else
+          edges = [[base[0],base[1]],[base[1],base[2]],[base[2],base[3]],[base[3],base[0]],
+                   [top[0],top[1]],[top[1],top[2]],[top[2],top[3]],[top[3],top[0]],
+                   [base[0],top[0]],[base[1],top[1]],[base[2],top[2]],[base[3],top[3]]]
+        end
         edges.each { |edge| view.draw(GL_LINES, edge) }
       rescue StandardError
         nil
@@ -397,12 +401,23 @@ module TranTuanNoiThat
         @axis_u.cross(@axis_v)
       end
 
+      def l_profile_section(t, leg)
+        left = [[0,0,0],[0,leg,0],[0,leg,t],[0,t,t],[0,t,leg],[0,0,leg]]
+        right = [[0,0,0],[0,leg-t,0],[0,leg-t,t],[0,leg,t],[0,leg,leg],[0,leg-t,leg]]
+        both = [[0,0,0],[0,leg,0],[0,leg,t],[0,leg,leg],[0,0,leg],[0,0,t]]
+        case @key
+        when 'phao_l_phai' then right
+        when 'phao_l_hai_ben' then both
+        else left
+        end
+      end
+
       def l_profile_preview_faces(origin)
         # Preview uses the same world-space L section and extrusion as creation.
         t = @thickness
         leg = @height
         length = @width
-        section = [[0,0,0],[0,leg,0],[0,leg,t],[0,t,t],[0,t,leg],[0,0,leg]]
+        section = l_profile_section(t, leg)
         a = section.map { |x,y,z| origin.offset(X_AXIS,x).offset(Y_AXIS,y).offset(Z_AXIS,z) }
         b = section.map { |x,y,z| origin.offset(X_AXIS,x+length).offset(Y_AXIS,y).offset(Z_AXIS,z) }
         faces = []
