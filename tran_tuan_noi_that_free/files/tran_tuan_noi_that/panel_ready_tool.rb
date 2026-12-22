@@ -264,6 +264,7 @@ module TranTuanNoiThat
         update_camera_axes(view)
         if @key == 'phao_chu_l'
           faces = l_profile_preview_faces(@ip.position)
+          caps = l_profile_preview_caps(@ip.position)
         else
           base = outline(@ip.position)
           base = rotate_preview(base)
@@ -285,6 +286,7 @@ module TranTuanNoiThat
         # triangulate these preview faces inconsistently when viewed edge-on.
         view.drawing_color = Sketchup::Color.new(205, 190, 165)
         view.draw(GL_QUADS, faces.flatten)
+        view.draw(GL_TRIANGLES, caps.flatten) if caps && !caps.empty?
         view.drawing_color = Sketchup::Color.new(55, 155, 235)
         view.line_width = 2
         edges = [[base[0],base[1]],[base[1],base[2]],[base[2],base[3]],[base[3],base[0]],
@@ -401,13 +403,22 @@ module TranTuanNoiThat
         a = section.map { |x,y,z| origin.offset(X_AXIS,x).offset(Y_AXIS,y).offset(Z_AXIS,z) }
         b = section.map { |x,y,z| origin.offset(X_AXIS,x+length).offset(Y_AXIS,y).offset(Z_AXIS,z) }
         faces = []
-        faces << [a[0],a[1],a[2],a[3],a[4],a[5]]
-        faces << [b[0],b[1],b[2],b[3],b[4],b[5]]
         6.times do |i|
           j = (i+1)%6
           faces << [a[i],a[j],b[j],b[i]]
         end
         faces
+      end
+
+      def l_profile_preview_caps(origin)
+        t = @thickness
+        leg = @height
+        length = @width
+        section = [[0,0,0],[0,leg,0],[0,leg,t],[0,t,t],[0,t,leg],[0,0,leg]]
+        a = section.map { |x,y,z| origin.offset(X_AXIS,x).offset(Y_AXIS,y).offset(Z_AXIS,z) }
+        b = section.map { |x,y,z| origin.offset(X_AXIS,x+length).offset(Y_AXIS,y).offset(Z_AXIS,z) }
+        [[a[0],a[1],a[2]],[a[0],a[2],a[3]],[a[0],a[3],a[4]],[a[0],a[4],a[5]],
+         [b[0],b[2],b[1]],[b[0],b[3],b[2]],[b[0],b[4],b[3]],[b[0],b[5],b[4]]]
       end
 
       def create_instance(origin)
