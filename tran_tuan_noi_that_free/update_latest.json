@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.607",
+  "version": "1.9.608",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.607: Thêm mẫu THANH XÀ NGANG vào Thư viện Tấm Dựng Sẵn; preview 3D, click để đặt; mặc định dài 600 mm, cao 100 mm, dày theo thiết lập.",
+  "notes": "1.9.608: Xoay preview và tấm khi đặt bằng Shift 90 độ; phím mũi tên xoay trái/phải theo bước 90 độ; TAB vào SCALE 4 điểm.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "ac23f94ee101bc37f8f4e9043bbeeddeae4e8f81456a961f96c7952015668548"
+      "sha256": "36394504060aabb94b6993a1f03a7d66fcfdcc30a7f374a6b2f1871d0f8ab90d"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "b0fbf01631cc12c42c262644a9912c2194a5ae4720f48d6afba775f395b9518b"
+      "sha256": "3222981ef5a04b9cd0b6fa175513dd9c1577bee7ca450b7fd62194f8c3891146"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -539,7 +539,7 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": "182f63d4b49712dfbaa874b1cba9763f013564949bf4d215951624f9f7b8bc4a"
+      "sha256": "d7f839d205f0baf5a540b7b0e955b68202ff09f3a089941f2c96afacffaf6c1f"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
@@ -891,6 +891,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.608",
+      "date": "2026-12-22",
+      "notes": "1.9.608: Xoay preview và tấm khi đặt bằng Shift 90 độ; phím mũi tên xoay trái/phải theo bước 90 độ; TAB vào SCALE 4 điểm."
+    },
     {
       "version": "1.9.607",
       "date": "2026-12-22",
