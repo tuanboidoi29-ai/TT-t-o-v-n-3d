@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.598: Sửa nhập độ dày tấm hậu qua VCB; nhập thông số chỉ áp dụng cho lần đặt tiếp theo, không tạo trùng Component.",
+  "notes": "1.9.598: Sửa tương thích setting/save_setting cho PanelReady; giữ sửa nhập độ dày tấm hậu qua VCB.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -539,7 +539,7 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": "9f582d72f573b0a4ff0d32cbbda2782715660ac1fc13fde18adb4ccc629483b5"
+      "sha256": "cd80deb1f31c0bc98adc92b4c50d1975b3fd6200c2f8c7aeebcfa1d8d7be661b"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
@@ -894,7 +894,7 @@
     {
       "version": "1.9.598",
       "date": "2026-12-22",
-      "notes": "1.9.598: Sửa nhập độ dày tấm hậu qua VCB; nhập thông số chỉ áp dụng cho lần đặt tiếp theo, không tạo trùng Component."
+      "notes": "1.9.598: Sửa tương thích setting/save_setting cho PanelReady; giữ sửa nhập độ dày tấm hậu qua VCB."
     },
     {
       "version": "1.9.597",
