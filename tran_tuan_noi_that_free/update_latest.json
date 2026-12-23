@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.635",
+  "version": "1.9.636",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.635: Thêm công cụ TẤM ĐÁY, giữ nguyên logic dựng 3 điểm, preview và thông số từ code người dùng cung cấp.",
+  "notes": "1.9.636: Tích hợp TẠO ĐÁY RÃNH LÙA & XÀ CHÂN theo code 3 điểm; thông số rãnh đơn/đôi, lùi đáy, trừ hồi, preview 3D và Tag ABF cho nhóm đường gia công.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "820dc8264cc018d1d2f9794133044bfb7ed6ef01632b5ce281a4f1df198b3bbd"
+      "sha256": "89da9a83765519b9116c2ca6f5bee7c97a320d8d915699c2d66157a921f4281e"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "dc02955a97cd9035e1bf9f060fd0b6784b61108f8661d4b61905d6799f13618d"
+      "sha256": "51edb7f8bd7e8b3b4cdb60b8bcdce5f584a30311a0b872b60698f340d3f0e773"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -544,7 +544,7 @@
     {
       "path": "tran_tuan_noi_that/tam_day_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tam_day_tool.rb",
-      "sha256": "709b639729ba9a1f0606e31d04d1b623a5c5afb8a15b88c0c49a26dd5232942f"
+      "sha256": "6815211338ae08cb31603bfbfd8f4581cadb5cf8a8be1f10619c35d338cdcc97"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_day.svg",
@@ -889,6 +889,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.636",
+      "date": "2026-12-23",
+      "notes": "1.9.636: Tích hợp TẠO ĐÁY RÃNH LÙA & XÀ CHÂN theo code 3 điểm; thông số rãnh đơn/đôi, lùi đáy, trừ hồi, preview 3D và Tag ABF cho nhóm đường gia công."
+    },
     {
       "version": "1.9.609",
       "date": "2026-12-22",
