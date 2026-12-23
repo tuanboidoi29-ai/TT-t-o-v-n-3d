@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.632",
+  "version": "1.9.633",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.632: Cộng độ nhô cài đặt vào đầu thanh phào dài tại các góc nối để phủ kín đầu thanh ngắn.",
+  "notes": "1.9.633: Đặt tên instance/group thanh đứng là PHÀO, thanh ngang là CHÂN PHÀO.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "3e41c12bfe4acd71fc9b13f7306b8ee9a282d589f34e685f6ecfcaba581d88fd"
+      "sha256": "ff33cd23d5bb878b8f383b59854817323f72c982c87cdf7af8a69c5fe54d55c9"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "2ff092c1659a03569a938ab00a0b5291b26bfd060766f71bcddd6f43f5272388"
+      "sha256": "be77a941f0a229bcca8667b5595f3e2d2284433589ee6e7f888644c2b08769d9"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -539,7 +539,7 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": "aeda4be879ffcffeb08108e1727da83130ebafba85bbe8caf1d96ffcadb85432"
+      "sha256": "11cfa07c56d901064ba80e16754ebc9f8059df0af3751ac8f10bf2e915852eda"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
