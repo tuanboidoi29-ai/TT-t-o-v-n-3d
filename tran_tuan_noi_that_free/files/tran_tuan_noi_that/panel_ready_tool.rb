@@ -709,8 +709,13 @@ module TranTuanNoiThat
           next if raw_direction.length <= 1.mm
           raw_direction.normalize!
           unless edge[:short]
-            edge_start = edge_start.offset(raw_direction.reverse, @t)
-            edge_end = edge_end.offset(raw_direction, @t)
+            # Extend only at actual joining corners. For an L profile the long
+            # rail covers the short rail at the first corner, but its free end
+            # must stop exactly at the picked cabinet edge (no extra T).
+            join_at_start = true
+            join_at_end = @scope.start_with?('Chữ U') || @scope.start_with?('Kín 4')
+            edge_start = edge_start.offset(raw_direction.reverse, @t) if join_at_start
+            edge_end = edge_end.offset(raw_direction, @t) if join_at_end
           end
           d = edge_end - edge_start
           length = d.length
