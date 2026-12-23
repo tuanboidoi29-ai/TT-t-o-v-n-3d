@@ -718,6 +718,8 @@ module TranTuanNoiThat
           vface.reverse! if vface.normal.z < 0
           vface.pushpull(-@a)
           vertical.transform!(Geom::Transformation.axes(start, d, inward, up))
+          flip_axis = Geom::Transformation.rotation(start.offset(d, length / 2.0), d, 180.degrees)
+          vertical.transform!(flip_axis)
           vertical.set_attribute('TT_PHAO_GOC_L', 'part', 'PHAO_DUNG')
 
           # Independent horizontal base rail, positioned under/over the upright.
@@ -732,6 +734,7 @@ module TranTuanNoiThat
           bface.reverse! if bface.normal.z < 0
           bface.pushpull(-@t)
           base.transform!(Geom::Transformation.axes(start, d, inward, up))
+          base.transform!(flip_axis)
           base.set_attribute('TT_PHAO_GOC_L', 'part', 'PHAO_NGANG')
         end
         root.set_attribute('TT_PHAO_GOC_L', 'scope', @scope)
