@@ -126,7 +126,8 @@ module TranTuanNoiThat
                 a2=Geom::Point3d.new(length-@ge,y+@gw,@h+@t);a3=Geom::Point3d.new(@ge,y+@gw,@h+@t)
                 lines.entities.add_edges(a0,a1,a2,a3,a0)
               end
-              lines.transform!(tr)
+              # Lines đã nằm trong hệ tọa độ local của bottom; bottom.transform!(tr) bên ngoài sẽ đặt chúng đúng vị trí.
+              # Không transform lines lần nữa để tránh bị nhân đôi phép biến đổi.
             end
             if @h>1.mm
               front=root.entities.add_group;front.name='Xa_Chan_Truoc';box.call(front,0,@sbf,0,length,@sbf+@t,@h);front.transform!(tr)
