@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.621",
+  "version": "1.9.622",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.621: Điểm bắt nằm trên mép tủ; tại độ nhô 0, mặt ngoài phào trùng chính xác mép bắt.",
+  "notes": "1.9.622: Sửa phần thừa đầu thanh phào dài; chỉ kéo dài tại góc có thanh ngắn tiếp giáp, đầu tự do dừng đúng mép tủ.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "51499a1b5249b2a9e9aef281fbde1819200fc35c33fd4d2e577492e2b3633810"
+      "sha256": "6283c504cd1b9a83575ed32847a0268d7e9fa4138144811e0ec1c420b9f6fd4a"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "3a0e667c694bdb2c822b843ca37a1e1fc45cca709aa77f222addd4acdffa9ed2"
+      "sha256": "df5deddd4010d93eea081dab129b4039615628d3a44b8e8d5efaaeeef744177c"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -539,7 +539,7 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": "d36310d30fe192ba6a6ed0c940782862dbb1abead92fb5803cf2525b3ee83307"
+      "sha256": "2e79176f2b8fa15570bff65fd6201224b1fd672e53aa66cf82e90adca12ca54a"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
