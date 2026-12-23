@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.615",
+  "version": "1.9.616",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.615: Thêm công cụ TẠO PHÀO GÓC L với hộp thông số A/B/T/độ nhô/phạm vi/vị trí chân đế; chọn 3 điểm dựng footprint; mỗi thanh đứng và ngang là Group riêng; thêm icon toolbar.",
+  "notes": "1.9.616: Đồng bộ phiên bản updater; lật phào 180 độ quanh trục dọc từng thanh.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "4b886f2707d9645a765da20c857ae389ff7e4bb4ce78d62c519b6d83bae8b46e"
+      "sha256": "9ae644e4d9abf08796333141a834a542e10b0b6559a2ba546167db592fd7febc"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "e2dacb84eedc7905ad70fe577f62270be3921e6a4c9794a66ab77a7a867dc333"
+      "sha256": "62b93ed503051addbbe0f78b07ef862bae850b5a43b3bf70bddfe4b1a182618c"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -539,7 +539,7 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": "48c278a26dd1de66a2333278a29a7bc6c1aa93424d73d66c0bfcb90ae25a5915"
+      "sha256": "cc3e39081b3f7b518f852e6b201f10c349182cb82075447c27e279c3af3319fa"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
@@ -549,7 +549,7 @@
     {
       "path": "tran_tuan_noi_that/icons/phao_goc_l.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/phao_goc_l.svg",
-      "sha256": "ede509d872d7ed47e53031a89522e661235c65763b62d6d050a266da64766b63"
+      "sha256": "940e03010ccf7d60940178165b9c71f31988b5c62aad74b6aae2c50371655783"
     }
   ],
   "stretch_mode_version": "1.0.1",
