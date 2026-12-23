@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.634",
+  "version": "1.9.635",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.634: Gỡ hoàn toàn chức năng TẤM HỒI DỰNG SẴN khỏi runtime và giao diện.",
+  "notes": "1.9.635: Thêm công cụ TẤM ĐÁY, giữ nguyên logic dựng 3 điểm, preview và thông số từ code người dùng cung cấp.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "d0498e5d87541c8df10ce502122822e6077afca906ed79c34e7e69381e44a5f0"
+      "sha256": "fb3edb8de31db805a63c0925b8019129faedda7587764549847c367bcfb21af3"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -540,6 +540,16 @@
       "path": "tran_tuan_noi_that/icons/phao_goc_l.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/phao_goc_l.svg",
       "sha256": "ede509d872d7ed47e53031a89522e661235c65763b62d6d050a266da64766b63"
+    },
+    {
+      "path": "tran_tuan_noi_that/tam_day_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tam_day_tool.rb",
+      "sha256": "000b6acf52733f4fbcc89bfc12534fa11eb7ef48fe962b765e2b4051304e86da"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/tam_day.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/tam_day.svg",
+      "sha256": "6268e7c187c211f2703426cb02af22a4bd27f9a37573a92ffe41027e89aa21f2"
     }
   ],
   "stretch_mode_version": "1.0.1",
