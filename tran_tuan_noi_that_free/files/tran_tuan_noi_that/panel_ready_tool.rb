@@ -741,7 +741,7 @@ module TranTuanNoiThat
           start = edge_start.offset(inward, @t - @overhang)
           # Independent vertical board: thickness T, height A, own Group.
           vertical = root.entities.add_group
-          vertical.name = "PHAO_DUNG_#{index + 1}"
+          vertical.name = "PHÀO"
           vface = vertical.entities.add_face(
             [0, 0, 0], [length, 0, 0], [length, @t, 0], [0, @t, 0]
           )
@@ -755,7 +755,7 @@ module TranTuanNoiThat
 
           # Independent horizontal base rail, positioned under/over the upright.
           base = root.entities.add_group
-          base.name = "PHAO_NGANG_#{index + 1}"
+          base.name = "CHÂN PHÀO"
           z0 = @base_position.start_with?('Nằm trên') ? (@a - @t) : 0.0
           # Horizontal rail sits BEHIND the upright board, not underneath
           # or overlapping it. Its depth begins at T and ends at B in local
