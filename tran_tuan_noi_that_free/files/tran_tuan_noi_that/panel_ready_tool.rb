@@ -714,16 +714,15 @@ module TranTuanNoiThat
           raw_direction = edge_end - edge_start
           next if raw_direction.length <= 1.mm
           raw_direction.normalize!
-          unless edge[:short]
-            # The long rail must cover the short rail's projecting end by the
-            # exact configured overhang. L has one joined end (start); U and
-            # closed frames have two joined ends. Never extend a free end.
-            if @overhang > 0
-              edge_start = edge_start.offset(raw_direction.reverse, @overhang)
-              if @scope.start_with?('Chữ U') || @scope.start_with?('Kín 4')
-                edge_end = edge_end.offset(raw_direction, @overhang)
-              end
-            end
+          # Joint rule: short rail terminates at the BACK face of the long
+          # rail. Long rail remains flush with the cabinet edge; its outside
+          # face is the datum. Do not lengthen the long rail by the overhang.
+          # The short rail's end is placed on the long rail back plane below.
+          if edge[:short]
+            inward_for_joint = Geom::Vector3d.new(0, 0, 1).cross(raw_direction)
+            inward_for_joint.normalize!
+            edge_end = edge_end.offset(inward_for_joint, @t) if index == 0
+            edge_start = edge_start.offset(inward_for_joint, @t) if index == 2
           end
           d = edge_end - edge_start
           length = d.length
