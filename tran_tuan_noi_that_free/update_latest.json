@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.617: Thanh ngang phào được đặt phía sau tấm đứng; hai khối Group riêng tiếp giáp mặt sau, không chồng lấn.",
+  "notes": "1.9.617: Thanh ngang nằm phía sau tấm đứng. Đã sửa manifest SHA-256; xác nhận lại bộ file phát hành.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
