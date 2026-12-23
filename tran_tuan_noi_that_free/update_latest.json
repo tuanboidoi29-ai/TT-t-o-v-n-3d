@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.639: Cutting Line rãnh lùa là Edge thật trực tiếp trong entities của tấm đáy, đồng phẳng với Face mặt trên; gắn ABF_cuttingLines và thuộc tính ABF lên từng Edge.",
+  "notes": "Sửa SyntaxError trong tam_day_tool.rb: đóng đúng khối unless trước phần tạo xà chân; giữ Cutting Line là Edge trực tiếp trên Face tấm đáy và Tag ABF_cuttingLines.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -544,7 +544,7 @@
     {
       "path": "tran_tuan_noi_that/tam_day_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tam_day_tool.rb",
-      "sha256": "bbedcbec9d84d7d2cd7739c3a31014d710356d5c4132a58aa105d1fe0a46087b"
+      "sha256": "7725016117c97b90f8c3c87374e1890e1ffaec01c0e7962583f4a9797c04ee3c"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_day.svg",
