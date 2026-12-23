@@ -10,13 +10,10 @@ require 'cgi'
 module TranTuanNoiThat
   ROOT = __dir__.freeze unless const_defined?(:ROOT, false)
   NAME = 'TRẦN TUẤN NỘI THẤT'.freeze unless const_defined?(:NAME, false)
+  # slat_wall_tool.rb is actively maintained and versioned through the manifest.
+  # Do not pin it to the obsolete 1.9.215 baseline.
   remove_const(:LOCKED_FEATURE_BASELINES) if const_defined?(:LOCKED_FEATURE_BASELINES, false)
-  LOCKED_FEATURE_BASELINES = {
-    'slat_wall_tool.rb' => {
-      version: '1.9.215',
-      sha256: '874eb8507efbf8e298e727cd7943908857895a873a434bbe4ed3b22c76be2081'
-    }
-  }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
+  LOCKED_FEATURE_BASELINES = {}.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
   VERSION = '1.9.641'.freeze
