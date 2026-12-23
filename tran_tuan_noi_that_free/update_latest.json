@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.643",
+  "version": "1.9.644",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.643: Tạo Đáy Rãnh Lùa & Xà Chân tự gắn nhãn trực tiếp trên mặt trên tấm đáy theo chuẩn ABF_Label; giữ Layer cũ, Cutting Line và hình học.",
+  "notes": "1.9.644: Rãnh lùa được tạo trực tiếp trong entities của tấm đáy, chia Face gia công TOP; cạnh kín có Tag/Attribute ABF_cuttingLines, tấm đáy giữ Tag ABF_TAM_DAY.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "319738e3d45c69578b25acf01edfd72591e9fe4493cb09f27fff57af811d488b"
+      "sha256": "31a7f57cfaebddb18f9063eae3c5e99eab2429a31f62777aa166874883c26d22"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "13971ebbb2d27154d6f2e5d535461cd8fba6e76ba19ed92106853cfe098e4ced"
+      "sha256": "5cd0afdb8a5fc9f3232ca8b711947a02fd0117cfc27ca5694bc771e01d068f89"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -544,7 +544,7 @@
     {
       "path": "tran_tuan_noi_that/tam_day_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tam_day_tool.rb",
-      "sha256": "ab90d12a6b1e076fb6bfc7729435ef653171ec93522b3ff8901a054e099f8697"
+      "sha256": "72c963491a6ae705d7fce4e18b3281a847355ed1e83bf5d053487a80a24402f2"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_day.svg",
@@ -889,6 +889,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.644",
+      "date": "2026-12-23",
+      "notes": "1.9.644: Rãnh lùa được tạo trực tiếp trong entities của tấm đáy, chia Face gia công TOP; cạnh kín có Tag/Attribute ABF_cuttingLines, tấm đáy giữ Tag ABF_TAM_DAY."
+    },
     {
       "version": "1.9.643",
       "date": "2026-12-23",
