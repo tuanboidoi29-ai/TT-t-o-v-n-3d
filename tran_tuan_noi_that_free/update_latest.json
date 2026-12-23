@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.619",
+  "version": "1.9.620",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.619: Phào dùng thông số độ nhô đã lưu trong cài đặt; thanh phào dài được kéo phủ hai đầu thanh ngắn.",
+  "notes": "1.9.620: Độ nhô lấy mặt phẳng phào so với mép tủ; 0 mm nghĩa là phào bằng mép tủ. Mặc định 0 mm.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "314e09440a69be4329509f47d6591dc36cf2a2315023eb646707fdb6f28380e1"
+      "sha256": "5f98655b260d04fa5969c01c3911a7dbcf56d74601cafc00f456a1d8c3a0d984"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "800374af98a0ee04bb3e7a772cd9de868f9bd9fc0bd5c327e73de36af069398d"
+      "sha256": "98d9d3c304153a1ed689d1a36f7732407f1ba4c3c44dd96a8c32e3d49e564dcf"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -539,7 +539,7 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": "55c70944b7e6eb30105fc7f0123effb4c133b9553643551147d094da28c08e2f"
+      "sha256": "dfbd2d039f7c77901f616b01851d0f7a76592c3b8367c2368f0aed31c250ac9f"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
