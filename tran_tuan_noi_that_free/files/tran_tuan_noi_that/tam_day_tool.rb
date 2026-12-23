@@ -171,7 +171,6 @@ module TranTuanNoiThat
               # Cutting Line được tạo TRỰC TIẾP trong entities của tấm đáy,
               # cùng cấp với Face. SketchUp sẽ chia Face mặt trên bằng 4 cạnh kín;
               # tuyệt đối không đặt trong Group con rời/coplanar.
-              cut_tag=m.layers['ABF_cuttingLines']||m.layers.add('ABF_cuttingLines')
               bottom.set_attribute('ABF','has-cutting-lines',true)
               bottom.set_attribute('ABF','cutting-group-name','_ABF_cuttingLines')
               bottom.set_attribute('ABF','machining-face','TOP')
@@ -188,7 +187,7 @@ module TranTuanNoiThat
                 raise 'Không tạo được đường bao kín trực tiếp trên Face tấm đáy.' unless
                   loop_edges.length==4 && loop_edges.all?(&:valid?)
                 loop_edges.each do |edge|
-                  edge.layer=cut_tag
+                  edge.layer=m.layers[0]
                   edge.set_attribute('ABF','is-cutting-lines',true)
                   edge.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
                   edge.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
