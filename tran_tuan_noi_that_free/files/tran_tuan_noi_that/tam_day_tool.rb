@@ -114,33 +114,42 @@ module TranTuanNoiThat
               face.reverse! if face.normal.z<0
               face.pushpull(z2-z1)
             end
-            bottom=root.entities.add_group;bottom.name='Tam_Day'
-            box.call(bottom,0,0,@h,length,depth,@h+@t);bottom.transform!(tr)
+            bottom=root.entities.add_group
+            bottom.name='ABF_TAM_DAY_RANH_LUA'
+            board_tag=m.layers['ABF_TAM_DAY']||m.layers.add('ABF_TAM_DAY')
+            bottom.layer=board_tag
+            bottom.set_attribute('ABF','is-board',true)
+            bottom.set_attribute('ABF','board-type','TAM_DAY_RANH_LUA')
+            box.call(bottom,0,0,@h,length,depth,@h+@t)
+            bottom.transform!(tr)
+
             unless @mode.start_with?('Không')
-              # Cutting Line là Edge thật nằm trực tiếp trong entities của tấm đáy,
-              # đồng phẳng với Face mặt trên để SketchUp chia Face tại vị trí rãnh.
-              # Không tạo Group CNC riêng vì người dùng yêu cầu Edge thuộc Face tấm đáy.
-              tag=m.layers['ABF_cuttingLines']||m.layers.add('ABF_cuttingLines')
-              bottom.set_attribute('ABF','is-board',true)
-              bottom.set_attribute('ABF','has-cutting-lines',true)
-              bottom.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
-              bottom.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
+              # ABF scanner nhận diện cutting group con theo đúng chuẩn:
+              # name _ABF_cuttingLines + attribute ABF/is-cutting-lines=true.
+              # Group nằm trong tấm đáy; 4 Edge tạo thành vòng kín trên Face trên.
+              cut_tag=m.layers['ABF_cuttingLines']||m.layers.add('ABF_cuttingLines')
+              lines=bottom.entities.add_group
+              lines.name='_ABF_cuttingLines'
+              lines.layer=cut_tag
+              lines.set_attribute('ABF','is-cutting-lines',true)
+              lines.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
+              lines.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
+              lines.set_attribute('ABF','setting-name','RANH_LUA_DAY')
+              lines.set_attribute('ABF','closed-profile',true)
               count.times do |i|
                 y=@go+i*@spacing
                 a0=Geom::Point3d.new(@ge,y,@h+@t)
                 a1=Geom::Point3d.new(length-@ge,y,@h+@t)
                 a2=Geom::Point3d.new(length-@ge,y+@gw,@h+@t)
                 a3=Geom::Point3d.new(@ge,y+@gw,@h+@t)
-                edges=bottom.entities.add_edges(a0,a1,a2,a3,a0)
-                edges.each do |edge|
-                  edge.layer=tag
-                  edge.hidden=false
-                  edge.soft=false
-                  edge.smooth=false
+                loop_edges=lines.entities.add_edges(a0,a1,a2,a3,a0)
+                raise 'Không tạo được đường bao rãnh kín ABF.' unless loop_edges.length==4 && loop_edges.all?(&:valid?)
+                loop_edges.each do |edge|
+                  edge.layer=cut_tag
                   edge.set_attribute('ABF','is-cutting-lines',true)
                   edge.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
                   edge.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
-                  edge.set_attribute('ABF','setting-name','RANH_LUA_DAY')
+                  edge.set_attribute('ABF','closed-profile',true)
                 end
               end
             end
