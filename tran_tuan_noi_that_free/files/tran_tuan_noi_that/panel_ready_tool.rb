@@ -715,18 +715,12 @@ module TranTuanNoiThat
           next if raw_direction.length <= 1.mm
           raw_direction.normalize!
           if edge[:short] && @scope.start_with?('Chữ U')
-            # U frame: trim each short rail back by T at the two corners.
-            # The long rail keeps the exact picked length and does not project
-            # beyond either cabinet edge. Its side face covers the short ends.
-            if index == 0
-              edge_end = edge_end.offset(raw_direction.reverse, @t)
-            elsif index == 2
-              edge_start = edge_start.offset(raw_direction, @t)
-            end
+            # Keep the full short-rail corner. Its end face must reach the
+            # long rail's full corner; do not shorten the short member by T.
+            # Both members use the same picked corner datum.
           elsif !edge[:short]
-            # Long rail ends remain exactly on the picked cabinet corners.
-            # Do not add T along the long axis: that was the source of the
-            # visible protrusion beyond the cabinet perimeter.
+            # Keep the long rail exactly between the two picked corners.
+            # No axial extension: prevents any projection past the cabinet.
           end
           d = edge_end - edge_start
           length = d.length
