@@ -720,7 +720,9 @@ module TranTuanNoiThat
           inward = up.cross(d)
           inward.normalize!
           outward = inward.reverse
-          start = edge_start.offset(outward, @overhang)
+          # Picked cabinet edge is the datum for the OUTER face of the upright.
+          # At 0 mm overhang, the outer face lands exactly on the picked edge.
+          start = edge_start.offset(inward, @t - @overhang)
           # Independent vertical board: thickness T, height A, own Group.
           vertical = root.entities.add_group
           vertical.name = "PHAO_DUNG_#{index + 1}"
