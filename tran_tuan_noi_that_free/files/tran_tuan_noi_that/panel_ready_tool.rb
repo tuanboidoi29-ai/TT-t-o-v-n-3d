@@ -584,10 +584,10 @@ module TranTuanNoiThat
     def run
       prompts = [
         'Cạnh mặt đứng A (mm):', 'Cạnh mặt đáy B (mm):',
-        'Độ dày ván T (mm):', 'Độ nhô ra ngoài mép tủ (mm):',
+        'Độ dày ván T (mm):', 'Độ nhô so với mép tủ (mm, 0 = bằng mép tủ):',
         'Phạm vi bo phào:', 'Vị trí chân đế B:'
       ]
-      saved_overhang = TranTuanNoiThat.setting('phao_goc_l_overhang_mm', 0.5).to_f
+      saved_overhang = TranTuanNoiThat.setting('phao_goc_l_overhang_mm', 0.0).to_f
       defaults = [80.0, 60.0, 17.5, saved_overhang, 'Chữ L (2 cạnh: Rộng + Dài)', 'Nằm dưới (Đỡ phào)']
       lists = [
         '', '', '', '',
