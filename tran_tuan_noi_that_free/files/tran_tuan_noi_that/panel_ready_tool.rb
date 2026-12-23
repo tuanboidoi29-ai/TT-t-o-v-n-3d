@@ -574,3 +574,178 @@ module TranTuanNoiThat
     end
   end
 end
+
+
+# Dedicated technical cornice tool: independent upright and horizontal rails.
+module TranTuanNoiThat
+  module PhaoGocL
+    extend self
+
+    def run
+      prompts = [
+        'Cạnh mặt đứng A (mm):', 'Cạnh mặt đáy B (mm):',
+        'Độ dày ván T (mm):', 'Độ nhô ra ngoài mép tủ (mm):',
+        'Phạm vi bo phào:', 'Vị trí chân đế B:'
+      ]
+      defaults = [80.0, 60.0, 17.5, 0.5, 'Chữ L (2 cạnh: Rộng + Dài)', 'Nằm dưới (Đỡ phào)']
+      lists = [
+        '', '', '', '',
+        'Chữ L (2 cạnh: Rộng + Dài)|Chữ U (3 cạnh: Rộng - Dài - Rộng)|Kín 4 cạnh (Bao quanh)',
+        'Nằm dưới (Đỡ phào)|Nằm trên (Úp trần)'
+      ]
+      values = UI.inputbox(prompts, defaults, lists, 'TẠO PHÀO GÓC L – THÔNG SỐ')
+      return unless values
+      a, b, t, overhang = values[0..3].map { |v| Float(v).mm }
+      raise 'A, B và T phải lớn hơn 0.' unless a > 0 && b > 0 && t > 0
+      raise 'Độ nhô không được âm.' if overhang < 0
+      raise 'Cạnh A và B phải lớn hơn độ dày T.' unless a > t && b > t
+      Sketchup.active_model.select_tool(Tool.new(a, b, t, overhang, values[4], values[5]))
+    rescue StandardError => e
+      UI.messagebox("Tạo phào góc L: #{e.message}")
+    end
+
+    class Tool
+      def initialize(a, b, t, overhang, scope, base_position)
+        @a, @b, @t, @overhang = a, b, t, overhang
+        @scope, @base_position = scope.to_s, base_position.to_s
+        @points = []
+        @ip = Sketchup::InputPoint.new
+        Sketchup.status_text = 'Phào góc: click góc 1, góc 2 xác định cạnh rộng, góc 3 xác định chiều dài; ENTER để tạo.'
+      end
+
+      def onMouseMove(_flags, x, y, view)
+        @ip.pick(view, x, y)
+        view.tooltip = @ip.tooltip if @ip.valid?
+        view.invalidate
+      end
+
+      def onLButtonDown(_flags, x, y, view)
+        @ip.pick(view, x, y)
+        return unless @ip.valid?
+        if @points.length < 3
+          @points << @ip.position
+          prompts = [
+            'Đã chọn góc 1 – chọn góc 2 xác định cạnh rộng.',
+            'Đã chọn cạnh rộng – chọn góc 3 xác định chiều dài.',
+            'Đã đủ 3 điểm – nhấn ENTER để dựng phào.'
+          ]
+          Sketchup.status_text = prompts[@points.length - 1]
+        else
+          @points = [@ip.position]
+          Sketchup.status_text = 'Chọn góc 2 xác định cạnh rộng.'
+        end
+        view.invalidate
+      end
+
+      def onKeyDown(key, _repeat, _flags, view)
+        if key == 13 && @points.length == 3
+          build
+          @points.clear
+          view.invalidate
+        elsif key == 27
+          Sketchup.active_model.select_tool(nil)
+        end
+      end
+
+      def rectangle
+        return nil unless @points.length >= 3
+        p0, p1, p2 = @points
+        edge = p1 - p0
+        return nil if edge.length < 1.mm
+        up = Geom::Vector3d.new(0, 0, 1)
+        side = edge.cross(up)
+        return nil if side.length < 1e-6
+        side.normalize!
+        width = (p2 - p1).dot(side)
+        return nil if width.abs < 1.mm
+        p2o = p1.offset(side, width)
+        p3o = p0.offset(side, width)
+        [p0, p1, p2o, p3o]
+      end
+
+      def draw(view)
+        @ip.draw(view) if @ip.valid?
+        return if @points.empty? || !@ip.valid?
+        pts = @points + [@ip.position]
+        view.drawing_color = Sketchup::Color.new(0, 180, 220)
+        view.line_width = 2
+        view.draw(GL_LINE_STRIP, pts)
+        r = rectangle
+        if r
+          view.drawing_color = Sketchup::Color.new(30, 190, 90)
+          view.draw(GL_LINE_LOOP, r)
+        end
+      rescue StandardError
+        nil
+      end
+
+      def build
+        rect = rectangle
+        raise 'Ba điểm chưa tạo được hình chữ nhật trên mặt phẳng ngang.' unless rect
+        p0, p1, p2, p3 = rect
+        edge_defs = [
+          {s: p0, e: p1, short: true},
+          {s: p1, e: p2, short: false},
+          {s: p2, e: p3, short: true},
+          {s: p3, e: p0, short: false}
+        ]
+        edge_defs = case @scope
+        when /^Chữ U/ then edge_defs[0, 3]
+        when /^Kín 4/ then edge_defs
+        else edge_defs[0, 2]
+        end
+        model = Sketchup.active_model
+        model.start_operation('Tạo phào góc L – chi tiết riêng', true)
+        root = model.active_entities.add_group
+        root.name = 'PHAO_GOC_L_CUM'
+        edge_defs.each_with_index do |edge, index|
+          d = edge[:e] - edge[:s]
+          length = d.length
+          next if length <= 1.mm
+          d.normalize!
+          up = Geom::Vector3d.new(0, 0, 1)
+          inward = d.cross(up)
+          inward.normalize!
+          outward = inward.reverse
+          start = edge[:s].offset(outward, @overhang)
+          # Independent vertical board: thickness T, height A, own Group.
+          vertical = root.entities.add_group
+          vertical.name = "PHAO_DUNG_#{index + 1}"
+          vface = vertical.entities.add_face(
+            [0, 0, 0], [length, 0, 0], [length, @t, 0], [0, @t, 0]
+          )
+          raise 'Không tạo được mặt phào đứng.' unless vface
+          vface.reverse! if vface.normal.z < 0
+          vface.pushpull(-@a)
+          vertical.transform!(Geom::Transformation.axes(start, d, inward, up))
+          vertical.set_attribute('TT_PHAO_GOC_L', 'part', 'PHAO_DUNG')
+
+          # Independent horizontal base rail, positioned under/over the upright.
+          base = root.entities.add_group
+          base.name = "PHAO_NGANG_#{index + 1}"
+          z0 = @base_position.start_with?('Nằm trên') ? (@a - @t) : 0.0
+          bface = base.entities.add_face(
+            [0, 0, z0], [length, 0, z0],
+            [length, @b, z0], [0, @b, z0]
+          )
+          raise 'Không tạo được mặt phào ngang.' unless bface
+          bface.reverse! if bface.normal.z < 0
+          bface.pushpull(-@t)
+          base.transform!(Geom::Transformation.axes(start, d, inward, up))
+          base.set_attribute('TT_PHAO_GOC_L', 'part', 'PHAO_NGANG')
+        end
+        root.set_attribute('TT_PHAO_GOC_L', 'scope', @scope)
+        root.set_attribute('TT_PHAO_GOC_L', 'standing_height_mm', @a.to_mm)
+        root.set_attribute('TT_PHAO_GOC_L', 'base_width_mm', @b.to_mm)
+        root.set_attribute('TT_PHAO_GOC_L', 'thickness_mm', @t.to_mm)
+        model.selection.clear
+        model.selection.add(root)
+        model.commit_operation
+        Sketchup.status_text = 'Đã tạo phào; từng thanh đứng và thanh ngang là Group riêng. Click công cụ để tạo cụm tiếp theo; ESC thoát.'
+      rescue StandardError => e
+        model.abort_operation if model && model.active_operation
+        UI.messagebox("Tạo phào góc L: #{e.message}")
+      end
+    end
+  end
+end
