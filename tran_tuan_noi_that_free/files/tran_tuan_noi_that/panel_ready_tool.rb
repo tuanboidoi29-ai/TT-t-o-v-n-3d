@@ -515,7 +515,37 @@ module TranTuanNoiThat
             group.transform!(Geom::Transformation.rotation(ORIGIN, X_AXIS, 90.degrees))
             group.set_attribute('TT_PANEL_READY', 'part', "PHAO_L_THANH_#{idx + 1}")
           end
-          definition.set_attribute('TT_PANEL_READY', 'split_parts', l_profile_rail_specs.length)
+          # Add the upright infill/back board as a separate solid Group.
+          # The frame rails remain flat in XY; this board rises in +Z from the
+          # rear inner edge, giving the L-corner assembly its missing standing panel.
+          if @key == 'phao_l_hai_ben'
+            upright_x = @height
+            upright_y = @width - @height
+            upright_len = @width - 2.0 * @height
+          else
+            upright_x = @height
+            upright_y = @height
+            upright_len = @width - @height
+          end
+          if upright_len > 0
+            upright = definition.entities.add_group
+            upright.name = 'PHAO_TAM_DUNG_RIENG'
+            ue = upright.entities
+            x0 = upright_x
+            y0 = upright_y
+            z0 = @thickness
+            x1 = x0 + upright_len
+            y1 = y0 + @thickness
+            z1 = z0 + @height
+            corners = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],
+                       [x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]
+            [[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]].each do |ids|
+              face = ue.add_face(ids.map { |n| corners[n] })
+              raise 'Không tạo được tấm đứng phào.' unless face
+            end
+            upright.set_attribute('TT_PANEL_READY', 'part', 'PHAO_TAM_DUNG')
+          end
+          definition.set_attribute('TT_PANEL_READY', 'split_parts', l_profile_rail_specs.length + 1)
         else
           pts = rotate_preview(outline(ORIGIN, place_u, place_v), place_u, place_v)
           normal = place_u.cross(place_v)
