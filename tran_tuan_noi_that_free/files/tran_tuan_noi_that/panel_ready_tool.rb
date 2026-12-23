@@ -587,7 +587,8 @@ module TranTuanNoiThat
         'Độ dày ván T (mm):', 'Độ nhô ra ngoài mép tủ (mm):',
         'Phạm vi bo phào:', 'Vị trí chân đế B:'
       ]
-      defaults = [80.0, 60.0, 17.5, 0.5, 'Chữ L (2 cạnh: Rộng + Dài)', 'Nằm dưới (Đỡ phào)']
+      saved_overhang = TranTuanNoiThat.setting('phao_goc_l_overhang_mm', 0.5).to_f
+      defaults = [80.0, 60.0, 17.5, saved_overhang, 'Chữ L (2 cạnh: Rộng + Dài)', 'Nằm dưới (Đỡ phào)']
       lists = [
         '', '', '', '',
         'Chữ L (2 cạnh: Rộng + Dài)|Chữ U (3 cạnh: Rộng - Dài - Rộng)|Kín 4 cạnh (Bao quanh)',
@@ -599,6 +600,7 @@ module TranTuanNoiThat
       raise 'A, B và T phải lớn hơn 0.' unless a > 0 && b > 0 && t > 0
       raise 'Độ nhô không được âm.' if overhang < 0
       raise 'Cạnh A và B phải lớn hơn độ dày T.' unless a > t && b > t
+      TranTuanNoiThat.save_setting('phao_goc_l_overhang_mm', overhang.to_mm)
       Sketchup.active_model.select_tool(Tool.new(a, b, t, overhang, values[4], values[5]))
     rescue StandardError => e
       UI.messagebox("Tạo phào góc L: #{e.message}")
@@ -699,7 +701,18 @@ module TranTuanNoiThat
         root = model.active_entities.add_group
         root.name = 'PHAO_GOC_L_CUM'
         edge_defs.each_with_index do |edge, index|
-          d = edge[:e] - edge[:s]
+          # Long rails cover the end grain of adjoining short rails.
+          # Extend the long member by the board thickness at each joining end.
+          edge_start = edge[:s]
+          edge_end = edge[:e]
+          raw_direction = edge_end - edge_start
+          next if raw_direction.length <= 1.mm
+          raw_direction.normalize!
+          unless edge[:short]
+            edge_start = edge_start.offset(raw_direction.reverse, @t)
+            edge_end = edge_end.offset(raw_direction, @t)
+          end
+          d = edge_end - edge_start
           length = d.length
           next if length <= 1.mm
           d.normalize!
@@ -707,7 +720,7 @@ module TranTuanNoiThat
           inward = up.cross(d)
           inward.normalize!
           outward = inward.reverse
-          start = edge[:s].offset(outward, @overhang)
+          start = edge_start.offset(outward, @overhang)
           # Independent vertical board: thickness T, height A, own Group.
           vertical = root.entities.add_group
           vertical.name = "PHAO_DUNG_#{index + 1}"
