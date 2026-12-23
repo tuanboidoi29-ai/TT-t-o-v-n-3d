@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.613",
+  "version": "1.9.614",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.613: Đồng bộ version manifest với bootstrap.rb và extension; sửa dựng phào L theo hình học thanh riêng.",
+  "notes": "1.9.614: Thiết kế lại phào góc L nằm ngang; mỗi cạnh là Group khối kín riêng, có gờ nổi, mặt tiếp giáp không chồng lấn; preview dùng cùng thông số hình học.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
