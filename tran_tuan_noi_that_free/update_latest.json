@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.642: Remove obsolete hard-coded 1.9.215 SHA lock for actively maintained slat_wall_tool.rb. File integrity is governed by update_latest.json SHA-256.",
+  "notes": "1.9.642: Remove obsolete hard-coded 1.9.215 SHA lock for actively maintained slat_wall_tool.rb. Extension/bootstrap versions and manifest SHA-256 are synchronized.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "545fa278f55941daca68df2acff697029bd90abe06439cc632345447dd84477a"
+      "sha256": "85c7f6c4736227d59160160aec4e6186c3bd8ce9921a2003576ce3a8597388d1"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "f79a2b70c59cafe243f9feaff462ef5eaee9f161d061aab152399fdaf2ca36ea"
+      "sha256": "4c30f88bfc585190de82f566964eec7827c5d12b806e6f1b988b4f907365a3e6"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
