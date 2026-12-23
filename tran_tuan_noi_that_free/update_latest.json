@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.640",
+  "version": "1.9.641",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.640: Tấm đáy đổi tên ABF_TAM_DAY_RANH_LUA và Tag ABF_TAM_DAY. Cutting Line là Group con _ABF_cuttingLines nằm trong tấm đáy, tạo đường bao kín 4 cạnh trên mặt trên, Tag ABF_cuttingLines để ABF scanner nhận diện.",
+  "notes": "1.9.641: ABF TAM_LOT repair guard now excludes ABF_TAM_DAY board groups and refuses to rebuild non-TAM_LOT objects, preventing the bottom panel and its cutting-line geometry from being erased.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "ffa5b3704bebfd2d314bdfbd5a851f41bff47c246de7e54cc352e7fbfd9863a0"
+      "sha256": "1e7016b73a9d8d0c17b3416e85a2a3d4f28e941a282cfe441d259910d058ced2"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -264,7 +264,7 @@
     {
       "path": "tran_tuan_noi_that/slat_wall_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/slat_wall_tool.rb",
-      "sha256": "874eb8507efbf8e298e727cd7943908857895a873a434bbe4ed3b22c76be2081"
+      "sha256": "b9f936904a8a7cf2b8acdf3b2640f4869d190b92f82df0b4fda3ba7f72fcb884"
     },
     {
       "path": "tran_tuan_noi_that/stretch_auto_scan_fix.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "3b45775ff04cff2ff59a75db5f27d2ea61ad78a7f8e3b15b02a459a411e8a701"
+      "sha256": "49decc0dfa642107ccf32659336e3f01e5900b68aa9260aeed3cc3b4c4e1793e"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -889,6 +889,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.641",
+      "date": "2026-12-23",
+      "notes": "1.9.641: ABF TAM_LOT repair guard now excludes ABF_TAM_DAY board groups and refuses to rebuild non-TAM_LOT objects, preventing the bottom panel and its cutting-line geometry from being erased."
+    },
     {
       "version": "1.9.640",
       "date": "2026-12-23",
