@@ -718,12 +718,10 @@ module TranTuanNoiThat
           # rail. Long rail remains flush with the cabinet edge; its outside
           # face is the datum. Do not lengthen the long rail by the overhang.
           # The short rail's end is placed on the long rail back plane below.
-          if edge[:short]
-            inward_for_joint = Geom::Vector3d.new(0, 0, 1).cross(raw_direction)
-            inward_for_joint.normalize!
-            edge_end = edge_end.offset(inward_for_joint, @t) if index == 0
-            edge_start = edge_start.offset(inward_for_joint, @t) if index == 2
-          end
+          # Keep picked corner coordinates unchanged here. The joint is
+          # resolved by the shared corner datum and the rail thickness profile;
+          # pre-offsetting the short rail caused a second offset after rotation.
+
           d = edge_end - edge_start
           length = d.length
           next if length <= 1.mm
