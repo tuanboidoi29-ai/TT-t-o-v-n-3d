@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.639",
+  "version": "1.9.640",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "Sửa SyntaxError trong tam_day_tool.rb: đóng đúng khối unless trước phần tạo xà chân; giữ Cutting Line là Edge trực tiếp trên Face tấm đáy và Tag ABF_cuttingLines.",
+  "notes": "1.9.640: Tấm đáy đổi tên ABF_TAM_DAY_RANH_LUA và Tag ABF_TAM_DAY. Cutting Line là Group con _ABF_cuttingLines nằm trong tấm đáy, tạo đường bao kín 4 cạnh trên mặt trên, Tag ABF_cuttingLines để ABF scanner nhận diện.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "83c252b50f89666255516aa71e21fab46591e90e63567527643679366c5823f2"
+      "sha256": "c00f6966504526f97aabbb26058c6b471b5802478eca5c556bcc08267ae471a3"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "21a60bed53dfc0558fbb95121cf5e628f5df65c1058f5735f52e6596503007fc"
+      "sha256": "d15b70a8a322727031ec0d898e01ee102cbe14ab10dd4959eeaebd2387afccc1"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -544,7 +544,7 @@
     {
       "path": "tran_tuan_noi_that/tam_day_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tam_day_tool.rb",
-      "sha256": "02af9404186261e5ca71760e4b9a7cf5100a77a7e0141d4d90a82e8adaaf257b"
+      "sha256": "a928c88a221eea1bb1dd33b274d6e8459cd55925f902b0423ad3e6e937eafdf2"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_day.svg",
@@ -889,6 +889,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.640",
+      "date": "2026-12-23",
+      "notes": "1.9.640: Tấm đáy đổi tên ABF_TAM_DAY_RANH_LUA và Tag ABF_TAM_DAY. Cutting Line là Group con _ABF_cuttingLines nằm trong tấm đáy, tạo đường bao kín 4 cạnh trên mặt trên, Tag ABF_cuttingLines để ABF scanner nhận diện."
+    },
     {
       "version": "1.9.639",
       "date": "2026-12-23",
