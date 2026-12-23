@@ -726,8 +726,13 @@ module TranTuanNoiThat
           base = root.entities.add_group
           base.name = "PHAO_NGANG_#{index + 1}"
           z0 = @base_position.start_with?('Nằm trên') ? (@a - @t) : 0.0
+          # Horizontal rail sits BEHIND the upright board, not underneath
+          # or overlapping it. Its depth begins at T and ends at B in local
+          # inward/outward coordinates, so the two independent solids meet
+          # face-to-face along the upright's rear face.
+          raise 'Cạnh đáy B phải lớn hơn độ dày T.' unless @b > @t
           bface = base.entities.add_face(
-            [0, 0, z0], [length, 0, z0],
+            [0, @t, z0], [length, @t, z0],
             [length, @b, z0], [0, @b, z0]
           )
           raise 'Không tạo được mặt phào ngang.' unless bface
