@@ -168,33 +168,44 @@ module TranTuanNoiThat
             label.set_attribute('ABF','label-scale',(base_height*label_scale).to_f)
 
             unless @mode.start_with?('Không')
-              # ABF scanner nhận diện cutting group con theo đúng chuẩn:
-              # name _ABF_cuttingLines + attribute ABF/is-cutting-lines=true.
-              # Group nằm trong tấm đáy; 4 Edge tạo thành vòng kín trên Face trên.
+              # Cutting Line được tạo TRỰC TIẾP trong entities của tấm đáy,
+              # cùng cấp với Face. SketchUp sẽ chia Face mặt trên bằng 4 cạnh kín;
+              # tuyệt đối không đặt trong Group con rời/coplanar.
               cut_tag=m.layers['ABF_cuttingLines']||m.layers.add('ABF_cuttingLines')
-              lines=bottom.entities.add_group
-              lines.name='_ABF_cuttingLines'
-              lines.layer=cut_tag
-              lines.set_attribute('ABF','is-cutting-lines',true)
-              lines.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
-              lines.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
-              lines.set_attribute('ABF','setting-name','RANH_LUA_DAY')
-              lines.set_attribute('ABF','closed-profile',true)
+              bottom.set_attribute('ABF','has-cutting-lines',true)
+              bottom.set_attribute('ABF','cutting-group-name','_ABF_cuttingLines')
+              bottom.set_attribute('ABF','machining-face','TOP')
+              bottom.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
+              bottom.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
+              bottom.set_attribute('ABF','closed-profile',true)
               count.times do |i|
                 y=@go+i*@spacing
                 a0=Geom::Point3d.new(@ge,y,@h+@t)
                 a1=Geom::Point3d.new(length-@ge,y,@h+@t)
                 a2=Geom::Point3d.new(length-@ge,y+@gw,@h+@t)
                 a3=Geom::Point3d.new(@ge,y+@gw,@h+@t)
-                loop_edges=lines.entities.add_edges(a0,a1,a2,a3,a0)
-                raise 'Không tạo được đường bao rãnh kín ABF.' unless loop_edges.length==4 && loop_edges.all?(&:valid?)
+                loop_edges=bottom.entities.add_edges(a0,a1,a2,a3,a0)
+                raise 'Không tạo được đường bao kín trực tiếp trên Face tấm đáy.' unless
+                  loop_edges.length==4 && loop_edges.all?(&:valid?)
                 loop_edges.each do |edge|
                   edge.layer=cut_tag
                   edge.set_attribute('ABF','is-cutting-lines',true)
                   edge.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
                   edge.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
                   edge.set_attribute('ABF','closed-profile',true)
+                  edge.set_attribute('ABF','machining-face','TOP')
+                  edge.set_attribute('ABF','source-board','ABF_TAM_DAY_RANH_LUA')
                 end
+              end
+              top_faces=bottom.entities.grep(Sketchup::Face).select do |face|
+                face.valid? && face.normal.z > 0.9 &&
+                  (face.vertices.map { |vertex| vertex.position.z }.max - (@h+@t)).abs < 0.5.mm
+              end
+              raise 'Cutting Line chưa chia được Face gia công phía trên.' if top_faces.empty?
+              top_faces.each do |face|
+                face.set_attribute('ABF','machining-face',true)
+                face.set_attribute('ABF','is-machining-face',true)
+                face.set_attribute('ABF','board-name','ABF_TAM_DAY_RANH_LUA')
               end
             end
             if @h>1.mm
