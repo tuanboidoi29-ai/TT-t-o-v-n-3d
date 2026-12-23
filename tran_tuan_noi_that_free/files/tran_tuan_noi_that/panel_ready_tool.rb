@@ -715,12 +715,14 @@ module TranTuanNoiThat
           next if raw_direction.length <= 1.mm
           raw_direction.normalize!
           if edge[:short] && @scope.start_with?('Chữ U')
-            # Keep the full short-rail corner. Its end face must reach the
-            # long rail's full corner; do not shorten the short member by T.
-            # Both members use the same picked corner datum.
-          elsif !edge[:short]
-            # Keep the long rail exactly between the two picked corners.
-            # No axial extension: prevents any projection past the cabinet.
+            # Keep the short rail's full overhang at both U corners.
+          elsif !edge[:short] && @scope.start_with?('Chữ U')
+            # Extend the long rail by the configured overhang at BOTH ends,
+            # so it covers the short rail's projecting end by the same amount.
+            # Never use board thickness here: the extension follows the
+            # user's overhang setting (e.g. 5 mm means exactly 5 mm).
+            edge_start = edge_start.offset(raw_direction.reverse, @overhang) if @overhang > 0
+            edge_end = edge_end.offset(raw_direction, @overhang) if @overhang > 0
           end
           d = edge_end - edge_start
           length = d.length
