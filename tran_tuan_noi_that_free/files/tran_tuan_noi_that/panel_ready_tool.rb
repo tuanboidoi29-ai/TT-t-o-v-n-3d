@@ -401,46 +401,61 @@ module TranTuanNoiThat
         @axis_u.cross(@axis_v)
       end
 
-      def l_profile_section(t, leg)
-        left = [[0,0,0],[0,leg,0],[0,leg,t],[0,t,t],[0,t,leg],[0,0,leg]]
-        right = [[0,0,0],[0,leg-t,0],[0,leg-t,t],[0,leg,t],[0,leg,leg],[0,leg-t,leg]]
-        both = [[0,0,0],[0,leg,0],[0,leg,leg],[0,leg-t,leg],[0,leg-t,t],[0,t,t],[0,t,leg],[0,0,leg]]
+      # One source of truth for the preview and the real L moulding.
+      # Coordinates: X = horizontal reach, Z = vertical reach, Y = moulding depth.
+      def l_profile_rail_specs
+        reach = @width
+        band = @height
+        raise ArgumentError, 'Chiều dài phào phải lớn hơn bề rộng cạnh phào.' unless reach > band
+        specs = [[:vertical, 0.0, 0.0, reach, band]]
         case @key
-        when 'phao_l_phai' then right
-        when 'phao_l_hai_ben' then both
-        else left
+        when 'phao_l_phai'
+          specs << [:horizontal, band, reach - band, reach - band, band]
+        when 'phao_l_hai_ben'
+          specs << [:horizontal, band, 0.0, reach - band, band]
+          specs << [:horizontal, band, reach - band, reach - band, band]
+        else
+          specs << [:horizontal, band, 0.0, reach - band, band]
         end
+        specs
+      end
+
+      def l_box_faces(origin, x0, z0, xlen, zlen, depth)
+        p = [
+          origin.offset(X_AXIS, x0).offset(Y_AXIS, 0).offset(Z_AXIS, z0),
+          origin.offset(X_AXIS, x0 + xlen).offset(Y_AXIS, 0).offset(Z_AXIS, z0),
+          origin.offset(X_AXIS, x0 + xlen).offset(Y_AXIS, 0).offset(Z_AXIS, z0 + zlen),
+          origin.offset(X_AXIS, x0).offset(Y_AXIS, 0).offset(Z_AXIS, z0 + zlen)
+        ]
+        q = p.map { |pt| pt.offset(Y_AXIS, depth) }
+        [
+          [p[0],p[1],p[2],p[3]], [q[3],q[2],q[1],q[0]],
+          [p[0],p[1],q[1],q[0]], [p[1],p[2],q[2],q[1]],
+          [p[2],p[3],q[3],q[2]], [p[3],p[0],q[0],q[3]]
+        ]
       end
 
       def l_profile_preview_faces(origin)
-        # Preview uses the same world-space L section and extrusion as creation.
         t = @thickness
-        leg = @height
-        length = @width
-        section = l_profile_section(t, leg)
-        a = section.map { |x,y,z| origin.offset(X_AXIS,x).offset(Y_AXIS,y).offset(Z_AXIS,z) }
-        b = section.map { |x,y,z| origin.offset(X_AXIS,x+length).offset(Y_AXIS,y).offset(Z_AXIS,z) }
+        bead_w = [t * 0.22, 3.mm].max
+        bead_h = [t * 0.18, 2.mm].max
         faces = []
-        section.length.times do |i|
-          j = (i + 1) % section.length
-          faces << [a[i], a[j], b[j], b[i]]
+        l_profile_rail_specs.each do |direction, x0, z0, length, band|
+          if direction == :vertical
+            faces.concat(l_box_faces(origin, x0, z0, band, length, t))
+            faces.concat(l_box_faces(origin.offset(Y_AXIS, -bead_h), x0 + band * 0.38, z0,
+                                     [bead_w, band * 0.24].min, length, bead_h))
+          else
+            faces.concat(l_box_faces(origin, x0, z0, length, band, t))
+            faces.concat(l_box_faces(origin.offset(Y_AXIS, -bead_h), x0, z0 + band * 0.38,
+                                     length, [bead_w, band * 0.24].min, bead_h))
+          end
         end
         faces
       end
 
-      def l_profile_preview_caps(origin)
-        t = @thickness
-        leg = @height
-        length = @width
-        section = l_profile_section(t, leg)
-        a = section.map { |x,y,z| origin.offset(X_AXIS,x).offset(Y_AXIS,y).offset(Z_AXIS,z) }
-        b = section.map { |x,y,z| origin.offset(X_AXIS,x+length).offset(Y_AXIS,y).offset(Z_AXIS,z) }
-        caps = []
-        (1...(a.length - 1)).each do |i|
-          caps << [a[0], a[i], a[i + 1]]
-          caps << [b[0], b[i + 1], b[i]]
-        end
-        caps
+      def l_profile_preview_caps(_origin)
+        []
       end
 
       def create_instance(origin)
@@ -456,67 +471,50 @@ module TranTuanNoiThat
         place_v = (@placement_plane == :horizontal ? Y_AXIS.clone : Z_AXIS.clone)
         definition = model.definitions.add("#{@key.upcase}_#{Time.now.to_i}_#{rand(10000)}")
         if @key.start_with?('phao_')
-          # Build the moulding as separate rectangular rails, matching the
-          # supplied reference: left L, mirrored L, and three-sided U.
-          # The rails are individual groups inside one parent component.
+          # Create each moulding rail as its own Group inside the parent Component.
           t = @thickness
-          w = @height
-          len = @width
-          rail_w = w
-          ridge_w = [t * 0.22, 3.mm].max
-          ridge_h = [t * 0.18, 2.mm].max
-          rails = case @key
-          when 'phao_l_phai'
-            # Mirrored L: upright at left, horizontal rail at the top.
-            [[:vertical, 0, 0, len], [:horizontal, 0, len - w, len]]
-          when 'phao_l_hai_ben'
-            # U profile: one upright plus top and bottom horizontal rails.
-            [[:vertical, 0, 0, len], [:horizontal, 0, 0, len], [:horizontal, 0, len - w, len]]
-          else
-            # Left L: upright at left, horizontal rail at the bottom.
-            [[:vertical, 0, 0, len], [:horizontal, 0, 0, len]]
-          end
-          rails.each_with_index do |(direction, xoff, zoff, rail_len), idx|
+          bead_w = [t * 0.22, 3.mm].max
+          bead_h = [t * 0.18, 2.mm].max
+          l_profile_rail_specs.each_with_index do |(direction, x0, z0, rail_len, band), idx|
             group = definition.entities.add_group
             group.name = "PHAO_L_THANH_#{idx + 1}"
             ents = group.entities
             if direction == :vertical
-              # Upright rail: long axis Z, width X, thickness Y.
-              base = ents.add_face(
-                [xoff, 0, zoff], [xoff + rail_w, 0, zoff],
-                [xoff + rail_w, t, zoff], [xoff, t, zoff]
+              # Upright rail: width X, depth Y, length Z.
+              face = ents.add_face(
+                [x0, 0, z0], [x0 + band, 0, z0],
+                [x0 + band, t, z0], [x0, t, z0]
               )
-              raise 'Không tạo được thanh đứng phào L.' unless base
-              base.reverse! if base.normal.z < 0
-              base.pushpull(rail_len)
-              # Raised narrow bead along the visible outer face.
+              raise 'Không tạo được thanh đứng phào L.' unless face
+              face.reverse! if face.normal.z < 0
+              face.pushpull(rail_len)
               bead = ents.add_face(
-                [xoff + rail_w * 0.38, -ridge_h, zoff],
-                [xoff + rail_w * 0.38 + ridge_w, -ridge_h, zoff],
-                [xoff + rail_w * 0.38 + ridge_w, 0, zoff],
-                [xoff + rail_w * 0.38, 0, zoff]
+                [x0 + band * 0.38, -bead_h, z0],
+                [x0 + band * 0.38 + [bead_w, band * 0.24].min, -bead_h, z0],
+                [x0 + band * 0.38 + [bead_w, band * 0.24].min, 0, z0],
+                [x0 + band * 0.38, 0, z0]
               )
               bead.pushpull(rail_len) if bead
             else
-              # Horizontal rail: long axis X, width Z, thickness Y.
-              base = ents.add_face(
-                [xoff, 0, zoff], [xoff, t, zoff],
-                [xoff, t, zoff + rail_w], [xoff, 0, zoff + rail_w]
+              # Horizontal rail: length X, depth Y, width Z.
+              face = ents.add_face(
+                [x0, 0, z0], [x0, t, z0],
+                [x0, t, z0 + band], [x0, 0, z0 + band]
               )
-              raise 'Không tạo được thanh ngang phào L.' unless base
-              base.reverse! if base.normal.x < 0
-              base.pushpull(rail_len)
+              raise 'Không tạo được thanh ngang phào L.' unless face
+              face.reverse! if face.normal.x < 0
+              face.pushpull(rail_len)
               bead = ents.add_face(
-                [xoff, -ridge_h, zoff + rail_w * 0.38],
-                [xoff, -ridge_h, zoff + rail_w * 0.38 + ridge_w],
-                [xoff, 0, zoff + rail_w * 0.38 + ridge_w],
-                [xoff, 0, zoff + rail_w * 0.38]
+                [x0, -bead_h, z0 + band * 0.38],
+                [x0, -bead_h, z0 + band * 0.38 + [bead_w, band * 0.24].min],
+                [x0, 0, z0 + band * 0.38 + [bead_w, band * 0.24].min],
+                [x0, 0, z0 + band * 0.38]
               )
               bead.pushpull(rail_len) if bead
             end
             group.set_attribute('TT_PANEL_READY', 'part', "PHAO_L_THANH_#{idx + 1}")
           end
-          definition.set_attribute('TT_PANEL_READY', 'split_parts', rails.length)
+          definition.set_attribute('TT_PANEL_READY', 'split_parts', l_profile_rail_specs.length)
         else
           pts = rotate_preview(outline(ORIGIN, place_u, place_v), place_u, place_v)
           normal = place_u.cross(place_v)
