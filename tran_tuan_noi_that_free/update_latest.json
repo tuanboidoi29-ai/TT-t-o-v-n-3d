@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.625",
+  "version": "1.9.626",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.625: Khung chữ U bỏ phần kéo dài theo trục xà dài; hai đầu xà dài dừng đúng góc mép tủ, xà ngắn cắt lùi T để chạm mặt xà dài.",
+  "notes": "1.9.626: Dựng góc vuông theo mặt phẳng của 3 điểm bắt, không phụ thuộc trục Z hoặc góc nhìn camera.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "efb726f284f141aeaabcd4890fb22faa3b65a19120d731144dc3aa4d873f2b52"
+      "sha256": "e52cd42bdc3d0a87613694cfada5b4fbd625c9e5627bbd4dcae2fb80d00be9a1"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "8225eb82c368c9db73ccc498da2cf3214a6ffd85dada9c7dd236147948e49615"
+      "sha256": "41a7f5888aed26ec99b5d3bd4c959277384c7136985eb3979fd2667bae7d5f74"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -539,7 +539,7 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": "9d8bdc3855c7aeaf7abbf3f179bdfddc271f05198a87bce4e1b9aa43d73ee481"
+      "sha256": "36e12be42a634806fb2848e9c01531d40b6f7beffb1b25c93f3e1d74394e7f36"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
