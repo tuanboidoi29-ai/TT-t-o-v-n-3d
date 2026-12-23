@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.642",
+  "version": "1.9.643",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.642: Remove obsolete hard-coded 1.9.215 SHA lock for actively maintained slat_wall_tool.rb. Extension/bootstrap versions and manifest SHA-256 are synchronized.",
+  "notes": "1.9.643: Tạo Đáy Rãnh Lùa & Xà Chân tự gắn nhãn trực tiếp trên mặt trên tấm đáy theo chuẩn ABF_Label; giữ Layer cũ, Cutting Line và hình học.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "d349753de58578644f0588f8bacd1f4171693e043d6638396fcf30fa63a7dd8c"
+      "sha256": "ada72625a9fade0e224819eaf0dd8c09addd40afa38fd921bef3a86dfa1a5214"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "61f85660423fef31c5f99c016dfc84600e6195e33c8a44ac94e6dc2d485cba8b"
+      "sha256": "ad20369f9f95e39b1d86e0c3ac701ee8be9948992d63b21ccfaafb7b29b3daa4"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -544,7 +544,7 @@
     {
       "path": "tran_tuan_noi_that/tam_day_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tam_day_tool.rb",
-      "sha256": "e30907296bb9c83be09961167f6e57c808bc6592974152ae67aa18f2a014d2ac"
+      "sha256": "c448bf178831a5825b1b1133e03b3c62dcb9e4896ff6f08536709eea43cd6474"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_day.svg",
@@ -889,6 +889,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.643",
+      "date": "2026-12-23",
+      "notes": "1.9.643: Tạo Đáy Rãnh Lùa & Xà Chân tự gắn nhãn trực tiếp trên mặt trên tấm đáy theo chuẩn ABF_Label; giữ Layer cũ, Cutting Line và hình học."
+    },
     {
       "version": "1.9.642",
       "date": "2026-12-23",
