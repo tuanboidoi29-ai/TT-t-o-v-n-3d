@@ -118,25 +118,32 @@ module TranTuanNoiThat
             box.call(bottom,0,0,@h,length,depth,@h+@t);bottom.transform!(tr)
             unless @mode.start_with?('Không')
               tag=m.layers['ABF_TAM_SOI_RANH_LUA']||m.layers.add('ABF_TAM_SOI_RANH_LUA')
-              # Chuẩn ABF: một Group con CNC duy nhất nằm trong Group tấm đáy.
-              # Group/Tag/Attribute dùng đúng tên mà ABF scanner nhận diện.
-              # Đường rãnh đặt trên mặt trên (local z = @h + @t).
+              # Cutting Line là Edge thật nằm trực tiếp trong entities của tấm đáy,
+              # đồng phẳng với Face mặt trên để SketchUp chia Face tại vị trí rãnh.
+              # Không tạo Group CNC riêng vì người dùng yêu cầu Edge thuộc Face tấm đáy.
               tag=m.layers['ABF_cuttingLines']||m.layers.add('ABF_cuttingLines')
-              lines=bottom.entities.add_group
-              lines.name='_ABF_cuttingLines'
-              lines.layer=tag
-              lines.set_attribute('ABF','is-cutting-lines',true)
-              lines.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
-              lines.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
+              bottom.set_attribute('ABF','is-board',true)
+              bottom.set_attribute('ABF','has-cutting-lines',true)
+              bottom.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
+              bottom.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
               count.times do |i|
                 y=@go+i*@spacing
                 a0=Geom::Point3d.new(@ge,y,@h+@t)
                 a1=Geom::Point3d.new(length-@ge,y,@h+@t)
                 a2=Geom::Point3d.new(length-@ge,y+@gw,@h+@t)
                 a3=Geom::Point3d.new(@ge,y+@gw,@h+@t)
-                lines.entities.add_edges(a0,a1,a2,a3,a0)
+                edges=bottom.entities.add_edges(a0,a1,a2,a3,a0)
+                edges.each do |edge|
+                  edge.layer=tag
+                  edge.hidden=false
+                  edge.soft=false
+                  edge.smooth=false
+                  edge.set_attribute('ABF','is-cutting-lines',true)
+                  edge.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
+                  edge.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
+                  edge.set_attribute('ABF','setting-name','RANH_LUA_DAY')
+                end
               end
-            end
             if @h>1.mm
               front=root.entities.add_group;front.name='Xa_Chan_Truoc';box.call(front,0,@sbf,0,length,@sbf+@t,@h);front.transform!(tr)
               by=depth-@sbb-@t
