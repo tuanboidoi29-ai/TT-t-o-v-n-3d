@@ -506,7 +506,7 @@ module TranTuanNoiThat
         # Chỉ các Line rãnh được gắn Tag/thuộc tính ABF; Group chứa rãnh không gắn ABF.
 
         # Đặt phôi trải ngay tại góc gốc của khối tham chiếu, không đẩy lệch ra ngoài.
-        group.transform!(Geom::Transformation.new([bbox.min.x, bbox.min.y, bbox.min.z]))
+        group.transform!(Geom::Transformation.new([bbox.min.x + offset.x, bbox.min.y + offset.y, bbox.min.z + offset.z]))
         group.set_attribute('TT_UNFOLDING', 'part_type', 'UNFOLDED_CURVED_PANEL')
         group.set_attribute('TT_UNFOLDING', 'part_name', group.name)
         group.set_attribute('TT_UNFOLDING', 'top_face_label', source_name)
