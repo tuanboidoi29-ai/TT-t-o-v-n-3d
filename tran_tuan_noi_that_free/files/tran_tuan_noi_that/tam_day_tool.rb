@@ -117,7 +117,6 @@ module TranTuanNoiThat
             bottom=root.entities.add_group;bottom.name='Tam_Day'
             box.call(bottom,0,0,@h,length,depth,@h+@t);bottom.transform!(tr)
             unless @mode.start_with?('Không')
-              tag=m.layers['ABF_TAM_SOI_RANH_LUA']||m.layers.add('ABF_TAM_SOI_RANH_LUA')
               # Cutting Line là Edge thật nằm trực tiếp trong entities của tấm đáy,
               # đồng phẳng với Face mặt trên để SketchUp chia Face tại vị trí rãnh.
               # Không tạo Group CNC riêng vì người dùng yêu cầu Edge thuộc Face tấm đáy.
@@ -144,6 +143,7 @@ module TranTuanNoiThat
                   edge.set_attribute('ABF','setting-name','RANH_LUA_DAY')
                 end
               end
+            end
             if @h>1.mm
               front=root.entities.add_group;front.name='Xa_Chan_Truoc';box.call(front,0,@sbf,0,length,@sbf+@t,@h);front.transform!(tr)
               by=depth-@sbb-@t
