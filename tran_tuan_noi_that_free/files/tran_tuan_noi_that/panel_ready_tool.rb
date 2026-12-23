@@ -403,21 +403,24 @@ module TranTuanNoiThat
 
       # One source of truth for the preview and the real L moulding.
       # Coordinates: X = horizontal reach, Z = vertical reach, Y = moulding depth.
+      # Technical L-corner construction. All dimensions are millimetres converted
+      # by SketchUp Numeric#mm. Each leg is a separate solid Group.
+      # Local plan: X/Y, with moulding depth along Z after the common rotation.
       def l_profile_rail_specs
         reach = @width
         band = @height
         raise ArgumentError, 'Chiều dài phào phải lớn hơn bề rộng cạnh phào.' unless reach > band
-        specs = [[:vertical, 0.0, 0.0, reach, band]]
+        vertical = [:vertical, 0.0, 0.0, band, reach]
         case @key
         when 'phao_l_phai'
-          specs << [:horizontal, band, reach - band, reach - band, band]
+          [vertical, [:horizontal, band, reach - band, reach - band, band]]
         when 'phao_l_hai_ben'
-          specs << [:horizontal, band, 0.0, reach - band, band]
-          specs << [:horizontal, band, reach - band, reach - band, band]
+          [vertical,
+           [:horizontal, band, 0.0, reach - band, band],
+           [:horizontal, band, reach - band, reach - band, band]]
         else
-          specs << [:horizontal, band, 0.0, reach - band, band]
+          [vertical, [:horizontal, band, 0.0, reach - band, band]]
         end
-        specs
       end
 
       def l_box_faces(origin, x0, z0, xlen, zlen, depth)
@@ -440,19 +443,17 @@ module TranTuanNoiThat
         bead_w = [t * 0.22, 3.mm].max
         bead_h = [t * 0.18, 2.mm].max
         faces = []
-        l_profile_rail_specs.each do |direction, x0, z0, length, band|
+        l_profile_rail_specs.each do |direction, x0, z0, xlen, zlen|
+          faces.concat(l_box_faces(origin, x0, z0, xlen, zlen, t))
+          # Narrow raised bead on the visible face of each independent rail.
           if direction == :vertical
-            faces.concat(l_box_faces(origin, x0, z0, band, length, t))
-            faces.concat(l_box_faces(origin.offset(Y_AXIS, -bead_h), x0 + band * 0.38, z0,
-                                     [bead_w, band * 0.24].min, length, bead_h))
+            faces.concat(l_box_faces(origin.offset(Y_AXIS, -bead_h),
+              x0 + xlen * 0.38, z0, [bead_w, xlen * 0.24].min, zlen, bead_h))
           else
-            faces.concat(l_box_faces(origin, x0, z0, length, band, t))
-            faces.concat(l_box_faces(origin.offset(Y_AXIS, -bead_h), x0, z0 + band * 0.38,
-                                     length, [bead_w, band * 0.24].min, bead_h))
+            faces.concat(l_box_faces(origin.offset(Y_AXIS, -bead_h),
+              x0, z0 + zlen * 0.38, xlen, [bead_w, zlen * 0.24].min, bead_h))
           end
         end
-        # The moulding is laid horizontally in the model (XY plane).
-        # Rotate the profile's former XZ layout into XY; depth becomes Z.
         horizontal = Geom::Transformation.rotation(ORIGIN, X_AXIS, 90.degrees)
         faces.map { |face| face.map { |pt| pt.transform(horizontal) } }
       end
@@ -474,48 +475,43 @@ module TranTuanNoiThat
         place_v = (@placement_plane == :horizontal ? Y_AXIS.clone : Z_AXIS.clone)
         definition = model.definitions.add("#{@key.upcase}_#{Time.now.to_i}_#{rand(10000)}")
         if @key.start_with?('phao_')
-          # Create each moulding rail as its own Group inside the parent Component.
           t = @thickness
           bead_w = [t * 0.22, 3.mm].max
           bead_h = [t * 0.18, 2.mm].max
-          l_profile_rail_specs.each_with_index do |(direction, x0, z0, rail_len, band), idx|
+          l_profile_rail_specs.each_with_index do |(direction, x0, z0, xlen, zlen), idx|
             group = definition.entities.add_group
-            group.name = "PHAO_L_THANH_#{idx + 1}"
+            group.name = direction == :vertical ? 'PHAO_THANH_DUNG' : "PHAO_THANH_NGANG_#{idx}"
             ents = group.entities
-            if direction == :vertical
-              # Upright rail: width X, depth Y, length Z.
-              face = ents.add_face(
-                [x0, 0, z0], [x0 + band, 0, z0],
-                [x0 + band, t, z0], [x0, t, z0]
-              )
-              raise 'Không tạo được thanh đứng phào L.' unless face
-              face.reverse! if face.normal.z < 0
-              face.pushpull(rail_len)
-              bead = ents.add_face(
-                [x0 + band * 0.38, -bead_h, z0],
-                [x0 + band * 0.38 + [bead_w, band * 0.24].min, -bead_h, z0],
-                [x0 + band * 0.38 + [bead_w, band * 0.24].min, 0, z0],
-                [x0 + band * 0.38, 0, z0]
-              )
-              bead.pushpull(rail_len) if bead
-            else
-              # Horizontal rail: length X, depth Y, width Z.
-              face = ents.add_face(
-                [x0, 0, z0], [x0, t, z0],
-                [x0, t, z0 + band], [x0, 0, z0 + band]
-              )
-              raise 'Không tạo được thanh ngang phào L.' unless face
-              face.reverse! if face.normal.x < 0
-              face.pushpull(rail_len)
-              bead = ents.add_face(
-                [x0, -bead_h, z0 + band * 0.38],
-                [x0, -bead_h, z0 + band * 0.38 + [bead_w, band * 0.24].min],
-                [x0, 0, z0 + band * 0.38 + [bead_w, band * 0.24].min],
-                [x0, 0, z0 + band * 0.38]
-              )
-              bead.pushpull(rail_len) if bead
+            # Build a closed rectangular solid explicitly: no pushpull direction ambiguity.
+            p = [[x0,0,z0],[x0+xlen,0,z0],[x0+xlen,0,z0+zlen],[x0,0,z0+zlen]]
+            q = p.map { |x,y,z| [x,y+t,z] }
+            quads = [[p[0],p[1],p[2],p[3]],[q[3],q[2],q[1],q[0]],
+                     [p[0],p[1],q[1],q[0]],[p[1],p[2],q[2],q[1]],
+                     [p[2],p[3],q[3],q[2]],[p[3],p[0],q[0],q[3]]]
+            quads.each do |quad|
+              face = ents.add_face(quad)
+              raise 'Không tạo được mặt thanh phào.' unless face
             end
-            # Rotate the rail from the construction XZ profile into a horizontal XY layout.
+            # Add a raised narrow bead as part of this rail's own Group.
+            if direction == :vertical
+              bx = x0 + xlen * 0.38
+              bz = z0
+              bw = [bead_w, xlen * 0.24].min
+              bl = zlen
+            else
+              bx = x0
+              bz = z0 + zlen * 0.38
+              bw = xlen
+              bl = [bead_w, zlen * 0.24].min
+            end
+            bp = [[bx,-bead_h,bz],[bx+bw,-bead_h,bz],
+                  [bx+bw,-bead_h,bz+bl],[bx,-bead_h,bz+bl]]
+            bq = bp.map { |x,y,z| [x,y+bead_h,z] }
+            [[bp[0],bp[1],bp[2],bp[3]],[bq[3],bq[2],bq[1],bq[0]],
+             [bp[0],bp[1],bq[1],bq[0]],[bp[1],bp[2],bq[2],bq[1]],
+             [bp[2],bp[3],bq[3],bq[2]],[bp[3],bp[0],bq[0],bq[3]]].each do |quad|
+              ents.add_face(quad)
+            end
             group.transform!(Geom::Transformation.rotation(ORIGIN, X_AXIS, 90.degrees))
             group.set_attribute('TT_PANEL_READY', 'part', "PHAO_L_THANH_#{idx + 1}")
           end
