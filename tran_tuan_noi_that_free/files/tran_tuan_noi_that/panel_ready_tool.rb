@@ -654,11 +654,17 @@ module TranTuanNoiThat
         p0, p1, p2 = @points
         edge = p1 - p0
         return nil if edge.length < 1.mm
-        up = Geom::Vector3d.new(0, 0, 1)
-        side = edge.cross(up)
+        # Build the right angle in the plane defined by the three picked
+        # points, not against world Z. This keeps the layout square even when
+        # the cabinet edge is tilted or the picked face is not horizontal.
+        diagonal = p2 - p1
+        plane_normal = edge.cross(diagonal)
+        return nil if plane_normal.length < 1e-6
+        plane_normal.normalize!
+        side = plane_normal.cross(edge)
         return nil if side.length < 1e-6
         side.normalize!
-        width = (p2 - p1).dot(side)
+        width = diagonal.dot(side)
         return nil if width.abs < 1.mm
         p2o = p1.offset(side, width)
         p3o = p0.offset(side, width)
