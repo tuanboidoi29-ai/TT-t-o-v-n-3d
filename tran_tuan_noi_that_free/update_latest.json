@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "fb3edb8de31db805a63c0925b8019129faedda7587764549847c367bcfb21af3"
+      "sha256": "820dc8264cc018d1d2f9794133044bfb7ed6ef01632b5ce281a4f1df198b3bbd"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -544,12 +544,12 @@
     {
       "path": "tran_tuan_noi_that/tam_day_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tam_day_tool.rb",
-      "sha256": "000b6acf52733f4fbcc89bfc12534fa11eb7ef48fe962b765e2b4051304e86da"
+      "sha256": "709b639729ba9a1f0606e31d04d1b623a5c5afb8a15b88c0c49a26dd5232942f"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_day.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/tam_day.svg",
-      "sha256": "6268e7c187c211f2703426cb02af22a4bd27f9a37573a92ffe41027e89aa21f2"
+      "sha256": "5451a1959bfe7a631812458a3f62decd16664b3a7529d8fae58847156e7d6044"
     }
   ],
   "stretch_mode_version": "1.0.1",
