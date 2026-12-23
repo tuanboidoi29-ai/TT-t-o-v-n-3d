@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.629",
+  "version": "1.9.630",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.629: Cạnh dài được cộng đúng độ nhô tại đầu nối cho khung L; khung U/kín cộng tại các đầu nối, không kéo đầu tự do.",
+  "notes": "1.9.630: Mối nối phào: thanh ngắn áp vào mặt sau xà dài; xà dài giữ mặt ngoài bằng mép tủ, không cộng độ nhô theo chiều dài.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "c04f6ff4c0c77efafe08d7e2830ae97d2b3799a5a6d03b7916fc48a2a513f703"
+      "sha256": "cf7f78888b82e81daf05a911b827667a940b6ed917bfa55b5317f6eeda70d62a"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "b3b1e7f4959bdfce92ef4d821fc8390fa58650aa26deff38b52550b1543a3ca1"
+      "sha256": "fc03c084f10eb45f059d64ec78e39afc7beca8ae198642aba289d38ffe93eca7"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -539,7 +539,7 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": "79a2133d7552e96779411ac99656e0a4fa420affad208dab5c21be773db70452"
+      "sha256": "fc174a33e88f7a88489f81c94c2bc8ca1e28eca350e256d62be5d4c8e15d66a4"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
