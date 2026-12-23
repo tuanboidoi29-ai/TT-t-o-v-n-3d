@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.636: Tích hợp TẠO ĐÁY RÃNH LÙA & XÀ CHÂN theo code 3 điểm; thông số rãnh đơn/đôi, lùi đáy, trừ hồi, preview 3D và Tag ABF cho nhóm đường gia công.",
+  "notes": "1.9.636: Sửa tọa độ Cutting Line rãnh lùa; bỏ transform kép để đường rãnh nằm đúng trên mặt trên tấm đáy, giữ khoảng cách mép trước và Tag ABF.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -544,7 +544,7 @@
     {
       "path": "tran_tuan_noi_that/tam_day_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tam_day_tool.rb",
-      "sha256": "622d14db48ce57ece8aa12d0fe763d49eb04f893a593a74a48c3e8298086ba09"
+      "sha256": "02bddf192e44eaeeb346a95ab74be6b33f11ce009c16346c12674e887917604a"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_day.svg",
