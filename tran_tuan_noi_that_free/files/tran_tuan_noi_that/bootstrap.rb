@@ -19,7 +19,7 @@ module TranTuanNoiThat
   }.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.614'.freeze
+  VERSION = '1.9.615'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -669,6 +669,7 @@ module TranTuanNoiThat
       install_model_export_ui
       install_label_tool_ui
       install_panel_ready_ui
+      install_phao_goc_l_ui
       refresh_feature_commands
       # Không tạo thư viện công cụ riêng; dùng trực tiếp Toolbar icon của SketchUp.
       begin
@@ -1099,6 +1100,20 @@ module TranTuanNoiThat
       true
     rescue StandardError => error
       puts "[TT UI G-code] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_phao_goc_l_ui
+      return false unless defined?(TranTuanNoiThat::PhaoGocL)
+      @phao_goc_l_cmd ||= command(
+        'TẠO PHÀO GÓC L',
+        'phao_goc_l.svg',
+        'Dựng phào góc L/U/khép kín · nhập A, B, T, độ nhô và vị trí chân đế · từng thanh là Group riêng'
+      ) { PhaoGocL.run }
+      add_feature_command_once(@phao_goc_l_cmd, :phao_goc_l_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI PhaoGocL] #{error.class}: #{error.message}"
       false
     end
 
