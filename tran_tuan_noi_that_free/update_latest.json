@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.641",
+  "version": "1.9.642",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.641: ABF TAM_LOT repair guard now excludes ABF_TAM_DAY board groups and refuses to rebuild non-TAM_LOT objects, preventing the bottom panel and its cutting-line geometry from being erased.",
+  "notes": "1.9.642: Remove obsolete hard-coded 1.9.215 SHA lock for actively maintained slat_wall_tool.rb. File integrity is governed by update_latest.json SHA-256.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "9345904cea4dab449cc74db247ab433d7d122dc630e49f6b2bf278fd9b301319"
+      "sha256": "545fa278f55941daca68df2acff697029bd90abe06439cc632345447dd84477a"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -889,6 +889,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.642",
+      "date": "2026-12-23",
+      "notes": "1.9.642: Remove obsolete hard-coded 1.9.215 SHA lock for actively maintained slat_wall_tool.rb. File integrity is governed by update_latest.json SHA-256."
+    },
     {
       "version": "1.9.641",
       "date": "2026-12-23",
