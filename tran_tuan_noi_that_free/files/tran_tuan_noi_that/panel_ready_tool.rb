@@ -704,7 +704,7 @@ module TranTuanNoiThat
           next if length <= 1.mm
           d.normalize!
           up = Geom::Vector3d.new(0, 0, 1)
-          inward = d.cross(up)
+          inward = up.cross(d)
           inward.normalize!
           outward = inward.reverse
           start = edge[:s].offset(outward, @overhang)
