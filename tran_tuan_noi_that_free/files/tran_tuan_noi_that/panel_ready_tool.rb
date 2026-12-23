@@ -714,13 +714,19 @@ module TranTuanNoiThat
           raw_direction = edge_end - edge_start
           next if raw_direction.length <= 1.mm
           raw_direction.normalize!
-          # Joint rule: short rail terminates at the BACK face of the long
-          # rail. Long rail remains flush with the cabinet edge; its outside
-          # face is the datum. Do not lengthen the long rail by the overhang.
-          # The short rail's end is placed on the long rail back plane below.
-          # Keep picked corner coordinates unchanged here. The joint is
-          # resolved by the shared corner datum and the rail thickness profile;
-          # pre-offsetting the short rail caused a second offset after rotation.
+          # Joint rule: extend each long rail into the short-rail corner
+          # by the configured cornice overhang. This makes the long rail cover
+          # the short rail end instead of leaving the projecting end visible.
+          # For a U frame the long rail has two joined ends; for an L frame
+          # only its start end is joined. Closed frames join both ends.
+          unless edge[:short]
+            if @overhang > 0
+              edge_start = edge_start.offset(raw_direction.reverse, @overhang)
+              if @scope.start_with?('Chữ U') || @scope.start_with?('Kín 4')
+                edge_end = edge_end.offset(raw_direction, @overhang)
+              end
+            end
+          end
 
           d = edge_end - edge_start
           length = d.length
