@@ -1041,6 +1041,9 @@ module TranTuanNoiThat
         entities.each do |entity|
           next unless entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
           next if ancestors.include?(entity.definition)
+          # Bỏ qua tấm đáy và các cấu kiện ABF khác; repair TAM_LOT không được đụng vào chúng.
+          next if entity.get_attribute('ABF', 'is-board') == true ||
+                  entity.name.to_s.start_with?('ABF_TAM_DAY')
           raise 'Group đang khóa. Mở khóa trước khi sửa.' if entity.locked?
           current_panel = entity.get_attribute(KEY, 'role') == 'panel' || entity.name.to_s.match?(/\AVL\d+\z/) ? entity : panel
           if entity.get_attribute(KEY, 'role') == 'backing' ||
@@ -1095,6 +1098,12 @@ module TranTuanNoiThat
     end
 
     def repair_backing(backing, model, panel = nil)
+      raise 'Đối tượng được chọn không phải TAM_LOT ABF; từ chối dựng lại hình học.' unless
+        backing && (backing.get_attribute(KEY, 'role') == 'backing' ||
+        backing.name.to_s.match?(/\AVL\d+_TAM_LOT\z/))
+      raise 'Không được sửa/xóa tấm đáy ABF bằng công cụ sửa TAM_LOT.' if
+        backing.get_attribute('ABF', 'is-board') == true ||
+        backing.name.to_s.start_with?('ABF_TAM_DAY')
       backing.make_unique if backing.definition.instances.length > 1
       migrate_sibling_profiles_into_backing(backing, panel, model) if panel
       default_depth = backing.get_attribute(KEY, 'depth_mm', 0.0)
