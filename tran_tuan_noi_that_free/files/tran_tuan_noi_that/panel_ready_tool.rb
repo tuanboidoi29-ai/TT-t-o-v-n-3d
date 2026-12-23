@@ -715,6 +715,9 @@ module TranTuanNoiThat
             join_at_start = true
             join_at_end = @scope.start_with?('Chữ U') || @scope.start_with?('Kín 4')
             edge_start = edge_start.offset(raw_direction.reverse, @t) if join_at_start
+            # The long rail's free end must finish at the cabinet edge.
+            # Pull it back by T to compensate the end-cap/flip placement.
+            edge_end = edge_end.offset(raw_direction.reverse, @t) unless join_at_end
             edge_end = edge_end.offset(raw_direction, @t) if join_at_end
           end
           d = edge_end - edge_start
