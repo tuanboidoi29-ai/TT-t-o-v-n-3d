@@ -708,17 +708,24 @@ module TranTuanNoiThat
           raw_direction = edge_end - edge_start
           next if raw_direction.length <= 1.mm
           raw_direction.normalize!
-          unless edge[:short]
-            # Extend only at actual joining corners. For an L profile the long
-            # rail covers the short rail at the first corner, but its free end
-            # must stop exactly at the picked cabinet edge (no extra T).
+          if edge[:short] && @scope.start_with?('Chữ U')
+            # U frame: the two short front/rear rails stop at the long rail's
+            # inner face. The long rail then covers their end grain at both
+            # corners. Trim the first short rail at its end and the second at
+            # its start so the independent solids meet without overlap.
+            if index == 0
+              edge_end = edge_end.offset(raw_direction.reverse, @t)
+            elsif index == 2
+              edge_start = edge_start.offset(raw_direction, @t)
+            end
+          elsif !edge[:short]
+            # Long rail covers both short rails in a U frame; for L, only its
+            # first end is joined. Closed frame joins both ends as well.
             join_at_start = true
             join_at_end = @scope.start_with?('Chữ U') || @scope.start_with?('Kín 4')
             edge_start = edge_start.offset(raw_direction.reverse, @t) if join_at_start
-            # The long rail's free end must finish at the cabinet edge.
-            # Pull it back by T to compensate the end-cap/flip placement.
-            edge_end = edge_end.offset(raw_direction.reverse, @t) unless join_at_end
             edge_end = edge_end.offset(raw_direction, @t) if join_at_end
+            edge_end = edge_end.offset(raw_direction.reverse, @t) unless join_at_end
           end
           d = edge_end - edge_start
           length = d.length
