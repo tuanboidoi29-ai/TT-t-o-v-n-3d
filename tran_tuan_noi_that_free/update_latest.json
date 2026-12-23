@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "28d73bb8175a2e1e6242b359c87c11f20b290a61d32381bb5046c2293a0874a9"
+      "sha256": "31b92a493dc68a601966ffd8a616db5284753f70cf4f51b5ed6d0976fa6ca8b6"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "95ca1491ab7e6c58a10afe2fc97f4d81b7578342a5346cc067a16926c61b0d08"
+      "sha256": "85727b89fdb3156623535525ed4df9b6c1bb0db7f07639a75842dae769e77b7f"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -539,7 +539,7 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": "bee5600a9cac1a2bf50c46d73694765dddd1bc8086c0536c38b833f678c0e963"
+      "sha256": "ab0dc9d9887d8e317a1b3b78064106265acfe02d58849657d99e0209eb8896ab"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
@@ -549,7 +549,7 @@
     {
       "path": "tran_tuan_noi_that/icons/phao_goc_l.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/phao_goc_l.svg",
-      "sha256": "8c2443418aa68edc9ec0e0afd95c7e645ce3ab3e82b13c82bd004db52daa3e10"
+      "sha256": "ede509d872d7ed47e53031a89522e661235c65763b62d6d050a266da64766b63"
     }
   ],
   "stretch_mode_version": "1.0.1",
