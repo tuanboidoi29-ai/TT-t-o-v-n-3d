@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.637",
+  "version": "1.9.638",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.637: Cutting Line rãnh lùa được tạo trực tiếp trong entities của tấm đáy, đồng phẳng với mặt trên để chia face; từng edge mang Tag ABF và thuộc tính rộng/sâu.",
+  "notes": "1.9.638: Chuẩn hóa Cutting Line theo ABF scanner: Group _ABF_cuttingLines, Tag ABF_cuttingLines, attribute ABF/is-cutting-lines=true.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "f43e7ec2c5acbd10bd5af109f77aaf4d16fb75e433eb60d37ab6049571564e94"
+      "sha256": "c2717d6455c531a0b5eb2d3cde7845b4b16b282d9ec7355a2d36171e47a2ae63"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "021042993207165180568258726e487cebe369f659ffa96e023db18e0c907224"
+      "sha256": "5bce6db295f43b95e195bc471d7d4a9474dd162cf1b3a3e304395add136eab51"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -544,7 +544,7 @@
     {
       "path": "tran_tuan_noi_that/tam_day_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tam_day_tool.rb",
-      "sha256": "5615c149d3b4b0e398d87707a3fbc74060b02228f023f5bf9c463a3c0bdb52ff"
+      "sha256": "40fc7a03cd915ef66673ed05aaaf717c59a7acd4eea1c648e02f04159e24df87"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_day.svg",
@@ -889,6 +889,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.638",
+      "date": "2026-12-23",
+      "notes": "1.9.638: Chuẩn hóa Cutting Line theo ABF scanner: Group _ABF_cuttingLines, Tag ABF_cuttingLines, attribute ABF/is-cutting-lines=true."
+    },
     {
       "version": "1.9.637",
       "date": "2026-12-23",
