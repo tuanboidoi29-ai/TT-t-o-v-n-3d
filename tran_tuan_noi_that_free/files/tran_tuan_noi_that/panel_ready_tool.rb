@@ -451,7 +451,10 @@ module TranTuanNoiThat
                                      length, [bead_w, band * 0.24].min, bead_h))
           end
         end
-        faces
+        # The moulding is laid horizontally in the model (XY plane).
+        # Rotate the profile's former XZ layout into XY; depth becomes Z.
+        horizontal = Geom::Transformation.rotation(ORIGIN, X_AXIS, 90.degrees)
+        faces.map { |face| face.map { |pt| pt.transform(horizontal) } }
       end
 
       def l_profile_preview_caps(_origin)
@@ -512,6 +515,8 @@ module TranTuanNoiThat
               )
               bead.pushpull(rail_len) if bead
             end
+            # Rotate the rail from the construction XZ profile into a horizontal XY layout.
+            group.transform!(Geom::Transformation.rotation(ORIGIN, X_AXIS, 90.degrees))
             group.set_attribute('TT_PANEL_READY', 'part', "PHAO_L_THANH_#{idx + 1}")
           end
           definition.set_attribute('TT_PANEL_READY', 'split_parts', l_profile_rail_specs.length)
