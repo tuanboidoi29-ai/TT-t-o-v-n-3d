@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.624",
+  "version": "1.9.625",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.624: Khung chữ U chỉnh 4 mối nối; hai thanh ngang ngắn dừng tại mặt thanh dài, thanh dài che đầu thanh ngắn.",
+  "notes": "1.9.625: Khung chữ U bỏ phần kéo dài theo trục xà dài; hai đầu xà dài dừng đúng góc mép tủ, xà ngắn cắt lùi T để chạm mặt xà dài.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "cd1f8f2b2cc6f309eb4427e3d8b1730bb42ac48f42309386e4cb1178aea0d61f"
+      "sha256": "94675a7808069791f7743ef972afa168142ecc3e1dd6f4809f062b35f8353889"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "930046ab635c04694f941aa94b00bf5c508badeba41b750ccbcd192f366de09c"
+      "sha256": "1390e47d51eca2ae515d95b5e49e60098adc290b4aaf22b26565cbfac1245b98"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -539,7 +539,7 @@
     {
       "path": "tran_tuan_noi_that/panel_ready_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/panel_ready_tool.rb",
-      "sha256": "3fa4c7c040824127ffc503433c0221664f878d5f972cfffa64d6ff34ab2aeebd"
+      "sha256": "d7976223c89fd2820e6399bd5e76d422df480258890c768546c2b5a4dd664d12"
     },
     {
       "path": "tran_tuan_noi_that/icons/panel_ready.svg",
