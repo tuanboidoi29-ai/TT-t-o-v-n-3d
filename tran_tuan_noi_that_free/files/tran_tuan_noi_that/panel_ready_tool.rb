@@ -732,8 +732,8 @@ module TranTuanNoiThat
           # face-to-face along the upright's rear face.
           raise 'Cạnh đáy B phải lớn hơn độ dày T.' unless @b > @t
           bface = base.entities.add_face(
-            [0, @t, z0], [length, @t, z0],
-            [length, @b, z0], [0, @b, z0]
+            [0, 0.0, z0], [length, 0.0, z0],
+            [length, @t - @b, z0], [0, @t - @b, z0]
           )
           raise 'Không tạo được mặt phào ngang.' unless bface
           bface.reverse! if bface.normal.z < 0
