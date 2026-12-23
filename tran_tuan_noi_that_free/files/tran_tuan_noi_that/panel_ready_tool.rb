@@ -709,23 +709,18 @@ module TranTuanNoiThat
           next if raw_direction.length <= 1.mm
           raw_direction.normalize!
           if edge[:short] && @scope.start_with?('Chữ U')
-            # U frame: the two short front/rear rails stop at the long rail's
-            # inner face. The long rail then covers their end grain at both
-            # corners. Trim the first short rail at its end and the second at
-            # its start so the independent solids meet without overlap.
+            # U frame: trim each short rail back by T at the two corners.
+            # The long rail keeps the exact picked length and does not project
+            # beyond either cabinet edge. Its side face covers the short ends.
             if index == 0
               edge_end = edge_end.offset(raw_direction.reverse, @t)
             elsif index == 2
               edge_start = edge_start.offset(raw_direction, @t)
             end
           elsif !edge[:short]
-            # Long rail covers both short rails in a U frame; for L, only its
-            # first end is joined. Closed frame joins both ends as well.
-            join_at_start = true
-            join_at_end = @scope.start_with?('Chữ U') || @scope.start_with?('Kín 4')
-            edge_start = edge_start.offset(raw_direction.reverse, @t) if join_at_start
-            edge_end = edge_end.offset(raw_direction, @t) if join_at_end
-            edge_end = edge_end.offset(raw_direction.reverse, @t) unless join_at_end
+            # Long rail ends remain exactly on the picked cabinet corners.
+            # Do not add T along the long axis: that was the source of the
+            # visible protrusion beyond the cabinet perimeter.
           end
           d = edge_end - edge_start
           length = d.length
