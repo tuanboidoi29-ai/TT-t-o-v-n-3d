@@ -300,7 +300,6 @@ module TranTuanNoiThat
         push_block_fast_tool
         path_draw_tool
         path_array_tool
-        panel_ready_tool
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -668,7 +667,6 @@ module TranTuanNoiThat
       install_dimensions_ui
       install_model_export_ui
       install_label_tool_ui
-      install_panel_ready_ui
       install_phao_goc_l_ui
       refresh_feature_commands
       # Không tạo thư viện công cụ riêng; dùng trực tiếp Toolbar icon của SketchUp.
@@ -1117,19 +1115,6 @@ module TranTuanNoiThat
       false
     end
 
-    def install_panel_ready_ui
-      return false unless defined?(TranTuanNoiThat::PanelReady)
-      @panel_ready_cmd ||= command(
-        'TẤM HỒI DỰNG SẴN',
-        'panel_ready.svg',
-        'Chọn hồi đứng hoặc hồi nằm, nhập kích thước và click vị trí để đặt tấm'
-      ) { PanelReady.show }
-      add_feature_command_once(@panel_ready_cmd, :panel_ready_menu_installed)
-      true
-    rescue StandardError => error
-      puts "[TT UI PanelReady] #{error.class}: #{error.message}"
-      false
-    end
 
     def install_model_export_ui
       # Vô hiệu hóa nút Thư viện vật liệu cũ còn tồn tại trong phiên SketchUp đang mở.
