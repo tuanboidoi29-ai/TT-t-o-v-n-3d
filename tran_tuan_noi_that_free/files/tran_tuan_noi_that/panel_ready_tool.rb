@@ -714,15 +714,16 @@ module TranTuanNoiThat
           raw_direction = edge_end - edge_start
           next if raw_direction.length <= 1.mm
           raw_direction.normalize!
-          if edge[:short] && @scope.start_with?('Chữ U')
-            # Keep the short rail's full overhang at both U corners.
-          elsif !edge[:short] && @scope.start_with?('Chữ U')
-            # Extend the long rail by the configured overhang at BOTH ends,
-            # so it covers the short rail's projecting end by the same amount.
-            # Never use board thickness here: the extension follows the
-            # user's overhang setting (e.g. 5 mm means exactly 5 mm).
-            edge_start = edge_start.offset(raw_direction.reverse, @overhang) if @overhang > 0
-            edge_end = edge_end.offset(raw_direction, @overhang) if @overhang > 0
+          unless edge[:short]
+            # The long rail must cover the short rail's projecting end by the
+            # exact configured overhang. L has one joined end (start); U and
+            # closed frames have two joined ends. Never extend a free end.
+            if @overhang > 0
+              edge_start = edge_start.offset(raw_direction.reverse, @overhang)
+              if @scope.start_with?('Chữ U') || @scope.start_with?('Kín 4')
+                edge_end = edge_end.offset(raw_direction, @overhang)
+              end
+            end
           end
           d = edge_end - edge_start
           length = d.length
