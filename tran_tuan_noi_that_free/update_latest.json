@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.636",
+  "version": "1.9.637",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.636: Sửa tọa độ Cutting Line rãnh lùa; bỏ transform kép để đường rãnh nằm đúng trên mặt trên tấm đáy, giữ khoảng cách mép trước và Tag ABF.",
+  "notes": "1.9.637: Cutting Line rãnh lùa được tạo trực tiếp trong entities của tấm đáy, đồng phẳng với mặt trên để chia face; từng edge mang Tag ABF và thuộc tính rộng/sâu.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "512a0bb026808cc84c3860d47bd33f9e8a6ffe2658721fcad236f52a81d2e121"
+      "sha256": "761182f491dd893e00596d94ce89d891423f75263a15e6f67b5509c85122a2a3"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "d900e8e477137fb8324e30ec6b460570477d92fbfcfc62ff54b5eb00cceda92b"
+      "sha256": "1c0a53007a922960992fcb08e49c07b4331e13a6e3762dee4576a244d0a1f14a"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -544,7 +544,7 @@
     {
       "path": "tran_tuan_noi_that/tam_day_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tam_day_tool.rb",
-      "sha256": "50567b5584129828b2bd62bf75d46b7201f7be4c8bf94a21f4870561320b378f"
+      "sha256": "9346ec784f914066c08cd66f63202ab2db3383e8ec35a450842562d683327366"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_day.svg",
@@ -889,6 +889,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.637",
+      "date": "2026-12-23",
+      "notes": "1.9.637: Cutting Line rãnh lùa được tạo trực tiếp trong entities của tấm đáy, đồng phẳng với mặt trên để chia face; từng edge mang Tag ABF và thuộc tính rộng/sâu."
+    },
     {
       "version": "1.9.636",
       "date": "2026-12-23",
