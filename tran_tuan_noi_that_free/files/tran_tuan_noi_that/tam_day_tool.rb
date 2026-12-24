@@ -211,10 +211,15 @@ module TranTuanNoiThat
                   raise "Không chiếu được điểm Cutting Line rãnh #{i+1} lên Face TOP." unless projected
                   projected
                 end
-                groove_edges=bottom.entities.add_edges(pts+[pts[0]])
-                raise "Không tạo đủ đường Cutting Line cho rãnh số #{i+1}." unless groove_edges.length==4 && groove_edges.all?(&:valid?)
-                # Chia Face hiện hữu; chỉ chấp nhận nếu cạnh thực sự thuộc Face TOP mới.
-                groove_edges.each { |edge| edge.find_faces if edge.valid? }
+                # Tạo Face kín ngay trong Face TOP. add_face dùng chung topology
+                # với mặt tấm, chia mặt lớn thành Face trong (rãnh CNC) và Face ngoài.
+                # Không dùng add_edges/find_faces vì có thể để lại cạnh rời.
+                groove_face=bottom.entities.add_face(pts)
+                raise "Không tạo được Face rãnh số #{i+1} trên mặt TOP." unless groove_face && groove_face.valid?
+                groove_edges=groove_face.edges
+                raise "Face rãnh số #{i+1} không có đủ 4 cạnh dùng chung với tấm đáy." unless groove_edges.length==4 && groove_edges.all? { |edge| edge.valid? && edge.faces.include?(groove_face) }
+                groove_face.set_attribute('ABF','is-machining-face',true)
+                groove_face.set_attribute('ABF','machining-face','TOP')
                 groove_edges.each do |edge|
                   raise "Cutting Line rãnh #{i+1} chưa nhập vào Face TOP." unless edge.valid? && edge.faces.length==2
                   edge.layer=groove_tag
