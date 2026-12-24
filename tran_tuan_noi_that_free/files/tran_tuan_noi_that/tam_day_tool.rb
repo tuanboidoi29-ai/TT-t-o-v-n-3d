@@ -162,14 +162,14 @@ module TranTuanNoiThat
               face.pushpull(z2-z1)
             end
             bottom=root.entities.add_group
-            bottom.name='ABF_HANEN'
+            bottom.name='tam day'
             bottom.layer=untagged
             bottom.set_attribute('ABF','is-board',true)
             bottom.set_attribute('ABF','board-type','TAM_DAY_RANH_LUA')
-            bottom.set_attribute('ABF','board-name','ABF_HANEN')
-            bottom.set_attribute('ABF','board-instance-name','ABF_HANEN')
-            bottom.set_attribute('ABF','instance-name','ABF_HANEN')
-            bottom.set_attribute('ABF','instance-prefix','ABF_')
+            bottom.set_attribute('ABF','board-name','tam day')
+            bottom.set_attribute('ABF','board-instance-name','tam day')
+            bottom.set_attribute('ABF','instance-name','tam day')
+            bottom.set_attribute('ABF','instance-prefix','')
             bottom.set_attribute('ABF','board-layer','Untagged')
             # Xóa dữ liệu nhãn cũ khỏi chính Group tấm đáy; không tạo ABF_Label.
             bottom.delete_attribute('ABF_Label')
@@ -187,19 +187,24 @@ module TranTuanNoiThat
             bottom.transform!(tr)
 
             unless @mode.start_with?('Không')
-              # Rãnh lùa được xuất dưới dạng Cutting Line trên mặt BOTTOM,
-              # KHÔNG Boolean trừ khối và KHÔNG khoét mất tấm đáy.
-              # Tấm đáy phải giữ nguyên là một tấm phẳng liền khối.
+              # Cutting Line nằm trong một Group con của Group tấm đáy.
+              # Tên Instance Group đường rãnh là ABF_RANH; Group tấm đáy giữ tên mặc định.
               end_extension=0.5.mm
               machining_face=bottom.entities.grep(Sketchup::Face).find do |face|
                 next false unless face.valid?
                 zs=face.vertices.map { |vertex| vertex.position.z }
-                next false if zs.empty?
-                (zs.max-zs.min).abs<=0.5.mm && (zs.first-@h).abs<=0.5.mm
+                !zs.empty? && (zs.max-zs.min).abs<=0.5.mm && (zs.first-@h).abs<=0.5.mm
               end
-              raise 'Không tìm thấy Face BOTTOM chuẩn của tấm đáy để gắn Cutting Line.' unless machining_face
+              raise 'Không tìm thấy Face BOTTOM chuẩn của tấm đáy.' unless machining_face
               machining_plane=machining_face.plane
               machining_normal=machining_face.normal
+              cutting_group=bottom.entities.add_group
+              cutting_group.name='ABF_RANH'
+              cutting_group.layer=untagged
+              cutting_group.set_attribute('ABF','is-cutting-lines-group',true)
+              cutting_group.set_attribute('ABF','instance-name','ABF_RANH')
+              cutting_group.set_attribute('ABF','machining-face','BOTTOM')
+              cutting_group.set_attribute('ABF','tag-rule',@layer_name)
               count.times do |i|
                 y=@go+i*@spacing
                 x_start=@ge-end_extension
@@ -210,26 +215,17 @@ module TranTuanNoiThat
                   Geom::Point3d.new(x_end,y+@gw,@h),
                   Geom::Point3d.new(x_start,y+@gw,@h)
                 ]
-                # Chiếu từng điểm lên đúng mặt phẳng TOP lấy từ Face thật.
                 pts=raw_pts.map do |point|
                   projected=Geom.intersect_line_plane([point,machining_normal],machining_plane)
-                  raise "Không chiếu được điểm Cutting Line rãnh #{i+1} lên Face BOTTOM." unless projected
+                  raise "Không chiếu được Cutting Line rãnh #{i+1} lên Face BOTTOM." unless projected
                   projected
                 end
-                # Tạo Face kín ngay trong Face TOP. add_face dùng chung topology
-                # với mặt tấm, chia mặt lớn thành Face trong (rãnh CNC) và Face ngoài.
-                # Không dùng add_edges/find_faces vì có thể để lại cạnh rời.
-                groove_face=bottom.entities.add_face(pts)
-                raise "Không tạo được Face rãnh số #{i+1} trên mặt TOP." unless groove_face && groove_face.valid?
-                groove_edges=groove_face.edges
-                raise "Face rãnh số #{i+1} không có đủ 4 cạnh dùng chung với tấm đáy." unless groove_edges.length==4 && groove_edges.all? { |edge| edge.valid? && edge.faces.include?(groove_face) }
-                groove_face.set_attribute('ABF','is-machining-face',true)
-                groove_face.set_attribute('ABF','machining-face','BOTTOM')
-                groove_edges.each do |edge|
-                  raise "Cutting Line rãnh #{i+1} chưa nhập vào Face BOTTOM." unless edge.valid? && edge.faces.length==2
+                edges=cutting_group.entities.add_edges(pts+[pts[0]])
+                raise "Không tạo đủ 4 cạnh Cutting Line rãnh #{i+1}." unless edges.length==4 && edges.all?(&:valid?)
+                edges.each do |edge|
                   edge.layer=groove_tag
-                  edge.set_attribute('ABF','object-name',@instance_name)
-                  edge.set_attribute('ABF','instance-name',@instance_name)
+                  edge.set_attribute('ABF','object-name','ABF_RANH')
+                  edge.set_attribute('ABF','instance-name','ABF_RANH')
                   edge.set_attribute('ABF','instance-prefix','ABF_')
                   edge.set_attribute('ABF','tag-rule',@layer_name)
                   edge.set_attribute('ABF','is-cutting-lines',true)
@@ -237,10 +233,12 @@ module TranTuanNoiThat
                   edge.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
                   edge.set_attribute('ABF','closed-profile',true)
                   edge.set_attribute('ABF','machining-face','BOTTOM')
-                  edge.set_attribute('ABF','source-board','HANENRANHLUA')
+                  edge.set_attribute('ABF','source-board','tam day')
                   edge.set_attribute('ABF','groove-index',i+1)
                 end
               end
+              bottom.set_attribute('ABF','cutting-group-name','ABF_RANH')
+              bottom.set_attribute('ABF','cutting-instance-name','ABF_RANH')
               # Ghi metadata cho các Face BOTTOM nếu tìm thấy. Boolean Solid Tools
               # có thể tái cấu trúc mặt và đổi chiều pháp tuyến; không được hủy
               # toàn bộ thao tác khoét chỉ vì bộ lọc Face TOP không khớp.
@@ -251,7 +249,7 @@ module TranTuanNoiThat
                 next unless z_values.all? { |z| (z-@h).abs<=0.5.mm }
                 face.set_attribute('ABF','machining-face',true)
                 face.set_attribute('ABF','is-machining-face',true)
-                face.set_attribute('ABF','board-name','ABF_HANEN')
+                face.set_attribute('ABF','board-name','tam day')
               end
             end
             # Giữ nguyên chiều pháp tuyến Face do SketchUp tạo; không reverse toàn bộ mặt,
