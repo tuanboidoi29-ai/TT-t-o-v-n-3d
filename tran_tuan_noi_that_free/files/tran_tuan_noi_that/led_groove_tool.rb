@@ -146,12 +146,21 @@ module TranTuanNoiThat
         raise 'Không lấy được vùng hình học chứa Face (parent không có Entities).' unless owner_entities && owner_entities.respond_to?(:add_group)
         pts = face.outer_loop.vertices.map { |v| v.position }
         raise 'Face không đủ đỉnh.' if pts.length < 4
-        normal = face.normal
-        front_vec = @edge.end.position - @edge.start.position
-        front_vec = front_vec - normal.clone * front_vec.dot(normal)
+        # Chuẩn hóa rõ kiểu Vector3d để tránh lỗi Point3d/Vector3d
+        # khi xử lý Face nằm trong Group hoặc Component.
+        normal = Geom::Vector3d.new(face.normal.x, face.normal.y, face.normal.z)
+        edge_start = @edge.start.position
+        edge_end = @edge.end.position
+        front_vec = Geom::Vector3d.new(
+          edge_end.x - edge_start.x,
+          edge_end.y - edge_start.y,
+          edge_end.z - edge_start.z
+        )
+        front_vec = front_vec - normal * front_vec.dot(normal)
         raise 'Không xác định được hướng cạnh.' if front_vec.length < 0.001
         front_vec.normalize!
         side_vec = normal.cross(front_vec)
+        raise 'Không xác định được phương vuông góc mặt tấm.' if side_vec.length < 0.001
         side_vec.normalize!
         origin = pts.first
         center = Geom::Point3d.new(
@@ -159,7 +168,7 @@ module TranTuanNoiThat
           pts.map(&:y).inject(:+) / pts.length.to_f,
           pts.map(&:z).inject(:+) / pts.length.to_f
         )
-        side_vec.reverse! if (center-origin).dot(side_vec) < 0
+        side_vec = side_vec * -1 if (center-origin).dot(side_vec) < 0
         coords = pts.map { |p| v=p-origin; [v.dot(front_vec),v.dot(side_vec)] }
         min_u,max_u=coords.map(&:first).minmax
         min_v,max_v=coords.map(&:last).minmax
@@ -175,7 +184,7 @@ module TranTuanNoiThat
         u1=max_u-off_side
         v0=min_v+off_front
         v1=v0+groove_w
-        points=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map { |u,v| origin.offset(front_vec,u).offset(side_vec,v) }
+        points=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map { |u,v| origin + (front_vec * u) + (side_vec * v) }
         model.start_operation('Tạo rãnh LED',true)
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
