@@ -215,16 +215,18 @@ module TranTuanNoiThat
                 # Edge#find_faces để SketchUp chia Face thành vùng rãnh kín.
                 groove_edges=bottom.entities.add_edges(pts+[pts[0]])
                 raise "Không tạo đủ 4 cạnh bao rãnh số #{i+1}." unless groove_edges.length==4 && groove_edges.all?(&:valid?)
-                groove_edges.each(&:find_faces)
-                center=Geom::Point3d.new((x_start+x_end)*0.5,y+@gw*0.5,z_top)
+                # Gọi find_faces sau khi đủ 4 cạnh đã được tạo.
+                groove_edges.each { |edge| edge.find_faces if edge.valid? }
+                expected_area=(x_end-x_start)*@gw
                 groove_face=bottom.entities.grep(Sketchup::Face).find do |face|
-                  next false unless face.valid? && face.normal.z>0.9
-                  next false unless face.classify_point(center)==Sketchup::Face::PointInside
-                  bb=face.bounds
-                  (bb.max.z-z_top).abs<=0.5.mm &&
-                    (bb.min.z-z_top).abs<=0.5.mm &&
-                    (bb.width-(x_end-x_start)).abs<=1.mm &&
-                    (bb.height-@gw).abs<=1.mm
+                  next false unless face.valid?
+                  # Face rãnh phải dùng chính xác 4 cạnh biên vừa tạo.
+                  next false unless groove_edges.all? { |edge| edge.valid? && face.edges.include?(edge) }
+                  next false unless (face.area-expected_area).abs <= [expected_area*0.02,1.mm*1.mm].max
+                  face.vertices.all? { |vertex| (vertex.position.z-z_top).abs<=0.5.mm }
+                end
+                if groove_face
+                  groove_face.reverse! if groove_face.normal.z < 0
                 end
                 raise "Đường bao rãnh số #{i+1} chưa chia được mặt tấm đáy thành Face kín." unless groove_face
                 # Face rãnh phải thuộc khối tấm đáy; khoét âm theo pháp tuyến
