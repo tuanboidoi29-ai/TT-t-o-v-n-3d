@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.670",
+  "version": "1.9.671",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.670: Tạo rãnh LED bằng cách rê chuột lên mặt tấm; tự nhận diện Face, tô sáng mặt và cạnh định hướng, click để tạo.",
+  "notes": "1.9.671: Tự nhận diện Face nằm sâu bên trong Group cha đã chọn; tạo Group rãnh LED ngay trong Entities sở hữu Face, giữ đúng tọa độ local.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "d7d01add473fa6f4b877639c12e4d264e3b006f68aa51235f11d664472b418a7"
+      "sha256": "90f23a2f7368b28fb6ccf5a23c4392a59be4af243b776aefa39a50b2a45299d1"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.671",
+      "date": "2026-12-25",
+      "notes": "1.9.671: Tự nhận diện Face nằm sâu bên trong Group cha đã chọn; tạo Group rãnh LED ngay trong Entities sở hữu Face, giữ đúng tọa độ local."
+    },
     {
       "version": "1.9.670",
       "date": "2026-12-25",
