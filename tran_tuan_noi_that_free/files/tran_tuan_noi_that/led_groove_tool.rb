@@ -1,0 +1,163 @@
+# encoding: UTF-8
+require 'sketchup.rb'
+
+module TranTuanNoiThat
+  module LedGrooveTool
+    extend self
+    @offset_side = 30.0
+    @offset_front = 30.0
+    @width = 10.0
+    @name = 'ABF_RANH_LED'
+    @tag_name = 'RANH LED'
+    @preview = true
+    @led_color = 'Trắng'
+    @brightness = 80
+
+    def activate
+      model = Sketchup.active_model
+      sel = model.selection
+      owner = sel.to_a.find { |e| e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance) }
+      unless owner
+        UI.messagebox('Hãy chọn một Group hoặc Component chứa tấm cần tạo rãnh LED trước.')
+        return
+      end
+      @owner = owner
+      @settings = [@offset_side,@offset_front,@width,@name,@tag_name,@preview ? 'Bật' : 'Tắt',@led_color,@brightness]
+      labels = ['Cách 2 mép bên (mm):','Cách mép trước (mm):','Rộng rãnh LED (mm):','Tên Instance Group Cutting Line:','Layer / Tag:','Mô phỏng LED:','Màu LED:','Cường độ sáng (%):']
+      lists = ['', '', '', '', '', 'Bật|Tắt', 'Trắng|Vàng|Xanh dương|Đỏ|Xanh lá', '']
+      a = UI.inputbox(labels,@settings,lists,'TẠO TIẾP DIỆN RÃNH LED')
+      return unless a
+      @offset_side,@offset_front,@width = a[0].to_f,a[1].to_f,a[2].to_f
+      @name = a[3].to_s.strip; @name = "ABF_#{@name}" unless @name.start_with?('ABF_')
+      @tag_name = a[4].to_s.strip
+      @preview = a[5] == 'Bật'; @led_color = a[6]; @brightness = [[a[7].to_i,0].max,100].min
+      raise 'Thông số khoảng cách và chiều rộng phải lớn hơn 0.' if [@offset_side,@offset_front,@width].any? { |v| v <= 0 }
+      raise 'Tên Instance và Tag không được để trống.' if @name.empty? || @tag_name.empty?
+      @ip = Sketchup::InputPoint.new
+      @face = nil
+      @edge = nil
+      model.select_tool(Tool.new)
+    rescue StandardError => e
+      UI.messagebox('RÃNH LED: ' + e.message)
+    end
+
+    def led_material(model)
+      colors = {'Trắng'=>[255,255,235],'Vàng'=>[255,190,40],'Xanh dương'=>[40,130,255],'Đỏ'=>[255,40,40],'Xanh lá'=>[40,255,100]}
+      rgb = colors[@led_color] || colors['Trắng']
+      material = model.materials['TT_LED_PREVIEW'] || model.materials.add('TT_LED_PREVIEW')
+      factor = @brightness / 100.0
+      material.color = Sketchup::Color.new(*(rgb.map { |v| (v*factor).to_i }))
+      material
+    end
+
+    class Tool
+      def activate
+        Sketchup.status_text = 'RÃNH LED: Click mặt tấm cần gia công, sau đó click cạnh TRƯỚC để xác định hướng.'
+      end
+      def onMouseMove(_f,x,y,view)
+        @ip = Sketchup::InputPoint.new
+        @ip.pick(view,x,y)
+        view.invalidate
+      end
+      def onLButtonDown(_f,x,y,view)
+        ip = Sketchup::InputPoint.new
+        ip.pick(view,x,y)
+        return unless ip.valid?
+        if !@face
+          @face = ip.face
+          unless @face && @face.valid?
+            UI.messagebox('Điểm chọn đầu tiên phải nằm trên Face của tấm.')
+            return
+          end
+          @face_point = ip.position
+          Sketchup.status_text = 'Đã chọn Face. Click cạnh phía TRƯỚC của tấm để đặt rãnh LED.'
+        else
+          @edge = ip.edge
+          unless @edge && @edge.valid? && @edge.faces.include?(@face)
+            UI.messagebox('Hãy click một cạnh thuộc Face vừa chọn.')
+            return
+          end
+          create_groove
+          @face = nil; @edge = nil
+          Sketchup.status_text = 'Đã tạo rãnh LED. Click Face khác để tiếp tục.'
+        end
+        view.invalidate
+      rescue StandardError => e
+        UI.messagebox('RÃNH LED: ' + e.message)
+      end
+      def create_groove
+        model = Sketchup.active_model
+        owner = LedGrooveTool.instance_variable_get(:@owner)
+        face = @face
+        owner_entities = owner.is_a?(Sketchup::Group) ? owner.entities : owner.definition.entities
+        raise 'Face được chọn không thuộc Group/Component đang chọn.' unless owner_entities.to_a.include?(face)
+        tr = owner.transformation
+        pts = face.outer_loop.vertices.map { |v| v.position }
+        raise 'Face không đủ đỉnh.' if pts.length < 4
+        normal = face.normal
+        front_vec = @edge.end.position - @edge.start.position
+        front_vec = front_vec - normal.clone * front_vec.dot(normal)
+        raise 'Không xác định được hướng cạnh.' if front_vec.length < 0.001
+        front_vec.normalize!
+        side_vec = normal.cross(front_vec)
+        side_vec.normalize!
+        origin = pts.first
+        coords = pts.map { |p| v=p-origin; [v.dot(front_vec),v.dot(side_vec)] }
+        min_u,max_u=coords.map(&:first).minmax
+        min_v,max_v=coords.map(&:last).minmax
+        width = max_v-min_v
+        length = max_u-min_u
+        off_side = LedGrooveTool.instance_variable_get(:@offset_side).mm
+        off_front = LedGrooveTool.instance_variable_get(:@offset_front).mm
+        groove_w = LedGrooveTool.instance_variable_get(:@width).mm
+        raise 'Khoảng cách hoặc chiều rộng rãnh vượt kích thước Face.' if off_side*2+groove_w >= width || off_front >= length-1.mm
+        # Cạnh được click là mép trước; rãnh chạy song song cạnh đó, lùi vào trong mặt.
+        u0=min_u+off_front
+        u1=max_u
+        v0=min_v+off_side
+        v1=v0+groove_w
+        points=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map { |u,v| origin.offset(front_vec,u).offset(side_vec,v) }
+        model.start_operation('Tạo rãnh LED',true)
+        begin
+          tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
+          tag.visible=true
+          group=owner_entities.add_group
+          group.name=LedGrooveTool.instance_variable_get(:@name)
+          group.layer=model.layers[0]
+          group.set_attribute('ABF','is-led-groove',true)
+          group.set_attribute('ABF','machining-face','SELECTED_FACE')
+          group.set_attribute('ABF','instance-name',group.name)
+          edges=group.entities.add_edges(points+[points[0]])
+          raise 'Không tạo đủ 4 cạnh Cutting Line.' unless edges.length==4 && edges.all?(&:valid?)
+          edges.each do |edge|
+            edge.layer=tag
+            edge.set_attribute('ABF','object-name',group.name)
+            edge.set_attribute('ABF','is-cutting-line',true)
+            edge.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
+          end
+          if LedGrooveTool.instance_variable_get(:@preview)
+            material=LedGrooveTool.led_material(model)
+            group.entities.add_face(points).tap do |f|
+              raise 'Không thể tạo mặt mô phỏng LED.' unless f
+              f.material=material; f.back_material=material
+              f.set_attribute('ABF','led-preview',true)
+            end
+          end
+          model.commit_operation
+        rescue StandardError
+          model.abort_operation if model.operation?
+          raise
+        end
+      end
+      def onKeyDown(key,_repeat,_flags,view)
+        if key==9
+          LedGrooveTool.activate
+        elsif key==27
+          @face=nil; @edge=nil
+          Sketchup.status_text='RÃNH LED: Click Face, sau đó click cạnh phía trước.'
+        end
+        view.invalidate
+      end
+    end
+  end
+end
