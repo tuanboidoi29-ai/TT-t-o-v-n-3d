@@ -16,7 +16,7 @@ module TranTuanNoiThat
   LOCKED_FEATURE_BASELINES = {}.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.668'.freeze
+  VERSION = '1.9.669'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -637,6 +637,7 @@ module TranTuanNoiThat
       install_path_array_ui
       install_tam_day_ui
       install_edge_banding_ui
+      install_led_groove_ui
       install_tag_manager_ui
       install_wall_block_ui
       install_cad_walls_ui
