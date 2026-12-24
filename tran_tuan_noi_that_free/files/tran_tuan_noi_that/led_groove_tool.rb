@@ -48,7 +48,7 @@ module TranTuanNoiThat
 
     class Tool
       def activate
-        Sketchup.status_text = 'RÃNH LED: Rê chuột lên mặt tấm để nhận diện; cạnh bao gần con trỏ nhất là cạnh trước. Click để tạo rãnh.'
+        Sketchup.status_text = 'RÃNH LED: Rê chuột lên BẤT KỲ mặt nào của đối tượng; mặt được nhận diện sẽ sáng lên. Click để tạo rãnh.'
       end
       def entities_for(instance)
         instance.is_a?(Sketchup::Group) ? instance.entities : instance.definition.entities
@@ -68,9 +68,11 @@ module TranTuanNoiThat
         ip=Sketchup::InputPoint.new
         ip.pick(view,x,y)
         return [nil,nil,nil] unless ip.valid? && ip.face
+        # Nhận diện trực tiếp Face dưới con trỏ, không yêu cầu chọn Group cha
+        # và không giới hạn Face phải thuộc Group được chọn trước đó.
         face=ip.face
         path = (ip.instance_path.to_a rescue [])
-        owner = path.find { |item| item.is_a?(Sketchup::Group) || item.is_a?(Sketchup::ComponentInstance) }
+        owner = path.reverse.find { |item| item.is_a?(Sketchup::Group) || item.is_a?(Sketchup::ComponentInstance) }
         return [nil,nil,nil] unless owner
         LedGrooveTool.instance_variable_set(:@owner,owner)
         best_edge=nil
@@ -112,7 +114,7 @@ module TranTuanNoiThat
       def onLButtonDown(_f,x,y,view)
         face,edge,_point=detect_face_and_front_edge(view,x,y)
         unless face && edge
-          UI.messagebox('Hãy rê chuột lên mặt phẳng của tấm nằm trong Group/Component đã chọn, sau đó click để tạo rãnh.')
+          UI.messagebox('Hãy rê chuột trực tiếp lên một mặt Face của đối tượng cần tạo rãnh, sau đó click.')
           return
         end
         @face=face
@@ -129,7 +131,7 @@ module TranTuanNoiThat
         model = Sketchup.active_model
         owner = LedGrooveTool.instance_variable_get(:@owner)
         face = @face
-        raise 'Face được chọn không nằm trong Group cha đang chọn.' unless contains_face?(owner,face)
+        raise 'Không nhận diện được Face thuộc đối tượng.' unless face && face.valid?
         # Tạo Group rãnh ngay trong Entities sở hữu Face để tọa độ local khớp,
         # kể cả khi Face nằm trong Group/Component lồng bên trong Group cha.
         owner_entities = face.parent
