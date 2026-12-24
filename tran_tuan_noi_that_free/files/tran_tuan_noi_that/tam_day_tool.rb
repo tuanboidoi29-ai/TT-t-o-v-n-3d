@@ -162,12 +162,14 @@ module TranTuanNoiThat
               face.pushpull(z2-z1)
             end
             bottom=root.entities.add_group
-            bottom.name='HANENRANHLUA'
+            bottom.name='ABF_HANEN'
             bottom.layer=untagged
             bottom.set_attribute('ABF','is-board',true)
             bottom.set_attribute('ABF','board-type','TAM_DAY_RANH_LUA')
-            bottom.set_attribute('ABF','board-name','HANENRANHLUA')
-            bottom.set_attribute('ABF','board-instance-name','HANENRANHLUA')
+            bottom.set_attribute('ABF','board-name','ABF_HANEN')
+            bottom.set_attribute('ABF','board-instance-name','ABF_HANEN')
+            bottom.set_attribute('ABF','instance-name','ABF_HANEN')
+            bottom.set_attribute('ABF','instance-prefix','ABF_')
             bottom.set_attribute('ABF','board-layer','Untagged')
             # Xóa dữ liệu nhãn cũ khỏi chính Group tấm đáy; không tạo ABF_Label.
             bottom.delete_attribute('ABF_Label')
@@ -249,7 +251,7 @@ module TranTuanNoiThat
                 next unless z_values.all? { |z| (z-(@h+@t)).abs<=0.5.mm }
                 face.set_attribute('ABF','machining-face',true)
                 face.set_attribute('ABF','is-machining-face',true)
-                face.set_attribute('ABF','board-name','HANENRANHLUA')
+                face.set_attribute('ABF','board-name','ABF_HANEN')
               end
             end
             # Giữ nguyên chiều pháp tuyến Face do SketchUp tạo; không reverse toàn bộ mặt,
