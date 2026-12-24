@@ -167,6 +167,17 @@ module TranTuanNoiThat
             bottom.set_attribute('ABF','board-name','ABF_TAM_DAY_RANH_LUA')
             bottom.set_attribute('ABF','board-instance-name','ABF_TAM_DAY_RANH_LUA')
             bottom.set_attribute('ABF','board-layer','Untagged')
+            # Xóa dữ liệu nhãn cũ khỏi chính Group tấm đáy; không tạo ABF_Label.
+            bottom.delete_attribute('ABF_Label')
+            bottom.delete_attribute('ABF','ABF_Label')
+            # Thuộc tính nhận diện gia công được lưu trực tiếp trên tấm đáy.
+            bottom.set_attribute('ABF','has-cutting-lines',!@mode.start_with?('Không'))
+            bottom.set_attribute('ABF','cutting-instance-name',@instance_name)
+            bottom.set_attribute('ABF','cutting-object-name',@instance_name)
+            bottom.set_attribute('ABF','cutting-layer',@layer_name)
+            bottom.set_attribute('ABF','cutting-tag',@layer_name)
+            bottom.set_attribute('ABF','cutting-line-type','GROOVE_SLIDING_DOOR')
+            bottom.set_attribute('ABF','machining-face','TOP')
             box.call(bottom,0,0,@h,length,depth,@h+@t)
             bottom.transform!(tr)
 
