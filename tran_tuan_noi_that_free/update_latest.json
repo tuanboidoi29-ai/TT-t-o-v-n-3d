@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.674",
+  "version": "1.9.675",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.674: SHA-256 chuẩn đã được tính lại cho các file cập nhật chính; đồng bộ phiên bản bootstrap và extension.",
+  "notes": "1.9.675: Sửa lỗi chuyển đổi Vector3d khi tạo rãnh LED; dựng điểm rãnh bằng Point3d + Vector3d; đồng bộ phiên bản và SHA-256.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "760d5399c2285e91f67cd136c4a09709109085ef376fff5ae8c97c6718b5433c"
+      "sha256": "5535610d4495960b26b99b634bd42632ed23e45ceb2f9e0afe3a62ed0c97b1da"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "141d110d49af5f05f901dc8df68f30048d3200b97bb23afe4cb5e05c2f8d1b1d"
+      "sha256": "cfd6f4adcd1bfe06b03206c68353aff5975c6f0a504a035555badcb7562ae741"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -901,6 +901,11 @@
   ],
   "releases": [
     {
+      "version": "1.9.675",
+      "date": "2026-12-25",
+      "notes": "1.9.675: Sửa lỗi chuyển đổi Vector3d khi tạo rãnh LED; dựng điểm rãnh bằng Point3d + Vector3d; đồng bộ phiên bản và SHA-256."
+    },
+    {
       "version": "1.9.674",
       "date": "2026-12-25",
       "notes": "1.9.674: SHA-256 chuẩn đã được tính lại cho các file cập nhật chính; đồng bộ phiên bản bootstrap và extension."
@@ -1044,11 +1049,6 @@
       "version": "1.9.645",
       "date": "2026-12-24",
       "notes": "1.9.645: Khôi phục DÁN CẠNH; quét cạnh hở có mặt cạnh theo độ dày tấm, gán/bỏ nẹp theo màu và độ dày, thống kê mét dài và số cạnh."
-    },
-    {
-      "version": "1.9.644",
-      "date": "2026-12-23",
-      "notes": "1.9.644: Rãnh lùa được tạo trực tiếp trong entities của tấm đáy, chia Face gia công TOP; cạnh kín có Tag/Attribute ABF_cuttingLines, tấm đáy giữ Tag ABF_TAM_DAY."
     }
   ]
 }
