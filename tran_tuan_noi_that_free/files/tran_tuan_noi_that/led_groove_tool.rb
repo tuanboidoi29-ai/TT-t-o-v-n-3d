@@ -52,45 +52,67 @@ module TranTuanNoiThat
 
     class Tool
       def activate
-        Sketchup.status_text = 'RÃNH LED: Click một cạnh của mặt tấm. Công cụ tự nhận diện Face và hướng đặt rãnh.'
+        Sketchup.status_text = 'RÃNH LED: Rê chuột lên mặt tấm để nhận diện; cạnh bao gần con trỏ nhất là cạnh trước. Click để tạo rãnh.'
+      end
+      def detect_face_and_front_edge(view,x,y)
+        ip=Sketchup::InputPoint.new
+        ip.pick(view,x,y)
+        return [nil,nil,nil] unless ip.valid? && ip.face
+        owner=LedGrooveTool.instance_variable_get(:@owner)
+        entities=owner.is_a?(Sketchup::Group) ? owner.entities : owner.definition.entities
+        face=ip.face
+        return [nil,nil,nil] unless entities.to_a.include?(face)
+        # Chọn cạnh bao của Face gần vị trí con trỏ nhất để xác định phía trước.
+        best_edge=nil
+        best_distance=nil
+        face.edges.each do |edge|
+          a=edge.start.position
+          b=edge.end.position
+          ab=b-a
+          next if ab.length<0.001
+          t=[[((ip.position-a).dot(ab))/(ab.length**2),0.0].max,1.0].min
+          nearest=a.offset(ab,t)
+          distance=nearest.distance(ip.position)
+          if best_distance.nil? || distance<best_distance
+            best_distance=distance
+            best_edge=edge
+          end
+        end
+        [face,best_edge,ip.position]
+      rescue StandardError
+        [nil,nil,nil]
       end
       def onMouseMove(_f,x,y,view)
-        @ip = Sketchup::InputPoint.new
-        @ip.pick(view,x,y)
-        @hover_edge = @ip.edge
+        @hover_face,@hover_edge,@hover_point=detect_face_and_front_edge(view,x,y)
         view.invalidate
       end
+      def draw(view)
+        return unless @hover_face && @hover_face.valid?
+        pts=@hover_face.outer_loop.vertices.map { |v| v.position }
+        view.drawing_color=Sketchup::Color.new(0,220,255,75)
+        view.draw(GL_POLYGON,pts) if pts.length>=3
+        if @hover_edge && @hover_edge.valid?
+          view.drawing_color=Sketchup::Color.new(255,80,0)
+          view.line_width=4
+          view.draw(GL_LINES,[@hover_edge.start.position,@hover_edge.end.position])
+        end
+      rescue StandardError
+      end
       def onLButtonDown(_f,x,y,view)
-        ip = Sketchup::InputPoint.new
-        ip.pick(view,x,y)
-        edge = ip.edge
-        unless edge && edge.valid?
-          UI.messagebox('Hãy click trực tiếp một cạnh bao của mặt tấm.')
+        face,edge,_point=detect_face_and_front_edge(view,x,y)
+        unless face && edge
+          UI.messagebox('Hãy rê chuột lên mặt phẳng của tấm nằm trong Group/Component đã chọn, sau đó click để tạo rãnh.')
           return
         end
-        owner = LedGrooveTool.instance_variable_get(:@owner)
-        owner_entities = owner.is_a?(Sketchup::Group) ? owner.entities : owner.definition.entities
-        faces = edge.faces.select { |face| face.valid? && owner_entities.to_a.include?(face) }
-        if faces.empty?
-          UI.messagebox('Không tìm thấy Face thuộc Group/Component đang chọn tại cạnh này.')
-          return
-        end
-        # Tự nhận diện mặt tấm: ưu tiên Face phẳng có diện tích lớn nhất
-        # trong các Face kề cạnh được click (mặt rộng của tấm).
-        face = faces.select { |f| f.normal.valid? }.max_by(&:area)
-        unless face && face.area > 0
-          UI.messagebox('Không nhận diện được mặt phẳng tấm tại cạnh đã chọn.')
-          return
-        end
-        @face = face
-        @edge = edge
+        @face=face
+        @edge=edge
         create_groove
-        @face = nil
-        @edge = nil
-        Sketchup.status_text = 'Đã tạo rãnh LED. Click cạnh khác để tiếp tục.'
+        @face=nil
+        @edge=nil
+        Sketchup.status_text='Đã tạo rãnh LED. Rê chuột lên vị trí khác trên mặt tấm và click để tạo tiếp.'
         view.invalidate
       rescue StandardError => e
-        UI.messagebox('RÃNH LED: ' + e.message)
+        UI.messagebox('RÃNH LED: '+e.message)
       end
       def create_groove
         model = Sketchup.active_model
