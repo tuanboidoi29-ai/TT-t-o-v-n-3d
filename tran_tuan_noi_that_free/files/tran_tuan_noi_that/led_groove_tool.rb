@@ -15,13 +15,9 @@ module TranTuanNoiThat
 
     def activate
       model = Sketchup.active_model
-      sel = model.selection
-      owner = sel.to_a.find { |e| e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance) }
-      unless owner
-        UI.messagebox('Hãy chọn một Group hoặc Component chứa tấm cần tạo rãnh LED trước.')
-        return
-      end
-      @owner = owner
+      # Không bắt buộc chọn Group trước: Tool tự lấy Group cha từ InstancePath
+      # khi người dùng rê chuột lên Face của tấm.
+      @owner = nil
       @settings = [@offset_side,@offset_front,@width,@name,@tag_name,@preview ? 'Bật' : 'Tắt',@led_color,@brightness]
       labels = ['Cách 2 mép bên (mm):','Cách mép trước (mm):','Rộng rãnh LED (mm):','Tên Instance Group Cutting Line:','Layer / Tag:','Mô phỏng LED:','Màu LED:','Cường độ sáng (%):']
       lists = ['', '', '', '', '', 'Bật|Tắt', 'Trắng|Vàng|Xanh dương|Đỏ|Xanh lá', '']
@@ -72,9 +68,11 @@ module TranTuanNoiThat
         ip=Sketchup::InputPoint.new
         ip.pick(view,x,y)
         return [nil,nil,nil] unless ip.valid? && ip.face
-        owner=LedGrooveTool.instance_variable_get(:@owner)
         face=ip.face
-        return [nil,nil,nil] unless contains_face?(owner,face)
+        path = (ip.instance_path.to_a rescue [])
+        owner = path.find { |item| item.is_a?(Sketchup::Group) || item.is_a?(Sketchup::ComponentInstance) }
+        return [nil,nil,nil] unless owner
+        LedGrooveTool.instance_variable_set(:@owner,owner)
         best_edge=nil
         best_distance=nil
         face.edges.each do |edge|
