@@ -182,58 +182,51 @@ module TranTuanNoiThat
             bottom.transform!(tr)
 
             unless @mode.start_with?('Không')
-              # Tạo rãnh thật trực tiếp trên mặt TOP của Group tấm đáy.
-              # Profile là Face kín nằm trên mặt trên, sau đó pushpull âm
-              # theo trục Z cục bộ để khoét vào trong tấm đáy.
-              # Hai đầu profile vượt mép thiết kế 0.5 mm mỗi đầu.
-              bottom.set_attribute('ABF','has-cutting-lines',true)
-              bottom.set_attribute('ABF','cutting-group-name','_ABF_cuttingLines')
-              bottom.set_attribute('ABF','cutting-instance-name',@instance_name)
-              bottom.set_attribute('ABF','cutting-object-name',@instance_name)
-              bottom.set_attribute('ABF','cutting-layer',@layer_name)
-              bottom.set_attribute('ABF','cutting-tag',@layer_name)
-              bottom.set_attribute('ABF','cutting-line-type','GROOVE_SLIDING_DOOR')
-              bottom.set_attribute('ABF','cutting-line-count',count)
-              bottom.set_attribute('ABF','machining-face','TOP')
-              bottom.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
-              bottom.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
-              bottom.set_attribute('ABF','closed-profile',true)
+              # Khoét bằng Boolean Solid Tools thay vì chia Face thủ công.
+              # Mỗi dao cắt là một khối kín xuyên nhẹ qua mặt TOP để tránh
+              # tiếp xúc đồng phẳng; phần giao với tấm có đúng độ sâu @gd.
+              raise 'SketchUp hiện tại không hỗ trợ Boolean Group#subtract.' unless bottom.respond_to?(:subtract)
               end_extension=0.5.mm
               count.times do |i|
                 y=@go+i*@spacing
                 x_start=@ge-end_extension
                 x_end=length-@ge+end_extension
                 z_top=@h+@t
-                pts=[
-                  Geom::Point3d.new(x_start,y,z_top),
-                  Geom::Point3d.new(x_end,y,z_top),
-                  Geom::Point3d.new(x_end,y+@gw,z_top),
-                  Geom::Point3d.new(x_start,y+@gw,z_top)
-                ]
-                # Vẽ 4 cạnh lên chính Face TOP hiện hữu. add_face trên Face
-                # đang tồn tại có thể trả nil/không chia mặt; vì vậy gọi
-                # Edge#find_faces để SketchUp chia Face thành vùng rãnh kín.
-                groove_edges=bottom.entities.add_edges(pts+[pts[0]])
-                raise "Không tạo đủ 4 cạnh bao rãnh số #{i+1}." unless groove_edges.length==4 && groove_edges.all?(&:valid?)
-                # Gọi find_faces sau khi đủ 4 cạnh đã được tạo.
-                groove_edges.each { |edge| edge.find_faces if edge.valid? }
-                expected_area=(x_end-x_start)*@gw
-                groove_face=bottom.entities.grep(Sketchup::Face).find do |face|
-                  next false unless face.valid?
-                  # Face rãnh phải dùng chính xác 4 cạnh biên vừa tạo.
-                  next false unless groove_edges.all? { |edge| edge.valid? && face.edges.include?(edge) }
-                  next false unless (face.area-expected_area).abs <= [expected_area*0.02,1.mm*1.mm].max
-                  face.vertices.all? { |vertex| (vertex.position.z-z_top).abs<=0.5.mm }
-                end
-                if groove_face
-                  groove_face.reverse! if groove_face.normal.z < 0
-                end
-                raise "Đường bao rãnh số #{i+1} chưa chia được mặt tấm đáy thành Face kín." unless groove_face
-                # Face rãnh phải thuộc khối tấm đáy; khoét âm theo pháp tuyến
-                # TOP để tạo thành rãnh có đáy và hai thành, không phải line.
-                groove_face.pushpull(-@gd)
-                groove_edges.each do |edge|
-                  next unless edge.valid?
+                cutter=root.entities.add_group
+                cutter.name="_TT_GROOVE_CUTTER_#{i+1}"
+                cutter.layer=untagged
+                # Dao cắt kéo lên trên 1 mm và xuống dưới mặt TOP đúng độ sâu rãnh.
+                box.call(cutter,x_start,y,z_top-@gd,x_end,y+@gw,z_top+1.mm)
+                cutter.transform!(tr)
+                result=bottom.subtract(cutter)
+                raise "Boolean không khoét được rãnh số #{i+1}. Kiểm tra tấm đáy có phải khối kín (Solid) và đang dùng SketchUp Pro." unless result && result.valid?
+                bottom=result
+                bottom.name='tam day'
+                bottom.layer=untagged
+                bottom.set_attribute('ABF','is-board',true)
+                bottom.set_attribute('ABF','board-type','TAM_DAY_RANH_LUA')
+                bottom.set_attribute('ABF','board-name','tam day')
+                bottom.set_attribute('ABF','board-instance-name','tam day')
+                bottom.set_attribute('ABF','board-layer','Untagged')
+                bottom.set_attribute('ABF','has-cutting-lines',true)
+                bottom.set_attribute('ABF','cutting-group-name','_ABF_cuttingLines')
+                bottom.set_attribute('ABF','cutting-instance-name',@instance_name)
+                bottom.set_attribute('ABF','cutting-object-name',@instance_name)
+                bottom.set_attribute('ABF','cutting-layer',@layer_name)
+                bottom.set_attribute('ABF','cutting-tag',@layer_name)
+                bottom.set_attribute('ABF','cutting-line-type','GROOVE_SLIDING_DOOR')
+                bottom.set_attribute('ABF','cutting-line-count',count)
+                bottom.set_attribute('ABF','machining-face','TOP')
+                bottom.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
+                bottom.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
+                bottom.set_attribute('ABF','closed-profile',true)
+                # Boolean tạo lại cạnh; gắn Tag cho các cạnh miệng rãnh theo tọa độ local.
+                inv=bottom.transformation.inverse
+                bottom.entities.grep(Sketchup::Edge).each do |edge|
+                  pts=edge.vertices.map { |vertex| vertex.position.transform(inv) }
+                  next unless pts.all? { |pt| (pt.z-z_top).abs<=0.5.mm &&
+                    pt.x>=x_start-0.1.mm && pt.x<=x_end+0.1.mm &&
+                    pt.y>=y-0.1.mm && pt.y<=y+@gw+0.1.mm }
                   edge.layer=groove_tag
                   edge.set_attribute('ABF','object-name',@instance_name)
                   edge.set_attribute('ABF','tag-rule',@layer_name)
