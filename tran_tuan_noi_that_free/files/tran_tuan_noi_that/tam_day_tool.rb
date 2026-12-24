@@ -160,12 +160,12 @@ module TranTuanNoiThat
               face.pushpull(z2-z1)
             end
             bottom=root.entities.add_group
-            bottom.name='ABF_TAM_DAY_RANH_LUA'
+            bottom.name='tam day'
             bottom.layer=untagged
             bottom.set_attribute('ABF','is-board',true)
             bottom.set_attribute('ABF','board-type','TAM_DAY_RANH_LUA')
-            bottom.set_attribute('ABF','board-name','ABF_TAM_DAY_RANH_LUA')
-            bottom.set_attribute('ABF','board-instance-name','ABF_TAM_DAY_RANH_LUA')
+            bottom.set_attribute('ABF','board-name','tam day')
+            bottom.set_attribute('ABF','board-instance-name','tam day')
             bottom.set_attribute('ABF','board-layer','Untagged')
             # Xóa dữ liệu nhãn cũ khỏi chính Group tấm đáy; không tạo ABF_Label.
             bottom.delete_attribute('ABF_Label')
@@ -217,7 +217,7 @@ module TranTuanNoiThat
                   edge.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
                   edge.set_attribute('ABF','closed-profile',true)
                   edge.set_attribute('ABF','machining-face','TOP')
-                  edge.set_attribute('ABF','source-board','ABF_TAM_DAY_RANH_LUA')
+                  edge.set_attribute('ABF','source-board','tam day')
                 end
               end
               top_faces=bottom.entities.grep(Sketchup::Face).select do |face|
@@ -228,7 +228,7 @@ module TranTuanNoiThat
               top_faces.each do |face|
                 face.set_attribute('ABF','machining-face',true)
                 face.set_attribute('ABF','is-machining-face',true)
-                face.set_attribute('ABF','board-name','ABF_TAM_DAY_RANH_LUA')
+                face.set_attribute('ABF','board-name','tam day')
               end
             end
             if @h>1.mm
