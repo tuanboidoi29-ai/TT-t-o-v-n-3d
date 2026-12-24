@@ -555,6 +555,11 @@
       "path": "tran_tuan_noi_that/edge_banding_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/edge_banding_tool.rb",
       "sha256": "396747ed1c0141c61d31a4ad1c1abb543f1d51361efb9f89346926d54b92bc31"
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/edge_banding.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/edge_banding.svg",
+      "sha256": "bc6bff81b15c8ee303fa28161604417b19d0212532c7e63a45beca6015dac8d3"
     }
   ],
   "stretch_mode_version": "1.0.1",
