@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.659",
+  "version": "1.9.660",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.659: Chuyển toàn bộ Cutting Line rãnh lùa sang mặt BOTTOM của tấm đáy; giữ Group Instance ABF_HANEN.",
+  "notes": "1.9.660: Đưa toàn bộ Cutting Line vào Group con ABF_RANH bên trong Group tấm đáy; tên Group tấm đáy trở về mặc định.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "57a21128559c59fe7c6ee0f5f4a2ea2f968224c54a571e9b8fa1fa83f7fd8a94"
+      "sha256": "5b581a3a04ec43cf490793e41682c1bc62c427bbf8475ae84eb959f5ff937002"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "08a9f5cd15450b4a9a22cdc261ee39f4d87b04e4b59074dd0271e916db3d233a"
+      "sha256": "25017b4f9c0075396cd19cf44cd87189fd8bbe8b22513596d7876c737d6d2315"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -895,6 +895,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.660",
+      "date": "2026-12-24",
+      "notes": "1.9.660: Đưa toàn bộ Cutting Line vào Group con ABF_RANH bên trong Group tấm đáy; tên Group tấm đáy trở về mặc định."
+    },
     {
       "version": "1.9.659",
       "date": "2026-12-24",
