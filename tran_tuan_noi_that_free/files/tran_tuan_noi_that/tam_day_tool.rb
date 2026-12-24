@@ -5,9 +5,9 @@ module TranTuanNoiThat
     extend self
 
     def run
-      labels = ['Chiều cao chân H (mm):','Độ dày ván T (mm):','Trừ hồi 2 bên trái/phải (mm):','Đáy thụt lùi mép trước (mm):','Lùi chân trước / sau (VD 0,0):','SL xà chia bên trong:','Kiểu rãnh lùa trên đáy:','Rãnh cách mép trước đáy (mm):','Rãnh cách 2 đầu trái/phải (mm):','Rộng x Sâu rãnh (VD 10x7):','Khoảng cách 2 rãnh (mm):']
-      defaults = [100.0,17.5,17.5,0.0,'0,0',2,'Rãnh đôi cửa lùa (2 rãnh)',15.0,0.0,'10x7',25.0]
-      lists = ['','','','','','', 'Không rãnh (Đáy trơn)|Rãnh đơn (1 rãnh)|Rãnh đôi cửa lùa (2 rãnh)','','','','']
+      labels = ['Chiều cao chân H (mm):','Độ dày ván T (mm):','Trừ hồi 2 bên trái/phải (mm):','Đáy thụt lùi mép trước (mm):','Lùi chân trước / sau (VD 0,0):','SL xà chia bên trong:','Kiểu rãnh lùa trên đáy:','Rãnh cách mép trước đáy (mm):','Rãnh cách 2 đầu trái/phải (mm):','Rộng x Sâu rãnh (VD 10x7):','Khoảng cách 2 rãnh (mm):','Tên Instance Cutting Line:','Tên Layer / Tag đường rãnh:']
+      defaults = [100.0,17.5,17.5,0.0,'0,0',2,'Rãnh đôi cửa lùa (2 rãnh)',15.0,0.0,'10x7',25.0,'ABF_Cutting Line','HANERANHLUA']
+      lists = ['','','','','','', 'Không rãnh (Đáy trơn)|Rãnh đơn (1 rãnh)|Rãnh đôi cửa lùa (2 rãnh)','','','','','','','']
       a = UI.inputbox(labels, defaults, lists, 'Tạo Đáy Rãnh Lùa & Xà Chân')
       return false unless a
       h,t,sd,bfb = a[0].to_f.mm,a[1].to_f.mm,a[2].to_f.mm,a[3].to_f.mm
@@ -18,18 +18,60 @@ module TranTuanNoiThat
       groove = a[9].to_s.split(/[*xX,]/)
       gw,gd = (groove[0] || '10').to_f.mm,(groove[1] || '7').to_f.mm
       spacing = a[10].to_f.mm
+      instance_name = a[11].to_s.strip
+      layer_name = a[12].to_s.strip
+      raise 'Tên Instance và Layer/Tag không được để trống.' if instance_name.empty? || layer_name.empty?
       raise 'H và T phải lớn hơn 0.' if h <= 0 || t <= 0
       raise 'Các khoảng lùi/thông số rãnh không được âm.' if [sd,bfb,sbf,sbb,go,ge,gw,gd,spacing].any? { |v| v < 0 }
       raise 'Rộng và sâu rãnh phải lớn hơn 0.' if !mode.start_with?('Không') && (gw <= 0 || gd <= 0)
 
       klass = Class.new do
-        def initialize(h,t,sd,bfb,sbf,sbb,nd,mode,go,ge,gw,gd,spacing)
+        def initialize(h,t,sd,bfb,sbf,sbb,nd,mode,go,ge,gw,gd,spacing,instance_name,layer_name)
           @h,@t,@sd,@bfb,@sbf,@sbb,@nd = h,t,sd,bfb,sbf,sbb,nd
           @mode,@go,@ge,@gw,@gd,@spacing = mode,go,ge,gw,gd,spacing
+          @instance_name,@layer_name = instance_name,layer_name
           @points=[]; @ip=Sketchup::InputPoint.new
           Sketchup.status_text='Click Điểm 1: Góc HỒI TRÁI ĐẰNG SAU...'
         end
         def onMouseMove(_f,x,y,v); @ip.pick(v,x,y); v.invalidate; end
+        # ESC quay lại bước chọn điểm đầu; TAB mở lại toàn bộ bảng thông số.
+        def onKeyDown(key, _repeat, _flags, view)
+          if key == 27
+            @points.clear
+            Sketchup.status_text='Đã quay lại bước chọn Điểm 1. Nhấn TAB để mở bảng thông số.'
+            view.invalidate
+            return true
+          elsif key == 9
+            edit_parameters(view)
+            return true
+          end
+          false
+        end
+        def edit_parameters(view)
+          labels=['Chiều cao chân H (mm):','Độ dày ván T (mm):','Trừ hồi 2 bên trái/phải (mm):','Đáy thụt lùi mép trước (mm):','Lùi chân trước / sau (VD 0,0):','SL xà chia bên trong:','Kiểu rãnh lùa trên đáy:','Rãnh cách mép trước đáy (mm):','Rãnh cách 2 đầu trái/phải (mm):','Rộng x Sâu rãnh (VD 10x7):','Khoảng cách 2 rãnh (mm):','Tên Instance Cutting Line:','Tên Layer / Tag đường rãnh:']
+          vals=[@h.to_mm,@t.to_mm,@sd.to_mm,@bfb.to_mm,"#{@sbf.to_mm},#{@sbb.to_mm}",@nd,@mode,@go.to_mm,@ge.to_mm,"#{@gw.to_mm}x#{@gd.to_mm}",@spacing.to_mm,@instance_name,@layer_name]
+          choices=['','','','','','', 'Không rãnh (Đáy trơn)|Rãnh đơn (1 rãnh)|Rãnh đôi cửa lùa (2 rãnh)','','','','','','','']
+          a=UI.inputbox(labels,vals,choices,'Cài đặt / Thông số Đáy Rãnh Lùa')
+          return unless a
+          feet=a[4].to_s.split(/[,;xX*]/); groove=a[9].to_s.split(/[*xX,]/)
+          h,t,sd,bfb=a[0].to_f.mm,a[1].to_f.mm,a[2].to_f.mm,a[3].to_f.mm
+          sbf,sbb=(feet[0]||'0').to_f.mm,(feet[1]||'0').to_f.mm
+          nd=[[a[5].to_i,0].max,100].min; mode,go,ge=a[6].to_s,a[7].to_f.mm,a[8].to_f.mm
+          gw,gd=(groove[0]||'10').to_f.mm,(groove[1]||'7').to_f.mm; spacing=a[10].to_f.mm
+          name,tag=a[11].to_s.strip,a[12].to_s.strip
+          raise 'Tên Instance và Layer/Tag không được để trống.' if name.empty? || tag.empty?
+          raise 'H và T phải lớn hơn 0.' if h<=0 || t<=0
+          raise 'Các thông số lùi/rãnh không được âm.' if [sd,bfb,sbf,sbb,go,ge,gw,gd,spacing].any?{|v|v<0}
+          raise 'Rộng và sâu rãnh phải lớn hơn 0.' if !mode.start_with?('Không') && (gw<=0 || gd<=0)
+          @h,@t,@sd,@bfb,@sbf,@sbb,@nd=h,t,sd,bfb,sbf,sbb,nd
+          @mode,@go,@ge,@gw,@gd,@spacing=mode,go,ge,gw,gd,spacing
+          @instance_name,@layer_name=name,tag
+          @points.clear
+          Sketchup.status_text='Đã cập nhật thông số. Click Điểm 1 để bắt đầu lại.'
+          view.invalidate
+        rescue StandardError => e
+          UI.messagebox("Thông số không hợp lệ: #{e.message}")
+        end
         def rect(p0,p1,p2)
           axis=p1-p0; return nil if axis.length<1.mm
           perp=axis.normalize.cross(Geom::Vector3d.new(0,0,1)); return nil if perp.length<0.000001
@@ -107,7 +149,7 @@ module TranTuanNoiThat
           m=Sketchup.active_model;m.start_operation('Tạo Đáy Rãnh Lùa & Xà Chân',true)
           begin
             untagged=m.layers[0]
-            groove_tag=m.layers['ABF_TAM_SOI_RANH_LUA']||m.layers.add('ABF_TAM_SOI_RANH_LUA')
+            groove_tag=m.layers[@layer_name]||m.layers.add(@layer_name)
             groove_tag.visible=true
             root=m.active_entities.add_group;root.name='Cum_Day_Xa_Chan';root.layer=untagged
             origin=p1.offset(l,@sd).offset(d,@bfb);tr=Geom::Transformation.axes(origin,l,d,up)
@@ -162,8 +204,8 @@ module TranTuanNoiThat
                   loop_edges.length==4 && loop_edges.all?(&:valid?)
                 loop_edges.each_with_index do |edge, edge_index|
                   edge.layer=groove_tag
-                  edge.set_attribute('ABF','object-name','ABF_Cutting Line')
-                  edge.set_attribute('ABF','tag-rule','ABF_TAM_SOI_RANH_LUA')
+                  edge.set_attribute('ABF','object-name',@instance_name)
+                  edge.set_attribute('ABF','tag-rule',@layer_name)
                   edge.set_attribute('ABF','is-cutting-lines',true)
                   edge.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
                   edge.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
@@ -204,7 +246,7 @@ module TranTuanNoiThat
           end
         end
       end
-      Sketchup.active_model.select_tool(klass.new(h,t,sd,bfb,sbf,sbb,nd,mode,go,ge,gw,gd,spacing))
+      Sketchup.active_model.select_tool(klass.new(h,t,sd,bfb,sbf,sbb,nd,mode,go,ge,gw,gd,spacing,instance_name,layer_name))
       true
     rescue StandardError => e
       UI.messagebox("Không thể khởi chạy Tạo Đáy Rãnh Lùa & Xà Chân:\n#{e.message}")
