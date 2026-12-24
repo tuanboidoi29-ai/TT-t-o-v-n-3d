@@ -186,23 +186,37 @@ module TranTuanNoiThat
               # KHÔNG Boolean trừ khối và KHÔNG khoét mất tấm đáy.
               # Tấm đáy phải giữ nguyên là một tấm phẳng liền khối.
               end_extension=0.5.mm
+              top_face=bottom.entities.grep(Sketchup::Face).find do |face|
+                next false unless face.valid?
+                zs=face.vertices.map { |vertex| vertex.position.z }
+                next false if zs.empty?
+                (zs.max-zs.min).abs<=0.5.mm && (zs.first-(@h+@t)).abs<=0.5.mm
+              end
+              raise 'Không tìm thấy Face TOP chuẩn của tấm đáy để gắn Cutting Line.' unless top_face
+              top_plane=top_face.plane
+              top_normal=top_face.normal
               count.times do |i|
                 y=@go+i*@spacing
                 x_start=@ge-end_extension
                 x_end=length-@ge+end_extension
-                z_top=@h+@t
-                pts=[
-                  Geom::Point3d.new(x_start,y,z_top),
-                  Geom::Point3d.new(x_end,y,z_top),
-                  Geom::Point3d.new(x_end,y+@gw,z_top),
-                  Geom::Point3d.new(x_start,y+@gw,z_top)
+                raw_pts=[
+                  Geom::Point3d.new(x_start,y,@h+@t),
+                  Geom::Point3d.new(x_end,y,@h+@t),
+                  Geom::Point3d.new(x_end,y+@gw,@h+@t),
+                  Geom::Point3d.new(x_start,y+@gw,@h+@t)
                 ]
+                # Chiếu từng điểm lên đúng mặt phẳng TOP lấy từ Face thật.
+                pts=raw_pts.map do |point|
+                  projected=Geom.intersect_line_plane([point,top_normal],top_plane)
+                  raise "Không chiếu được điểm Cutting Line rãnh #{i+1} lên Face TOP." unless projected
+                  projected
+                end
                 groove_edges=bottom.entities.add_edges(pts+[pts[0]])
                 raise "Không tạo đủ đường Cutting Line cho rãnh số #{i+1}." unless groove_edges.length==4 && groove_edges.all?(&:valid?)
-                # Gộp đường rãnh vào topology Face TOP của chính tấm đáy.
-                # find_faces chia Face hiện hữu theo các cạnh đồng phẳng, không khoét vật liệu.
+                # Chia Face hiện hữu; chỉ chấp nhận nếu cạnh thực sự thuộc Face TOP mới.
                 groove_edges.each { |edge| edge.find_faces if edge.valid? }
                 groove_edges.each do |edge|
+                  raise "Cutting Line rãnh #{i+1} chưa nhập vào Face TOP." unless edge.valid? && edge.faces.length==2
                   edge.layer=groove_tag
                   edge.set_attribute('ABF','object-name',@instance_name)
                   edge.set_attribute('ABF','tag-rule',@layer_name)
