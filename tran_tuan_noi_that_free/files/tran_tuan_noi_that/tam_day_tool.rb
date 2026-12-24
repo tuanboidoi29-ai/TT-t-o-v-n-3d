@@ -19,6 +19,7 @@ module TranTuanNoiThat
       gw,gd = (groove[0] || '10').to_f.mm,(groove[1] || '7').to_f.mm
       spacing = a[10].to_f.mm
       instance_name = a[11].to_s.strip
+       instance_name = "ABF_#{instance_name}" unless instance_name.start_with?('ABF_')
       layer_name = a[12].to_s.strip
       raise 'Tên Instance và Layer/Tag không được để trống.' if instance_name.empty? || layer_name.empty?
       raise 'H và T phải lớn hơn 0.' if h <= 0 || t <= 0
@@ -59,6 +60,7 @@ module TranTuanNoiThat
           nd=[[a[5].to_i,0].max,100].min; mode,go,ge=a[6].to_s,a[7].to_f.mm,a[8].to_f.mm
           gw,gd=(groove[0]||'10').to_f.mm,(groove[1]||'7').to_f.mm; spacing=a[10].to_f.mm
           name,tag=a[11].to_s.strip,a[12].to_s.strip
+           name = "ABF_#{name}" unless name.start_with?('ABF_')
           raise 'Tên Instance và Layer/Tag không được để trống.' if name.empty? || tag.empty?
           raise 'H và T phải lớn hơn 0.' if h<=0 || t<=0
           raise 'Các thông số lùi/rãnh không được âm.' if [sd,bfb,sbf,sbb,go,ge,gw,gd,spacing].any?{|v|v<0}
@@ -173,6 +175,7 @@ module TranTuanNoiThat
             # Thuộc tính nhận diện gia công được lưu trực tiếp trên tấm đáy.
             bottom.set_attribute('ABF','has-cutting-lines',!@mode.start_with?('Không'))
             bottom.set_attribute('ABF','cutting-instance-name',@instance_name)
+             bottom.set_attribute('ABF','cutting-instance-prefix','ABF_')
             bottom.set_attribute('ABF','cutting-object-name',@instance_name)
             bottom.set_attribute('ABF','cutting-layer',@layer_name)
             bottom.set_attribute('ABF','cutting-tag',@layer_name)
@@ -224,6 +227,8 @@ module TranTuanNoiThat
                   raise "Cutting Line rãnh #{i+1} chưa nhập vào Face TOP." unless edge.valid? && edge.faces.length==2
                   edge.layer=groove_tag
                   edge.set_attribute('ABF','object-name',@instance_name)
+                  edge.set_attribute('ABF','instance-name',@instance_name)
+                  edge.set_attribute('ABF','instance-prefix','ABF_')
                   edge.set_attribute('ABF','tag-rule',@layer_name)
                   edge.set_attribute('ABF','is-cutting-lines',true)
                   edge.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
