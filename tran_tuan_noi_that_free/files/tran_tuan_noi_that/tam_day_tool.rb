@@ -238,12 +238,14 @@ module TranTuanNoiThat
                   edge.set_attribute('ABF','source-board','tam day')
                 end
               end
-              top_faces=bottom.entities.grep(Sketchup::Face).select do |face|
-                face.valid? && face.normal.z > 0.9 &&
-                  (face.vertices.map { |vertex| vertex.position.z }.max - (@h+@t)).abs < 0.5.mm
-              end
-              raise 'Cutting Line chưa chia được Face gia công phía trên.' if top_faces.empty?
-              top_faces.each do |face|
+              # Ghi metadata cho các Face TOP nếu tìm thấy. Boolean Solid Tools
+              # có thể tái cấu trúc mặt và đổi chiều pháp tuyến; không được hủy
+              # toàn bộ thao tác khoét chỉ vì bộ lọc Face TOP không khớp.
+              bottom.entities.grep(Sketchup::Face).each do |face|
+                next unless face.valid?
+                z_values=face.vertices.map { |vertex| vertex.position.z }
+                next if z_values.empty?
+                next unless z_values.all? { |z| (z-(@h+@t)).abs<=0.5.mm }
                 face.set_attribute('ABF','machining-face',true)
                 face.set_attribute('ABF','is-machining-face',true)
                 face.set_attribute('ABF','board-name','tam day')
