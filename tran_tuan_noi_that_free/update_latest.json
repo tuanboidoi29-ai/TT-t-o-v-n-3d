@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.664",
+  "version": "1.9.665",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.664: Sửa vị trí rãnh lùa để sau khi lật toàn bộ tấm đáy, rãnh nằm phía TRƯỚC theo thông số cách mép trước.",
+  "notes": "1.9.665: Thêm công cụ TẠO RÃNH LED: chọn Face và cạnh trước, thiết lập khoảng cách/độ rộng, Group ABF_, Tag RANH LED và mô phỏng màu/độ sáng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "6eaa8771b7f76aa27b39540bb6be4c85e30ada7dd5b3d9e600c145d04acc9dca"
+      "sha256": "c37373ce66fa883e7abc36a481d0dd181078b5ec5dd0ccb2365a7bf891607ef1"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "a8d4dceb4679d0e99c4c9bd87a2c0d92c4ef7086d9dfa5594615207cc8c57012"
+      "sha256": "256dcae95df1a27bd7b79f9f256735a70e378200d8fd49275c0c8b8af179fbc4"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -560,6 +560,11 @@
       "path": "tran_tuan_noi_that/icons/edge_banding.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/edge_banding.svg",
       "sha256": "bc6bff81b15c8ee303fa28161604417b19d0212532c7e63a45beca6015dac8d3"
+    },
+    {
+      "path": "tran_tuan_noi_that/led_groove_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
+      "sha256": "4d3c961a6b5123ab38768fb5a9afa5ae01a9afe24857988ed98a6ed2ef44f5ac"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -895,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.665",
+      "date": "2026-12-24",
+      "notes": "1.9.665: Thêm công cụ TẠO RÃNH LED: chọn Face và cạnh trước, thiết lập khoảng cách/độ rộng, Group ABF_, Tag RANH LED và mô phỏng màu/độ sáng."
+    },
     {
       "version": "1.9.664",
       "date": "2026-12-24",
