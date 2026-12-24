@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.649",
+  "version": "1.9.650",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.649: Nhận diện mặt rãnh theo đúng 4 cạnh biên và diện tích, sau đó khoét vào tấm đáy.",
+  "notes": "1.9.650: Chuyển khoét rãnh lùa sang Boolean Solid Tools; dao cắt kín, sâu đúng thông số, kéo dài hai đầu 0,5 mm.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "6252a0b5b289f38ba195ddd3c4e358b2a4b1aafbb47f647db35c9ec2e691a4b8"
+      "sha256": "6ebaee633357684f0ce236dd781063ab784bb33edf394be214558b75c3a7f255"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "9a763b184a791061f6c19eaf17d2b8cacc9ed762faf4fdfc52823a0dc3f9fedd"
+      "sha256": "ddd8041ac26ecb8ed2a98ec906325511f0b9a87cc78e0cfc541254eb7d2a8e6c"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -895,6 +895,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.650",
+      "date": "2026-12-24",
+      "notes": "1.9.650: Chuyển khoét rãnh lùa sang Boolean Solid Tools; dao cắt kín, sâu đúng thông số, kéo dài hai đầu 0,5 mm."
+    },
     {
       "version": "1.9.649",
       "date": "2026-12-24",
