@@ -324,17 +324,24 @@ module TranTuanNoiThat
     def download_verified(url, expected, relative)
       errors = []
       candidate_urls(url).each do |candidate|
-        begin
-          bytes = download_bytes(candidate)
-          if Digest::SHA256.hexdigest(bytes).downcase == expected
-            return bytes
+        # Retry each independent mirror twice with a fresh cache-busting URL.
+        2.times do |attempt|
+          begin
+            request_url = attempt.zero? ? candidate : fresh_url(candidate)
+            bytes = download_bytes(request_url)
+            digest = Digest::SHA256.hexdigest(bytes).downcase
+            return bytes if digest == expected.to_s.downcase
+            errors << "#{URI.parse(candidate).host}: SHA không khớp (lần #{attempt + 1})"
+          rescue StandardError => error
+            host = (URI.parse(candidate).host rescue 'nguồn tải')
+            message = friendly_error(error)
+            # GitHub API 403 is a rate-limit/permission fallback failure; keep trying mirrors.
+            errors << "#{host}: #{message} (lần #{attempt + 1})"
           end
-          errors << "#{URI.parse(candidate).host}: sai SHA"
-        rescue StandardError => error
-          errors << "#{URI.parse(candidate).host}: #{friendly_error(error)}"
+          sleep(0.35) if attempt.zero?
         end
       end
-      raise "Không tải được #{relative}.\n#{errors.join("\n")}"
+      raise "Không tải được #{relative} sau khi thử các nguồn dự phòng.\n#{errors.uniq.join("\n")}"
     end
 
     def candidate_urls(url)
@@ -346,11 +353,13 @@ module TranTuanNoiThat
           if parts.length >= 4
             owner, repo, ref = parts.shift(3)
             path = parts.join('/')
-            # Separate GitHub browser route as a fallback when raw host is blocked.
+            # GitHub browser route and jsDelivr are independent mirrors.
             github_raw = "https://github.com/#{owner}/#{repo}/raw/refs/heads/#{ref}/#{path}"
             list << fresh_url(github_raw)
             jsdelivr = "https://cdn.jsdelivr.net/gh/#{owner}/#{repo}@#{ref}/#{path}"
             list << fresh_url(jsdelivr)
+            raw_githack = "https://raw.githack.com/#{owner}/#{repo}/#{ref}/#{path}"
+            list << fresh_url(raw_githack)
           end
         end
       rescue StandardError
@@ -405,12 +414,13 @@ module TranTuanNoiThat
       raise 'Quá nhiều lần chuyển hướng.' if limit <= 0
       uri = URI.parse(url)
       raise 'Chỉ cho phép cập nhật HTTPS.' unless uri.is_a?(URI::HTTPS)
-      raise 'Máy chủ cập nhật không hợp lệ.' unless %w[raw.githubusercontent.com github.com cdn.jsdelivr.net api.github.com].include?(uri.host)
+      raise 'Máy chủ cập nhật không hợp lệ.' unless %w[raw.githubusercontent.com github.com cdn.jsdelivr.net raw.githack.com api.github.com].include?(uri.host)
 
       headers = {
-        'User-Agent' => 'TranTuanNoiThat-SketchUp/1.9.331',
+        'User-Agent' => 'TranTuanNoiThat-SketchUp/1.9.668',
         'Cache-Control' => 'no-cache, no-store, max-age=0',
-        'Pragma' => 'no-cache'
+        'Pragma' => 'no-cache',
+        'Accept-Encoding' => 'identity'
       }
       if uri.host == 'api.github.com'
         headers['Accept'] = 'application/vnd.github+json'
