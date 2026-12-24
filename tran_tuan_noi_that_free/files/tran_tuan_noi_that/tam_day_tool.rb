@@ -231,6 +231,11 @@ module TranTuanNoiThat
                 face.set_attribute('ABF','board-name','tam day')
               end
             end
+            # Đảo chiều Face của tấm đáy: mặt dưới trở thành mặt Front (mặt trước)
+            # và mặt trên gia công trở thành mặt Back; không thay đổi vị trí/kích thước.
+            bottom.entities.grep(Sketchup::Face).each do |face|
+              face.reverse! if face.valid?
+            end
             if @h>1.mm
               front=root.entities.add_group;front.name='Xa_Chan_Truoc';front.layer=untagged;box.call(front,0,@sbf,0,length,@sbf+@t,@h);front.transform!(tr)
               by=depth-@sbb-@t
