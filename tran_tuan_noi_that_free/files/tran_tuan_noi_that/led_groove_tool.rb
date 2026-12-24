@@ -52,35 +52,42 @@ module TranTuanNoiThat
 
     class Tool
       def activate
-        Sketchup.status_text = 'RÃNH LED: Click mặt tấm cần gia công, sau đó click cạnh TRƯỚC để xác định hướng.'
+        Sketchup.status_text = 'RÃNH LED: Click một cạnh của mặt tấm. Công cụ tự nhận diện Face và hướng đặt rãnh.'
       end
       def onMouseMove(_f,x,y,view)
         @ip = Sketchup::InputPoint.new
         @ip.pick(view,x,y)
+        @hover_edge = @ip.edge
         view.invalidate
       end
       def onLButtonDown(_f,x,y,view)
         ip = Sketchup::InputPoint.new
         ip.pick(view,x,y)
-        return unless ip.valid?
-        if !@face
-          @face = ip.face
-          unless @face && @face.valid?
-            UI.messagebox('Điểm chọn đầu tiên phải nằm trên Face của tấm.')
-            return
-          end
-          @face_point = ip.position
-          Sketchup.status_text = 'Đã chọn Face. Click cạnh phía TRƯỚC của tấm để đặt rãnh LED.'
-        else
-          @edge = ip.edge
-          unless @edge && @edge.valid? && @edge.faces.include?(@face)
-            UI.messagebox('Hãy click một cạnh thuộc Face vừa chọn.')
-            return
-          end
-          create_groove
-          @face = nil; @edge = nil
-          Sketchup.status_text = 'Đã tạo rãnh LED. Click Face khác để tiếp tục.'
+        edge = ip.edge
+        unless edge && edge.valid?
+          UI.messagebox('Hãy click trực tiếp một cạnh bao của mặt tấm.')
+          return
         end
+        owner = LedGrooveTool.instance_variable_get(:@owner)
+        owner_entities = owner.is_a?(Sketchup::Group) ? owner.entities : owner.definition.entities
+        faces = edge.faces.select { |face| face.valid? && owner_entities.to_a.include?(face) }
+        if faces.empty?
+          UI.messagebox('Không tìm thấy Face thuộc Group/Component đang chọn tại cạnh này.')
+          return
+        end
+        # Tự nhận diện mặt tấm: ưu tiên Face phẳng có diện tích lớn nhất
+        # trong các Face kề cạnh được click (mặt rộng của tấm).
+        face = faces.select { |f| f.normal.valid? }.max_by(&:area)
+        unless face && face.area > 0
+          UI.messagebox('Không nhận diện được mặt phẳng tấm tại cạnh đã chọn.')
+          return
+        end
+        @face = face
+        @edge = edge
+        create_groove
+        @face = nil
+        @edge = nil
+        Sketchup.status_text = 'Đã tạo rãnh LED. Click cạnh khác để tiếp tục.'
         view.invalidate
       rescue StandardError => e
         UI.messagebox('RÃNH LED: ' + e.message)
@@ -161,7 +168,7 @@ module TranTuanNoiThat
           LedGrooveTool.activate
         elsif key==27
           @face=nil; @edge=nil
-          Sketchup.status_text='RÃNH LED: Click Face, sau đó click cạnh phía trước.'
+          Sketchup.status_text='RÃNH LED: Click một cạnh của mặt tấm để tự nhận diện Face.'
         end
         view.invalidate
       end
