@@ -220,6 +220,27 @@ module TranTuanNoiThat
                   edge.set_attribute('ABF','source-board','tam day')
                 end
               end
+              # Tạo rãnh thật vào vật liệu: tìm Face nằm bên trong từng đường bao
+              # và pushpull âm theo pháp tuyến mặt trên, không chỉ để lại đường line.
+              count.times do |i|
+                y=@go+i*@spacing
+                cx=(@ge + (length-@ge))*0.5
+                cy=y+@gw*0.5
+                groove_face=bottom.entities.grep(Sketchup::Face).find do |face|
+                  next false unless face.valid? && face.normal.z > 0.9
+                  (face.vertices.map { |vertex| vertex.position.z }.max - (@h+@t)).abs < 0.5.mm &&
+                    face.bounds.min.x >= @ge-0.5.mm &&
+                    face.bounds.max.x <= length-@ge+0.5.mm &&
+                    face.bounds.min.y >= y-0.5.mm &&
+                    face.bounds.max.y <= y+@gw+0.5.mm &&
+                    face.bounds.center.x >= @ge-0.5.mm &&
+                    face.bounds.center.x <= length-@ge+0.5.mm &&
+                    face.bounds.center.y >= y-0.5.mm &&
+                    face.bounds.center.y <= y+@gw+0.5.mm
+                end
+                raise "Không xác định được mặt bên trong rãnh số #{i+1}." unless groove_face
+                groove_face.pushpull(-@gd)
+              end
               top_faces=bottom.entities.grep(Sketchup::Face).select do |face|
                 face.valid? && face.normal.z > 0.9 &&
                   (face.vertices.map { |vertex| vertex.position.z }.max - (@h+@t)).abs < 0.5.mm
