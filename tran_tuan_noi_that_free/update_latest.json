@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.644",
+  "version": "1.9.645",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.644: Rãnh lùa được tạo trực tiếp trong entities của tấm đáy, chia Face gia công TOP; cạnh kín có Tag/Attribute ABF_cuttingLines, tấm đáy giữ Tag ABF_TAM_DAY.",
+  "notes": "1.9.645: Khôi phục DÁN CẠNH; quét cạnh hở có mặt cạnh theo độ dày tấm, gán/bỏ nẹp theo màu và độ dày, thống kê mét dài và số cạnh.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "9828402cf556773bccc9bbfc0f8c521baca3ace1279deca33b1f27218b7cf0a9"
+      "sha256": "35df5e4b300a2952e370431ce45fbac0f68931145c733193a3992fca8828a5ae"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -550,6 +550,11 @@
       "path": "tran_tuan_noi_that/icons/tam_day.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/tam_day.svg",
       "sha256": "5451a1959bfe7a631812458a3f62decd16664b3a7529d8fae58847156e7d6044"
+    },
+    {
+      "path": "tran_tuan_noi_that/edge_banding_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/edge_banding_tool.rb",
+      "sha256": "25c9965cf061d1ae406f102a3481753d5f46821f1e57f9653cdd7deb24180ca6"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -889,6 +894,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.645",
+      "date": "2026-12-24",
+      "notes": "1.9.645: Khôi phục DÁN CẠNH; quét cạnh hở có mặt cạnh theo độ dày tấm, gán/bỏ nẹp theo màu và độ dày, thống kê mét dài và số cạnh."
+    },
     {
       "version": "1.9.644",
       "date": "2026-12-23",
