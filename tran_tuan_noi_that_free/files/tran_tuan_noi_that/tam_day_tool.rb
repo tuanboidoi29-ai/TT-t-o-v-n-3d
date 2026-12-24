@@ -164,6 +164,9 @@ module TranTuanNoiThat
             bottom.layer=untagged
             bottom.set_attribute('ABF','is-board',true)
             bottom.set_attribute('ABF','board-type','TAM_DAY_RANH_LUA')
+            bottom.set_attribute('ABF','board-name','ABF_TAM_DAY_RANH_LUA')
+            bottom.set_attribute('ABF','board-instance-name','ABF_TAM_DAY_RANH_LUA')
+            bottom.set_attribute('ABF','board-layer','Untagged')
             box.call(bottom,0,0,@h,length,depth,@h+@t)
             bottom.transform!(tr)
 
@@ -171,8 +174,16 @@ module TranTuanNoiThat
               # Cutting Line được tạo TRỰC TIẾP trong entities của tấm đáy,
               # cùng cấp với Face. SketchUp sẽ chia Face mặt trên bằng 4 cạnh kín;
               # tuyệt đối không đặt trong Group con rời/coplanar.
+              # Lưu thông tin Cutting Line trực tiếp trên cấu kiện tấm đáy
+              # để các module xuất CNC/kiểm tra cấu kiện có thể đọc được.
               bottom.set_attribute('ABF','has-cutting-lines',true)
               bottom.set_attribute('ABF','cutting-group-name','_ABF_cuttingLines')
+              bottom.set_attribute('ABF','cutting-instance-name',@instance_name)
+              bottom.set_attribute('ABF','cutting-object-name',@instance_name)
+              bottom.set_attribute('ABF','cutting-layer',@layer_name)
+              bottom.set_attribute('ABF','cutting-tag',@layer_name)
+              bottom.set_attribute('ABF','cutting-line-type','GROOVE_SLIDING_DOOR')
+              bottom.set_attribute('ABF','cutting-line-count',count)
               bottom.set_attribute('ABF','machining-face','TOP')
               bottom.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
               bottom.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
