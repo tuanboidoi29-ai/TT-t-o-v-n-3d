@@ -220,25 +220,20 @@ module TranTuanNoiThat
                   edge.set_attribute('ABF','source-board','tam day')
                 end
               end
-              # Tạo rãnh thật vào vật liệu: tìm Face nằm bên trong từng đường bao
-              # và pushpull âm theo pháp tuyến mặt trên, không chỉ để lại đường line.
+              # Tìm Face rãnh bằng điểm nằm giữa lòng rãnh thay vì so sánh bounds.
+              # SketchUp có thể chia Face thành nhiều mảnh nên bounds không nhất thiết
+              # trùng chính xác với hình chữ nhật đường bao.
               count.times do |i|
                 y=@go+i*@spacing
-                cx=(@ge + (length-@ge))*0.5
-                cy=y+@gw*0.5
+                test_point=Geom::Point3d.new((length*0.5),y+@gw*0.5,@h+@t)
                 groove_face=bottom.entities.grep(Sketchup::Face).find do |face|
                   next false unless face.valid? && face.normal.z > 0.9
-                  (face.vertices.map { |vertex| vertex.position.z }.max - (@h+@t)).abs < 0.5.mm &&
-                    face.bounds.min.x >= @ge-0.5.mm &&
-                    face.bounds.max.x <= length-@ge+0.5.mm &&
-                    face.bounds.min.y >= y-0.5.mm &&
-                    face.bounds.max.y <= y+@gw+0.5.mm &&
-                    face.bounds.center.x >= @ge-0.5.mm &&
-                    face.bounds.center.x <= length-@ge+0.5.mm &&
-                    face.bounds.center.y >= y-0.5.mm &&
-                    face.bounds.center.y <= y+@gw+0.5.mm
+                  z_values=face.vertices.map { |vertex| vertex.position.z }
+                  next false if z_values.empty? || (z_values.max-(@h+@t)).abs>0.5.mm
+                  classification=face.classify_point(test_point)
+                  classification != Sketchup::Face::PointOutside
                 end
-                raise "Không xác định được mặt bên trong rãnh số #{i+1}." unless groove_face
+                raise "Không xác định được mặt bên trong rãnh số #{i+1}. Kiểm tra đường bao rãnh có khép kín và nằm trên mặt TOP." unless groove_face
                 groove_face.pushpull(-@gd)
               end
               top_faces=bottom.entities.grep(Sketchup::Face).select do |face|
