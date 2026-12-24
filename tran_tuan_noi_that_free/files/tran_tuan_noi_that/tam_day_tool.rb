@@ -220,20 +220,28 @@ module TranTuanNoiThat
                   edge.set_attribute('ABF','source-board','tam day')
                 end
               end
-              # Tìm Face rãnh bằng điểm nằm giữa lòng rãnh thay vì so sánh bounds.
-              # SketchUp có thể chia Face thành nhiều mảnh nên bounds không nhất thiết
-              # trùng chính xác với hình chữ nhật đường bao.
+              # Tạo/nhận diện trực tiếp Face kín của từng rãnh từ 4 đỉnh.
+              # Không phụ thuộc classify_point trên Face lớn sau khi add_edges,
+              # vì SketchUp có thể chưa chia Face theo cách dò điểm ở một số hình học.
               count.times do |i|
                 y=@go+i*@spacing
-                test_point=Geom::Point3d.new((length*0.5),y+@gw*0.5,@h+@t)
-                groove_face=bottom.entities.grep(Sketchup::Face).find do |face|
-                  next false unless face.valid? && face.normal.z > 0.9
-                  z_values=face.vertices.map { |vertex| vertex.position.z }
-                  next false if z_values.empty? || (z_values.max-(@h+@t)).abs>0.5.mm
-                  classification=face.classify_point(test_point)
-                  classification != Sketchup::Face::PointOutside
+                a0=Geom::Point3d.new(@ge,y,@h+@t)
+                a1=Geom::Point3d.new(length-@ge,y,@h+@t)
+                a2=Geom::Point3d.new(length-@ge,y+@gw,@h+@t)
+                a3=Geom::Point3d.new(@ge,y+@gw,@h+@t)
+                groove_face=bottom.entities.add_face(a0,a1,a2,a3)
+                unless groove_face && groove_face.valid?
+                  center=Geom::Point3d.new((@ge+length-@ge)*0.5,y+@gw*0.5,@h+@t)
+                  groove_face=bottom.entities.grep(Sketchup::Face).find do |face|
+                    next false unless face.valid?
+                    bb=face.bounds
+                    next false unless center.x>=bb.min.x-0.1.mm && center.x<=bb.max.x+0.1.mm &&
+                                      center.y>=bb.min.y-0.1.mm && center.y<=bb.max.y+0.1.mm
+                    face.vertices.all? { |vertex| (vertex.position.z-(@h+@t)).abs<=0.5.mm }
+                  end
                 end
-                raise "Không xác định được mặt bên trong rãnh số #{i+1}. Kiểm tra đường bao rãnh có khép kín và nằm trên mặt TOP." unless groove_face
+                raise "Không tạo/nhận diện được mặt kín rãnh số #{i+1}. Kiểm tra chiều rộng, khoảng cách và vị trí rãnh." unless groove_face && groove_face.valid?
+                groove_face.reverse! if groove_face.normal.z < 0
                 groove_face.pushpull(-@gd)
               end
               top_faces=bottom.entities.grep(Sketchup::Face).select do |face|
