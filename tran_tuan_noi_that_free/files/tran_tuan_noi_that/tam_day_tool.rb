@@ -283,3 +283,5 @@ module TranTuanNoiThat
     end
   end
 end
+
+# Release 1.9.662: refresh source bytes for updater SHA verification
