@@ -148,7 +148,7 @@ module TranTuanNoiThat
                   loop_edges.length==4 && loop_edges.all?(&:valid?)
                 loop_edges.each_with_index do |edge, edge_index|
                   edge.layer=groove_tag
-                  edge.set_attribute('ABF','object-name',"ABF_RANH_LUA_#{i+1}_#{edge_index+1}")
+                  edge.set_attribute('ABF','object-name','ABF_Cutting Line')
                   edge.set_attribute('ABF','tag-rule','ABF_TAM_SOI_RANH_LUA')
                   edge.set_attribute('ABF','is-cutting-lines',true)
                   edge.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
