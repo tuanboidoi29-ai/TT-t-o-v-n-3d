@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.675",
+  "version": "1.9.676",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.675: Sửa lỗi chuyển đổi Vector3d khi tạo rãnh LED; dựng điểm rãnh bằng Point3d + Vector3d; đồng bộ phiên bản và SHA-256.",
+  "notes": "1.9.676: Rãnh LED có lõi sáng và 3 lớp halo chiếu ra ngoài mặt tấm; điều chỉnh màu và cường độ theo thiết lập LED.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -901,6 +901,11 @@
   ],
   "releases": [
     {
+      "version": "1.9.676",
+      "date": "2026-12-25",
+      "notes": "1.9.676: Rãnh LED có lõi sáng và 3 lớp halo chiếu ra ngoài mặt tấm; điều chỉnh màu và cường độ theo thiết lập LED."
+    },
+    {
       "version": "1.9.675",
       "date": "2026-12-25",
       "notes": "1.9.675: Sửa lỗi chuyển đổi Vector3d khi tạo rãnh LED; dựng điểm rãnh bằng Point3d + Vector3d; đồng bộ phiên bản và SHA-256."
@@ -1044,11 +1049,6 @@
       "version": "1.9.646",
       "date": "2026-12-24",
       "notes": "1.9.646: Sửa manifest, không yêu cầu xóa nhầm module DÁN CẠNH đang được khôi phục."
-    },
-    {
-      "version": "1.9.645",
-      "date": "2026-12-24",
-      "notes": "1.9.645: Khôi phục DÁN CẠNH; quét cạnh hở có mặt cạnh theo độ dày tấm, gán/bỏ nẹp theo màu và độ dày, thống kê mét dài và số cạnh."
     }
   ]
 }
