@@ -182,38 +182,38 @@ module TranTuanNoiThat
             bottom.set_attribute('ABF','cutting-layer',@layer_name)
             bottom.set_attribute('ABF','cutting-tag',@layer_name)
             bottom.set_attribute('ABF','cutting-line-type','GROOVE_SLIDING_DOOR')
-            bottom.set_attribute('ABF','machining-face','TOP')
+            bottom.set_attribute('ABF','machining-face','BOTTOM')
             box.call(bottom,0,0,@h,length,depth,@h+@t)
             bottom.transform!(tr)
 
             unless @mode.start_with?('Không')
-              # Rãnh lùa được xuất dưới dạng Cutting Line trên mặt TOP,
+              # Rãnh lùa được xuất dưới dạng Cutting Line trên mặt BOTTOM,
               # KHÔNG Boolean trừ khối và KHÔNG khoét mất tấm đáy.
               # Tấm đáy phải giữ nguyên là một tấm phẳng liền khối.
               end_extension=0.5.mm
-              top_face=bottom.entities.grep(Sketchup::Face).find do |face|
+              machining_face=bottom.entities.grep(Sketchup::Face).find do |face|
                 next false unless face.valid?
                 zs=face.vertices.map { |vertex| vertex.position.z }
                 next false if zs.empty?
-                (zs.max-zs.min).abs<=0.5.mm && (zs.first-(@h+@t)).abs<=0.5.mm
+                (zs.max-zs.min).abs<=0.5.mm && (zs.first-@h).abs<=0.5.mm
               end
-              raise 'Không tìm thấy Face TOP chuẩn của tấm đáy để gắn Cutting Line.' unless top_face
-              top_plane=top_face.plane
-              top_normal=top_face.normal
+              raise 'Không tìm thấy Face BOTTOM chuẩn của tấm đáy để gắn Cutting Line.' unless machining_face
+              machining_plane=machining_face.plane
+              machining_normal=machining_face.normal
               count.times do |i|
                 y=@go+i*@spacing
                 x_start=@ge-end_extension
                 x_end=length-@ge+end_extension
                 raw_pts=[
-                  Geom::Point3d.new(x_start,y,@h+@t),
-                  Geom::Point3d.new(x_end,y,@h+@t),
-                  Geom::Point3d.new(x_end,y+@gw,@h+@t),
-                  Geom::Point3d.new(x_start,y+@gw,@h+@t)
+                  Geom::Point3d.new(x_start,y,@h),
+                  Geom::Point3d.new(x_end,y,@h),
+                  Geom::Point3d.new(x_end,y+@gw,@h),
+                  Geom::Point3d.new(x_start,y+@gw,@h)
                 ]
                 # Chiếu từng điểm lên đúng mặt phẳng TOP lấy từ Face thật.
                 pts=raw_pts.map do |point|
-                  projected=Geom.intersect_line_plane([point,top_normal],top_plane)
-                  raise "Không chiếu được điểm Cutting Line rãnh #{i+1} lên Face TOP." unless projected
+                  projected=Geom.intersect_line_plane([point,machining_normal],machining_plane)
+                  raise "Không chiếu được điểm Cutting Line rãnh #{i+1} lên Face BOTTOM." unless projected
                   projected
                 end
                 # Tạo Face kín ngay trong Face TOP. add_face dùng chung topology
@@ -224,9 +224,9 @@ module TranTuanNoiThat
                 groove_edges=groove_face.edges
                 raise "Face rãnh số #{i+1} không có đủ 4 cạnh dùng chung với tấm đáy." unless groove_edges.length==4 && groove_edges.all? { |edge| edge.valid? && edge.faces.include?(groove_face) }
                 groove_face.set_attribute('ABF','is-machining-face',true)
-                groove_face.set_attribute('ABF','machining-face','TOP')
+                groove_face.set_attribute('ABF','machining-face','BOTTOM')
                 groove_edges.each do |edge|
-                  raise "Cutting Line rãnh #{i+1} chưa nhập vào Face TOP." unless edge.valid? && edge.faces.length==2
+                  raise "Cutting Line rãnh #{i+1} chưa nhập vào Face BOTTOM." unless edge.valid? && edge.faces.length==2
                   edge.layer=groove_tag
                   edge.set_attribute('ABF','object-name',@instance_name)
                   edge.set_attribute('ABF','instance-name',@instance_name)
@@ -236,19 +236,19 @@ module TranTuanNoiThat
                   edge.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
                   edge.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
                   edge.set_attribute('ABF','closed-profile',true)
-                  edge.set_attribute('ABF','machining-face','TOP')
+                  edge.set_attribute('ABF','machining-face','BOTTOM')
                   edge.set_attribute('ABF','source-board','HANENRANHLUA')
                   edge.set_attribute('ABF','groove-index',i+1)
                 end
               end
-              # Ghi metadata cho các Face TOP nếu tìm thấy. Boolean Solid Tools
+              # Ghi metadata cho các Face BOTTOM nếu tìm thấy. Boolean Solid Tools
               # có thể tái cấu trúc mặt và đổi chiều pháp tuyến; không được hủy
               # toàn bộ thao tác khoét chỉ vì bộ lọc Face TOP không khớp.
               bottom.entities.grep(Sketchup::Face).each do |face|
                 next unless face.valid?
                 z_values=face.vertices.map { |vertex| vertex.position.z }
                 next if z_values.empty?
-                next unless z_values.all? { |z| (z-(@h+@t)).abs<=0.5.mm }
+                next unless z_values.all? { |z| (z-@h).abs<=0.5.mm }
                 face.set_attribute('ABF','machining-face',true)
                 face.set_attribute('ABF','is-machining-face',true)
                 face.set_attribute('ABF','board-name','ABF_HANEN')
