@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.673",
+  "version": "1.9.674",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.673: Nhận diện trực tiếp bất kỳ Face nào dưới con trỏ; không bắt buộc chọn Group cha trước, tô sáng mặt được rê và click để tạo rãnh.",
+  "notes": "1.9.674: Fix lấy Entities từ Face#parent (ComponentDefinition/Model), tránh lỗi không xác định được Group chứa Face khi tạo rãnh LED.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "6ce6cec35774f6fa02fea9d7bad118e0de320c90ccaba397d571c0ad530811aa"
+      "sha256": "97bfea4b90b302e33c05ee236e56486848a863585c6c4d215ba4ed940fd2f9e5"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -901,6 +901,11 @@
   ],
   "releases": [
     {
+      "version": "1.9.674",
+      "date": "2026-12-25",
+      "notes": "1.9.674: Fix lấy Entities từ Face#parent (ComponentDefinition/Model), tránh lỗi không xác định được Group chứa Face khi tạo rãnh LED."
+    },
+    {
       "version": "1.9.673",
       "date": "2026-12-25",
       "notes": "1.9.673: Nhận diện trực tiếp bất kỳ Face nào dưới con trỏ; không bắt buộc chọn Group cha trước, tô sáng mặt được rê và click để tạo rãnh."
@@ -1044,271 +1049,6 @@
       "version": "1.9.644",
       "date": "2026-12-23",
       "notes": "1.9.644: Rãnh lùa được tạo trực tiếp trong entities của tấm đáy, chia Face gia công TOP; cạnh kín có Tag/Attribute ABF_cuttingLines, tấm đáy giữ Tag ABF_TAM_DAY."
-    },
-    {
-      "version": "1.9.643",
-      "date": "2026-12-23",
-      "notes": "1.9.643: Tạo Đáy Rãnh Lùa & Xà Chân tự gắn nhãn trực tiếp trên mặt trên tấm đáy theo chuẩn ABF_Label; giữ Layer cũ, Cutting Line và hình học."
-    },
-    {
-      "version": "1.9.642",
-      "date": "2026-12-23",
-      "notes": "1.9.642: Remove obsolete hard-coded 1.9.215 SHA lock for actively maintained slat_wall_tool.rb. File integrity is governed by update_latest.json SHA-256."
-    },
-    {
-      "version": "1.9.641",
-      "date": "2026-12-23",
-      "notes": "1.9.641: ABF TAM_LOT repair guard now excludes ABF_TAM_DAY board groups and refuses to rebuild non-TAM_LOT objects, preventing the bottom panel and its cutting-line geometry from being erased."
-    },
-    {
-      "version": "1.9.640",
-      "date": "2026-12-23",
-      "notes": "1.9.640: Tấm đáy đổi tên ABF_TAM_DAY_RANH_LUA và Tag ABF_TAM_DAY. Cutting Line là Group con _ABF_cuttingLines nằm trong tấm đáy, tạo đường bao kín 4 cạnh trên mặt trên, Tag ABF_cuttingLines để ABF scanner nhận diện."
-    },
-    {
-      "version": "1.9.639",
-      "date": "2026-12-23",
-      "notes": "1.9.639: Cutting Line rãnh lùa là Edge thật trực tiếp trong entities của tấm đáy, đồng phẳng với Face mặt trên; gắn ABF_cuttingLines và thuộc tính ABF lên từng Edge."
-    },
-    {
-      "version": "1.9.638",
-      "date": "2026-12-23",
-      "notes": "1.9.638: Chuẩn hóa Cutting Line theo ABF scanner: Group _ABF_cuttingLines, Tag ABF_cuttingLines, attribute ABF/is-cutting-lines=true."
-    },
-    {
-      "version": "1.9.637",
-      "date": "2026-12-23",
-      "notes": "1.9.637: Cutting Line rãnh lùa được tạo trực tiếp trong entities của tấm đáy, đồng phẳng với mặt trên để chia face; từng edge mang Tag ABF và thuộc tính rộng/sâu."
-    },
-    {
-      "version": "1.9.636",
-      "date": "2026-12-23",
-      "notes": "1.9.636: Tích hợp TẠO ĐÁY RÃNH LÙA & XÀ CHÂN theo code 3 điểm; thông số rãnh đơn/đôi, lùi đáy, trừ hồi, preview 3D và Tag ABF cho nhóm đường gia công."
-    },
-    {
-      "version": "1.9.609",
-      "date": "2026-12-22",
-      "notes": "1.9.609: Xoay preview và tấm quanh tâm hình học của tấm, không xoay quanh góc đặt."
-    },
-    {
-      "version": "1.9.608",
-      "date": "2026-12-22",
-      "notes": "1.9.608: Xoay preview và tấm khi đặt bằng Shift 90 độ; phím mũi tên xoay trái/phải theo bước 90 độ; TAB vào SCALE 4 điểm."
-    },
-    {
-      "version": "1.9.607",
-      "date": "2026-12-22",
-      "notes": "1.9.607: Thêm mẫu THANH XÀ NGANG vào Thư viện Tấm Dựng Sẵn; preview 3D, click để đặt; mặc định dài 600 mm, cao 100 mm, dày theo thiết lập."
-    },
-    {
-      "version": "1.9.606",
-      "date": "2026-12-22",
-      "notes": "1.9.606: Sửa dựng mặt preview 3D bằng GL_QUADS để khối ván hiển thị kín, ổn định từ nhiều hướng camera."
-    },
-    {
-      "version": "1.9.605",
-      "date": "2026-12-22",
-      "notes": "1.9.605: Preview khi đặt tấm hiển thị khối 3D đủ chiều dài, chiều cao và độ dày; kích thước không đổi khi dựng đứng hoặc đổi góc nhìn."
-    },
-    {
-      "version": "1.9.604",
-      "date": "2026-12-22",
-      "notes": "1.9.604: Thư viện Tấm Dựng Sẵn có mẫu ván 3D xoay được bằng cách giữ chuột và kéo; click mẫu để đặt."
-    },
-    {
-      "version": "1.9.603",
-      "date": "2026-12-22",
-      "notes": "1.9.603: Thêm hình xem trước 3D cho 5 mẫu tấm trong Thư viện Tấm Dựng Sẵn; click mẫu để đặt trực tiếp."
-    },
-    {
-      "version": "1.9.602",
-      "date": "2026-12-22",
-      "notes": "1.9.602: Gỡ giao diện HTML nổi TRẦN TUẤN NỘI THẤT – THANH CÔNG CỤ; đóng cửa sổ cũ và khôi phục toolbar native của SketchUp."
-    },
-    {
-      "version": "1.9.601",
-      "date": "2026-12-22",
-      "notes": "1.9.601: Thêm SCALE 4 tay nắm tùy chỉnh tại trung điểm 4 cạnh độ dày; kéo để co giãn hai trục mặt tấm, giữ nguyên độ dày."
-    },
-    {
-      "version": "1.9.600",
-      "date": "2026-12-22",
-      "notes": "1.9.600: Thêm phím TAB kích hoạt công cụ SCALE cho Component tấm dựng sẵn."
-    },
-    {
-      "version": "1.9.599",
-      "date": "2026-12-22",
-      "notes": "1.9.599: Sửa lỗi PanelReady undefined method setting; bổ sung cầu nối setting/save_setting và đồng bộ bản cập nhật."
-    },
-    {
-      "version": "1.9.598",
-      "date": "2026-12-22",
-      "notes": "1.9.598: Sửa tương thích setting/save_setting cho PanelReady; giữ sửa nhập độ dày tấm hậu qua VCB."
-    },
-    {
-      "version": "1.9.597",
-      "date": "2026-12-22",
-      "notes": "1.9.597: Thêm TẤM HỒI DỰNG SẴN, chọn hồi đứng/hồi nằm, chỉnh kích thước và click vị trí đặt tấm."
-    },
-    {
-      "version": "1.9.596",
-      "date": "2026-12-22",
-      "notes": "1.9.596: Gỡ AUTO CNC khỏi runtime, thư viện công cụ và gói cài đặt theo yêu cầu."
-    },
-    {
-      "version": "1.9.595",
-      "date": "2026-12-22",
-      "notes": "AUTO CNC: quét Group/Component, đọc tên và kích thước BoundingBox, hiển thị danh sách và xuất CSV; chưa phát sinh G-code NCStudio."
-    },
-    {
-      "version": "1.9.571",
-      "date": "2026-12-18",
-      "notes": "1.9.571: VẼ ĐƯỜNG DẪN tự động làm mịn các điểm, tạo Curve liên tục tương đương Weld Edges, kiểm tra toàn bộ cạnh cùng thuộc một Curve và bật Soft/Smooth. Gắn metadata TT_PATH.welded để RẢI ĐỐI TƯỢNG nhận diện đường dẫn."
-    },
-    {
-      "version": "1.9.570",
-      "date": "2026-12-18",
-      "notes": "RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN: đầu ra phân cấp Group cha → Group 1..N → Component Instance; tự tạo Tag TT_RAI_THEO_DUONG_DAN và gán cho toàn bộ cấu trúc. Mỗi đối tượng rải độc lập, dễ chọn, đổi tên, ẩn/hiện và quản lý bằng Tag."
-    },
-    {
-      "version": "1.9.569",
-      "date": "2026-12-18",
-      "notes": "VẼ ĐƯỜNG DẪN tạo Line/Edge trực tiếp, không tự Group; gắn metadata TT_PATH/path_id lên từng cạnh. RẢI ĐỐI TƯỢNG nhận diện đúng toàn bộ đường dẫn do công cụ tạo, hỗ trợ Line/Edge trực tiếp trong Model và cạnh nằm trong Group/Component; đường dẫn thủ công chưa có metadata vẫn được dò theo chuỗi cạnh liên thông."
-    },
-    {
-      "version": "1.9.568",
-      "date": "2026-12-18",
-      "notes": "RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN: làm mịn đường dẫn bằng Catmull-Rom với mật độ lấy mẫu thích ứng; tính vị trí theo chiều dài tích lũy; lấy tiếp tuyến trung tâm để xoay ổn định; đường kín chia đều theo chu vi, không lặp điểm đầu/cuối. Không thay đổi hình học gốc và không gọi Layout::Path."
-    },
-    {
-      "version": "1.9.567",
-      "date": "2026-12-18",
-      "notes": "Thử nghiệm hai công cụ VẼ ĐƯỜNG DẪN và RẢI ĐỐI TƯỢNG THEO ĐƯỜNG DẪN; tích hợp menu/toolbar và icon. Chờ kiểm thử trực tiếp SketchUp 2022."
-    },
-    {
-      "version": "1.9.566",
-      "date": "2026-12-17",
-      "notes": "1.9.566: Gỡ hoàn toàn LIÊN KẾT NGANG khỏi menu, toolbar và runtime; ngừng nạp module, vô hiệu hóa nút cũ khi cập nhật nóng, xóa file Ruby và icon khỏi gói."
-    },
-    {
-      "version": "1.9.565",
-      "date": "2026-12-17",
-      "notes": "LIÊN KẾT NGANG 1.9.565: chọn tấm ngang chữ L làm tấm chuẩn (chọn đầu tiên); nhận diện vùng giao mặt phẳng lồi; Preview biên dạng giao/cutting line; thông số cách mép, đường kính lỗ bắt, đường kính lỗ chốt, khoảng cách tâm lỗ và số cụm; chỉ xác nhận mới tạo đường gia công và Tag ABF_ TD_."
-    },
-    {
-      "version": "1.9.564",
-      "date": "2026-12-17",
-      "notes": "Thêm LIÊN KẾT NGANG: chỉ quét Group/Component đang chọn; nhận diện cặp mặt tiếp xúc; SHIFT + click chọn mặt gắn dấu; chỉnh khoảng cách và xem Preview; chỉ xác nhận mới tạo Instance ABF_ TD-[tên] và Tag ABF_ TD_[tên]."
-    },
-    {
-      "version": "1.9.559",
-      "date": "2026-12-17",
-      "notes": "Gỡ HỖ TRỢ THIẾT KẾ và TT ROOM CAD khỏi menu, toolbar, thư viện công cụ và runtime; giữ nguyên các công cụ CAD/tường khác."
-    },
-    {
-      "version": "1.9.557",
-      "date": "2026-12-17",
-      "notes": "Kết nối HỖ TRỢ THIẾT KẾ với OpenAI Responses API qua biến môi trường OPENAI_API_KEY; xử lý bất đồng bộ, phân tích yêu cầu tiếng Việt thành JSON có kiểm tra giới hạn, cập nhật trạng thái và sửa hướng dựng tấm hậu tủ áo."
-    },
-    {
-      "version": "1.9.556",
-      "date": "2026-12-17",
-      "notes": "Thêm HỖ TRỢ THIẾT KẾ: cửa sổ nhập mô tả, phân tích kích thước tủ áo cơ bản, yêu cầu bổ sung thông tin và dựng mô hình Group phân cấp sau khi người dùng duyệt. Bộ phân tích hiện là local parser, chưa kết nối AI/API."
-    },
-    {
-      "version": "1.9.555",
-      "date": "2026-12-16",
-      "notes": "Gỡ bỏ hoàn toàn chức năng TẠO TIẾT DIỆN THEO BIÊN DẠNG khỏi gói FREE; ngừng nạp module, vô hiệu hóa nút cũ, xóa file Ruby và icon khỏi package."
-    },
-    {
-      "version": "1.9.554",
-      "date": "2026-12-16",
-      "notes": "TẠO TIẾT DIỆN THEO BIÊN DẠNG: thêm khoảng cách cách mép mặc định 50 mm; rê chuột lên cạnh mặt Group để xem trước đường dẫn offset vào trong, click cạnh xác nhận và tạo tiết diện."
-    },
-    {
-      "version": "1.9.553",
-      "date": "2026-12-16",
-      "notes": "TẠO TIẾT DIỆN THEO BIÊN DẠNG: chọn Group/Component trước, click trực tiếp mặt cần tạo biên dạng; tự preview tiết diện theo chu vi mặt trong Group đã chọn."
-    },
-    {
-      "version": "1.9.552",
-      "date": "2026-12-16",
-      "notes": "Thêm công cụ TẠO TIẾT DIỆN THEO BIÊN DẠNG: chọn đường dẫn cạnh/đường cong, tiết diện vuông/chữ nhật hoặc tròn, bảng thông số xem trước trực tiếp, TAB mở/ẩn, tự gắn Tag ABF_TD và Instance ABF_td."
-    },
-    {
-      "version": "1.9.551",
-      "date": "2026-12-16",
-      "notes": "Gỡ hoàn toàn KÉO MẶT FACE và CAM CHỐT MINIFIX khỏi menu, toolbar và runtime."
-    },
-    {
-      "version": "1.9.550",
-      "date": "2026-12-16",
-      "notes": "Tự kiểm tra GitHub mỗi 60 giây và tự tải/cài/nạp nóng phiên bản mới trong SketchUp đang mở; hoãn khi công cụ tương tác còn hoạt động."
-    },
-    {
-      "version": "1.9.549",
-      "date": "2026-12-14",
-      "notes": "Thêm công cụ CAM CHỐT Minifix Ø15 + chốt vít: thiết lập số lượng, khoảng cách mép, xem trước và tạo dưỡng đánh dấu."
-    },
-    {
-      "version": "1.9.548",
-      "date": "2026-12-09",
-      "notes": "Sửa tương thích ngược: runtime_load bỏ qua an toàn unfolding.rb từ bootstrap cũ, ngăn lỗi thiếu module gây rollback cập nhật."
-    },
-    {
-      "version": "1.9.547",
-      "date": "2026-12-09",
-      "notes": "Sửa lỗi nạp nóng còn gọi unfolding.rb: xác minh bootstrap thực tế theo SHA-256, dọn tệp Trải Tấm cũ và cảnh báo rõ khi ROOT trỏ sai thư mục."
-    },
-    {
-      "version": "1.9.546",
-      "date": "2026-12-09",
-      "notes": "PUSH sao chép Face theo topology: giữ ArcCurve thật, cạnh thẳng, vòng biên và lỗ; giữ hệ tọa độ Group/Component nguồn và không sửa Face nguồn. Cung bị chia sẻ/cắt bởi topology khác sẽ được chặn an toàn thay vì làm sai hình học."
-    },
-    {
-      "version": "1.9.545",
-      "date": "2026-12-09",
-      "notes": "PUSH nhận dạng biên dạng 4 cạnh, đa giác và cung tròn ArcCurve trước khi tạo Group bản sao. Ghi metadata loại biên dạng; giữ Face nguồn nguyên vẹn. Biên dạng có lỗ trong hiện vẫn được cảnh báo và chưa PUSH."
-    },
-    {
-      "version": "1.9.544",
-      "date": "2026-12-09",
-      "notes": "PUSH sao chép Face sang Group độc lập trước khi đẩy/kéo; không sửa Face nguồn. Hỗ trợ Face trong Group/Component lồng và nhập khoảng cách âm/dương; hiện chưa hỗ trợ Face có lỗ bên trong."
-    },
-    {
-      "version": "1.9.543",
-      "date": "2026-12-09",
-      "notes": "Xóa unfolding.rb và icon khỏi danh sách tải, đưa chúng vào remove_files để trình cập nhật dọn tệp cũ. Bootstrap đã bỏ module unfolding khỏi danh sách runtime_load."
-    },
-    {
-      "version": "1.9.542",
-      "date": "2026-12-09",
-      "notes": "Sửa lỗi nạp module unfolding.rb đã bị gỡ: bỏ module này khỏi danh sách runtime_load. Không khôi phục chức năng DỰNG TRẢI TẤM NGAY; giữ công cụ PUSH và các công cụ còn lại."
-    },
-    {
-      "version": "1.9.541",
-      "date": "2026-12-09",
-      "notes": "Sau khi cập nhật, trình cài đặt gọi reload_runtime và install_ui ngay lập tức; xác minh lỗi runtime trước khi báo thành công, không cần đóng/mở SketchUp."
-    },
-    {
-      "version": "1.9.540",
-      "date": "2026-12-09",
-      "notes": "Khôi phục PUSH trong Group/Component. Click mặt cần đẩy/kéo, nhập khoảng cách (ví dụ 25mm) và nhấn Enter; có thể kéo chuột để xác định hướng, bắt điểm SketchUp."
-    },
-    {
-      "version": "1.9.539",
-      "date": "2026-12-09",
-      "notes": "Gỡ lệnh DỰNG TRẢI TẤM NGAY khỏi thanh công cụ, menu và thư viện công cụ; vô hiệu hóa command cũ trong phiên đang mở."
-    },
-    {
-      "version": "1.9.500",
-      "date": "2026-12-05",
-      "notes": "Thư viện công cụ dạng gian hàng ngang; đồng bộ lệnh kiểm tra cập nhật GitHub, hiển thị ghi chú phiên bản và số tệp cần đồng bộ."
-    },
-    {
-      "version": "1.9.499",
-      "date": "2026-12-04",
-      "notes": "Trì hoãn khởi tạo menu nạp công cụ để giảm nguy cơ lỗi giao diện khi SketchUp khởi động."
     }
   ]
 }
