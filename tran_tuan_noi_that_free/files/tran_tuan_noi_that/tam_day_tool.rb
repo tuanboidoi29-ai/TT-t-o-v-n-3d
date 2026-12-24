@@ -108,6 +108,8 @@ module TranTuanNoiThat
           begin
             label_tag=m.layers['ABF_Label']||m.layers.add('ABF_Label')
             label_tag.visible=true
+            groove_tag=m.layers['ABF_TAM_SOI_RANH_LUA']||m.layers.add('ABF_TAM_SOI_RANH_LUA')
+            groove_tag.visible=true
             root=m.active_entities.add_group;root.name='Cum_Day_Xa_Chan';root.layer=label_tag
             origin=p1.offset(l,@sd).offset(d,@bfb);tr=Geom::Transformation.axes(origin,l,d,up)
             box=lambda do |g,x1,y1,z1,x2,y2,z2|
@@ -145,8 +147,10 @@ module TranTuanNoiThat
                 loop_edges=bottom.entities.add_edges(a0,a1,a2,a3,a0)
                 raise 'Không tạo được đường bao kín trực tiếp trên Face tấm đáy.' unless
                   loop_edges.length==4 && loop_edges.all?(&:valid?)
-                loop_edges.each do |edge|
-                  edge.layer=label_tag
+                loop_edges.each_with_index do |edge, edge_index|
+                  edge.layer=groove_tag
+                  edge.set_attribute('ABF','object-name',"ABF_RANH_LUA_#{i+1}_#{edge_index+1}")
+                  edge.set_attribute('ABF','tag-rule','ABF_TAM_SOI_RANH_LUA')
                   edge.set_attribute('ABF','is-cutting-lines',true)
                   edge.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
                   edge.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
