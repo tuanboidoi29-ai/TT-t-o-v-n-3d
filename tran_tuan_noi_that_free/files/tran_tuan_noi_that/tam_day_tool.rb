@@ -160,12 +160,12 @@ module TranTuanNoiThat
               face.pushpull(z2-z1)
             end
             bottom=root.entities.add_group
-            bottom.name='tam day'
+            bottom.name='HANENRANHLUA'
             bottom.layer=untagged
             bottom.set_attribute('ABF','is-board',true)
             bottom.set_attribute('ABF','board-type','TAM_DAY_RANH_LUA')
-            bottom.set_attribute('ABF','board-name','tam day')
-            bottom.set_attribute('ABF','board-instance-name','tam day')
+            bottom.set_attribute('ABF','board-name','HANENRANHLUA')
+            bottom.set_attribute('ABF','board-instance-name','HANENRANHLUA')
             bottom.set_attribute('ABF','board-layer','Untagged')
             # Xóa dữ liệu nhãn cũ khỏi chính Group tấm đáy; không tạo ABF_Label.
             bottom.delete_attribute('ABF_Label')
@@ -199,6 +199,9 @@ module TranTuanNoiThat
                 ]
                 groove_edges=bottom.entities.add_edges(pts+[pts[0]])
                 raise "Không tạo đủ đường Cutting Line cho rãnh số #{i+1}." unless groove_edges.length==4 && groove_edges.all?(&:valid?)
+                # Gộp đường rãnh vào topology Face TOP của chính tấm đáy.
+                # find_faces chia Face hiện hữu theo các cạnh đồng phẳng, không khoét vật liệu.
+                groove_edges.each { |edge| edge.find_faces if edge.valid? }
                 groove_edges.each do |edge|
                   edge.layer=groove_tag
                   edge.set_attribute('ABF','object-name',@instance_name)
@@ -208,7 +211,7 @@ module TranTuanNoiThat
                   edge.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
                   edge.set_attribute('ABF','closed-profile',true)
                   edge.set_attribute('ABF','machining-face','TOP')
-                  edge.set_attribute('ABF','source-board','tam day')
+                  edge.set_attribute('ABF','source-board','HANENRANHLUA')
                   edge.set_attribute('ABF','groove-index',i+1)
                 end
               end
@@ -222,7 +225,7 @@ module TranTuanNoiThat
                 next unless z_values.all? { |z| (z-(@h+@t)).abs<=0.5.mm }
                 face.set_attribute('ABF','machining-face',true)
                 face.set_attribute('ABF','is-machining-face',true)
-                face.set_attribute('ABF','board-name','tam day')
+                face.set_attribute('ABF','board-name','HANENRANHLUA')
               end
             end
             # Giữ nguyên chiều pháp tuyến Face do SketchUp tạo; không reverse toàn bộ mặt,
