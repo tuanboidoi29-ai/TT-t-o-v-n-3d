@@ -54,25 +54,38 @@ module TranTuanNoiThat
       def activate
         Sketchup.status_text = 'RÃNH LED: Rê chuột lên mặt tấm để nhận diện; cạnh bao gần con trỏ nhất là cạnh trước. Click để tạo rãnh.'
       end
+      def entities_for(instance)
+        instance.is_a?(Sketchup::Group) ? instance.entities : instance.definition.entities
+      end
+      def contains_face?(instance,face)
+        entities=entities_for(instance)
+        return true if entities.to_a.include?(face)
+        entities.each do |entity|
+          next unless entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
+          return true if contains_face?(entity,face)
+        end
+        false
+      rescue StandardError
+        false
+      end
       def detect_face_and_front_edge(view,x,y)
         ip=Sketchup::InputPoint.new
         ip.pick(view,x,y)
         return [nil,nil,nil] unless ip.valid? && ip.face
         owner=LedGrooveTool.instance_variable_get(:@owner)
-        entities=owner.is_a?(Sketchup::Group) ? owner.entities : owner.definition.entities
         face=ip.face
-        return [nil,nil,nil] unless entities.to_a.include?(face)
-        # Chọn cạnh bao của Face gần vị trí con trỏ nhất để xác định phía trước.
+        return [nil,nil,nil] unless contains_face?(owner,face)
         best_edge=nil
         best_distance=nil
         face.edges.each do |edge|
-          a=edge.start.position
-          b=edge.end.position
-          ab=b-a
-          next if ab.length<0.001
-          t=[[((ip.position-a).dot(ab))/(ab.length**2),0.0].max,1.0].min
-          nearest=a.offset(ab,t)
-          distance=nearest.distance(ip.position)
+          a=view.screen_coords(edge.start.position)
+          b=view.screen_coords(edge.end.position)
+          dx=b.x-a.x; dy=b.y-a.y
+          denom=dx*dx+dy*dy
+          next if denom<0.001
+          t=[[(x-a.x)*dx+(y-a.y)*dy,0.0].max/denom,1.0].min
+          px=a.x+t*dx; py=a.y+t*dy
+          distance=Math.sqrt((x-px)**2+(y-py)**2)
           if best_distance.nil? || distance<best_distance
             best_distance=distance
             best_edge=edge
@@ -118,9 +131,11 @@ module TranTuanNoiThat
         model = Sketchup.active_model
         owner = LedGrooveTool.instance_variable_get(:@owner)
         face = @face
-        owner_entities = owner.is_a?(Sketchup::Group) ? owner.entities : owner.definition.entities
-        raise 'Face được chọn không thuộc Group/Component đang chọn.' unless owner_entities.to_a.include?(face)
-        tr = owner.transformation
+        raise 'Face được chọn không nằm trong Group cha đang chọn.' unless contains_face?(owner,face)
+        # Tạo Group rãnh ngay trong Entities sở hữu Face để tọa độ local khớp,
+        # kể cả khi Face nằm trong Group/Component lồng bên trong Group cha.
+        owner_entities = face.parent
+        raise 'Không xác định được Group chứa Face.' unless owner_entities.is_a?(Sketchup::Entities)
         pts = face.outer_loop.vertices.map { |v| v.position }
         raise 'Face không đủ đỉnh.' if pts.length < 4
         normal = face.normal
