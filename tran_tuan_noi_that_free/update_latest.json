@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.674: Đồng bộ VERSION trong bootstrap.rb với manifest; sửa lỗi updater từ chối bootstrap do manifest 1.9.674 nhưng bootstrap vẫn 1.9.673.",
+  "notes": "1.9.674: Đồng bộ VERSION trong bootstrap.rb và ext.version trong TranTuanNoiThat.rb với manifest; cập nhật SHA-256 hai file.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "9075cb17983d6b8fb3a292e7278344b1b547cc0320022526adec1dc0d127d106"
+      "sha256": "cb4413003f6781b9c4cab1662488deda641c80c5321e28ce292a5a80367c4649"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -903,7 +903,7 @@
     {
       "version": "1.9.674",
       "date": "2026-12-25",
-      "notes": "1.9.674: Đồng bộ VERSION trong bootstrap.rb với manifest; sửa lỗi updater từ chối bootstrap do manifest 1.9.674 nhưng bootstrap vẫn 1.9.673."
+      "notes": "1.9.674: Đồng bộ VERSION trong bootstrap.rb và ext.version trong TranTuanNoiThat.rb với manifest; cập nhật SHA-256 hai file."
     },
     {
       "version": "1.9.673",
