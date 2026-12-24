@@ -239,6 +239,19 @@ module TranTuanNoiThat
               end
               bottom.set_attribute('ABF','cutting-group-name','ABF_RANH')
               bottom.set_attribute('ABF','cutting-instance-name','ABF_RANH')
+              # Lật TOÀN BỘ Group tấm đáy 180° quanh trục dọc X đi qua tâm
+              # tiết diện. Group con ABF_RANH và Cutting Line đi theo cùng tấm;
+              # phép quay giữ nguyên bao hình, vị trí lắp và kích thước.
+              flip_center_local=Geom::Point3d.new(length/2.0,depth/2.0,@h+@t/2.0)
+              flip_center_world=tr*flip_center_local
+              flip_axis_world=tr.xaxis
+              flip_transform=Geom::Transformation.rotation(flip_center_world,flip_axis_world,Math::PI)
+              bottom.transform!(flip_transform)
+              bottom.set_attribute('ABF','machining-face','TOP')
+              cutting_group.set_attribute('ABF','machining-face','TOP')
+              cutting_group.entities.grep(Sketchup::Edge).each do |edge|
+                edge.set_attribute('ABF','machining-face','TOP')
+              end
               # Ghi metadata cho các Face BOTTOM nếu tìm thấy. Boolean Solid Tools
               # có thể tái cấu trúc mặt và đổi chiều pháp tuyến; không được hủy
               # toàn bộ thao tác khoét chỉ vì bộ lọc Face TOP không khớp.
