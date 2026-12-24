@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.653",
+  "version": "1.9.654",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.653: Giữ tấm đáy liền khối; rãnh lùa biểu diễn bằng đường Cutting Line trên mặt TOP, không Boolean khoét mất tấm.",
+  "notes": "1.9.654: Gộp đường Cutting Line vào topology Face TOP của tấm đáy; đổi tên cấu kiện thành HANENRANHLUA.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "fe9ce290c732a66f474cd626a418eb50433ff09e0e9fbb8c85c58fceac7f3bd6"
+      "sha256": "1bfd0723ac0a068f1dc51ada35391fc75a896fd78f2a7d593a8526b7ed55233e"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -895,6 +895,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.654",
+      "date": "2026-12-24",
+      "notes": "1.9.654: Gộp đường Cutting Line vào topology Face TOP của tấm đáy; đổi tên cấu kiện thành HANENRANHLUA."
+    },
     {
       "version": "1.9.653",
       "date": "2026-12-24",
