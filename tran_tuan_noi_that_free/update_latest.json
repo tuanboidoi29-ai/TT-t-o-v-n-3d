@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.656",
+  "version": "1.9.657",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.656: Tạo Face rãnh trực tiếp trên Face TOP để dùng chung topology, loại bỏ đường Cutting Line rời.",
+  "notes": "1.9.657: Giữ Cutting Line trong Group tấm đáy; chuẩn hóa tên Instance đường gia công bắt đầu bằng ABF_.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "068bb002d7c4e3ad28f7e5a2840417ded2ceb190c1cb4bb32aaaf57519fd3ddd"
+      "sha256": "fc2b644e7aeecb664230f679057c2ff519afc34fceabd4ec12697fefbb554616"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -895,6 +895,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.657",
+      "date": "2026-12-24",
+      "notes": "1.9.657: Giữ Cutting Line trong Group tấm đáy; chuẩn hóa tên Instance đường gia công bắt đầu bằng ABF_."
+    },
     {
       "version": "1.9.656",
       "date": "2026-12-24",
