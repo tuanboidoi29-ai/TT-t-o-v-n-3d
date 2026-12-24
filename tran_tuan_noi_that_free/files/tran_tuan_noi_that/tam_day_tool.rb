@@ -125,7 +125,21 @@ module TranTuanNoiThat
             box.call(bottom,0,0,@h,length,depth,@h+@t)
             bottom.transform!(tr)
 
-            # Đã gỡ toàn bộ chức năng tạo nhãn ABF trên tấm đáy.
+            # Nhãn tên tấm đáy nằm trên mặt gia công TOP, cùng hướng trục X với đường soi rãnh.
+            board_label=bottom.entities.add_group
+            board_label.name='Nhan_Ten_Tam_Day'
+            board_label.layer=untagged
+            label_text='ABF_TAM_DAY_RANH_LUA'
+            label_height=[[(@t.to_mm * 0.42),3.0].max,8.0].min.mm
+            label_origin=Geom::Point3d.new(5.mm,[depth-12.mm,2.mm].max,@h+@t+0.1.mm)
+            label_ok=board_label.entities.add_3d_text(
+              label_text,TextAlignLeft,'Arial',false,false,label_height,0.1.mm,0,true,0
+            )
+            raise 'Không tạo được nhãn tên tấm đáy trên mặt gia công TOP.' unless label_ok
+            board_label.transform!(Geom::Transformation.translation(label_origin))
+            board_label.set_attribute('ABF','object-name','ABF_TAM_DAY_RANH_LUA')
+            board_label.set_attribute('ABF','machining-face','TOP')
+            board_label.set_attribute('ABF','label-direction','SAME_AS_GROOVE_X')
 
             unless @mode.start_with?('Không')
               # Cutting Line được tạo TRỰC TIẾP trong entities của tấm đáy,
