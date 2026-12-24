@@ -298,6 +298,7 @@ module TranTuanNoiThat
         path_draw_tool
         path_array_tool
         tam_day_tool
+        edge_banding_tool
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -562,30 +563,7 @@ module TranTuanNoiThat
     end
 
     def cleanup_retired_edge_banding
-      begin
-        %w[edge_banding_tool.rb edge_band_tool.rb icons/edge_banding.svg icons/edge_band.svg].each do |relative|
-          FileUtils.rm_f(File.join(ROOT, relative))
-        end
-        [:EdgeBandingTool, :EdgeBandTool].each do |name|
-          next unless const_defined?(name, false)
-          runtime = const_get(name)
-          dialog = runtime.instance_variable_get(:@dialog) if runtime.respond_to?(:instance_variable_get)
-          dialog.close if dialog && dialog.respond_to?(:close)
-          remove_const(name)
-        end
-        if @edge_banding_cmd
-          @edge_banding_cmd.tooltip = 'DÁN CẠNH (ĐÃ GỠ)'
-          @edge_banding_cmd.status_bar_text = 'Công cụ DÁN CẠNH đã được gỡ khỏi hệ thống.'
-          @edge_banding_cmd.set_validation_proc { MF_GRAYED }
-        end
-        if @edge_band_cmd
-          @edge_band_cmd.tooltip = 'DÁN CẠNH (ĐÃ GỠ)'
-          @edge_band_cmd.status_bar_text = 'Công cụ DÁN CẠNH đã được gỡ khỏi hệ thống.'
-          @edge_band_cmd.set_validation_proc { MF_GRAYED }
-        end
-      rescue StandardError => error
-        puts "[TT cleanup DÁN CẠNH] #{error.class}: #{error.message}"
-      end
+      # 1.9.645: Khôi phục DÁN CẠNH, không xóa module hoặc icon.
       true
     end
 
@@ -657,6 +635,7 @@ module TranTuanNoiThat
       install_path_draw_ui
       install_path_array_ui
       install_tam_day_ui
+      install_edge_banding_ui
       install_tag_manager_ui
       install_wall_block_ui
       install_cad_walls_ui
@@ -705,6 +684,15 @@ module TranTuanNoiThat
     end
 
 
+    def install_edge_banding_ui
+      return false unless defined?(TranTuanNoiThat::EdgeBandingTool)
+      @edge_banding_cmd ||= command('DÁN CẠNH', 'edge_banding.svg', 'Quét cạnh hở · gán/bỏ nẹp · TAB thông số · R thống kê') { EdgeBandingTool.activate }
+      add_feature_command_once(@edge_banding_cmd, :edge_banding_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI EdgeBanding] #{error.class}: #{error.message}"
+      false
+    end
     def install_label_tool_ui
       return false unless defined?(TranTuanNoiThat::LabelTool)
       @label_tool_cmd ||= command(
