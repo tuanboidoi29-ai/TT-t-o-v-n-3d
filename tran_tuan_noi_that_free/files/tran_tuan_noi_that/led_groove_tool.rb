@@ -102,6 +102,12 @@ module TranTuanNoiThat
         side_vec = normal.cross(front_vec)
         side_vec.normalize!
         origin = pts.first
+        center = Geom::Point3d.new(
+          pts.map(&:x).inject(:+) / pts.length.to_f,
+          pts.map(&:y).inject(:+) / pts.length.to_f,
+          pts.map(&:z).inject(:+) / pts.length.to_f
+        )
+        side_vec.reverse! if (center-origin).dot(side_vec) < 0
         coords = pts.map { |p| v=p-origin; [v.dot(front_vec),v.dot(side_vec)] }
         min_u,max_u=coords.map(&:first).minmax
         min_v,max_v=coords.map(&:last).minmax
@@ -110,11 +116,12 @@ module TranTuanNoiThat
         off_side = LedGrooveTool.instance_variable_get(:@offset_side).mm
         off_front = LedGrooveTool.instance_variable_get(:@offset_front).mm
         groove_w = LedGrooveTool.instance_variable_get(:@width).mm
-        raise 'Khoảng cách hoặc chiều rộng rãnh vượt kích thước Face.' if off_side*2+groove_w >= width || off_front >= length-1.mm
-        # Cạnh được click là mép trước; rãnh chạy song song cạnh đó, lùi vào trong mặt.
-        u0=min_u+off_front
-        u1=max_u
-        v0=min_v+off_side
+        raise 'Khoảng cách 2 mép hoặc cách mép trước/rộng rãnh vượt kích thước Face.' if off_side*2 >= length || off_front+groove_w >= width
+        # Cạnh được click là mép trước: lùi vào trong theo side_vec;
+        # chừa khoảng cách đều hai đầu theo front_vec.
+        u0=min_u+off_side
+        u1=max_u-off_side
+        v0=min_v+off_front
         v1=v0+groove_w
         points=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map { |u,v| origin.offset(front_vec,u).offset(side_vec,v) }
         model.start_operation('Tạo rãnh LED',true)
