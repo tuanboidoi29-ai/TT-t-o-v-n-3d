@@ -204,26 +204,34 @@ module TranTuanNoiThat
                 x_start=@ge-end_extension
                 x_end=length-@ge+end_extension
                 z_top=@h+@t
-                profile=bottom.entities.add_face(
+                pts=[
                   Geom::Point3d.new(x_start,y,z_top),
                   Geom::Point3d.new(x_end,y,z_top),
                   Geom::Point3d.new(x_end,y+@gw,z_top),
                   Geom::Point3d.new(x_start,y+@gw,z_top)
-                )
-                raise "Không tạo được mặt biên dạng rãnh số #{i+1} trực tiếp trên mặt tấm đáy." unless profile && profile.valid?
-                profile.reverse! if profile.normal.z < 0
-                profile.pushpull(-@gd)
-                # Gắn Tag và metadata cho đúng 4 cạnh miệng rãnh,
-                # không gắn ABF_ lên các cạnh bảo vệ khác.
-                profile_edges=bottom.entities.grep(Sketchup::Edge).select do |edge|
-                  edge.valid? && edge.vertices.all? do |vertex|
-                    pt=vertex.position
-                    (pt.z-z_top).abs<=0.5.mm &&
-                      pt.x>=x_start-0.1.mm && pt.x<=x_end+0.1.mm &&
-                      pt.y>=y-0.1.mm && pt.y<=y+@gw+0.1.mm
-                  end
+                ]
+                # Vẽ 4 cạnh lên chính Face TOP hiện hữu. add_face trên Face
+                # đang tồn tại có thể trả nil/không chia mặt; vì vậy gọi
+                # Edge#find_faces để SketchUp chia Face thành vùng rãnh kín.
+                groove_edges=bottom.entities.add_edges(pts+[pts[0]])
+                raise "Không tạo đủ 4 cạnh bao rãnh số #{i+1}." unless groove_edges.length==4 && groove_edges.all?(&:valid?)
+                groove_edges.each(&:find_faces)
+                center=Geom::Point3d.new((x_start+x_end)*0.5,y+@gw*0.5,z_top)
+                groove_face=bottom.entities.grep(Sketchup::Face).find do |face|
+                  next false unless face.valid? && face.normal.z>0.9
+                  next false unless face.classify_point(center)==Sketchup::Face::PointInside
+                  bb=face.bounds
+                  (bb.max.z-z_top).abs<=0.5.mm &&
+                    (bb.min.z-z_top).abs<=0.5.mm &&
+                    (bb.width-(x_end-x_start)).abs<=1.mm &&
+                    (bb.height-@gw).abs<=1.mm
                 end
-                profile_edges.each do |edge|
+                raise "Đường bao rãnh số #{i+1} chưa chia được mặt tấm đáy thành Face kín." unless groove_face
+                # Face rãnh phải thuộc khối tấm đáy; khoét âm theo pháp tuyến
+                # TOP để tạo thành rãnh có đáy và hai thành, không phải line.
+                groove_face.pushpull(-@gd)
+                groove_edges.each do |edge|
+                  next unless edge.valid?
                   edge.layer=groove_tag
                   edge.set_attribute('ABF','object-name',@instance_name)
                   edge.set_attribute('ABF','tag-rule',@layer_name)
