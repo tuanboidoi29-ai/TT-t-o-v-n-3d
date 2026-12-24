@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.671",
+  "version": "1.9.672",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.671: Tự nhận diện Face nằm sâu bên trong Group cha đã chọn; tạo Group rãnh LED ngay trong Entities sở hữu Face, giữ đúng tọa độ local.",
+  "notes": "1.9.672: Không cần chọn Group cha trước; chọn công cụ rồi rê chuột lên Face, tự lấy Group/Component cha qua InputPoint.instance_path.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "8413129841bef2e420c1d93c8e3c02f9780c66447a2b564eaaeb947457c0261a"
+      "sha256": "6bd3e1ffc4954fcade40bf90e0b4cd8dec55bdf1b4d83e4171b7b95728770396"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "90f23a2f7368b28fb6ccf5a23c4392a59be4af243b776aefa39a50b2a45299d1"
+      "sha256": "74f7070212817c174b71ad78d06ed4f932bf7e189096f06710725b4ea5d1bcc1"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.672",
+      "date": "2026-12-25",
+      "notes": "1.9.672: Không cần chọn Group cha trước; chọn công cụ rồi rê chuột lên Face, tự lấy Group/Component cha qua InputPoint.instance_path."
+    },
     {
       "version": "1.9.671",
       "date": "2026-12-25",
