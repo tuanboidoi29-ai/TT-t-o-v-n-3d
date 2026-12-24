@@ -299,6 +299,7 @@ module TranTuanNoiThat
         path_array_tool
         tam_day_tool
         edge_banding_tool
+        led_groove_tool
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -683,6 +684,16 @@ module TranTuanNoiThat
       true
     end
 
+
+    def install_led_groove_ui
+      return false unless defined?(TranTuanNoiThat::LedGrooveTool)
+      @led_groove_cmd ||= command('TẠO RÃNH LED', 'edge_banding.svg', 'Chọn Face và cạnh trước · đặt Cutting Line ABF_ · mô phỏng LED') { LedGrooveTool.activate }
+      add_feature_command_once(@led_groove_cmd, :led_groove_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI LedGroove] #{error.class}: #{error.message}"
+      false
+    end
 
     def install_edge_banding_ui
       return false unless defined?(TranTuanNoiThat::EdgeBandingTool)
