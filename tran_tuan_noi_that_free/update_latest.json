@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.661",
+  "version": "1.9.662",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.661: Sửa SHA-256 tệp tam_day_tool.rb để trình cập nhật xác minh được nguồn tải; đồng bộ phiên bản bootstrap và extension.",
+  "notes": "1.9.662: Làm mới tệp tam_day_tool.rb và đồng bộ SHA-256/phiên bản để khắc phục lỗi tải cập nhật.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "66c4ec02e34476523d77efdd6cec9b7bf03d5c09e2b29293aef0b790fe898c97"
+      "sha256": "f3bbdc2b1598b7ae6f289a129ac8577f282b21d9221c35b1ab91e4330759863d"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "199772d4d34771b20d6bf06e8c3ce9f0f568f314752c0fa4236538d6720bd5a5"
+      "sha256": "bd383a7b14bdcf6d1b3dc3893da31cfced95ae49be1cc88cc703fe872e6689e2"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -544,7 +544,7 @@
     {
       "path": "tran_tuan_noi_that/tam_day_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tam_day_tool.rb",
-      "sha256": "c4cb4364557e696261b84253dd14bc7828ce14c6cd71330e4ef3306adf076dff"
+      "sha256": "2e10f58428a4bbbcecbb094ca4600e7067e7409bd098097c254ef3f4c6a467a7"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_day.svg",
@@ -895,6 +895,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.662",
+      "date": "2026-12-24",
+      "notes": "1.9.662: Làm mới tệp tam_day_tool.rb và đồng bộ SHA-256/phiên bản để khắc phục lỗi tải cập nhật."
+    },
     {
       "version": "1.9.661",
       "date": "2026-12-24",
