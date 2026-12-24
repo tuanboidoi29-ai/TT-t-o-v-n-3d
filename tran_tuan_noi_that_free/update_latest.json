@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.667",
+  "version": "1.9.668",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.667: Công cụ rãnh LED tự động nhận diện mặt tấm từ cạnh được click; không cần chọn Face trước.",
+  "notes": "1.9.668: Cải thiện updater: thử lại tải có cache-bust, thêm mirror raw.githack, giữ xác minh SHA-256 và tiếp tục mirror khi GitHub API trả 403.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -304,7 +304,7 @@
     {
       "path": "tran_tuan_noi_that/updater.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/updater.rb",
-      "sha256": "03def95c60da5c8c69cec6dcc5349e12f9552d3cc299dba2480accf7df79cafd"
+      "sha256": "8a03b1887023384c4dd81057edd2358b99faef1a26a3c843241a4ecb9f142a05"
     },
     {
       "path": "TranTuanNoiThat.rb",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.668",
+      "date": "2026-12-24",
+      "notes": "1.9.668: Cải thiện updater: thử lại tải có cache-bust, thêm mirror raw.githack, giữ xác minh SHA-256 và tiếp tục mirror khi GitHub API trả 403."
+    },
     {
       "version": "1.9.667",
       "date": "2026-12-24",
