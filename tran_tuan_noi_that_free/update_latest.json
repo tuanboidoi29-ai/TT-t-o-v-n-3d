@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.652",
+  "version": "1.9.653",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.652: Sửa lỗi hủy tạo đáy sau Boolean; không bắt buộc bộ lọc Face TOP phụ trợ phải nhận diện được mặt.",
+  "notes": "1.9.653: Giữ tấm đáy liền khối; rãnh lùa biểu diễn bằng đường Cutting Line trên mặt TOP, không Boolean khoét mất tấm.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "f55d789864c9e054d8f8210014fcd4a702ca75c189eb874c8d3b3e4f086a63fe"
+      "sha256": "21419a34f52d0224e79ce876d65a528f5aa99fd64ba2fbe00d2b9cc85dada142"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "a0fba3b99498ae88cf9643a935c89c8bafbc3dc68ef014b84c18de08f2fdbac1"
+      "sha256": "fe9ce290c732a66f474cd626a418eb50433ff09e0e9fbb8c85c58fceac7f3bd6"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -895,6 +895,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.653",
+      "date": "2026-12-24",
+      "notes": "1.9.653: Giữ tấm đáy liền khối; rãnh lùa biểu diễn bằng đường Cutting Line trên mặt TOP, không Boolean khoét mất tấm."
+    },
     {
       "version": "1.9.652",
       "date": "2026-12-24",
