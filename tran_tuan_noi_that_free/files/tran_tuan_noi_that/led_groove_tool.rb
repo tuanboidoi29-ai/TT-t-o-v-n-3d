@@ -204,12 +204,46 @@ module TranTuanNoiThat
             edge.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           end
           if LedGrooveTool.instance_variable_get(:@preview)
-            material=LedGrooveTool.led_material(model)
-            group.entities.add_face(points).tap do |f|
-              raise 'Không thể tạo mặt mô phỏng LED.' unless f
-              f.material=material; f.back_material=material
-              f.set_attribute('ABF','led-preview',true)
+            # LED glow: tao cac lop sang mo rong tren mat tam va nhich ra
+            # khoi be mat theo phap tuyen de tranh z-fighting. Day la hieu ung
+            # phat sang hien thi, khong thay doi kich thuoc/tinh chat tam.
+            base_material = LedGrooveTool.led_material(model)
+            normal_out = Geom::Vector3d.new(normal.x, normal.y, normal.z)
+            # Chieu sang ra phia ngoai mat tam; 3 lop halo co do rong/alpha giam dan.
+            glow_specs = [
+              [groove_w * 3.8, 18, 'TT_LED_GLOW_OUTER'],
+              [groove_w * 2.6, 34, 'TT_LED_GLOW_MID'],
+              [groove_w * 1.7, 62, 'TT_LED_GLOW_INNER']
+            ]
+            rgb = base_material.color
+            glow_specs.each do |glow_width, alpha, mat_name|
+              half = glow_width / 2.0
+              glow_v0 = v0 + groove_w / 2.0 - half
+              glow_v1 = v0 + groove_w / 2.0 + half
+              glow_pts = [
+                [u0, glow_v0], [u1, glow_v0],
+                [u1, glow_v1], [u0, glow_v1]
+              ].map do |u, v|
+                origin + (front_vec * u) + (side_vec * v) + (normal_out * 0.6.mm)
+              end
+              mat = model.materials[mat_name] || model.materials.add(mat_name)
+              mat.color = rgb
+              mat.alpha = alpha / 100.0
+              glow_face = group.entities.add_face(glow_pts)
+              raise 'Khong tao duoc lop anh sang LED.' unless glow_face
+              glow_face.material = mat
+              glow_face.back_material = mat
+              glow_face.set_attribute('ABF','led-preview',true)
+              glow_face.set_attribute('ABF','led-glow-layer',mat_name)
             end
+            # Loi LED o giua ranh, cung duoc dua ra ngoai mat tam de nhin thay.
+            core_pts = points.map { |pt| pt + (normal_out * 0.9.mm) }
+            core = group.entities.add_face(core_pts)
+            raise 'Khong the tao loi sang LED.' unless core
+            core.material = base_material
+            core.back_material = base_material
+            core.set_attribute('ABF','led-preview',true)
+            core.set_attribute('ABF','led-glow-core',true)
           end
           model.commit_operation
         rescue StandardError
