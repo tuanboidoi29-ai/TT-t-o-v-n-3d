@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.665",
+  "version": "1.9.667",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.665: Thêm công cụ TẠO RÃNH LED: chọn Face và cạnh trước, thiết lập khoảng cách/độ rộng, Group ABF_, Tag RANH LED và mô phỏng màu/độ sáng.",
+  "notes": "1.9.667: Công cụ rãnh LED tự động nhận diện mặt tấm từ cạnh được click; không cần chọn Face trước.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "eb5553651295519fc03f5cfc0791f0aeb1223df15cc73a9264801dc1d23a0a13"
+      "sha256": "aa83358c062130493930f6e447eb4f97980bf1794f650cfa06fa306e4376ffb8"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "256dcae95df1a27bd7b79f9f256735a70e378200d8fd49275c0c8b8af179fbc4"
+      "sha256": "a31a84a9f7f2957d3358feac99803353582fa758769a608f9676dbf99193fe5c"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "057ee51916a1a2aafc20263d5e7d0a1f81ec9b87abde38bccb6d663aa2e15b52"
+      "sha256": "107a13c7464e3617610ee58118c2a58633045adc73f32ecc662dc569d887d911"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.667",
+      "date": "2026-12-24",
+      "notes": "1.9.667: Công cụ rãnh LED tự động nhận diện mặt tấm từ cạnh được click; không cần chọn Face trước."
+    },
     {
       "version": "1.9.665",
       "date": "2026-12-24",
