@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.668",
+  "version": "1.9.669",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.668: Cải thiện updater: thử lại tải có cache-bust, thêm mirror raw.githack, giữ xác minh SHA-256 và tiếp tục mirror khi GitHub API trả 403.",
+  "notes": "1.9.669: Đăng ký install_led_groove_ui trong install_ui để công cụ TẠO RÃNH LED xuất hiện trong menu/toolbar sau cập nhật.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "b6ad53138e285656a4bbe74a90b49e18f8e04406ea2f52ca1d3c312770ee0044"
+      "sha256": "4525c8fc4e8c94d72b6967a566252907eb7fe7c6b296655f59cf5d1071abe602"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "ab17284f1c5ef7b32e1bc606799b2fd8f92038bc7689816cbb71a32edb418d14"
+      "sha256": "974b09620ac9d0251aafa7e86d5403360f0ef65ff155dcb504187f5343684172"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.669",
+      "date": "2026-12-25",
+      "notes": "1.9.669: Đăng ký install_led_groove_ui trong install_ui để công cụ TẠO RÃNH LED xuất hiện trong menu/toolbar sau cập nhật."
+    },
     {
       "version": "1.9.668",
       "date": "2026-12-24",
