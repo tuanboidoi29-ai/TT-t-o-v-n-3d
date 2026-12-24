@@ -134,8 +134,16 @@ module TranTuanNoiThat
         raise 'Không nhận diện được Face thuộc đối tượng.' unless face && face.valid?
         # Tạo Group rãnh ngay trong Entities sở hữu Face để tọa độ local khớp,
         # kể cả khi Face nằm trong Group/Component lồng bên trong Group cha.
-        owner_entities = face.parent
-        raise 'Không xác định được Group chứa Face.' unless owner_entities.is_a?(Sketchup::Entities)
+        # Face#parent trả về ComponentDefinition hoặc Model, KHÔNG phải
+        # Sketchup::Entities. Lấy collection Entities từ đối tượng cha.
+        face_parent = face.parent
+        owner_entities =
+          if face_parent.is_a?(Sketchup::ComponentDefinition) || face_parent.is_a?(Sketchup::Model)
+            face_parent.entities
+          elsif face_parent.respond_to?(:entities)
+            face_parent.entities
+          end
+        raise 'Không lấy được vùng hình học chứa Face (parent không có Entities).' unless owner_entities && owner_entities.respond_to?(:add_group)
         pts = face.outer_loop.vertices.map { |v| v.position }
         raise 'Face không đủ đỉnh.' if pts.length < 4
         normal = face.normal
