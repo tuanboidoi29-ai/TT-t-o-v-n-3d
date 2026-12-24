@@ -106,7 +106,9 @@ module TranTuanNoiThat
           end
           m=Sketchup.active_model;m.start_operation('Tạo Đáy Rãnh Lùa & Xà Chân',true)
           begin
-            root=m.active_entities.add_group;root.name='Cum_Day_Xa_Chan'
+            label_tag=m.layers['ABF_Label']||m.layers.add('ABF_Label')
+            label_tag.visible=true
+            root=m.active_entities.add_group;root.name='Cum_Day_Xa_Chan';root.layer=label_tag
             origin=p1.offset(l,@sd).offset(d,@bfb);tr=Geom::Transformation.axes(origin,l,d,up)
             box=lambda do |g,x1,y1,z1,x2,y2,z2|
               face=g.entities.add_face(Geom::Point3d.new(x1,y1,z1),Geom::Point3d.new(x2,y1,z1),Geom::Point3d.new(x2,y2,z1),Geom::Point3d.new(x1,y2,z1))
@@ -116,8 +118,7 @@ module TranTuanNoiThat
             end
             bottom=root.entities.add_group
             bottom.name='ABF_TAM_DAY_RANH_LUA'
-            board_tag=m.layers['ABF_TAM_DAY']||m.layers.add('ABF_TAM_DAY')
-            bottom.layer=board_tag
+            bottom.layer=label_tag
             bottom.set_attribute('ABF','is-board',true)
             bottom.set_attribute('ABF','board-type','TAM_DAY_RANH_LUA')
             box.call(bottom,0,0,@h,length,depth,@h+@t)
@@ -145,7 +146,7 @@ module TranTuanNoiThat
                 raise 'Không tạo được đường bao kín trực tiếp trên Face tấm đáy.' unless
                   loop_edges.length==4 && loop_edges.all?(&:valid?)
                 loop_edges.each do |edge|
-                  edge.layer=m.layers[0]
+                  edge.layer=label_tag
                   edge.set_attribute('ABF','is-cutting-lines',true)
                   edge.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
                   edge.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
@@ -166,16 +167,16 @@ module TranTuanNoiThat
               end
             end
             if @h>1.mm
-              front=root.entities.add_group;front.name='Xa_Chan_Truoc';box.call(front,0,@sbf,0,length,@sbf+@t,@h);front.transform!(tr)
+              front=root.entities.add_group;front.name='Xa_Chan_Truoc';front.layer=label_tag;box.call(front,0,@sbf,0,length,@sbf+@t,@h);front.transform!(tr)
               by=depth-@sbb-@t
-              rear=root.entities.add_group;rear.name='Xa_Chan_Sau';box.call(rear,0,by,0,length,by+@t,@h);rear.transform!(tr)
+              rear=root.entities.add_group;rear.name='Xa_Chan_Sau';rear.layer=label_tag;box.call(rear,0,by,0,length,by+@t,@h);rear.transform!(tr)
               y1=@sbf+@t;y2=by
               if y2-y1>5.mm && length>2*@t+10.mm
-                left=root.entities.add_group;left.name='Xa_Chan_Trai';box.call(left,0,y1,0,@t,y2,@h);left.transform!(tr)
-                right=root.entities.add_group;right.name='Xa_Chan_Phai';box.call(right,length-@t,y1,0,length,y2,@h);right.transform!(tr)
+                left=root.entities.add_group;left.name='Xa_Chan_Trai';left.layer=label_tag;box.call(left,0,y1,0,@t,y2,@h);left.transform!(tr)
+                right=root.entities.add_group;right.name='Xa_Chan_Phai';right.layer=label_tag;box.call(right,length-@t,y1,0,length,y2,@h);right.transform!(tr)
                 if @nd>0
                   step=(length-@t)/(@nd+1).to_f
-                  (1..@nd).each{|i|x=i*step;g=root.entities.add_group;g.name="Xa_Chia_Giua_#{i}";box.call(g,x,y1,0,x+@t,y2,@h);g.transform!(tr)}
+                  (1..@nd).each{|i|x=i*step;g=root.entities.add_group;g.name="Xa_Chia_Giua_#{i}";g.layer=label_tag;box.call(g,x,y1,0,x+@t,y2,@h);g.transform!(tr)}
                 end
               end
             end
