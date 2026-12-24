@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.647",
+  "version": "1.9.648",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.647: Rãnh lùa khoét trực tiếp vào mặt tấm đáy; biên dạng kéo dài thêm 0,5 mm ở mỗi đầu.",
+  "notes": "1.9.648: Chia Face TOP bằng Edge#find_faces trước khi khoét rãnh lùa; biên dạng kéo dài 0,5 mm mỗi đầu.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "7343bf0ec5735a51b5d7f90ed02212925454a6c18a9ac27b8194aa5668602fe6"
+      "sha256": "d93f846b2d58a003aa0ea775d53fd46bc76d553c256cc30d1a9d9d056ef4c511"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "332519f4d4fa4105094e5572a7f20f53fcc9e7b5a3efcf33dff9c8637515dca9"
+      "sha256": "2f77d0bb98d97db5122278dc7d66f29927eb952719a369d6db4ae4d3e76ca4d3"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -544,7 +544,7 @@
     {
       "path": "tran_tuan_noi_that/tam_day_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tam_day_tool.rb",
-      "sha256": "0101bbd008d7afcadcb31416da5721db7bc8323f9e5d946c543a1f39c461e100"
+      "sha256": "ac765a3a4d04f2753c0916ec93a5c7e80221fb797253f09dd197054e0c1dac14"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_day.svg",
@@ -895,6 +895,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.648",
+      "date": "2026-12-24",
+      "notes": "1.9.648: Chia Face TOP bằng Edge#find_faces trước khi khoét rãnh lùa; biên dạng kéo dài 0,5 mm mỗi đầu."
+    },
     {
       "version": "1.9.647",
       "date": "2026-12-24",
