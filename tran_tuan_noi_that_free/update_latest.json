@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.669",
+  "version": "1.9.670",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.669: Đăng ký install_led_groove_ui trong install_ui để công cụ TẠO RÃNH LED xuất hiện trong menu/toolbar sau cập nhật.",
+  "notes": "1.9.670: Tạo rãnh LED bằng cách rê chuột lên mặt tấm; tự nhận diện Face, tô sáng mặt và cạnh định hướng, click để tạo.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "4525c8fc4e8c94d72b6967a566252907eb7fe7c6b296655f59cf5d1071abe602"
+      "sha256": "6a33c93423266c93f33d5e6ef7b07dc00952ec6872124721182c0dba8d9b48d9"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "974b09620ac9d0251aafa7e86d5403360f0ef65ff155dcb504187f5343684172"
+      "sha256": "d7d01add473fa6f4b877639c12e4d264e3b006f68aa51235f11d664472b418a7"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.670",
+      "date": "2026-12-25",
+      "notes": "1.9.670: Tạo rãnh LED bằng cách rê chuột lên mặt tấm; tự nhận diện Face, tô sáng mặt và cạnh định hướng, click để tạo."
+    },
     {
       "version": "1.9.669",
       "date": "2026-12-25",
