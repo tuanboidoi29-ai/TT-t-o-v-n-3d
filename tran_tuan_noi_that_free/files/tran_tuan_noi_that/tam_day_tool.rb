@@ -182,11 +182,10 @@ module TranTuanNoiThat
             bottom.transform!(tr)
 
             unless @mode.start_with?('Không')
-              # Cutting Line được tạo TRỰC TIẾP trong entities của tấm đáy,
-              # cùng cấp với Face. SketchUp sẽ chia Face mặt trên bằng 4 cạnh kín;
-              # tuyệt đối không đặt trong Group con rời/coplanar.
-              # Lưu thông tin Cutting Line trực tiếp trên cấu kiện tấm đáy
-              # để các module xuất CNC/kiểm tra cấu kiện có thể đọc được.
+              # Tạo rãnh thật trực tiếp trên mặt TOP của Group tấm đáy.
+              # Profile là Face kín nằm trên mặt trên, sau đó pushpull âm
+              # theo trục Z cục bộ để khoét vào trong tấm đáy.
+              # Hai đầu profile vượt mép thiết kế 0.5 mm mỗi đầu.
               bottom.set_attribute('ABF','has-cutting-lines',true)
               bottom.set_attribute('ABF','cutting-group-name','_ABF_cuttingLines')
               bottom.set_attribute('ABF','cutting-instance-name',@instance_name)
@@ -199,16 +198,32 @@ module TranTuanNoiThat
               bottom.set_attribute('ABF','cut-depth',@gd.to_mm.round(2))
               bottom.set_attribute('ABF','cut-width',@gw.to_mm.round(2))
               bottom.set_attribute('ABF','closed-profile',true)
+              end_extension=0.5.mm
               count.times do |i|
                 y=@go+i*@spacing
-                a0=Geom::Point3d.new(@ge,y,@h+@t)
-                a1=Geom::Point3d.new(length-@ge,y,@h+@t)
-                a2=Geom::Point3d.new(length-@ge,y+@gw,@h+@t)
-                a3=Geom::Point3d.new(@ge,y+@gw,@h+@t)
-                loop_edges=bottom.entities.add_edges(a0,a1,a2,a3,a0)
-                raise 'Không tạo được đường bao kín trực tiếp trên Face tấm đáy.' unless
-                  loop_edges.length==4 && loop_edges.all?(&:valid?)
-                loop_edges.each_with_index do |edge, edge_index|
+                x_start=@ge-end_extension
+                x_end=length-@ge+end_extension
+                z_top=@h+@t
+                profile=bottom.entities.add_face(
+                  Geom::Point3d.new(x_start,y,z_top),
+                  Geom::Point3d.new(x_end,y,z_top),
+                  Geom::Point3d.new(x_end,y+@gw,z_top),
+                  Geom::Point3d.new(x_start,y+@gw,z_top)
+                )
+                raise "Không tạo được mặt biên dạng rãnh số #{i+1} trực tiếp trên mặt tấm đáy." unless profile && profile.valid?
+                profile.reverse! if profile.normal.z < 0
+                profile.pushpull(-@gd)
+                # Gắn Tag và metadata cho đúng 4 cạnh miệng rãnh,
+                # không gắn ABF_ lên các cạnh bảo vệ khác.
+                profile_edges=bottom.entities.grep(Sketchup::Edge).select do |edge|
+                  edge.valid? && edge.vertices.all? do |vertex|
+                    pt=vertex.position
+                    (pt.z-z_top).abs<=0.5.mm &&
+                      pt.x>=x_start-0.1.mm && pt.x<=x_end+0.1.mm &&
+                      pt.y>=y-0.1.mm && pt.y<=y+@gw+0.1.mm
+                  end
+                end
+                profile_edges.each do |edge|
                   edge.layer=groove_tag
                   edge.set_attribute('ABF','object-name',@instance_name)
                   edge.set_attribute('ABF','tag-rule',@layer_name)
@@ -219,30 +234,6 @@ module TranTuanNoiThat
                   edge.set_attribute('ABF','machining-face','TOP')
                   edge.set_attribute('ABF','source-board','tam day')
                 end
-              end
-              # Tạo/nhận diện trực tiếp Face kín của từng rãnh từ 4 đỉnh.
-              # Không phụ thuộc classify_point trên Face lớn sau khi add_edges,
-              # vì SketchUp có thể chưa chia Face theo cách dò điểm ở một số hình học.
-              count.times do |i|
-                y=@go+i*@spacing
-                a0=Geom::Point3d.new(@ge,y,@h+@t)
-                a1=Geom::Point3d.new(length-@ge,y,@h+@t)
-                a2=Geom::Point3d.new(length-@ge,y+@gw,@h+@t)
-                a3=Geom::Point3d.new(@ge,y+@gw,@h+@t)
-                groove_face=bottom.entities.add_face(a0,a1,a2,a3)
-                unless groove_face && groove_face.valid?
-                  center=Geom::Point3d.new((@ge+length-@ge)*0.5,y+@gw*0.5,@h+@t)
-                  groove_face=bottom.entities.grep(Sketchup::Face).find do |face|
-                    next false unless face.valid?
-                    bb=face.bounds
-                    next false unless center.x>=bb.min.x-0.1.mm && center.x<=bb.max.x+0.1.mm &&
-                                      center.y>=bb.min.y-0.1.mm && center.y<=bb.max.y+0.1.mm
-                    face.vertices.all? { |vertex| (vertex.position.z-(@h+@t)).abs<=0.5.mm }
-                  end
-                end
-                raise "Không tạo/nhận diện được mặt kín rãnh số #{i+1}. Kiểm tra chiều rộng, khoảng cách và vị trí rãnh." unless groove_face && groove_face.valid?
-                groove_face.reverse! if groove_face.normal.z < 0
-                groove_face.pushpull(-@gd)
               end
               top_faces=bottom.entities.grep(Sketchup::Face).select do |face|
                 face.valid? && face.normal.z > 0.9 &&
