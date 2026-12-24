@@ -206,7 +206,11 @@ module TranTuanNoiThat
               cutting_group.set_attribute('ABF','machining-face','BOTTOM')
               cutting_group.set_attribute('ABF','tag-rule',@layer_name)
               count.times do |i|
-                y=@go+i*@spacing
+                # Group tấm đáy sẽ được lật 180° quanh trục dọc sau khi tạo.
+                # Đặt profile ở phía đối diện trước khi lật để sau phép quay
+                # rãnh nằm đúng phía TRƯỚC theo thông số @go (khớp preview).
+                y=depth-@go-@gw-i*@spacing
+                raise "Vị trí rãnh #{i+1} vượt khỏi chiều sâu đáy sau khi lật." if y<0 || y+@gw>depth
                 x_start=@ge-end_extension
                 x_end=length-@ge+end_extension
                 raw_pts=[
