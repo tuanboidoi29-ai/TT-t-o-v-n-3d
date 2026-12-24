@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.663",
+  "version": "1.9.664",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.663: Lật toàn bộ Group tấm đáy 180° quanh trục dọc; Group ABF_RANH và Cutting Line đi theo tấm, không di chuyển rãnh độc lập.",
+  "notes": "1.9.664: Sửa vị trí rãnh lùa để sau khi lật toàn bộ tấm đáy, rãnh nằm phía TRƯỚC theo thông số cách mép trước.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "6d605ba6285209c32ef0d82657a18b7f9fefe3e38b798f779fc647a8b1304436"
+      "sha256": "0ec853abecce9e5009148ac76cf460d5d8fc416e67a0a8674b7407a732c0d54b"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "5af979b618fd8844645bab9be929ca0c915a31ada58d31908267c416b7fda182"
+      "sha256": "a8d4dceb4679d0e99c4c9bd87a2c0d92c4ef7086d9dfa5594615207cc8c57012"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -544,7 +544,7 @@
     {
       "path": "tran_tuan_noi_that/tam_day_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/tam_day_tool.rb",
-      "sha256": "87dab273d9d390a0c01ff7f7331e5cf04d4a822b65c0b1d28bff3489c7cb8f94"
+      "sha256": "8131bfe3abac40bbc22f103c2d6aef01da0366e634bb121e83cdc231cb2cfbed"
     },
     {
       "path": "tran_tuan_noi_that/icons/tam_day.svg",
@@ -895,6 +895,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.664",
+      "date": "2026-12-24",
+      "notes": "1.9.664: Sửa vị trí rãnh lùa để sau khi lật toàn bộ tấm đáy, rãnh nằm phía TRƯỚC theo thông số cách mép trước."
+    },
     {
       "version": "1.9.663",
       "date": "2026-12-24",
