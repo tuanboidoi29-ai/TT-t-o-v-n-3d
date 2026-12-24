@@ -123,49 +123,7 @@ module TranTuanNoiThat
             box.call(bottom,0,0,@h,length,depth,@h+@t)
             bottom.transform!(tr)
 
-            # Gắn nhãn trực tiếp cho tấm đáy theo chuẩn ABF_Label.
-            # Không xóa/recreate Layer cũ để tránh làm mất nhãn của các tấm khác.
-            label_tag=m.layers['ABF_Label']||m.layers.add('ABF_Label')
-            label_tag.visible=true
-            board_index=1
-            m.entities.each do |entity|
-              next unless entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
-              value=entity.get_attribute('ABF','board-index').to_i
-              board_index=[board_index,value+1].max if entity.get_attribute('ABF','is-board')==true
-            end
-            bottom.set_attribute('ABF','board-index',board_index)
-            bottom.set_attribute('ABF','label-rotation',0)
-            label=bottom.entities.add_group
-            label.name='_ABF_Label'
-            label.layer=label_tag
-            base_height=10.mm
-            label_text="#{board_index} - #{bottom.name}"
-            label.entities.add_3d_text(label_text,TextAlignCenter,'Arial',false,false,base_height,0.0,0.0,true,0.0)
-            raw_bounds=label.bounds
-            raw_width=[raw_bounds.width,0.1.mm].max
-            raw_height=[raw_bounds.height,0.1.mm].max
-            scale_x=(length*0.65)/raw_width
-            scale_y=(depth*0.35)/raw_height
-            max_scale=22.mm/base_height
-            label_scale=[scale_x,scale_y,max_scale].min
-            label.entities.transform_entities(
-              Geom::Transformation.translation(ORIGIN-raw_bounds.center),
-              label.entities.to_a
-            )
-            label.entities.transform_entities(
-              Geom::Transformation.scaling(label_scale),
-              label.entities.to_a
-            )
-            label_origin=Geom::Point3d.new(length/2.0,depth/2.0,@h+@t+0.2.mm)
-            label.transformation=Geom::Transformation.axes(
-              label_origin,Geom::Vector3d.new(1,0,0),
-              Geom::Vector3d.new(0,1,0),Geom::Vector3d.new(0,0,1)
-            )
-            label.set_attribute('ABF','is-label',true)
-            label.set_attribute('ABF','board-index',board_index)
-            label.set_attribute('ABF','label-width',label.bounds.width.to_f)
-            label.set_attribute('ABF','label-height',label.bounds.height.to_f)
-            label.set_attribute('ABF','label-scale',(base_height*label_scale).to_f)
+            # Đã gỡ toàn bộ chức năng tạo nhãn ABF trên tấm đáy.
 
             unless @mode.start_with?('Không')
               # Cutting Line được tạo TRỰC TIẾP trong entities của tấm đáy,
