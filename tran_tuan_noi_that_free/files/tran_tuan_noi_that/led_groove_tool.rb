@@ -231,10 +231,16 @@ module TranTuanNoiThat
         raise 'Không lấy được vùng hình học chứa Face (parent không có Entities).' unless owner_entities && owner_entities.respond_to?(:add_group)
         # Doi ten instance cua tam tham chieu dang chua Face va CNC.
         # owner duoc lay tu InstancePath tai luc hover, uu tien instance gan Face nhat.
+        configured_instance_name=LedGrooveTool.instance_variable_get(:@name).to_s.strip
+        configured_instance_name='ABF_RANH_LED' if configured_instance_name.empty?
+        configured_instance_name="ABF_#{configured_instance_name}" unless configured_instance_name.start_with?('ABF_')
         if owner && owner.valid? && owner.respond_to?(:name=)
-          owner.name='ABF_SR'
+          # Doi ten Group/Component tam tham chieu theo dung ten Instance trong cai dat.
+          # Group ABF_HANELED duoc tao ben trong Entities cua Face nen nam trong
+          # Group tam tham chieu cung voi mat Face.
+          owner.name=configured_instance_name
           owner.set_attribute('ABF','contains-led-cnc',true) if owner.respond_to?(:set_attribute)
-          owner.set_attribute('ABF','cnc-instance-name','ABF_SR') if owner.respond_to?(:set_attribute)
+          owner.set_attribute('ABF','cnc-instance-name',configured_instance_name) if owner.respond_to?(:set_attribute)
         end
         groove_sets=groove_geometries(face,@edge)
         raise 'Khong tao duoc duong CNC tren mat Face tham chieu.' unless groove_sets.length==1 && groove_sets[0].length==4
