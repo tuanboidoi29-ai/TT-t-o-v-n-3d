@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.704",
+  "version": "1.9.705",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.704: Danh dau Face duoc chon la mat gia cong CNC LED; luu vai tro mat, phap tuyen, mat phang va lien ket persistent_id tren Group ABF_RLED.",
+  "notes": "1.9.705: Tao Group ABF_RLED ben trong Entities cua Instance tam duoc hover; chuyen toa do Face-local sang panel-local bang InstancePath, khong them vao Definition sai he toa do.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "6107f7c6059a83863295e0e77db6e9fb28fb65a5560b487b18bec14f2443f588"
+      "sha256": "4296101dc9400b6317ad4cee10574846376af89d11b7e15f01d3a4f7e47fe03e"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "1b725c7b00371f9580aad630493d073f5266b40a663127d12561da6f89c995b8"
+      "sha256": "75794e5700fb8fb70841a3beb6822635ee2bbb8bcc1a78b8e0694e996e295605"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "ee22f015a8b48fc69474bc560d66c9c0a70451bce7b138426a6f53ae978a2547"
+      "sha256": "e622b82b72625ec2b93602b5b9c8515611172a0300770bdb867a731f83c2a1b0"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.705",
+      "date": "2026-12-25",
+      "notes": "1.9.705: Tao Group ABF_RLED ben trong Entities cua Instance tam duoc hover; chuyen toa do Face-local sang panel-local bang InstancePath, khong them vao Definition sai he toa do."
+    },
     {
       "version": "1.9.704",
       "date": "2026-12-25",
