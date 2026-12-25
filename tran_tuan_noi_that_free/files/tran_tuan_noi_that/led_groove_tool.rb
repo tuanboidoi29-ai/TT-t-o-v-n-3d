@@ -124,8 +124,9 @@ module TranTuanNoiThat
       # Tinh hinh hoc preview tu canh bien thuc cua Face; toa do local cua Face.
       # Tao 4 phuong an ranh, moi phuong an song song voi mot canh bien
       # (trai/phai/truoc/sau), tat ca nam tren cung mat Face.
-      def groove_geometries(face)
+      def groove_geometries(face, selected_edge)
         edges=face.outer_loop.edges
+        raise 'Hay dua chuot vao mot canh bien cua Face.' unless selected_edge && edges.include?(selected_edge)
         raise "Face tham chieu phai co dung 4 canh bien (hien co #{edges.length})." unless edges.length==4
         pts=face.outer_loop.vertices.map { |v| v.position }
         raise 'Face khong du 4 dinh.' unless pts.length==4
@@ -145,8 +146,9 @@ module TranTuanNoiThat
         # Mat chu nhat hop le: tao 4 duong song song 4 canh, lui vao trong
         # theo phap tuyen mat Face va chieu dai giua hai goc.
         result=[]
-        data.each_with_index do |item,i|
-          edge,dir,a,b,len=item
+        item=data.find { |entry| entry[0] == selected_edge }
+        raise 'Khong nhan dien duoc canh dang hover.' unless item
+        edge,dir,a,b,len=item
           inward=tt_cross(normal,dir)
           # Xac dinh huong lui vao trong bang tam Face.
           center=Geom::Point3d.new((a.x+b.x+pts[(i+2)%4].x+pts[(i+3)%4].x)/4.0,
@@ -159,8 +161,7 @@ module TranTuanNoiThat
           groove_end=tt_point(b,tt_scale(dir,-inset),tt_scale(inward,inset))
           p3=tt_point(groove_end,tt_scale(inward,width))
           p4=tt_point(groove_start,tt_scale(inward,width))
-          result << [groove_start,groove_end,p3,p4]
-        end
+        result << [groove_start,groove_end,p3,p4]
         result
       end
 
@@ -176,20 +177,21 @@ module TranTuanNoiThat
         view.drawing_color=Sketchup::Color.new(0,220,255,45)
         view.draw(GL_POLYGON,face_pts) if face_pts.length>=3
         begin
-          groove_sets=groove_geometries(@hover_face)
-          view.drawing_color=Sketchup::Color.new(255,70,0)
+          if @hover_edge && @hover_edge.valid?
+            groove_sets=groove_geometries(@hover_face,@hover_edge)
+            view.drawing_color=Sketchup::Color.new(255,70,0)
           view.line_width=3
           groove_sets.each do |groove_pts|
-            view.draw(GL_LINE_LOOP,groove_pts.map { |p| p.transform(tr) })
+              view.draw(GL_LINE_LOOP,groove_pts.map { |p| p.transform(tr) })
+            end
           end
         rescue StandardError
         end
         # Hien thi du 4 canh bien cua Face tham chieu; khong chi to canh gan chuot.
-        boundary=@hover_face.outer_loop.edges
-        view.drawing_color=Sketchup::Color.new(255,150,0)
-        view.line_width=2
-        boundary.each do |edge|
-          a=edge.start.position.transform(tr); b=edge.end.position.transform(tr)
+        if @hover_edge && @hover_edge.valid?
+          view.drawing_color=Sketchup::Color.new(255,150,0)
+          view.line_width=3
+          a=@hover_edge.start.position.transform(tr); b=@hover_edge.end.position.transform(tr)
           view.draw(GL_LINES,[a,b])
         end
       rescue StandardError
@@ -227,7 +229,7 @@ module TranTuanNoiThat
             face_parent.entities
           end
         raise 'Không lấy được vùng hình học chứa Face (parent không có Entities).' unless owner_entities && owner_entities.respond_to?(:add_group)
-        groove_sets=groove_geometries(face)
+        groove_sets=groove_geometries(face,@hover_edge)
         model.start_operation('Tạo rãnh LED',true)
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
@@ -247,7 +249,7 @@ module TranTuanNoiThat
           group.set_attribute('ABF','cutting-axis','FOUR_PANEL_SIDES')
           group.set_attribute('ABF','led-beam-direction','FACE_NORMAL')
           group.set_attribute('ABF','instance-name','ABF_HANELED')
-          group.set_attribute('ABF','preview-sides','LEFT|RIGHT|FRONT|BACK')
+          group.set_attribute('ABF','preview-sides','HOVERED_EDGE_ONLY')
           # Tat ca duong Cutting Line nam truc tiep trong Group ABF_HANELED;
           # khong tao Group con "Cutting Line".
           groove_edges=[]
@@ -258,7 +260,7 @@ module TranTuanNoiThat
               groove_edges << edge
             end
           end
-          raise "Khong tao du duong CNC cho 4 canh." unless groove_edges.length==16
+          raise "Khong tao du duong CNC cho 4 canh." unless groove_edges.length==4
           groove_edges.each do |edge|
             edge.layer=tag
             edge.set_attribute('ABF','object-name','ABF_HANELED')
