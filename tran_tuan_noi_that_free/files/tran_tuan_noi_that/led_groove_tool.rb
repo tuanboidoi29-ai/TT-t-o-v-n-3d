@@ -205,8 +205,22 @@ module TranTuanNoiThat
         u1=max_u-off_side
         v0=min_v+off_front
         v1=v0+groove_w
-        points=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map { |u,v| tt_point(origin,tt_scale(front_vec,u),tt_scale(side_vec,v)) }
-        raise 'Toa do ranh khong nam tren mat tam.' unless points.all? { |pt| tt_dot(tt_vec(pt.x-origin.x,pt.y-origin.y,pt.z-origin.z),normal).abs < 0.01.mm }
+        # Chieu tung diem ve dung mat phang Face truoc khi tao Cutting Line.
+        # CNC edges nam tren mat tam; chi khoi tia LED duoc phep lech khoi mat.
+        points=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map do |u,v|
+          raw=tt_point(origin,tt_scale(front_vec,u),tt_scale(side_vec,v))
+          delta=tt_vec(raw.x-origin.x,raw.y-origin.y,raw.z-origin.z)
+          signed=tt_dot(delta,normal)
+          Geom::Point3d.new(
+            raw.x-normal.x*signed,
+            raw.y-normal.y*signed,
+            raw.z-normal.z*signed
+          )
+        end
+        plane_errors=points.map do |pt|
+          tt_dot(tt_vec(pt.x-origin.x,pt.y-origin.y,pt.z-origin.z),normal).abs
+        end
+        raise 'Cutting Line khong dong phang voi mat Face.' if plane_errors.any? { |d| d > 0.001.mm }
         model.start_operation('Tạo rãnh LED',true)
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
