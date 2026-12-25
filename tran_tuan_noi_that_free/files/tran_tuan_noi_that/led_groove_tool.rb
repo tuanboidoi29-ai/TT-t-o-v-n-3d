@@ -237,12 +237,15 @@ module TranTuanNoiThat
           group.set_attribute('ABF','instance-name',group.name)
           # Tao 4 Edge rieng trong Group CNC, sau do kiem tra lai so luong
           # va do dai; khong tao Face de tranh lam kin mat tam.
-          # Lay truc tiep cac Edge do add_edges tra ve. Khong quet lai
-          # group.entities bang so sanh Point3d vi nested instance/co toa do
-          # local khac nhau co the lam bo loc nham 0/4 du Edge da duoc tao.
-          groove_edges=group.entities.add_edges(*points)
-          groove_edges=Array(groove_edges).compact.select { |edge| edge.is_a?(Sketchup::Edge) && edge.valid? }
-          raise "Khong tao du 4 Cutting Line (API tra ve #{groove_edges.length}/4)." unless groove_edges.length==4
+          # Tao tung canh rieng bang add_line de API khong tu gop canh
+          # khong lien tiep; moi doan la mot Cutting Line CNC doc lap.
+          groove_edges=[]
+          4.times do |idx|
+            edge=group.entities.add_line(points[idx],points[(idx+1)%4])
+            raise "Khong tao duoc canh Cutting Line so #{idx+1}." unless edge && edge.valid?
+            groove_edges << edge
+          end
+          raise "Khong tao du 4 Cutting Line (tao duoc #{groove_edges.length}/4)." unless groove_edges.length==4
           groove_edges.each do |edge|
             edge.layer=tag
             edge.set_attribute('ABF','object-name',group.name)
