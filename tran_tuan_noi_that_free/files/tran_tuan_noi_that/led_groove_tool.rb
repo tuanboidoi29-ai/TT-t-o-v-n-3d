@@ -231,6 +231,25 @@ module TranTuanNoiThat
         raise 'Không lấy được vùng hình học chứa Face (parent không có Entities).' unless owner_entities && owner_entities.respond_to?(:add_group)
         groove_sets=groove_geometries(face,@edge)
         raise 'Khong tao duoc duong CNC tren mat Face tham chieu.' unless groove_sets.length==1 && groove_sets[0].length==4
+        # Chieu chinh tung diem ve dung mat phang Face trong he toa do local
+        # cua Entities chua Face. Khong dung toa do viewport/world de ghi vao
+        # Group con, tranh hien tuong duong CNC bi roi xuong duoi mat tam.
+        plane=face.plane
+        pn=tt_vec(plane[0],plane[1],plane[2])
+        plen=pn.length
+        raise 'Mat Face tham chieu co phap tuyen khong hop le.' if plen < 1.0e-9
+        pn.normalize!
+        pd=plane[3].to_f / plen
+        groove_sets=groove_sets.map do |set|
+          set.map do |point|
+            distance=tt_dot(pn,tt_vec(point.x,point.y,point.z))+pd
+            tt_point(point,tt_scale(pn,-distance))
+          end
+        end
+        groove_sets.flatten.each do |point|
+          residual=tt_dot(pn,tt_vec(point.x,point.y,point.z))+pd
+          raise 'Cutting Line khong dong phang voi Face tham chieu.' if residual.abs > 0.001
+        end
         model.start_operation('Tạo rãnh LED',true)
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
