@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.699",
+  "version": "1.9.700",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.699: Chieu chinh 4 diem Cutting Line ve mat phang Face tham chieu trong he toa do local, kiem tra sai so dong phang truoc khi tao Group ABF_HANELED.",
+  "notes": "1.9.700: Group CNC ABF_HANELED nam trong Entities cua tam tham chieu; doi ten instance tam tham chieu dang chua duong CNC thanh ABF_SR.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "22c6cee7b37efe4b79727a4a56fc59740bce69202f88a9e319ba905f2aca1b87"
+      "sha256": "9156d81f05c68c6357fe6750d1bfd63e2dffebc07adbf497de4dc437d769b0dc"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "af86057a9c1ad4ccb914130df1ddd81a28dfe87824e3d05b540c73544bc48de3"
+      "sha256": "4b906304e14db1e8613bf231d046b114ac649572f749c26cb682e8bcb2253968"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "abce0c14edb6056656134ca99150490ad4ef165c176a81c86c8e96648eae28f0"
+      "sha256": "2f0767aecad5c997af0a910e1806dd497a62b61c6305bb633c48d2ff876c9b09"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.700",
+      "date": "2026-12-25",
+      "notes": "1.9.700: Group CNC ABF_HANELED nam trong Entities cua tam tham chieu; doi ten instance tam tham chieu dang chua duong CNC thanh ABF_SR."
+    },
     {
       "version": "1.9.699",
       "date": "2026-12-25",
