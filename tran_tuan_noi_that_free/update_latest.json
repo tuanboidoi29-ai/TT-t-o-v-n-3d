@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.691",
+  "version": "1.9.692",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.691: Nhan dien va preview day du 4 canh bien that cua Face tham chieu; khong chi dua vao canh dang hover; chi chap nhan Face bon canh cho bien dang ranh CNC.",
+  "notes": "1.9.692: Hien thi preview va tao duong Cutting Line CNC theo ca 4 canh trai/phai/truoc/sau cua Face tham chieu; moi canh co mot duong ranh rieng dong phang mat Face.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "6c8b87dc3573b34a9bb5ed1a5419b5c048608abffdfe3369306e661eec8f3b0b"
+      "sha256": "400f3c9aac04141856446fba408440ed93836359ee8e0e9f52c79d2412770b59"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "6bce2d82a925cca3037c9dea5c55c1dfa1f37f16dc72d00fef1dad675e135f33"
+      "sha256": "7ffca6f5f22ae3503387fb6561cf52febe99fe11cf9427d46935d535f7d01a1f"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.692",
+      "date": "2026-12-25",
+      "notes": "1.9.692: Hien thi preview va tao duong Cutting Line CNC theo ca 4 canh trai/phai/truoc/sau cua Face tham chieu; moi canh co mot duong ranh rieng dong phang mat Face."
+    },
     {
       "version": "1.9.691",
       "date": "2026-12-25",
