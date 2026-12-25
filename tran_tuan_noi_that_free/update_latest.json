@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.683",
+  "version": "1.9.684",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.683: Sửa rollback rãnh LED; bỏ gọi Model#operation? không được hỗ trợ trên SketchUp 2022; đồng bộ SHA-256.",
+  "notes": "1.9.684: Tao 4 Cutting Line CNC bang Edge entities tra truc tiep tu add_edges; khong loc lai bang toa do Point3d de tranh bao 0/4.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "14d721958bfd2eb5e17078caede71a60db934cf561d95cb0f9d6e2196e732408"
+      "sha256": "2e06b8bbd22d535326889a8986d9fa9d582725e6654a55d5478aa862a7bbe6a5"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "37ab8c59859f97122d39bc539b720c0ff3c9f00b9e89e9d7afc3bba4d7c9dea8"
+      "sha256": "9086bbc2108204efdb98b480447611f9aef8f759e05b7a5188f16f799c0adce7"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.684",
+      "date": "2026-12-25",
+      "notes": "1.9.684: Tao 4 Cutting Line CNC bang Edge entities tra truc tiep tu add_edges; khong loc lai bang toa do Point3d de tranh bao 0/4."
+    },
     {
       "version": "1.9.683",
       "date": "2026-12-25",
