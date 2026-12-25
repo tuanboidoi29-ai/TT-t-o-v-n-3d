@@ -229,7 +229,8 @@ module TranTuanNoiThat
             face_parent.entities
           end
         raise 'Không lấy được vùng hình học chứa Face (parent không có Entities).' unless owner_entities && owner_entities.respond_to?(:add_group)
-        groove_sets=groove_geometries(face,@hover_edge)
+        groove_sets=groove_geometries(face,@edge)
+        raise 'Khong tao duoc duong CNC tren mat Face tham chieu.' unless groove_sets.length==1 && groove_sets[0].length==4
         model.start_operation('Tạo rãnh LED',true)
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
@@ -240,6 +241,8 @@ module TranTuanNoiThat
           groove_edges=[]
           groove_sets.each_with_index do |points,side_index|
             4.times do |idx|
+              # Hai dau mut duoc lay truc tiep tu he toa do local cua Face,
+              # va add_line vao chinh Entities cua Face nen duong nam dong phang.
               edge=owner_entities.add_line(points[idx],points[(idx+1)%4])
               raise "Khong tao duoc Cutting Line canh #{idx+1}." unless edge && edge.valid?
               groove_edges << edge
@@ -248,6 +251,7 @@ module TranTuanNoiThat
           raise "Khong tao du 4 canh Cutting Line." unless groove_edges.length==4
           groove_edges.each do |edge|
             edge.layer=tag
+            edge.set_attribute('ABF','coplanar-with-reference-face',true)
             edge.set_attribute('ABF','object-name','ABF_HANELED')
             edge.set_attribute('ABF','instance-name','ABF_HANELED')
             edge.set_attribute('ABF','is-cutting-line',true)
