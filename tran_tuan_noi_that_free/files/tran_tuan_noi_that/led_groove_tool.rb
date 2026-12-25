@@ -270,7 +270,8 @@ module TranTuanNoiThat
             edge.set_attribute('ABF','toolpath_type','LED_GROOVE')
             edge.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           end
-          cutting_group.set_attribute('ABF','cutting-line-count',groove_edges.length)\n          cutting_group.set_attribute('ABF','preview-sides','LEFT|RIGHT|FRONT|BACK')
+          cutting_group.set_attribute('ABF','cutting-line-count',groove_edges.length)
+          cutting_group.set_attribute('ABF','preview-sides','LEFT|RIGHT|FRONT|BACK')
           group.set_attribute('ABF','cutting-line-count',groove_edges.length)
           group.set_attribute('ABF','cutting-line-child','Cutting Line')
           # Khong tao khoi solid cho mo phong LED trong model.
