@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.697",
+  "version": "1.9.698",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.697: Tao Cutting Line truc tiep trong Entities cua Face tham chieu, dung toa do local cua Face va canh duoc click de dam bao dong phang; sua viec su dung canh hover cu.",
+  "notes": "1.9.698: Gom 4 duong Cutting Line trong mot Group ABF_HANELED nam ben trong Entities cua tam tham chieu; toa do local Face giu cac duong dong phang voi mat Face.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "d677d8b93e141082d5ae8df21893cf710f37e1684e47fdc0cda23e650bb22190"
+      "sha256": "7b375b812666246d0f0a864ea8e4cd2582784df897ae5036cea3a8b4439293c7"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "d57168de5281d23998710ba36e4d3e8264c1ad85e15f2cd31734062fb5ec4f32"
+      "sha256": "91ab16905bd6585ef8493b50ea9fc7155bd4943464945e8741ffa67a0f8be4b1"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "5083f00789160f86cff7da60c6d8b385f0f5aecb9be7b6e814cde276fb131c21"
+      "sha256": "fb5db9afd0a349805823cac029ae26021a33bfa8f83204a49836d30b4eed05f3"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.698",
+      "date": "2026-12-25",
+      "notes": "1.9.698: Gom 4 duong Cutting Line trong mot Group ABF_HANELED nam ben trong Entities cua tam tham chieu; toa do local Face giu cac duong dong phang voi mat Face."
+    },
     {
       "version": "1.9.697",
       "date": "2026-12-25",
