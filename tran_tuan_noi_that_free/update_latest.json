@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.693",
+  "version": "1.9.694",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.693: Fix SyntaxError do dong preview-sides bi ghi literal backslash-n; dong bo bootstrap, extension va SHA-256.",
+  "notes": "1.9.694: Duong CNC nam trong mot Group duy nhat ten instance ABF_HANELED, tao truc tiep ben trong Group/Component cua tam tham chieu; bo Group con Cutting Line.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "059a0ad40799eda93253cc8bc7b38fcd48688a74cabce1f85961b8b30e365696"
+      "sha256": "f7c0a18edeafc7f3d5bb72cfc03fe6ffe544c4bffde9ccd917035c112db13cfa"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "e559e399e69231480f016e4314cd8a51857c397de8fb926f753db33431813e73"
+      "sha256": "efde538912d70cbe81fb865766e4553d66322847a57bfd35b9965b3ab97c4cc4"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.694",
+      "date": "2026-12-25",
+      "notes": "1.9.694: Duong CNC nam trong mot Group duy nhat ten instance ABF_HANELED, tao truc tiep ben trong Group/Component cua tam tham chieu; bo Group con Cutting Line."
+    },
     {
       "version": "1.9.693",
       "date": "2026-12-25",
