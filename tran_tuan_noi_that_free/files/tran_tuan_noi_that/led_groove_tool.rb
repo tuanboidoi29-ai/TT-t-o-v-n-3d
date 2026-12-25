@@ -222,13 +222,21 @@ module TranTuanNoiThat
         # Face#parent trả về ComponentDefinition hoặc Model, KHÔNG phải
         # Sketchup::Entities. Lấy collection Entities từ đối tượng cha.
         face_parent = face.parent
-        owner_entities =
-          if face_parent.is_a?(Sketchup::ComponentDefinition) || face_parent.is_a?(Sketchup::Model)
-            face_parent.entities
-          elsif face_parent.respond_to?(:entities)
-            face_parent.entities
-          end
-        raise 'Không lấy được vùng hình học chứa Face (parent không có Entities).' unless owner_entities && owner_entities.respond_to?(:add_group)
+        path_items = (@last_instance_path.to_a rescue [])
+        owner_index = path_items.rindex { |item| item.is_a?(Sketchup::Group) || item.is_a?(Sketchup::ComponentInstance) }
+        owner = owner_index ? path_items[owner_index] : nil
+        raise 'Không xác định được Group tấm tham chiếu từ InstancePath.' unless owner && owner.valid?
+        # Đưa Group CNC vào đúng Entities của Instance tấm đang được trỏ,
+        # không thêm vào Model hoặc Definition dùng chung ngoài ý muốn.
+        owner_entities = owner.is_a?(Sketchup::Group) ? owner.entities : owner.definition.entities
+        raise 'Không lấy được Entities của Group tấm tham chiếu.' unless owner_entities && owner_entities.respond_to?(:add_group)
+        # InstancePath đầy đủ: Face-local -> World. Prefix tới owner:
+        # Owner-local -> World. Hiệu hai ma trận đưa Face-local -> Owner-local.
+        full_path = Sketchup::InstancePath.new(path_items)
+        owner_path = Sketchup::InstancePath.new(path_items[0..owner_index])
+        face_to_world = full_path.transformation
+        owner_to_world = owner_path.transformation
+        face_to_owner = owner_to_world.inverse * face_to_world
         # Giong cach gom duong ranhlua tren tam day:
         # giu nguyen Group tam tham chieu; tao Group con chua Cutting Line
         # truc tiep trong Entities cua Face. Ten Group con lay tu cai dat.
@@ -238,6 +246,8 @@ module TranTuanNoiThat
         configured_instance_name='ABF_RLED'
         groove_sets=groove_geometries(face,@edge)
         raise 'Khong tao duoc duong CNC tren mat Face tham chieu.' unless groove_sets.length==1 && groove_sets[0].length==4
+        # Chuyen diem tu Face-local sang he toa do cua Group tam tham chieu.
+        groove_sets=groove_sets.map { |set| set.map { |point| point.transform(face_to_owner) } }
         # Chieu chinh tung diem ve dung mat phang Face trong he toa do local
         # cua Entities chua Face. Khong dung toa do viewport/world de ghi vao
         # Group con, tranh hien tuong duong CNC bi roi xuong duoi mat tam.
@@ -266,7 +276,7 @@ module TranTuanNoiThat
           # co the xac dinh dung mat tren/duoi, khong chi dua vao Group bao.
           face.set_attribute('ABF','is-cnc-machining-face',true)
           face.set_attribute('ABF','machining-face-role','LED_GROOVE')
-          face.set_attribute('ABF','machining-face-normal',face.normal.to_a)
+          face.set_attribute('ABF','machining-face-normal',face.normal.transform(face_to_owner).to_a)
           face.set_attribute('ABF','machining-face-plane',face.plane)
           # Tao Group con CNC trong Group tam tham chieu, theo cung cau truc
           # ABF_RANH cua cong cu tam day ranhlua. Duong nam dong phang voi Face.
