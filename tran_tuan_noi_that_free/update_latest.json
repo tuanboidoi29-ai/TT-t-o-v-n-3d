@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.678",
+  "version": "1.9.679",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.678: Tia LED mô phỏng chiếu vuông góc mặt tấm; tự quét cạnh dài/cạnh ngắn và đặt Cutting Line CNC chạy theo cạnh dài.",
+  "notes": "1.9.679: Sửa mô phỏng LED 3D chiếu vuông góc mặt tấm; bỏ các Face halo trùng mặt gây rollback, cho phép tạo Cutting Line trên Face rời hoặc trong Group/Component.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "298a4c290df8f704c22d5345a6272105d235283470e82b6f97e61424550878c9"
+      "sha256": "0f272b12a4775db5aa3339d1908ab4a09ccfc21dd316172631efcab9c903424f"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "0ccfc667334716521362b4f66b8c858bdc9fb23682e0f13bb141c26c2ccc3528"
+      "sha256": "617a49bd721d319d1e5b8764ed958b32fd729c2c2741d59f9ff61a83dd1f38f8"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "adb6cda1c4110a27dde0522f2e943a46d66f4765970e1b6e3b7f7418c4264ce2"
+      "sha256": "b1625acaa6b28b07e21a41781d8340ef295a473ae51a5b7d4fded39d2d1f9c1a"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.679",
+      "date": "2026-12-25",
+      "notes": "1.9.679: Sửa mô phỏng LED 3D chiếu vuông góc mặt tấm; bỏ các Face halo trùng mặt gây rollback, cho phép tạo Cutting Line trên Face rời hoặc trong Group/Component."
+    },
     {
       "version": "1.9.678",
       "date": "2026-12-25",
