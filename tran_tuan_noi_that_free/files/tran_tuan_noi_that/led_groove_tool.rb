@@ -151,9 +151,9 @@ module TranTuanNoiThat
         edge,dir,a,b,len=item
           inward=tt_cross(normal,dir)
           # Xac dinh huong lui vao trong bang tam Face.
-          center=Geom::Point3d.new((a.x+b.x+pts[(i+2)%4].x+pts[(i+3)%4].x)/4.0,
-                                   (a.y+b.y+pts[(i+2)%4].y+pts[(i+3)%4].y)/4.0,
-                                   (a.z+b.z+pts[(i+2)%4].z+pts[(i+3)%4].z)/4.0)
+          center=Geom::Point3d.new(pts.inject(0.0) { |sum,p| sum+p.x }/pts.length,
+                                   pts.inject(0.0) { |sum,p| sum+p.y }/pts.length,
+                                   pts.inject(0.0) { |sum,p| sum+p.z }/pts.length)
           mid=Geom::Point3d.new((a.x+b.x)/2.0,(a.y+b.y)/2.0,(a.z+b.z)/2.0)
           toward=tt_vec(center.x-mid.x,center.y-mid.y,center.z-mid.z)
           inward=tt_scale(inward,-1.0) if tt_dot(inward,toward)<0
