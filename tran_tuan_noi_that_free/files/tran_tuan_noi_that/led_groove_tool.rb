@@ -309,7 +309,8 @@ module TranTuanNoiThat
               beam_top
             ].map { |face_pts| led_preview_group.entities.add_face(face_pts) }
             raise 'Khong tao duoc khoi chum sang LED 3D.' if beam_faces.any?(&:nil?)
-            led_preview_group.set_attribute('ABF','is-led-preview-group',true)\n            beam_faces.each do |beam_face|
+            led_preview_group.set_attribute('ABF','is-led-preview-group',true)
+            beam_faces.each do |beam_face|
               beam_face.material = beam_mat
               beam_face.back_material = beam_mat
               beam_face.set_attribute('ABF','led-preview',true)
