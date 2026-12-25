@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.700",
+  "version": "1.9.701",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.700: Group CNC ABF_HANELED nam trong Entities cua tam tham chieu; doi ten instance tam tham chieu dang chua duong CNC thanh ABF_SR.",
+  "notes": "1.9.701: Doi ten Instance Group tam tham chieu chua Face va Group CNC theo truong ten trong cai dat, tu dong bao dam tien to ABF_.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "86e80efd8261c922412419d430eb36e119356c5b8d8c8177a0bf974dc825c05d"
+      "sha256": "d2907ddff0ecd6e0d79fbffc862d82b11c55330b66edb51227f16cbc1f4b1f41"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "e012338d4b89e76837d0aa3fce264f9b0ba9ddaff9a098479c9bd531a65c3605"
+      "sha256": "068188aed50b02568b59875ab0eb56f9c2c09a6fdc1f3b7a9a34bf3838bb131b"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "8e9175fd2273908338d426b4fcd0323463f0cb65d9d5d90d9f4360aa28239373"
+      "sha256": "16c34ce4b5e1e4fb9109408f4519ff8cd306cc2b9f3832c5685dbd2b64f40cbc"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.701",
+      "date": "2026-12-25",
+      "notes": "1.9.701: Doi ten Instance Group tam tham chieu chua Face va Group CNC theo truong ten trong cai dat, tu dong bao dam tien to ABF_."
+    },
     {
       "version": "1.9.700",
       "date": "2026-12-25",
