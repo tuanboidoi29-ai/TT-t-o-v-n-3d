@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.679",
+  "version": "1.9.680",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.679: Sửa mô phỏng LED 3D chiếu vuông góc mặt tấm; bỏ các Face halo trùng mặt gây rollback, cho phép tạo Cutting Line trên Face rời hoặc trong Group/Component.",
+  "notes": "1.9.680: Sửa tạo 4 Cutting Line CNC riêng trong Group ABF_RANH_LED; tia LED mô phỏng chiếu ra ngoài theo góc 45 độ so với pháp tuyến mặt tấm.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "7fb9e2fbffd9099425be326ac8ef86ccb5a745ebb1316b4c4f0681779c1d9ff8"
+      "sha256": "55c86b17f5c05d1789604ce36ed7a35e1c754378"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.680",
+      "date": "2026-12-25",
+      "notes": "1.9.680: Sửa tạo 4 Cutting Line CNC riêng trong Group ABF_RANH_LED; tia LED mô phỏng chiếu ra ngoài theo góc 45 độ so với pháp tuyến mặt tấm."
+    },
     {
       "version": "1.9.679",
       "date": "2026-12-25",
