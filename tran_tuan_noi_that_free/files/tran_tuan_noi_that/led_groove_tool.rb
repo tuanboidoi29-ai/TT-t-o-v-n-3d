@@ -235,29 +235,25 @@ module TranTuanNoiThat
           # Group CNC rieng, dat truc tiep trong Entities dang chua Face
           # (Group/Component cua tam), khong dua len root Model.
           # Toa do 4 diem giu nguyen tren mat phang Face, khong dich khoi mat.
+          # Chi tao MOT Group CNC, dat truc tiep ben trong Group/Component
+          # dang chua Face tham chieu. Ten instance bat buoc: ABF_HANELED.
           group=owner_entities.add_group
-          group.name=LedGrooveTool.instance_variable_get(:@name)
+          group.name='ABF_HANELED'
           group.layer=model.layers[0]
           group.set_attribute('ABF','is-led-groove',true)
           group.set_attribute('ABF','is-cutting-line-group',true)
           group.set_attribute('ABF','machining-face','SELECTED_FACE')
           group.set_attribute('ABF','groove-side-count',groove_sets.length)
-          
-          group.set_attribute('ABF','cutting-axis','LONG_EDGE')
+          group.set_attribute('ABF','cutting-axis','FOUR_PANEL_SIDES')
           group.set_attribute('ABF','led-beam-direction','FACE_NORMAL')
-          group.set_attribute('ABF','instance-name',group.name)
-          # Group cha ABF_RANH_LED chi lam container; Group con "Cutting Line"
-          # moi chua 4 Edge CNC. Ca hai Group nam trong Entities cua Face/tam.
-          cutting_group=group.entities.add_group
-          cutting_group.name='Cutting Line'
-          cutting_group.layer=model.layers[0]
-          cutting_group.set_attribute('ABF','is-cutting-line-group',true)
-          cutting_group.set_attribute('ABF','machining-face','SELECTED_FACE')
-          # Tao 4 Edge rieng trong Group con, khong tao Face.
+          group.set_attribute('ABF','instance-name','ABF_HANELED')
+          group.set_attribute('ABF','preview-sides','LEFT|RIGHT|FRONT|BACK')
+          # Tat ca duong Cutting Line nam truc tiep trong Group ABF_HANELED;
+          # khong tao Group con "Cutting Line".
           groove_edges=[]
           groove_sets.each_with_index do |points,side_index|
             4.times do |idx|
-              edge=cutting_group.entities.add_line(points[idx],points[(idx+1)%4])
+              edge=group.entities.add_line(points[idx],points[(idx+1)%4])
               raise "Khong tao duoc Cutting Line mat #{side_index+1}, canh #{idx+1}." unless edge && edge.valid?
               groove_edges << edge
             end
@@ -265,15 +261,12 @@ module TranTuanNoiThat
           raise "Khong tao du duong CNC cho 4 canh." unless groove_edges.length==16
           groove_edges.each do |edge|
             edge.layer=tag
-            edge.set_attribute('ABF','object-name',cutting_group.name)
+            edge.set_attribute('ABF','object-name','ABF_HANELED')
             edge.set_attribute('ABF','is-cutting-line',true)
             edge.set_attribute('ABF','toolpath_type','LED_GROOVE')
             edge.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           end
-          cutting_group.set_attribute('ABF','cutting-line-count',groove_edges.length)
-          cutting_group.set_attribute('ABF','preview-sides','LEFT|RIGHT|FRONT|BACK')
           group.set_attribute('ABF','cutting-line-count',groove_edges.length)
-          group.set_attribute('ABF','cutting-line-child','Cutting Line')
           # Khong tao khoi solid cho mo phong LED trong model.
           # Group CNC chi chua 4 Cutting Line; preview LED se hien thi tren viewport,
           # tranh tao thanh mot thanh/khuc vat the 3D sai hinh dang.
