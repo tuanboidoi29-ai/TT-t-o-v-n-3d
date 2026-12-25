@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.696",
+  "version": "1.9.697",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.696: Tao 4 canh Cutting Line truc tiep trong Entities chua Face tham chieu de SketchUp chia Face that; khong tao Edge chi nam trong Group rieng.",
+  "notes": "1.9.697: Tao Cutting Line truc tiep trong Entities cua Face tham chieu, dung toa do local cua Face va canh duoc click de dam bao dong phang; sua viec su dung canh hover cu.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "c82c08fdb2b858daeff690023f81c7fe72ff55604ac2a0747703f4faacc71cc3"
+      "sha256": "17c8cc8a4f3097ea9d289ff686eb11991125ebe6e30a8909fcafe9baa99bb2df"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "2638670f7a5529ef8b8b9fac3fa6609f214fe3447a333605fd075beea0b3f275"
+      "sha256": "122b5b23653acd3a071739bfeeb4f74dbba940dc13be0086efc91e97588d99c6"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "0bdc69158f9e8cd739278880eba8cb6d2af8e9f714afc0c76aef6aabf9463525"
+      "sha256": "4d2c792edbd97ce6a9b9146795aa58589e5dc720587e1b6133b6858be7dc2386"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.697",
+      "date": "2026-12-25",
+      "notes": "1.9.697: Tao Cutting Line truc tiep trong Entities cua Face tham chieu, dung toa do local cua Face va canh duoc click de dam bao dong phang; sua viec su dung canh hover cu."
+    },
     {
       "version": "1.9.696",
       "date": "2026-12-25",
