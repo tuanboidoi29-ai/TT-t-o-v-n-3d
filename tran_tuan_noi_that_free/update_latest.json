@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.676",
+  "version": "1.9.677",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.676: Rãnh LED có lõi sáng và 3 lớp halo chiếu ra ngoài mặt tấm; điều chỉnh màu và cường độ theo thiết lập LED.",
+  "notes": "1.9.677: Bổ sung chùm sáng LED 3D mở rộng ra ngoài mặt tấm từ vị trí rãnh; giữ Cutting Line và mô phỏng màu/cường độ.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -901,6 +901,11 @@
   ],
   "releases": [
     {
+      "version": "1.9.677",
+      "date": "2026-12-25",
+      "notes": "1.9.677: Bổ sung chùm sáng LED 3D mở rộng ra ngoài mặt tấm từ vị trí rãnh; giữ Cutting Line và mô phỏng màu/cường độ."
+    },
+    {
       "version": "1.9.676",
       "date": "2026-12-25",
       "notes": "1.9.676: Rãnh LED có lõi sáng và 3 lớp halo chiếu ra ngoài mặt tấm; điều chỉnh màu và cường độ theo thiết lập LED."
@@ -1044,11 +1049,6 @@
       "version": "1.9.647",
       "date": "2026-12-24",
       "notes": "1.9.647: Rãnh lùa khoét trực tiếp vào mặt tấm đáy; biên dạng kéo dài thêm 0,5 mm ở mỗi đầu."
-    },
-    {
-      "version": "1.9.646",
-      "date": "2026-12-24",
-      "notes": "1.9.646: Sửa manifest, không yêu cầu xóa nhầm module DÁN CẠNH đang được khôi phục."
     }
   ]
 }
