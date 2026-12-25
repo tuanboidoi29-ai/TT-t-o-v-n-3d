@@ -150,53 +150,39 @@ module TranTuanNoiThat
         # Chuẩn hóa rõ kiểu Vector3d để tránh lỗi Point3d/Vector3d
         # khi xử lý Face nằm trong Group hoặc Component.
         normal = Geom::Vector3d.new(face.normal.x, face.normal.y, face.normal.z)
-        # Quet toan bo canh bao Face, phan loai truc canh dai/canh ngan.
-        # Cutting Line luon chay theo truc canh dai cua tam, bat ke nguoi dung
-        # click gan canh dai hay canh ngan.
-        edge_vectors = face.edges.map do |candidate|
-          a = candidate.start.position
-          b = candidate.end.position
-          vec = Geom::Vector3d.new(b.x-a.x,b.y-a.y,b.z-a.z)
-          vec = vec - normal * vec.dot(normal)
+        # Lap he truc tu 4 canh bien Face: truc dai va truc ngan.
+        # Chon canh dai lam truc chay CNC; truc ngan la huong dat ranh.
+        edge_vectors = face.outer_loop.edges.map do |candidate|
+          pa=candidate.start.position; pb=candidate.end.position
+          vec=Geom::Vector3d.new(pb.x-pa.x,pb.y-pa.y,pb.z-pa.z)
+          vec=vec-normal*vec.dot(normal)
           [candidate,vec,vec.length]
         end.select { |entry| entry[2] > 0.001 }
-        raise 'Khong quet duoc canh dai/canh ngan cua tam.' if edge_vectors.empty?
-        longest_edge = edge_vectors.max_by { |entry| entry[2] }
-        shortest_edge = edge_vectors.min_by { |entry| entry[2] }
-        front_vec = longest_edge[1]
+        raise 'Khong doc duoc canh bien Face.' if edge_vectors.length < 4
+        longest_edge=edge_vectors.max_by { |entry| entry[2] }
+        shortest_edge=edge_vectors.min_by { |entry| entry[2] }
+        front_vec=longest_edge[1]
         front_vec.normalize!
-        side_vec = normal.cross(front_vec)
-        raise 'Không xác định được phương vuông góc mặt tấm.' if side_vec.length < 0.001
+        side_vec=normal.cross(front_vec)
+        raise 'Khong xac dinh duoc truc ngang cua tam.' if side_vec.length < 0.001
         side_vec.normalize!
-        origin = pts.first
-        center = Geom::Point3d.new(
-          pts.map(&:x).inject(:+) / pts.length.to_f,
-          pts.map(&:y).inject(:+) / pts.length.to_f,
-          pts.map(&:z).inject(:+) / pts.length.to_f
-        )
-        # Huong side_vec tu canh dang duoc click vao phia trong tam.
-        edge_mid = Geom::Point3d.new(
-          (@edge.start.position.x + @edge.end.position.x) / 2.0,
-          (@edge.start.position.y + @edge.end.position.y) / 2.0,
-          (@edge.start.position.z + @edge.end.position.z) / 2.0
-        )
-        side_vec = side_vec * -1 if (center-edge_mid).dot(side_vec) < 0
-        coords = pts.map { |p| v=p-origin; [v.dot(front_vec),v.dot(side_vec)] }
+        origin=pts.first
+        coords=pts.map { |p| v=p-origin; [v.dot(front_vec),v.dot(side_vec)] }
         min_u,max_u=coords.map(&:first).minmax
         min_v,max_v=coords.map(&:last).minmax
-        width = max_v-min_v
-        length = max_u-min_u
-        off_side = LedGrooveTool.instance_variable_get(:@offset_side).mm
-        off_front = LedGrooveTool.instance_variable_get(:@offset_front).mm
-        groove_w = LedGrooveTool.instance_variable_get(:@width).mm
-        raise 'Khoảng cách 2 mép hoặc cách mép trước/rộng rãnh vượt kích thước Face.' if off_side*2 >= length || off_front+groove_w >= width
-        # Cạnh được click là mép trước: lùi vào trong theo side_vec;
-        # chừa khoảng cách đều hai đầu theo front_vec.
+        length=max_u-min_u
+        width=max_v-min_v
+        off_side=LedGrooveTool.instance_variable_get(:@offset_side).mm
+        off_front=LedGrooveTool.instance_variable_get(:@offset_front).mm
+        groove_w=LedGrooveTool.instance_variable_get(:@width).mm
+        raise 'Kich thuoc/cach mep vuot qua mat tam.' if off_side*2 >= length || off_front+groove_w >= width
+        # Ranh chay doc theo canh dai, dat song song canh dai va cach mep ngan.
         u0=min_u+off_side
         u1=max_u-off_side
         v0=min_v+off_front
         v1=v0+groove_w
-        points=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map { |u,v| origin + (front_vec * u) + (side_vec * v) }
+        points=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map { |u,v| origin+(front_vec*u)+(side_vec*v) }
+        raise 'Toa do ranh khong nam tren mat tam.' unless points.all? { |pt| (pt-origin).dot(normal).abs < 0.01.mm }
         model.start_operation('Tạo rãnh LED',true)
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
@@ -211,24 +197,39 @@ module TranTuanNoiThat
           group.set_attribute('ABF','cutting-axis','LONG_EDGE')
           group.set_attribute('ABF','led-beam-direction','FACE_NORMAL')
           group.set_attribute('ABF','instance-name',group.name)
-          edges=group.entities.add_edges(points+[points[0]])
-          raise 'Không tạo đủ 4 cạnh Cutting Line.' unless edges.length==4 && edges.all?(&:valid?)
-          edges.each do |edge|
+          # Tao 4 Edge rieng trong Group CNC, sau do kiem tra lai so luong
+          # va do dai; khong tao Face de tranh lam kin mat tam.
+          edges=group.entities.add_edges(points[0],points[1],points[2],points[3],points[0])
+          edges=group.entities.grep(Sketchup::Edge)
+          groove_edges=edges.select do |edge|
+            edge.valid? && points.any? { |pt| edge.start.position.distance(pt)<0.01.mm } &&
+              points.any? { |pt| edge.end.position.distance(pt)<0.01.mm }
+          end
+          raise "Khong tao du 4 Cutting Line (tim thay #{groove_edges.length}/4)." unless groove_edges.length==4
+          groove_edges.each do |edge|
             edge.layer=tag
             edge.set_attribute('ABF','object-name',group.name)
             edge.set_attribute('ABF','is-cutting-line',true)
+            edge.set_attribute('ABF','toolpath_type','LED_GROOVE')
             edge.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           end
+          group.set_attribute('ABF','cutting-line-count',groove_edges.length)
           if LedGrooveTool.instance_variable_get(:@preview)
             # Chum LED la lang 3D mo rong theo phap tuyen mat tam.
             # Chi tao mot khoi chum duy nhat, tranh cac Face halo trung mat
             # lam SketchUp tu dong ghep/xoa Face va rollback ca Cutting Line.
             base_material = LedGrooveTool.led_material(model)
             normal_out = Geom::Vector3d.new(normal.x,normal.y,normal.z)
-            beam_depth = 24.mm
+            beam_depth = 30.mm
             beam_half_width = [groove_w * 1.5, 8.mm].max
             mid_v = v0 + groove_w / 2.0
             base_half = [groove_w * 0.22, 0.8.mm].max
+            # Truc chum LED lech 45 do so voi phap tuyen mat tam:
+            # vua vuong goc voi ranh, vua huong ra ngoai khong gian.
+            ray_dir = Geom::Vector3d.new(normal_out.x,normal_out.y,normal_out.z)
+            ray_dir.length = 1.0
+            ray_dir = ray_dir * Math.cos(45.0*Math::PI/180.0) + side_vec * Math.sin(45.0*Math::PI/180.0)
+            ray_dir.normalize!
             beam_base = [
               origin + (front_vec*u0) + (side_vec*(mid_v-base_half)) + (normal_out*0.8.mm),
               origin + (front_vec*u1) + (side_vec*(mid_v-base_half)) + (normal_out*0.8.mm),
@@ -236,10 +237,10 @@ module TranTuanNoiThat
               origin + (front_vec*u0) + (side_vec*(mid_v+base_half)) + (normal_out*0.8.mm)
             ]
             beam_top = [
-              beam_base[0] + (side_vec*(-beam_half_width)) + (normal_out*beam_depth),
-              beam_base[1] + (side_vec*(-beam_half_width)) + (normal_out*beam_depth),
-              beam_base[2] + (side_vec*beam_half_width) + (normal_out*beam_depth),
-              beam_base[3] + (side_vec*beam_half_width) + (normal_out*beam_depth)
+              beam_base[0] + (side_vec*(-beam_half_width)) + (ray_dir*beam_depth),
+              beam_base[1] + (side_vec*(-beam_half_width)) + (ray_dir*beam_depth),
+              beam_base[2] + (side_vec*beam_half_width) + (ray_dir*beam_depth),
+              beam_base[3] + (side_vec*beam_half_width) + (ray_dir*beam_depth)
             ]
             beam_mat = model.materials['TT_LED_LIGHT_BEAM'] || model.materials.add('TT_LED_LIGHT_BEAM')
             beam_mat.color = base_material.color
