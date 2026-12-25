@@ -229,19 +229,12 @@ module TranTuanNoiThat
             face_parent.entities
           end
         raise 'Không lấy được vùng hình học chứa Face (parent không có Entities).' unless owner_entities && owner_entities.respond_to?(:add_group)
-        # Doi ten instance cua tam tham chieu dang chua Face va CNC.
-        # owner duoc lay tu InstancePath tai luc hover, uu tien instance gan Face nhat.
+        # Giong cach gom duong ranhlua tren tam day:
+        # giu nguyen Group tam tham chieu; tao Group con chua Cutting Line
+        # truc tiep trong Entities cua Face. Ten Group con lay tu cai dat.
         configured_instance_name=LedGrooveTool.instance_variable_get(:@name).to_s.strip
         configured_instance_name='ABF_RANH_LED' if configured_instance_name.empty?
         configured_instance_name="ABF_#{configured_instance_name}" unless configured_instance_name.start_with?('ABF_')
-        if owner && owner.valid? && owner.respond_to?(:name=)
-          # Doi ten Group/Component tam tham chieu theo dung ten Instance trong cai dat.
-          # Group ABF_HANELED duoc tao ben trong Entities cua Face nen nam trong
-          # Group tam tham chieu cung voi mat Face.
-          owner.name=configured_instance_name
-          owner.set_attribute('ABF','contains-led-cnc',true) if owner.respond_to?(:set_attribute)
-          owner.set_attribute('ABF','cnc-instance-name',configured_instance_name) if owner.respond_to?(:set_attribute)
-        end
         groove_sets=groove_geometries(face,@edge)
         raise 'Khong tao duoc duong CNC tren mat Face tham chieu.' unless groove_sets.length==1 && groove_sets[0].length==4
         # Chieu chinh tung diem ve dung mat phang Face trong he toa do local
@@ -267,16 +260,14 @@ module TranTuanNoiThat
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
           tag.visible=true
-          # Tao Group CNC rieng ngay trong Entities dang chua Face tham chieu.
-          # Diem duong CNC dung he toa do local cua Face nen dong phang voi Face.
-          # Luu y: edge trong Group rieng khong chia topology Face goc, nhung
-          # hinh hoc cua duong van nam chinh xac tren mat phang Face.
+          # Tao Group con CNC trong Group tam tham chieu, theo cung cau truc
+          # ABF_RANH cua cong cu tam day ranhlua. Duong nam dong phang voi Face.
           cnc_group=owner_entities.add_group
-          cnc_group.name='ABF_HANELED'
+          cnc_group.name=configured_instance_name
           cnc_group.layer=model.layers[0]
           cnc_group.set_attribute('ABF','is-led-groove',true)
           cnc_group.set_attribute('ABF','is-cutting-line-group',true)
-          cnc_group.set_attribute('ABF','instance-name','ABF_HANELED')
+          cnc_group.set_attribute('ABF','instance-name',configured_instance_name)
           cnc_group.set_attribute('ABF','coplanar-with-reference-face',true)
           cnc_group.set_attribute('ABF','machining-face','SELECTED_FACE')
           cnc_group.set_attribute('ABF','toolpath_type','LED_GROOVE')
@@ -293,8 +284,8 @@ module TranTuanNoiThat
           groove_edges.each do |edge|
             edge.layer=tag
             edge.set_attribute('ABF','coplanar-with-reference-face',true)
-            edge.set_attribute('ABF','object-name','ABF_HANELED')
-            edge.set_attribute('ABF','instance-name','ABF_HANELED')
+            edge.set_attribute('ABF','object-name',configured_instance_name)
+            edge.set_attribute('ABF','instance-name',configured_instance_name)
             edge.set_attribute('ABF','is-cutting-line',true)
             edge.set_attribute('ABF','toolpath_type','LED_GROOVE')
             edge.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
