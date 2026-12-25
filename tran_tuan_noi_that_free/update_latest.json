@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.677",
+  "version": "1.9.678",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.677: Bổ sung chùm sáng LED 3D mở rộng ra ngoài mặt tấm từ vị trí rãnh; giữ Cutting Line và mô phỏng màu/cường độ.",
+  "notes": "1.9.678: Tia LED mô phỏng chiếu vuông góc mặt tấm; tự quét cạnh dài/cạnh ngắn và đặt Cutting Line CNC chạy theo cạnh dài.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "88b298ba311742a9e528e6a9c5a0ee23f0f723b289c91515614c1d15ce2a6da0"
+      "sha256": "298a4c290df8f704c22d5345a6272105d235283470e82b6f97e61424550878c9"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.678",
+      "date": "2026-12-25",
+      "notes": "1.9.678: Tia LED mô phỏng chiếu vuông góc mặt tấm; tự quét cạnh dài/cạnh ngắn và đặt Cutting Line CNC chạy theo cạnh dài."
+    },
     {
       "version": "1.9.677",
       "date": "2026-12-25",
