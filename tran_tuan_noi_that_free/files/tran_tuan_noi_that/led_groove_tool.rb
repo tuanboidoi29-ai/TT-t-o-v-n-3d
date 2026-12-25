@@ -47,6 +47,30 @@ module TranTuanNoiThat
     end
 
     class Tool
+      # Helpers dung XYZ thuần de tranh SketchUp tu ep kieu Vector3d ngam.
+      def tt_vec(x,y,z)
+        Geom::Vector3d.new(x.to_f,y.to_f,z.to_f)
+      end
+      def tt_add(a,b)
+        tt_vec(a.x+b.x,a.y+b.y,a.z+b.z)
+      end
+      def tt_sub(a,b)
+        tt_vec(a.x-b.x,a.y-b.y,a.z-b.z)
+      end
+      def tt_scale(v,k)
+        tt_vec(v.x*k.to_f,v.y*k.to_f,v.z*k.to_f)
+      end
+      def tt_dot(a,b)
+        a.x*b.x+a.y*b.y+a.z*b.z
+      end
+      def tt_cross(a,b)
+        tt_vec(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x)
+      end
+      def tt_point(origin,*vectors)
+        x=origin.x; y=origin.y; z=origin.z
+        vectors.each { |v| x+=v.x; y+=v.y; z+=v.z }
+        Geom::Point3d.new(x,y,z)
+      end
       def activate
         Sketchup.status_text = 'RÃNH LED: Rê chuột lên BẤT KỲ mặt nào của đối tượng; mặt được nhận diện sẽ sáng lên. Click để tạo rãnh.'
       end
@@ -155,7 +179,7 @@ module TranTuanNoiThat
         edge_vectors = face.outer_loop.edges.map do |candidate|
           pa=candidate.start.position; pb=candidate.end.position
           vec=Geom::Vector3d.new(pb.x-pa.x,pb.y-pa.y,pb.z-pa.z)
-          vec=vec-normal*vec.dot(normal)
+          vec=tt_sub(vec,tt_scale(normal,tt_dot(vec,normal)))
           [candidate,vec,vec.length]
         end.select { |entry| entry[2] > 0.001 }
         raise 'Khong doc duoc canh bien Face.' if edge_vectors.length < 4
@@ -163,11 +187,11 @@ module TranTuanNoiThat
         shortest_edge=edge_vectors.min_by { |entry| entry[2] }
         front_vec=longest_edge[1]
         front_vec.normalize!
-        side_vec=normal.cross(front_vec)
+        side_vec=tt_cross(normal,front_vec)
         raise 'Khong xac dinh duoc truc ngang cua tam.' if side_vec.length < 0.001
         side_vec.normalize!
         origin=pts.first
-        coords=pts.map { |p| v=p-origin; [v.dot(front_vec),v.dot(side_vec)] }
+        coords=pts.map { |p| v=tt_vec(p.x-origin.x,p.y-origin.y,p.z-origin.z); [tt_dot(v,front_vec),tt_dot(v,side_vec)] }
         min_u,max_u=coords.map(&:first).minmax
         min_v,max_v=coords.map(&:last).minmax
         length=max_u-min_u
@@ -181,8 +205,8 @@ module TranTuanNoiThat
         u1=max_u-off_side
         v0=min_v+off_front
         v1=v0+groove_w
-        points=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map { |u,v| origin+(front_vec*u)+(side_vec*v) }
-        raise 'Toa do ranh khong nam tren mat tam.' unless points.all? { |pt| (pt-origin).dot(normal).abs < 0.01.mm }
+        points=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map { |u,v| tt_point(origin,tt_scale(front_vec,u),tt_scale(side_vec,v)) }
+        raise 'Toa do ranh khong nam tren mat tam.' unless points.all? { |pt| tt_dot(tt_vec(pt.x-origin.x,pt.y-origin.y,pt.z-origin.z),normal).abs < 0.01.mm }
         model.start_operation('Tạo rãnh LED',true)
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
@@ -238,10 +262,10 @@ module TranTuanNoiThat
             )
             ray_dir.normalize!
             beam_base = [
-              origin + (front_vec*u0) + (side_vec*(mid_v-base_half)) + (normal_out*0.8.mm),
-              origin + (front_vec*u1) + (side_vec*(mid_v-base_half)) + (normal_out*0.8.mm),
-              origin + (front_vec*u1) + (side_vec*(mid_v+base_half)) + (normal_out*0.8.mm),
-              origin + (front_vec*u0) + (side_vec*(mid_v+base_half)) + (normal_out*0.8.mm)
+              tt_point(origin,tt_scale(front_vec,u0),tt_scale(side_vec,mid_v-base_half),tt_scale(normal_out,0.8.mm)),
+              tt_point(origin,tt_scale(front_vec,u1),tt_scale(side_vec,mid_v-base_half),tt_scale(normal_out,0.8.mm)),
+              tt_point(origin,tt_scale(front_vec,u1),tt_scale(side_vec,mid_v+base_half),tt_scale(normal_out,0.8.mm)),
+              tt_point(origin,tt_scale(front_vec,u0),tt_scale(side_vec,mid_v+base_half),tt_scale(normal_out,0.8.mm))
             ]
             beam_top = beam_base.each_with_index.map do |base_point,index|
               side_sign = (index < 2 ? -1.0 : 1.0)
