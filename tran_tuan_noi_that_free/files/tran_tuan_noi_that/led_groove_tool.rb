@@ -261,6 +261,13 @@ module TranTuanNoiThat
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
           tag.visible=true
+          # Face duoc nguoi dung chon chinh la mat gia cong CNC.
+          # Gan dau danh dau truc tiep tren Face de cac buoc xuat toolpath
+          # co the xac dinh dung mat tren/duoi, khong chi dua vao Group bao.
+          face.set_attribute('ABF','is-cnc-machining-face',true)
+          face.set_attribute('ABF','machining-face-role','LED_GROOVE')
+          face.set_attribute('ABF','machining-face-normal',face.normal.to_a)
+          face.set_attribute('ABF','machining-face-plane',face.plane)
           # Tao Group con CNC trong Group tam tham chieu, theo cung cau truc
           # ABF_RANH cua cong cu tam day ranhlua. Duong nam dong phang voi Face.
           cnc_group=owner_entities.add_group
@@ -270,7 +277,9 @@ module TranTuanNoiThat
           cnc_group.set_attribute('ABF','is-cutting-line-group',true)
           cnc_group.set_attribute('ABF','instance-name',configured_instance_name)
           cnc_group.set_attribute('ABF','coplanar-with-reference-face',true)
-          cnc_group.set_attribute('ABF','machining-face','SELECTED_FACE')
+          cnc_group.set_attribute('ABF','machining-face','ABF_SELECTED_CNC_FACE')
+          cnc_group.set_attribute('ABF','machining-face-role','LED_GROOVE')
+          cnc_group.set_attribute('ABF','reference-face-persistent-id',face.persistent_id)
           cnc_group.set_attribute('ABF','toolpath_type','LED_GROOVE')
           cnc_group.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           groove_edges=[]
