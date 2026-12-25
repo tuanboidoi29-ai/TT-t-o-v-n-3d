@@ -235,15 +235,24 @@ module TranTuanNoiThat
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
           tag.visible=true
-          # Tao Cutting Line truc tiep trong Entities dang chua Face tham chieu.
-          # Cach nay giup SketchUp chia Face that, thay vi tao Edge nam trong
-          # Group rieng va chi hien thi de len mat ma khong cat Face.
+          # Tao Group CNC rieng ngay trong Entities dang chua Face tham chieu.
+          # Diem duong CNC dung he toa do local cua Face nen dong phang voi Face.
+          # Luu y: edge trong Group rieng khong chia topology Face goc, nhung
+          # hinh hoc cua duong van nam chinh xac tren mat phang Face.
+          cnc_group=owner_entities.add_group
+          cnc_group.name='ABF_HANELED'
+          cnc_group.layer=model.layers[0]
+          cnc_group.set_attribute('ABF','is-led-groove',true)
+          cnc_group.set_attribute('ABF','is-cutting-line-group',true)
+          cnc_group.set_attribute('ABF','instance-name','ABF_HANELED')
+          cnc_group.set_attribute('ABF','coplanar-with-reference-face',true)
+          cnc_group.set_attribute('ABF','machining-face','SELECTED_FACE')
+          cnc_group.set_attribute('ABF','toolpath_type','LED_GROOVE')
+          cnc_group.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           groove_edges=[]
-          groove_sets.each_with_index do |points,side_index|
+          groove_sets.each do |points|
             4.times do |idx|
-              # Hai dau mut duoc lay truc tiep tu he toa do local cua Face,
-              # va add_line vao chinh Entities cua Face nen duong nam dong phang.
-              edge=owner_entities.add_line(points[idx],points[(idx+1)%4])
+              edge=cnc_group.entities.add_line(points[idx],points[(idx+1)%4])
               raise "Khong tao duoc Cutting Line canh #{idx+1}." unless edge && edge.valid?
               groove_edges << edge
             end
@@ -258,6 +267,7 @@ module TranTuanNoiThat
             edge.set_attribute('ABF','toolpath_type','LED_GROOVE')
             edge.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           end
+          cnc_group.set_attribute('ABF','cutting-line-count',groove_edges.length)
           # Khong tao khoi solid cho mo phong LED trong model.
           # Group CNC chi chua 4 Cutting Line; preview LED se hien thi tren viewport,
           # tranh tao thanh mot thanh/khuc vat the 3D sai hinh dang.
