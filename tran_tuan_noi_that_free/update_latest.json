@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.701",
+  "version": "1.9.702",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.701: Doi ten Instance Group tam tham chieu chua Face va Group CNC theo truong ten trong cai dat, tu dong bao dam tien to ABF_.",
+  "notes": "1.9.702: Gom Cutting Line LED theo cung cau truc tam day ranhlua: giu Group tam tham chieu, tao Group con chua cac duong CNC ben trong Entities cua Face; ten Group con theo cai dat va tien to ABF_.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "9ab5f84e5ce15baae0a462fc0552aaa232e245dc7d9991b1f328b4157548e674"
+      "sha256": "933f255439a440755e1f5060cfd5bbca04a885aa2c0f5d460f2f79edb9f68d78"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "692c1d7f6966e27d616f931eada007068bed2a7f3a12aafeaf684afce12df90f"
+      "sha256": "e462e46cdb101e78f2b3c9b5b7ecc312b2b71adf5c55fa8dc5a32aab79b03e77"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "6ff33c99047919eff2e823c90fbab1ae2c90c0a06331a1cb88c4352200f75b70"
+      "sha256": "2219aebf0f0abc3781e4f72c452994b46107cf3c13e6844060fc2a75abeb2d3f"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.702",
+      "date": "2026-12-25",
+      "notes": "1.9.702: Gom Cutting Line LED theo cung cau truc tam day ranhlua: giu Group tam tham chieu, tao Group con chua cac duong CNC ben trong Entities cua Face; ten Group con theo cai dat va tien to ABF_."
+    },
     {
       "version": "1.9.701",
       "date": "2026-12-25",
