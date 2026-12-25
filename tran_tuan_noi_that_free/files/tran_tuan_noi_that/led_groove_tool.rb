@@ -95,6 +95,7 @@ module TranTuanNoiThat
         # Nhận diện trực tiếp Face dưới con trỏ, không yêu cầu chọn Group cha
         # và không giới hạn Face phải thuộc Group được chọn trước đó.
         face=ip.face
+        @last_instance_path=ip.instance_path rescue nil
         path = (ip.instance_path.to_a rescue [])
         owner = path.reverse.find { |item| item.is_a?(Sketchup::Group) || item.is_a?(Sketchup::ComponentInstance) }
         # Cho phep Face nam truc tiep trong Model (khong Group) hoac trong
@@ -120,19 +121,67 @@ module TranTuanNoiThat
       rescue StandardError
         [nil,nil,nil]
       end
+      # Tinh hinh hoc preview tu canh bien thuc cua Face; toa do local cua Face.
+      def groove_geometry(face)
+        pts=face.outer_loop.vertices.map { |v| v.position }
+        raise 'Face khong du dinh de tao ranh.' if pts.length < 4
+        normal=tt_vec(face.normal.x,face.normal.y,face.normal.z)
+        edges=face.outer_loop.edges.map do |edge|
+          a=edge.start.position; b=edge.end.position
+          vec=tt_vec(b.x-a.x,b.y-a.y,b.z-a.z)
+          vec=tt_sub(vec,tt_scale(normal,tt_dot(vec,normal)))
+          [edge,vec,vec.length]
+        end.select { |item| item[2] > 0.001 }
+        raise 'Khong doc duoc canh bien Face.' if edges.length < 4
+        long=edges.max_by { |item| item[2] }
+        short=edges.min_by { |item| item[2] }
+        front=tt_vec(long[1].x,long[1].y,long[1].z); front.normalize!
+        side=tt_cross(normal,front)
+        raise 'Khong xac dinh duoc truc ngang cua tam.' if side.length < 0.001
+        side.normalize!
+        origin=pts.first
+        uv=pts.map do |p|
+          v=tt_vec(p.x-origin.x,p.y-origin.y,p.z-origin.z)
+          [tt_dot(v,front),tt_dot(v,side)]
+        end
+        min_u,max_u=uv.map(&:first).minmax
+        min_v,max_v=uv.map(&:last).minmax
+        off_side=LedGrooveTool.instance_variable_get(:@offset_side).mm
+        off_front=LedGrooveTool.instance_variable_get(:@offset_front).mm
+        groove_w=LedGrooveTool.instance_variable_get(:@width).mm
+        raise 'Kich thuoc/cach mep vuot qua mat tam.' if off_side*2 >= (max_u-min_u) || off_front+groove_w >= (max_v-min_v)
+        u0=min_u+off_side; u1=max_u-off_side
+        v0=min_v+off_front; v1=v0+groove_w
+        points=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map do |u,v|
+          tt_point(origin,tt_scale(front,u),tt_scale(side,v))
+        end
+        [points,long[2],short[2]]
+      end
+
       def onMouseMove(_f,x,y,view)
         @hover_face,@hover_edge,@hover_point=detect_face_and_front_edge(view,x,y)
+        @hover_transform=(@last_instance_path.transformation rescue Geom::Transformation.new)
         view.invalidate
       end
       def draw(view)
         return unless @hover_face && @hover_face.valid?
-        pts=@hover_face.outer_loop.vertices.map { |v| v.position }
-        view.drawing_color=Sketchup::Color.new(0,220,255,75)
-        view.draw(GL_POLYGON,pts) if pts.length>=3
+        tr=@hover_transform || Geom::Transformation.new
+        face_pts=@hover_face.outer_loop.vertices.map { |v| v.position.transform(tr) }
+        view.drawing_color=Sketchup::Color.new(0,220,255,45)
+        view.draw(GL_POLYGON,face_pts) if face_pts.length>=3
+        begin
+          groove_pts,_,_=groove_geometry(@hover_face)
+          world_pts=groove_pts.map { |p| p.transform(tr) }
+          view.drawing_color=Sketchup::Color.new(255,70,0)
+          view.line_width=3
+          view.draw(GL_LINE_LOOP,world_pts)
+        rescue StandardError
+        end
         if @hover_edge && @hover_edge.valid?
-          view.drawing_color=Sketchup::Color.new(255,80,0)
-          view.line_width=4
-          view.draw(GL_LINES,[@hover_edge.start.position,@hover_edge.end.position])
+          view.drawing_color=Sketchup::Color.new(255,150,0)
+          view.line_width=2
+          a=@hover_edge.start.position.transform(tr); b=@hover_edge.end.position.transform(tr)
+          view.draw(GL_LINES,[a,b])
         end
       rescue StandardError
       end
@@ -169,58 +218,7 @@ module TranTuanNoiThat
             face_parent.entities
           end
         raise 'Không lấy được vùng hình học chứa Face (parent không có Entities).' unless owner_entities && owner_entities.respond_to?(:add_group)
-        pts = face.outer_loop.vertices.map { |v| v.position }
-        raise 'Face không đủ đỉnh.' if pts.length < 4
-        # Chuẩn hóa rõ kiểu Vector3d để tránh lỗi Point3d/Vector3d
-        # khi xử lý Face nằm trong Group hoặc Component.
-        normal = Geom::Vector3d.new(face.normal.x, face.normal.y, face.normal.z)
-        # Lap he truc tu 4 canh bien Face: truc dai va truc ngan.
-        # Chon canh dai lam truc chay CNC; truc ngan la huong dat ranh.
-        edge_vectors = face.outer_loop.edges.map do |candidate|
-          pa=candidate.start.position; pb=candidate.end.position
-          vec=Geom::Vector3d.new(pb.x-pa.x,pb.y-pa.y,pb.z-pa.z)
-          vec=tt_sub(vec,tt_scale(normal,tt_dot(vec,normal)))
-          [candidate,vec,vec.length]
-        end.select { |entry| entry[2] > 0.001 }
-        raise 'Khong doc duoc canh bien Face.' if edge_vectors.length < 4
-        longest_edge=edge_vectors.max_by { |entry| entry[2] }
-        shortest_edge=edge_vectors.min_by { |entry| entry[2] }
-        front_vec=longest_edge[1]
-        front_vec.normalize!
-        side_vec=tt_cross(normal,front_vec)
-        raise 'Khong xac dinh duoc truc ngang cua tam.' if side_vec.length < 0.001
-        side_vec.normalize!
-        origin=pts.first
-        coords=pts.map { |p| v=tt_vec(p.x-origin.x,p.y-origin.y,p.z-origin.z); [tt_dot(v,front_vec),tt_dot(v,side_vec)] }
-        min_u,max_u=coords.map(&:first).minmax
-        min_v,max_v=coords.map(&:last).minmax
-        length=max_u-min_u
-        width=max_v-min_v
-        off_side=LedGrooveTool.instance_variable_get(:@offset_side).mm
-        off_front=LedGrooveTool.instance_variable_get(:@offset_front).mm
-        groove_w=LedGrooveTool.instance_variable_get(:@width).mm
-        raise 'Kich thuoc/cach mep vuot qua mat tam.' if off_side*2 >= length || off_front+groove_w >= width
-        # Ranh chay doc theo canh dai, dat song song canh dai va cach mep ngan.
-        u0=min_u+off_side
-        u1=max_u-off_side
-        v0=min_v+off_front
-        v1=v0+groove_w
-        # Chieu tung diem ve dung mat phang Face truoc khi tao Cutting Line.
-        # CNC edges nam tren mat tam; chi khoi tia LED duoc phep lech khoi mat.
-        points=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map do |u,v|
-          raw=tt_point(origin,tt_scale(front_vec,u),tt_scale(side_vec,v))
-          delta=tt_vec(raw.x-origin.x,raw.y-origin.y,raw.z-origin.z)
-          signed=tt_dot(delta,normal)
-          Geom::Point3d.new(
-            raw.x-normal.x*signed,
-            raw.y-normal.y*signed,
-            raw.z-normal.z*signed
-          )
-        end
-        plane_errors=points.map do |pt|
-          tt_dot(tt_vec(pt.x-origin.x,pt.y-origin.y,pt.z-origin.z),normal).abs
-        end
-        raise 'Cutting Line khong dong phang voi mat Face.' if plane_errors.any? { |d| d > 0.001.mm }
+        points,long_length,short_length=groove_geometry(face)
         model.start_operation('Tạo rãnh LED',true)
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
@@ -234,8 +232,8 @@ module TranTuanNoiThat
           group.set_attribute('ABF','is-led-groove',true)
           group.set_attribute('ABF','is-cutting-line-group',true)
           group.set_attribute('ABF','machining-face','SELECTED_FACE')
-          group.set_attribute('ABF','long-edge-mm',longest_edge[2].to_mm)
-          group.set_attribute('ABF','short-edge-mm',shortest_edge[2].to_mm)
+          group.set_attribute('ABF','long-edge-mm',long_length.to_mm)
+          group.set_attribute('ABF','short-edge-mm',short_length.to_mm)
           group.set_attribute('ABF','cutting-axis','LONG_EDGE')
           group.set_attribute('ABF','led-beam-direction','FACE_NORMAL')
           group.set_attribute('ABF','instance-name',group.name)
