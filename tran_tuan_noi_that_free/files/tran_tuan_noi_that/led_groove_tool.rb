@@ -225,10 +225,14 @@ module TranTuanNoiThat
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
           tag.visible=true
+          # Group CNC rieng, dat truc tiep trong Entities dang chua Face
+          # (Group/Component cua tam), khong dua len root Model.
+          # Toa do 4 diem giu nguyen tren mat phang Face, khong dich khoi mat.
           group=owner_entities.add_group
           group.name=LedGrooveTool.instance_variable_get(:@name)
           group.layer=model.layers[0]
           group.set_attribute('ABF','is-led-groove',true)
+          group.set_attribute('ABF','is-cutting-line-group',true)
           group.set_attribute('ABF','machining-face','SELECTED_FACE')
           group.set_attribute('ABF','long-edge-mm',longest_edge[2].to_mm)
           group.set_attribute('ABF','short-edge-mm',shortest_edge[2].to_mm)
@@ -293,21 +297,25 @@ module TranTuanNoiThat
             beam_mat = model.materials['TT_LED_LIGHT_BEAM'] || model.materials.add('TT_LED_LIGHT_BEAM')
             beam_mat.color = base_material.color
             beam_mat.alpha = 0.42
+            # Mo phong anh sang nam trong Group rieng, khong chen Face
+            # vao Group CNC; Group CNC chi chua dung 4 Cutting Line.
+            led_preview_group=owner_entities.add_group
+            led_preview_group.name=group.name + '_LED_PREVIEW'
             beam_faces = [
               [beam_base[0],beam_base[1],beam_top[1],beam_top[0]],
               [beam_base[1],beam_base[2],beam_top[2],beam_top[1]],
               [beam_base[2],beam_base[3],beam_top[3],beam_top[2]],
               [beam_base[3],beam_base[0],beam_top[0],beam_top[3]],
               beam_top
-            ].map { |face_pts| group.entities.add_face(face_pts) }
+            ].map { |face_pts| led_preview_group.entities.add_face(face_pts) }
             raise 'Khong tao duoc khoi chum sang LED 3D.' if beam_faces.any?(&:nil?)
-            beam_faces.each do |beam_face|
+            led_preview_group.set_attribute('ABF','is-led-preview-group',true)\n            beam_faces.each do |beam_face|
               beam_face.material = beam_mat
               beam_face.back_material = beam_mat
               beam_face.set_attribute('ABF','led-preview',true)
               beam_face.set_attribute('ABF','led-light-beam',true)
             end
-            beam_edges = group.entities.add_edges(beam_base + beam_top + [beam_base[0]])
+            beam_edges = led_preview_group.entities.add_edges(beam_base + beam_top + [beam_base[0]])
             beam_edges.each { |beam_edge| beam_edge.layer = model.layers[0] if beam_edge.valid? }
           end
           model.commit_operation
