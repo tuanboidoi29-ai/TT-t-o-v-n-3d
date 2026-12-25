@@ -149,15 +149,20 @@ module TranTuanNoiThat
         # Chuẩn hóa rõ kiểu Vector3d để tránh lỗi Point3d/Vector3d
         # khi xử lý Face nằm trong Group hoặc Component.
         normal = Geom::Vector3d.new(face.normal.x, face.normal.y, face.normal.z)
-        edge_start = @edge.start.position
-        edge_end = @edge.end.position
-        front_vec = Geom::Vector3d.new(
-          edge_end.x - edge_start.x,
-          edge_end.y - edge_start.y,
-          edge_end.z - edge_start.z
-        )
-        front_vec = front_vec - normal * front_vec.dot(normal)
-        raise 'Không xác định được hướng cạnh.' if front_vec.length < 0.001
+        # Quet toan bo canh bao Face, phan loai truc canh dai/canh ngan.
+        # Cutting Line luon chay theo truc canh dai cua tam, bat ke nguoi dung
+        # click gan canh dai hay canh ngan.
+        edge_vectors = face.edges.map do |candidate|
+          a = candidate.start.position
+          b = candidate.end.position
+          vec = Geom::Vector3d.new(b.x-a.x,b.y-a.y,b.z-a.z)
+          vec = vec - normal * vec.dot(normal)
+          [candidate,vec,vec.length]
+        end.select { |entry| entry[2] > 0.001 }
+        raise 'Khong quet duoc canh dai/canh ngan cua tam.' if edge_vectors.empty?
+        longest_edge = edge_vectors.max_by { |entry| entry[2] }
+        shortest_edge = edge_vectors.min_by { |entry| entry[2] }
+        front_vec = longest_edge[1]
         front_vec.normalize!
         side_vec = normal.cross(front_vec)
         raise 'Không xác định được phương vuông góc mặt tấm.' if side_vec.length < 0.001
@@ -168,7 +173,13 @@ module TranTuanNoiThat
           pts.map(&:y).inject(:+) / pts.length.to_f,
           pts.map(&:z).inject(:+) / pts.length.to_f
         )
-        side_vec = side_vec * -1 if (center-origin).dot(side_vec) < 0
+        # Huong side_vec tu canh dang duoc click vao phia trong tam.
+        edge_mid = Geom::Point3d.new(
+          (@edge.start.position.x + @edge.end.position.x) / 2.0,
+          (@edge.start.position.y + @edge.end.position.y) / 2.0,
+          (@edge.start.position.z + @edge.end.position.z) / 2.0
+        )
+        side_vec = side_vec * -1 if (center-edge_mid).dot(side_vec) < 0
         coords = pts.map { |p| v=p-origin; [v.dot(front_vec),v.dot(side_vec)] }
         min_u,max_u=coords.map(&:first).minmax
         min_v,max_v=coords.map(&:last).minmax
@@ -194,6 +205,10 @@ module TranTuanNoiThat
           group.layer=model.layers[0]
           group.set_attribute('ABF','is-led-groove',true)
           group.set_attribute('ABF','machining-face','SELECTED_FACE')
+          group.set_attribute('ABF','long-edge-mm',longest_edge[2].to_mm)
+          group.set_attribute('ABF','short-edge-mm',shortest_edge[2].to_mm)
+          group.set_attribute('ABF','cutting-axis','LONG_EDGE')
+          group.set_attribute('ABF','led-beam-direction','FACE_NORMAL')
           group.set_attribute('ABF','instance-name',group.name)
           edges=group.entities.add_edges(points+[points[0]])
           raise 'Không tạo đủ 4 cạnh Cutting Line.' unless edges.length==4 && edges.all?(&:valid?)
