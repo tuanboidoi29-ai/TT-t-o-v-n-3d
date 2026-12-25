@@ -247,7 +247,6 @@ module TranTuanNoiThat
         groove_sets=groove_geometries(face,@edge)
         raise 'Khong tao duoc duong CNC tren mat Face tham chieu.' unless groove_sets.length==1 && groove_sets[0].length==4
         # Chuyen diem tu Face-local sang he toa do cua Group tam tham chieu.
-        groove_sets=groove_sets.map { |set| set.map { |point| point.transform(face_to_owner) } }
         # Chieu chinh tung diem ve dung mat phang Face trong he toa do local
         # cua Entities chua Face. Khong dung toa do viewport/world de ghi vao
         # Group con, tranh hien tuong duong CNC bi roi xuong duoi mat tam.
@@ -267,6 +266,8 @@ module TranTuanNoiThat
           residual=tt_dot(pn,tt_vec(point.x,point.y,point.z))+pd
           raise 'Cutting Line khong dong phang voi Face tham chieu.' if residual.abs > 0.001
         end
+        # Chuyen diem da duoc ep dong phang tu Face-local sang he toa do Group tam.
+        groove_sets=groove_sets.map { |set| set.map { |point| point.transform(face_to_owner) } }
         model.start_operation('Tạo rãnh LED',true)
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
