@@ -258,67 +258,11 @@ module TranTuanNoiThat
             edge.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           end
           group.set_attribute('ABF','cutting-line-count',groove_edges.length)
-          if LedGrooveTool.instance_variable_get(:@preview)
-            # Chum LED la lang 3D mo rong theo phap tuyen mat tam.
-            # Chi tao mot khoi chum duy nhat, tranh cac Face halo trung mat
-            # lam SketchUp tu dong ghep/xoa Face va rollback ca Cutting Line.
-            base_material = LedGrooveTool.led_material(model)
-            normal_out = Geom::Vector3d.new(normal.x,normal.y,normal.z)
-            beam_depth = 30.mm
-            beam_half_width = [groove_w * 1.5, 8.mm].max
-            mid_v = v0 + groove_w / 2.0
-            base_half = [groove_w * 0.22, 0.8.mm].max
-            # Truc chum LED lech 45 do so voi phap tuyen mat tam:
-            # vua vuong goc voi ranh, vua huong ra ngoai khong gian.
-            # Tao vector tia bang toa do XYZ tuong minh, khong dung phep
-            # cong/tru Vector3d de tranh loi convert Vector3d tren SketchUp 2022.
-            angle = 45.0 * Math::PI / 180.0
-            c45 = Math.cos(angle)
-            s45 = Math.sin(angle)
-            ray_dir = Geom::Vector3d.new(
-              normal_out.x*c45 + side_vec.x*s45,
-              normal_out.y*c45 + side_vec.y*s45,
-              normal_out.z*c45 + side_vec.z*s45
-            )
-            ray_dir.normalize!
-            beam_base = [
-              tt_point(origin,tt_scale(front_vec,u0),tt_scale(side_vec,mid_v-base_half),tt_scale(normal_out,0.8.mm)),
-              tt_point(origin,tt_scale(front_vec,u1),tt_scale(side_vec,mid_v-base_half),tt_scale(normal_out,0.8.mm)),
-              tt_point(origin,tt_scale(front_vec,u1),tt_scale(side_vec,mid_v+base_half),tt_scale(normal_out,0.8.mm)),
-              tt_point(origin,tt_scale(front_vec,u0),tt_scale(side_vec,mid_v+base_half),tt_scale(normal_out,0.8.mm))
-            ]
-            beam_top = beam_base.each_with_index.map do |base_point,index|
-              side_sign = (index < 2 ? -1.0 : 1.0)
-              dx = side_vec.x * beam_half_width * side_sign + ray_dir.x * beam_depth
-              dy = side_vec.y * beam_half_width * side_sign + ray_dir.y * beam_depth
-              dz = side_vec.z * beam_half_width * side_sign + ray_dir.z * beam_depth
-              Geom::Point3d.new(base_point.x+dx,base_point.y+dy,base_point.z+dz)
-            end
-            beam_mat = model.materials['TT_LED_LIGHT_BEAM'] || model.materials.add('TT_LED_LIGHT_BEAM')
-            beam_mat.color = base_material.color
-            beam_mat.alpha = 0.42
-            # Mo phong anh sang nam trong Group rieng, khong chen Face
-            # vao Group CNC; Group CNC chi chua dung 4 Cutting Line.
-            led_preview_group=owner_entities.add_group
-            led_preview_group.name=group.name + '_LED_PREVIEW'
-            beam_faces = [
-              [beam_base[0],beam_base[1],beam_top[1],beam_top[0]],
-              [beam_base[1],beam_base[2],beam_top[2],beam_top[1]],
-              [beam_base[2],beam_base[3],beam_top[3],beam_top[2]],
-              [beam_base[3],beam_base[0],beam_top[0],beam_top[3]],
-              beam_top
-            ].map { |face_pts| led_preview_group.entities.add_face(face_pts) }
-            raise 'Khong tao duoc khoi chum sang LED 3D.' if beam_faces.any?(&:nil?)
-            led_preview_group.set_attribute('ABF','is-led-preview-group',true)
-            beam_faces.each do |beam_face|
-              beam_face.material = beam_mat
-              beam_face.back_material = beam_mat
-              beam_face.set_attribute('ABF','led-preview',true)
-              beam_face.set_attribute('ABF','led-light-beam',true)
-            end
-            beam_edges = led_preview_group.entities.add_edges(beam_base + beam_top + [beam_base[0]])
-            beam_edges.each { |beam_edge| beam_edge.layer = model.layers[0] if beam_edge.valid? }
-          end
+          # Khong tao khoi solid cho mo phong LED trong model.
+          # Group CNC chi chua 4 Cutting Line; preview LED se hien thi tren viewport,
+          # tranh tao thanh mot thanh/khuc vat the 3D sai hinh dang.
+          group.set_attribute('ABF','led-preview-enabled',LedGrooveTool.instance_variable_get(:@preview))
+          group.set_attribute('ABF','led-preview-angle-deg',45)
           model.commit_operation
         rescue StandardError
           begin
