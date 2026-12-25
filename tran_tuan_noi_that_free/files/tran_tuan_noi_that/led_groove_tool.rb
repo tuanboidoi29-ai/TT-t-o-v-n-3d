@@ -229,6 +229,13 @@ module TranTuanNoiThat
             face_parent.entities
           end
         raise 'Không lấy được vùng hình học chứa Face (parent không có Entities).' unless owner_entities && owner_entities.respond_to?(:add_group)
+        # Doi ten instance cua tam tham chieu dang chua Face va CNC.
+        # owner duoc lay tu InstancePath tai luc hover, uu tien instance gan Face nhat.
+        if owner && owner.valid? && owner.respond_to?(:name=)
+          owner.name='ABF_SR'
+          owner.set_attribute('ABF','contains-led-cnc',true) if owner.respond_to?(:set_attribute)
+          owner.set_attribute('ABF','cnc-instance-name','ABF_SR') if owner.respond_to?(:set_attribute)
+        end
         groove_sets=groove_geometries(face,@edge)
         raise 'Khong tao duoc duong CNC tren mat Face tham chieu.' unless groove_sets.length==1 && groove_sets[0].length==4
         # Chieu chinh tung diem ve dung mat phang Face trong he toa do local
