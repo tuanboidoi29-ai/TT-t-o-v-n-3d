@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.687",
+  "version": "1.9.688",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.687: Fix SyntaxError do chuoi \\n bi ghi thanh ky tu literal trong led_groove_tool.rb; dong bo SHA-256.",
+  "notes": "1.9.688: Loai bo khoi LED solid tao hinh sai; Group CNC rieng chi chua 4 duong Cutting Line dong phang voi Face cua tam. Mo phong LED khong tao vat the 3D trong model.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.688",
+      "date": "2026-12-25",
+      "notes": "1.9.688: Loai bo khoi LED solid tao hinh sai; Group CNC rieng chi chua 4 duong Cutting Line dong phang voi Face cua tam. Mo phong LED khong tao vat the 3D trong model."
+    },
     {
       "version": "1.9.687",
       "date": "2026-12-25",
