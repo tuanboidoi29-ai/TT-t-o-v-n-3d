@@ -296,7 +296,11 @@ module TranTuanNoiThat
           end
           model.commit_operation
         rescue StandardError
-          model.abort_operation if model.operation?
+          begin
+            model.abort_operation
+          rescue StandardError
+            # Bo qua neu operation da dong; Model SketchUp khong co operation?.
+          end
           raise
         end
       end
