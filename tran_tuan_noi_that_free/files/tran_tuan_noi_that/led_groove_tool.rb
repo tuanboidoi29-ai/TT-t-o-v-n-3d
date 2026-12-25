@@ -232,9 +232,10 @@ module TranTuanNoiThat
         # Giong cach gom duong ranhlua tren tam day:
         # giu nguyen Group tam tham chieu; tao Group con chua Cutting Line
         # truc tiep trong Entities cua Face. Ten Group con lay tu cai dat.
-        configured_instance_name=LedGrooveTool.instance_variable_get(:@name).to_s.strip
-        configured_instance_name='ABF_RANH_LED' if configured_instance_name.empty?
-        configured_instance_name="ABF_#{configured_instance_name}" unless configured_instance_name.start_with?('ABF_')
+        # Ten Instance Group duong CNC LED co dinh theo quy uoc ABF.
+        # Group nay duoc tao truc tiep trong Entities cua tam tham chieu,
+        # nen nam ben trong Group/Component chua Face va duoc nhan dien ABF.
+        configured_instance_name='ABF_RLED'
         groove_sets=groove_geometries(face,@edge)
         raise 'Khong tao duoc duong CNC tren mat Face tham chieu.' unless groove_sets.length==1 && groove_sets[0].length==4
         # Chieu chinh tung diem ve dung mat phang Face trong he toa do local
