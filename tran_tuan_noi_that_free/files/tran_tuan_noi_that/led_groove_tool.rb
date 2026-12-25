@@ -244,6 +244,40 @@ module TranTuanNoiThat
             core.back_material = base_material
             core.set_attribute('ABF','led-preview',true)
             core.set_attribute('ABF','led-glow-core',true)
+
+            # Tao chum sang 3D di ra khoi mat tam theo phap tuyen.
+            # Chan chum hep tai ranh LED, mieng chum mo rong o phia ngoai.
+            beam_depth = 18.mm
+            beam_half_width = groove_w * 1.35
+            beam_base = [
+              origin + (front_vec * u0) + (side_vec * (v0 + groove_w / 2.0 - 0.8.mm)) + (normal_out * 1.1.mm),
+              origin + (front_vec * u1) + (side_vec * (v0 + groove_w / 2.0 - 0.8.mm)) + (normal_out * 1.1.mm),
+              origin + (front_vec * u1) + (side_vec * (v0 + groove_w / 2.0 + 0.8.mm)) + (normal_out * 1.1.mm),
+              origin + (front_vec * u0) + (side_vec * (v0 + groove_w / 2.0 + 0.8.mm)) + (normal_out * 1.1.mm)
+            ]
+            beam_top = [
+              beam_base[0] + (side_vec * -beam_half_width) + (normal_out * beam_depth),
+              beam_base[1] + (side_vec * -beam_half_width) + (normal_out * beam_depth),
+              beam_base[2] + (side_vec * beam_half_width) + (normal_out * beam_depth),
+              beam_base[3] + (side_vec * beam_half_width) + (normal_out * beam_depth)
+            ]
+            beam_mat = model.materials['TT_LED_LIGHT_BEAM'] || model.materials.add('TT_LED_LIGHT_BEAM')
+            beam_mat.color = base_material.color
+            beam_mat.alpha = 0.16
+            beam_faces = [
+              [beam_base[0], beam_base[1], beam_top[1], beam_top[0]],
+              [beam_base[1], beam_base[2], beam_top[2], beam_top[1]],
+              [beam_base[2], beam_base[3], beam_top[3], beam_top[2]],
+              [beam_base[3], beam_base[0], beam_top[0], beam_top[3]],
+              beam_top
+            ].map { |face_pts| group.entities.add_face(face_pts) }
+            raise 'Khong tao duoc the hien chum sang LED.' if beam_faces.any?(&:nil?)
+            beam_faces.each do |beam_face|
+              beam_face.material = beam_mat
+              beam_face.back_material = beam_mat
+              beam_face.set_attribute('ABF','led-preview',true)
+              beam_face.set_attribute('ABF','led-light-beam',true)
+            end
           end
           model.commit_operation
         rescue StandardError
