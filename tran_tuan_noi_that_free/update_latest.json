@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.694",
+  "version": "1.9.695",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.694: Duong CNC nam trong mot Group duy nhat ten instance ABF_HANELED, tao truc tiep ben trong Group/Component cua tam tham chieu; bo Group con Cutting Line.",
+  "notes": "1.9.695: Preview chi theo canh dang hover; chi tao 4 canh Cutting Line cua canh duoc tro chuot, trong Group ABF_HANELED ben trong Group tam tham chieu.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "9e3b1e4502aa53455e78a05a3c66bf979dc72bb65417e2260e8e2f759046c805"
+      "sha256": "5b6b847e2b1de93cdf8a70ecc4cd8d7a7f7765a9ba4b78e2ebb181c7f4e07f3e"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "b43900b61a2c20ef23257c6997a8862e9e2385d9d66a9201dd105f8eb1fb96e5"
+      "sha256": "84a05948b662944eb326c7a02b6c8806d133e0d8f159638d4893790b92e5ae87"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "054b52199a5a31bd7a50a45f904fc90b153c34e0fa3cb21750f6b9757f88c50b"
+      "sha256": "8932d5a64d312a307dbe6423866f32e7ce42c97cae0115086ffedfc99b73ccdc"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.695",
+      "date": "2026-12-25",
+      "notes": "1.9.695: Preview chi theo canh dang hover; chi tao 4 canh Cutting Line cua canh duoc tro chuot, trong Group ABF_HANELED ben trong Group tam tham chieu."
+    },
     {
       "version": "1.9.694",
       "date": "2026-12-25",
