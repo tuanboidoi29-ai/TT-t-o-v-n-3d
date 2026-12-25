@@ -234,46 +234,30 @@ module TranTuanNoiThat
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
           tag.visible=true
-          # Group CNC rieng, dat truc tiep trong Entities dang chua Face
-          # (Group/Component cua tam), khong dua len root Model.
-          # Toa do 4 diem giu nguyen tren mat phang Face, khong dich khoi mat.
-          # Chi tao MOT Group CNC, dat truc tiep ben trong Group/Component
-          # dang chua Face tham chieu. Ten instance bat buoc: ABF_HANELED.
-          group=owner_entities.add_group
-          group.name='ABF_HANELED'
-          group.layer=model.layers[0]
-          group.set_attribute('ABF','is-led-groove',true)
-          group.set_attribute('ABF','is-cutting-line-group',true)
-          group.set_attribute('ABF','machining-face','SELECTED_FACE')
-          group.set_attribute('ABF','groove-side-count',groove_sets.length)
-          group.set_attribute('ABF','cutting-axis','FOUR_PANEL_SIDES')
-          group.set_attribute('ABF','led-beam-direction','FACE_NORMAL')
-          group.set_attribute('ABF','instance-name','ABF_HANELED')
-          group.set_attribute('ABF','preview-sides','HOVERED_EDGE_ONLY')
-          # Tat ca duong Cutting Line nam truc tiep trong Group ABF_HANELED;
-          # khong tao Group con "Cutting Line".
+          # Tao Cutting Line truc tiep trong Entities dang chua Face tham chieu.
+          # Cach nay giup SketchUp chia Face that, thay vi tao Edge nam trong
+          # Group rieng va chi hien thi de len mat ma khong cat Face.
           groove_edges=[]
           groove_sets.each_with_index do |points,side_index|
             4.times do |idx|
-              edge=group.entities.add_line(points[idx],points[(idx+1)%4])
-              raise "Khong tao duoc Cutting Line mat #{side_index+1}, canh #{idx+1}." unless edge && edge.valid?
+              edge=owner_entities.add_line(points[idx],points[(idx+1)%4])
+              raise "Khong tao duoc Cutting Line canh #{idx+1}." unless edge && edge.valid?
               groove_edges << edge
             end
           end
-          raise "Khong tao du duong CNC cho 4 canh." unless groove_edges.length==4
+          raise "Khong tao du 4 canh Cutting Line." unless groove_edges.length==4
           groove_edges.each do |edge|
             edge.layer=tag
             edge.set_attribute('ABF','object-name','ABF_HANELED')
+            edge.set_attribute('ABF','instance-name','ABF_HANELED')
             edge.set_attribute('ABF','is-cutting-line',true)
             edge.set_attribute('ABF','toolpath_type','LED_GROOVE')
             edge.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           end
-          group.set_attribute('ABF','cutting-line-count',groove_edges.length)
           # Khong tao khoi solid cho mo phong LED trong model.
           # Group CNC chi chua 4 Cutting Line; preview LED se hien thi tren viewport,
           # tranh tao thanh mot thanh/khuc vat the 3D sai hinh dang.
-          group.set_attribute('ABF','led-preview-enabled',LedGrooveTool.instance_variable_get(:@preview))
-          group.set_attribute('ABF','led-preview-angle-deg',45)
+          groove_edges.each { |edge| edge.set_attribute('ABF','led-preview-enabled',LedGrooveTool.instance_variable_get(:@preview)) }
           model.commit_operation
         rescue StandardError
           begin
