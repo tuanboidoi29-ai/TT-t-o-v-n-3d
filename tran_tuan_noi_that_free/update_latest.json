@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.681",
+  "version": "1.9.682",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.681: Sửa lỗi chuyển đổi Vector3d khi dựng tia LED 45° trên SketchUp 2022; giữ tạo 4 Cutting Line CNC và đồng bộ SHA-256.",
+  "notes": "1.9.682: Sửa lỗi Vector3d trong hình học rãnh LED; dùng phép toán XYZ tường minh; đồng bộ bootstrap, extension và SHA-256.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.682",
+      "date": "2026-12-25",
+      "notes": "1.9.682: Sửa lỗi Vector3d trong hình học rãnh LED; dùng phép toán XYZ tường minh; đồng bộ bootstrap, extension và SHA-256."
+    },
     {
       "version": "1.9.681",
       "date": "2026-12-25",
