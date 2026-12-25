@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.685",
+  "version": "1.9.686",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.685: Tao tung canh Cutting Line CNC bang Entities#add_line; tao va kiem tra rieng 4 canh, tranh API add_edges chi tra ve 3/4.",
+  "notes": "1.9.686: Tach rieng Group Cutting Line CNC va Group mo phong LED; Group CNC nam trong Entities chua Face cua tam, 4 duong dong phang mat Face.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "81af841e77fd8e98f0e194495283833ff63c9c0d37fce21557f4318c0af6a8b0"
+      "sha256": "0cc5851221b27f903e387e842a5fc5d20644529c71e94dd19b00254287e6117a"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "4972c202079149264453213755c7df39ccac73baaf734118dd70656ad08ff5dc"
+      "sha256": "66a1031f0033a81447146895b86fb75a4fcfb88c1a03a500545ef7ef4d281bd2"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.686",
+      "date": "2026-12-25",
+      "notes": "1.9.686: Tach rieng Group Cutting Line CNC va Group mo phong LED; Group CNC nam trong Entities chua Face cua tam, 4 duong dong phang mat Face."
+    },
     {
       "version": "1.9.685",
       "date": "2026-12-25",
