@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.692",
+  "version": "1.9.693",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.692: Hien thi preview va tao duong Cutting Line CNC theo ca 4 canh trai/phai/truoc/sau cua Face tham chieu; moi canh co mot duong ranh rieng dong phang mat Face.",
+  "notes": "1.9.693: Fix SyntaxError do dong preview-sides bi ghi literal backslash-n; dong bo bootstrap, extension va SHA-256.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "400f3c9aac04141856446fba408440ed93836359ee8e0e9f52c79d2412770b59"
+      "sha256": "059a0ad40799eda93253cc8bc7b38fcd48688a74cabce1f85961b8b30e365696"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "7ffca6f5f22ae3503387fb6561cf52febe99fe11cf9427d46935d535f7d01a1f"
+      "sha256": "e559e399e69231480f016e4314cd8a51857c397de8fb926f753db33431813e73"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.693",
+      "date": "2026-12-25",
+      "notes": "1.9.693: Fix SyntaxError do dong preview-sides bi ghi literal backslash-n; dong bo bootstrap, extension va SHA-256."
+    },
     {
       "version": "1.9.692",
       "date": "2026-12-25",
