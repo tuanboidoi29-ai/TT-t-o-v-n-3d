@@ -122,46 +122,46 @@ module TranTuanNoiThat
         [nil,nil,nil]
       end
       # Tinh hinh hoc preview tu canh bien thuc cua Face; toa do local cua Face.
-      def groove_geometry(face)
-        boundary_edges=face.outer_loop.edges
-        raise "Face tham chieu phai co dung 4 canh bien (hien co #{boundary_edges.length})." unless boundary_edges.length==4
+      # Tao 4 phuong an ranh, moi phuong an song song voi mot canh bien
+      # (trai/phai/truoc/sau), tat ca nam tren cung mat Face.
+      def groove_geometries(face)
+        edges=face.outer_loop.edges
+        raise "Face tham chieu phai co dung 4 canh bien (hien co #{edges.length})." unless edges.length==4
         pts=face.outer_loop.vertices.map { |v| v.position }
         raise 'Face khong du 4 dinh.' unless pts.length==4
         normal=tt_vec(face.normal.x,face.normal.y,face.normal.z)
-        # Doc du ca bon canh that cua Face, khong lay mot canh gan con tro
-        # lam can cu tao duong CNC.
-        edge_data=boundary_edges.map do |edge|
+        origin=pts.first
+        data=edges.map do |edge|
           a=edge.start.position; b=edge.end.position
           vec=tt_vec(b.x-a.x,b.y-a.y,b.z-a.z)
           vec=tt_sub(vec,tt_scale(normal,tt_dot(vec,normal)))
-          [edge,vec,vec.length]
+          raise 'Canh bien Face co chieu dai bang 0.' if vec.length<=0.001
+          vec.normalize!
+          [edge,vec,a,b,a.distance(b)]
         end
-        raise 'Co canh bien Face co chieu dai bang 0.' if edge_data.any? { |item| item[2] <= 0.001 }
-        long=edge_data.max_by { |item| item[2] }
-        short=edge_data.min_by { |item| item[2] }
-        front=tt_vec(long[1].x,long[1].y,long[1].z); front.normalize!
-        side=tt_cross(normal,front)
-        raise 'Khong xac dinh duoc truc ngang cua tam.' if side.length < 0.001
-        side.normalize!
-        origin=pts.first
-        # Lay toa do ca 4 dinh tu 4 canh bien thuc; dung 4 canh de xac dinh
-        # gioi han, khong mac dinh tao duong dua tren canh dang hover.
-        uv=pts.map do |p|
-          v=tt_vec(p.x-origin.x,p.y-origin.y,p.z-origin.z)
-          [tt_dot(v,front),tt_dot(v,side)]
+        width=LedGrooveTool.instance_variable_get(:@width).mm
+        inset=LedGrooveTool.instance_variable_get(:@offset_front).mm
+        raise 'Chieu rong/cach mep ranh khong hop le.' if width<=0 || inset<0
+        # Mat chu nhat hop le: tao 4 duong song song 4 canh, lui vao trong
+        # theo phap tuyen mat Face va chieu dai giua hai goc.
+        result=[]
+        data.each_with_index do |item,i|
+          edge,dir,a,b,len=item
+          inward=tt_cross(normal,dir)
+          # Xac dinh huong lui vao trong bang tam Face.
+          center=Geom::Point3d.new((a.x+b.x+pts[(i+2)%4].x+pts[(i+3)%4].x)/4.0,
+                                   (a.y+b.y+pts[(i+2)%4].y+pts[(i+3)%4].y)/4.0,
+                                   (a.z+b.z+pts[(i+2)%4].z+pts[(i+3)%4].z)/4.0)
+          mid=Geom::Point3d.new((a.x+b.x)/2.0,(a.y+b.y)/2.0,(a.z+b.z)/2.0)
+          toward=tt_vec(center.x-mid.x,center.y-mid.y,center.z-mid.z)
+          inward=tt_scale(inward,-1.0) if tt_dot(inward,toward)<0
+          groove_start=tt_point(a,tt_scale(dir,inset),tt_scale(inward,inset))
+          groove_end=tt_point(b,tt_scale(dir,-inset),tt_scale(inward,inset))
+          p3=tt_point(groove_end,tt_scale(inward,width))
+          p4=tt_point(groove_start,tt_scale(inward,width))
+          result << [groove_start,groove_end,p3,p4]
         end
-        min_u,max_u=uv.map(&:first).minmax
-        min_v,max_v=uv.map(&:last).minmax
-        off_side=LedGrooveTool.instance_variable_get(:@offset_side).mm
-        off_front=LedGrooveTool.instance_variable_get(:@offset_front).mm
-        groove_w=LedGrooveTool.instance_variable_get(:@width).mm
-        raise 'Kich thuoc/cach mep vuot qua mat tam.' if off_side*2 >= (max_u-min_u) || off_front+groove_w >= (max_v-min_v)
-        u0=min_u+off_side; u1=max_u-off_side
-        v0=min_v+off_front; v1=v0+groove_w
-        points=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map do |u,v|
-          tt_point(origin,tt_scale(front,u),tt_scale(side,v))
-        end
-        [points,long[2],short[2]]
+        result
       end
 
       def onMouseMove(_f,x,y,view)
@@ -176,11 +176,12 @@ module TranTuanNoiThat
         view.drawing_color=Sketchup::Color.new(0,220,255,45)
         view.draw(GL_POLYGON,face_pts) if face_pts.length>=3
         begin
-          groove_pts,_,_=groove_geometry(@hover_face)
-          world_pts=groove_pts.map { |p| p.transform(tr) }
+          groove_sets=groove_geometries(@hover_face)
           view.drawing_color=Sketchup::Color.new(255,70,0)
           view.line_width=3
-          view.draw(GL_LINE_LOOP,world_pts)
+          groove_sets.each do |groove_pts|
+            view.draw(GL_LINE_LOOP,groove_pts.map { |p| p.transform(tr) })
+          end
         rescue StandardError
         end
         # Hien thi du 4 canh bien cua Face tham chieu; khong chi to canh gan chuot.
@@ -226,7 +227,7 @@ module TranTuanNoiThat
             face_parent.entities
           end
         raise 'Không lấy được vùng hình học chứa Face (parent không có Entities).' unless owner_entities && owner_entities.respond_to?(:add_group)
-        points,long_length,short_length=groove_geometry(face)
+        groove_sets=groove_geometries(face)
         model.start_operation('Tạo rãnh LED',true)
         begin
           tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
@@ -240,8 +241,8 @@ module TranTuanNoiThat
           group.set_attribute('ABF','is-led-groove',true)
           group.set_attribute('ABF','is-cutting-line-group',true)
           group.set_attribute('ABF','machining-face','SELECTED_FACE')
-          group.set_attribute('ABF','long-edge-mm',long_length.to_mm)
-          group.set_attribute('ABF','short-edge-mm',short_length.to_mm)
+          group.set_attribute('ABF','groove-side-count',groove_sets.length)
+          
           group.set_attribute('ABF','cutting-axis','LONG_EDGE')
           group.set_attribute('ABF','led-beam-direction','FACE_NORMAL')
           group.set_attribute('ABF','instance-name',group.name)
@@ -254,12 +255,14 @@ module TranTuanNoiThat
           cutting_group.set_attribute('ABF','machining-face','SELECTED_FACE')
           # Tao 4 Edge rieng trong Group con, khong tao Face.
           groove_edges=[]
-          4.times do |idx|
-            edge=cutting_group.entities.add_line(points[idx],points[(idx+1)%4])
-            raise "Khong tao duoc canh Cutting Line so #{idx+1}." unless edge && edge.valid?
-            groove_edges << edge
+          groove_sets.each_with_index do |points,side_index|
+            4.times do |idx|
+              edge=cutting_group.entities.add_line(points[idx],points[(idx+1)%4])
+              raise "Khong tao duoc Cutting Line mat #{side_index+1}, canh #{idx+1}." unless edge && edge.valid?
+              groove_edges << edge
+            end
           end
-          raise "Khong tao du 4 Cutting Line (tao duoc #{groove_edges.length}/4)." unless groove_edges.length==4
+          raise "Khong tao du duong CNC cho 4 canh." unless groove_edges.length==16
           groove_edges.each do |edge|
             edge.layer=tag
             edge.set_attribute('ABF','object-name',cutting_group.name)
@@ -267,7 +270,7 @@ module TranTuanNoiThat
             edge.set_attribute('ABF','toolpath_type','LED_GROOVE')
             edge.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           end
-          cutting_group.set_attribute('ABF','cutting-line-count',groove_edges.length)
+          cutting_group.set_attribute('ABF','cutting-line-count',groove_edges.length)\n          cutting_group.set_attribute('ABF','preview-sides','LEFT|RIGHT|FRONT|BACK')
           group.set_attribute('ABF','cutting-line-count',groove_edges.length)
           group.set_attribute('ABF','cutting-line-child','Cutting Line')
           # Khong tao khoi solid cho mo phong LED trong model.
