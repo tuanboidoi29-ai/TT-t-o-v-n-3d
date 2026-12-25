@@ -226,9 +226,16 @@ module TranTuanNoiThat
             base_half = [groove_w * 0.22, 0.8.mm].max
             # Truc chum LED lech 45 do so voi phap tuyen mat tam:
             # vua vuong goc voi ranh, vua huong ra ngoai khong gian.
-            ray_dir = Geom::Vector3d.new(normal_out.x,normal_out.y,normal_out.z)
-            ray_dir.length = 1.0
-            ray_dir = ray_dir * Math.cos(45.0*Math::PI/180.0) + side_vec * Math.sin(45.0*Math::PI/180.0)
+            # Tao vector tia bang toa do XYZ tuong minh, khong dung phep
+            # cong/tru Vector3d de tranh loi convert Vector3d tren SketchUp 2022.
+            angle = 45.0 * Math::PI / 180.0
+            c45 = Math.cos(angle)
+            s45 = Math.sin(angle)
+            ray_dir = Geom::Vector3d.new(
+              normal_out.x*c45 + side_vec.x*s45,
+              normal_out.y*c45 + side_vec.y*s45,
+              normal_out.z*c45 + side_vec.z*s45
+            )
             ray_dir.normalize!
             beam_base = [
               origin + (front_vec*u0) + (side_vec*(mid_v-base_half)) + (normal_out*0.8.mm),
@@ -236,12 +243,13 @@ module TranTuanNoiThat
               origin + (front_vec*u1) + (side_vec*(mid_v+base_half)) + (normal_out*0.8.mm),
               origin + (front_vec*u0) + (side_vec*(mid_v+base_half)) + (normal_out*0.8.mm)
             ]
-            beam_top = [
-              beam_base[0] + (side_vec*(-beam_half_width)) + (ray_dir*beam_depth),
-              beam_base[1] + (side_vec*(-beam_half_width)) + (ray_dir*beam_depth),
-              beam_base[2] + (side_vec*beam_half_width) + (ray_dir*beam_depth),
-              beam_base[3] + (side_vec*beam_half_width) + (ray_dir*beam_depth)
-            ]
+            beam_top = beam_base.each_with_index.map do |base_point,index|
+              side_sign = (index < 2 ? -1.0 : 1.0)
+              dx = side_vec.x * beam_half_width * side_sign + ray_dir.x * beam_depth
+              dy = side_vec.y * beam_half_width * side_sign + ray_dir.y * beam_depth
+              dz = side_vec.z * beam_half_width * side_sign + ray_dir.z * beam_depth
+              Geom::Point3d.new(base_point.x+dx,base_point.y+dy,base_point.z+dz)
+            end
             beam_mat = model.materials['TT_LED_LIGHT_BEAM'] || model.materials.add('TT_LED_LIGHT_BEAM')
             beam_mat.color = base_material.color
             beam_mat.alpha = 0.42
