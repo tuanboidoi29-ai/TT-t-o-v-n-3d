@@ -73,7 +73,8 @@ module TranTuanNoiThat
         face=ip.face
         path = (ip.instance_path.to_a rescue [])
         owner = path.reverse.find { |item| item.is_a?(Sketchup::Group) || item.is_a?(Sketchup::ComponentInstance) }
-        return [nil,nil,nil] unless owner
+        # Cho phep Face nam truc tiep trong Model (khong Group) hoac trong
+        # Group/Component; khong chan thao tac khi instance_path khong co owner.
         LedGrooveTool.instance_variable_set(:@owner,owner)
         best_edge=nil
         best_distance=nil
@@ -219,80 +220,46 @@ module TranTuanNoiThat
             edge.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           end
           if LedGrooveTool.instance_variable_get(:@preview)
-            # LED glow: tao cac lop sang mo rong tren mat tam va nhich ra
-            # khoi be mat theo phap tuyen de tranh z-fighting. Day la hieu ung
-            # phat sang hien thi, khong thay doi kich thuoc/tinh chat tam.
+            # Chum LED la lang 3D mo rong theo phap tuyen mat tam.
+            # Chi tao mot khoi chum duy nhat, tranh cac Face halo trung mat
+            # lam SketchUp tu dong ghep/xoa Face va rollback ca Cutting Line.
             base_material = LedGrooveTool.led_material(model)
-            normal_out = Geom::Vector3d.new(normal.x, normal.y, normal.z)
-            # Chieu sang ra phia ngoai mat tam; 3 lop halo co do rong/alpha giam dan.
-            glow_specs = [
-              [groove_w * 3.8, 18, 'TT_LED_GLOW_OUTER'],
-              [groove_w * 2.6, 34, 'TT_LED_GLOW_MID'],
-              [groove_w * 1.7, 62, 'TT_LED_GLOW_INNER']
-            ]
-            rgb = base_material.color
-            glow_specs.each do |glow_width, alpha, mat_name|
-              half = glow_width / 2.0
-              glow_v0 = v0 + groove_w / 2.0 - half
-              glow_v1 = v0 + groove_w / 2.0 + half
-              glow_pts = [
-                [u0, glow_v0], [u1, glow_v0],
-                [u1, glow_v1], [u0, glow_v1]
-              ].map do |u, v|
-                origin + (front_vec * u) + (side_vec * v) + (normal_out * 0.6.mm)
-              end
-              mat = model.materials[mat_name] || model.materials.add(mat_name)
-              mat.color = rgb
-              mat.alpha = alpha / 100.0
-              glow_face = group.entities.add_face(glow_pts)
-              raise 'Khong tao duoc lop anh sang LED.' unless glow_face
-              glow_face.material = mat
-              glow_face.back_material = mat
-              glow_face.set_attribute('ABF','led-preview',true)
-              glow_face.set_attribute('ABF','led-glow-layer',mat_name)
-            end
-            # Loi LED o giua ranh, cung duoc dua ra ngoai mat tam de nhin thay.
-            core_pts = points.map { |pt| pt + (normal_out * 0.9.mm) }
-            core = group.entities.add_face(core_pts)
-            raise 'Khong the tao loi sang LED.' unless core
-            core.material = base_material
-            core.back_material = base_material
-            core.set_attribute('ABF','led-preview',true)
-            core.set_attribute('ABF','led-glow-core',true)
-
-            # Tao chum sang 3D di ra khoi mat tam theo phap tuyen.
-            # Chan chum hep tai ranh LED, mieng chum mo rong o phia ngoai.
-            beam_depth = 18.mm
-            beam_half_width = groove_w * 1.35
+            normal_out = Geom::Vector3d.new(normal.x,normal.y,normal.z)
+            beam_depth = 24.mm
+            beam_half_width = [groove_w * 1.5, 8.mm].max
+            mid_v = v0 + groove_w / 2.0
+            base_half = [groove_w * 0.22, 0.8.mm].max
             beam_base = [
-              origin + (front_vec * u0) + (side_vec * (v0 + groove_w / 2.0 - 0.8.mm)) + (normal_out * 1.1.mm),
-              origin + (front_vec * u1) + (side_vec * (v0 + groove_w / 2.0 - 0.8.mm)) + (normal_out * 1.1.mm),
-              origin + (front_vec * u1) + (side_vec * (v0 + groove_w / 2.0 + 0.8.mm)) + (normal_out * 1.1.mm),
-              origin + (front_vec * u0) + (side_vec * (v0 + groove_w / 2.0 + 0.8.mm)) + (normal_out * 1.1.mm)
+              origin + (front_vec*u0) + (side_vec*(mid_v-base_half)) + (normal_out*0.8.mm),
+              origin + (front_vec*u1) + (side_vec*(mid_v-base_half)) + (normal_out*0.8.mm),
+              origin + (front_vec*u1) + (side_vec*(mid_v+base_half)) + (normal_out*0.8.mm),
+              origin + (front_vec*u0) + (side_vec*(mid_v+base_half)) + (normal_out*0.8.mm)
             ]
             beam_top = [
-              beam_base[0] + (side_vec * -beam_half_width) + (normal_out * beam_depth),
-              beam_base[1] + (side_vec * -beam_half_width) + (normal_out * beam_depth),
-              beam_base[2] + (side_vec * beam_half_width) + (normal_out * beam_depth),
-              beam_base[3] + (side_vec * beam_half_width) + (normal_out * beam_depth)
+              beam_base[0] + (side_vec*(-beam_half_width)) + (normal_out*beam_depth),
+              beam_base[1] + (side_vec*(-beam_half_width)) + (normal_out*beam_depth),
+              beam_base[2] + (side_vec*beam_half_width) + (normal_out*beam_depth),
+              beam_base[3] + (side_vec*beam_half_width) + (normal_out*beam_depth)
             ]
             beam_mat = model.materials['TT_LED_LIGHT_BEAM'] || model.materials.add('TT_LED_LIGHT_BEAM')
             beam_mat.color = base_material.color
-            beam_mat.alpha = 0.16
+            beam_mat.alpha = 0.42
             beam_faces = [
-              [beam_base[0], beam_base[1], beam_top[1], beam_top[0]],
-              [beam_base[1], beam_base[2], beam_top[2], beam_top[1]],
-              [beam_base[2], beam_base[3], beam_top[3], beam_top[2]],
-              [beam_base[3], beam_base[0], beam_top[0], beam_top[3]],
+              [beam_base[0],beam_base[1],beam_top[1],beam_top[0]],
+              [beam_base[1],beam_base[2],beam_top[2],beam_top[1]],
+              [beam_base[2],beam_base[3],beam_top[3],beam_top[2]],
+              [beam_base[3],beam_base[0],beam_top[0],beam_top[3]],
               beam_top
             ].map { |face_pts| group.entities.add_face(face_pts) }
-            raise 'Khong tao duoc the hien chum sang LED.' if beam_faces.any?(&:nil?)
+            raise 'Khong tao duoc khoi chum sang LED 3D.' if beam_faces.any?(&:nil?)
             beam_faces.each do |beam_face|
               beam_face.material = beam_mat
               beam_face.back_material = beam_mat
               beam_face.set_attribute('ABF','led-preview',true)
               beam_face.set_attribute('ABF','led-light-beam',true)
             end
+            beam_edges = group.entities.add_edges(beam_base + beam_top + [beam_base[0]])
+            beam_edges.each { |beam_edge| beam_edge.layer = model.layers[0] if beam_edge.valid? }
           end
           model.commit_operation
         rescue StandardError
