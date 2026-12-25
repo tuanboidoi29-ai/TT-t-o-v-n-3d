@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.686",
+  "version": "1.9.687",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.686: Tach rieng Group Cutting Line CNC va Group mo phong LED; Group CNC nam trong Entities chua Face cua tam, 4 duong dong phang mat Face.",
+  "notes": "1.9.687: Fix SyntaxError do chuoi \\n bi ghi thanh ky tu literal trong led_groove_tool.rb; dong bo SHA-256.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "0cc5851221b27f903e387e842a5fc5d20644529c71e94dd19b00254287e6117a"
+      "sha256": "35829e89084f50678882ea78b1661fb1dd971f19023230dc11d34dcbfbcd3993"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "66a1031f0033a81447146895b86fb75a4fcfb88c1a03a500545ef7ef4d281bd2"
+      "sha256": "362bab478ddd183fce5f16c86124a0cb2b02aca1db9051468134cca4fcffa83f"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "7eccd405bbb9cfadee281b84ae9f5375833c55a7e391bee3dba466f3d55ada36"
+      "sha256": "6d86ee0696c6a422199a1f68db17f784346669352309e07690726b6b4a2a8d15"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.687",
+      "date": "2026-12-25",
+      "notes": "1.9.687: Fix SyntaxError do chuoi \\n bi ghi thanh ky tu literal trong led_groove_tool.rb; dong bo SHA-256."
+    },
     {
       "version": "1.9.686",
       "date": "2026-12-25",
