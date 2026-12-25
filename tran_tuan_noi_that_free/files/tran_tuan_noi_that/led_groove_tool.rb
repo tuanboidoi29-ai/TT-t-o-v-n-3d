@@ -123,23 +123,29 @@ module TranTuanNoiThat
       end
       # Tinh hinh hoc preview tu canh bien thuc cua Face; toa do local cua Face.
       def groove_geometry(face)
+        boundary_edges=face.outer_loop.edges
+        raise "Face tham chieu phai co dung 4 canh bien (hien co #{boundary_edges.length})." unless boundary_edges.length==4
         pts=face.outer_loop.vertices.map { |v| v.position }
-        raise 'Face khong du dinh de tao ranh.' if pts.length < 4
+        raise 'Face khong du 4 dinh.' unless pts.length==4
         normal=tt_vec(face.normal.x,face.normal.y,face.normal.z)
-        edges=face.outer_loop.edges.map do |edge|
+        # Doc du ca bon canh that cua Face, khong lay mot canh gan con tro
+        # lam can cu tao duong CNC.
+        edge_data=boundary_edges.map do |edge|
           a=edge.start.position; b=edge.end.position
           vec=tt_vec(b.x-a.x,b.y-a.y,b.z-a.z)
           vec=tt_sub(vec,tt_scale(normal,tt_dot(vec,normal)))
           [edge,vec,vec.length]
-        end.select { |item| item[2] > 0.001 }
-        raise 'Khong doc duoc canh bien Face.' if edges.length < 4
-        long=edges.max_by { |item| item[2] }
-        short=edges.min_by { |item| item[2] }
+        end
+        raise 'Co canh bien Face co chieu dai bang 0.' if edge_data.any? { |item| item[2] <= 0.001 }
+        long=edge_data.max_by { |item| item[2] }
+        short=edge_data.min_by { |item| item[2] }
         front=tt_vec(long[1].x,long[1].y,long[1].z); front.normalize!
         side=tt_cross(normal,front)
         raise 'Khong xac dinh duoc truc ngang cua tam.' if side.length < 0.001
         side.normalize!
         origin=pts.first
+        # Lay toa do ca 4 dinh tu 4 canh bien thuc; dung 4 canh de xac dinh
+        # gioi han, khong mac dinh tao duong dua tren canh dang hover.
         uv=pts.map do |p|
           v=tt_vec(p.x-origin.x,p.y-origin.y,p.z-origin.z)
           [tt_dot(v,front),tt_dot(v,side)]
@@ -177,10 +183,12 @@ module TranTuanNoiThat
           view.draw(GL_LINE_LOOP,world_pts)
         rescue StandardError
         end
-        if @hover_edge && @hover_edge.valid?
-          view.drawing_color=Sketchup::Color.new(255,150,0)
-          view.line_width=2
-          a=@hover_edge.start.position.transform(tr); b=@hover_edge.end.position.transform(tr)
+        # Hien thi du 4 canh bien cua Face tham chieu; khong chi to canh gan chuot.
+        boundary=@hover_face.outer_loop.edges
+        view.drawing_color=Sketchup::Color.new(255,150,0)
+        view.line_width=2
+        boundary.each do |edge|
+          a=edge.start.position.transform(tr); b=edge.end.position.transform(tr)
           view.draw(GL_LINES,[a,b])
         end
       rescue StandardError
