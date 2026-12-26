@@ -29,9 +29,9 @@ jobs:
           grep -Fq "VERSION = '2.0.1'" tran_tuan_noi_that_release/files/tran_tuan_noi_that/license_rsa_offline_v201_patch.rb
           grep -Fq "VERSION = '2.0.2'" tran_tuan_noi_that_release/files/tran_tuan_noi_that/license_rsa_offline_v202_patch.rb
           grep -Fq "VERSION = '1.0.1'" tran_tuan_noi_that_release/files/TT_TranTuan_UpdateLoader.rb
-          grep -Fq "VERSION = '1.9.719'" tran_tuan_noi_that_release/files/tran_tuan_noi_that/bootstrap.rb
-          grep -Fq "VERSION = '1.9.719'" tran_tuan_noi_that_release/files/tran_tuan_noi_that/settings.rb
-          grep -Fq "ext.version = '1.9.719'" tran_tuan_noi_that_release/files/TranTuanNoiThat.rb
+          grep -Fq "VERSION = '1.9.720'" tran_tuan_noi_that_release/files/tran_tuan_noi_that/bootstrap.rb
+          grep -Fq "VERSION = '1.9.720'" tran_tuan_noi_that_release/files/tran_tuan_noi_that/settings.rb
+          grep -Fq "ext.version = '1.9.720'" tran_tuan_noi_that_release/files/TranTuanNoiThat.rb
           grep -Fq "def silent_update?" tran_tuan_noi_that_release/files/tran_tuan_noi_that/updater.rb
           grep -Fq "check(false)" tran_tuan_noi_that_release/files/TT_TranTuan_UpdateLoader.rb
           grep -Fq "Sketchup.load(base)" tran_tuan_noi_that_release/files/tran_tuan_noi_that/bootstrap.rb
@@ -46,7 +46,7 @@ jobs:
           grep -Fq "contact.svg" tran_tuan_noi_that_release/files/tran_tuan_noi_that/bootstrap.rb
           ! grep -Eq 'license_payment_v110|license_owner_admin|license_commercial|license_rsa_v150|tt-license-check|tt-license-payment|tt-license-admin|commercial_enforcement' tran_tuan_noi_that_release/files/tran_tuan_noi_that/settings.rb tran_tuan_noi_that_release/files/tran_tuan_noi_that/bootstrap.rb
 
-      - name: Validate 1.9.719 manifests
+      - name: Validate 1.9.720 manifests
         shell: bash
         run: |
           set -euo pipefail
@@ -54,7 +54,7 @@ jobs:
           require 'json'
           %w[update_latest.json update.json].each do |name|
             data = JSON.parse(File.binread(File.join('tran_tuan_noi_that_release', name)))
-            raise 'version' unless data['version'] == '1.9.719'
+            raise 'version' unless data['version'] == '1.9.720'
             raise 'round version' unless data['round_version'] == '2.2.10'
             raise 'license' unless data['license_version'] == '2.0.2'
             raise 'bridge' unless data['updater_bridge_version'] == '1.0.1'
@@ -76,7 +76,7 @@ jobs:
             ]
             required.each { |p| raise "manifest missing #{p}" unless paths.include?(p) }
           end
-          puts 'MANIFEST 1.9.719 OK'
+          puts 'MANIFEST 1.9.720 OK'
           RUBY
 
       - name: Test saved cutter diameter and radius ratio
