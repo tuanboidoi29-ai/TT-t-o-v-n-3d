@@ -186,6 +186,52 @@ module TranTuanNoiThat
         update_status
       end
 
+      def offset_contact_edges(target, edges, layer, reference)
+        distance = Contact.offset_mm.mm
+        if distance <= 0
+          edges.each { |edge| edge.layer = layer }
+          return
+        end
+        inverse = target.transformation.inverse
+        ref_center = reference.bounds.center.transform(inverse)
+        offsets = Hash.new { |hash, vertex| hash[vertex] = [] }
+        edges.each do |edge|
+          tangent = edge.end.position - edge.start.position
+          next if tangent.length < 0.001
+          tangent.normalize!
+          face = edge.faces.find { |f| f.valid? }
+          next unless face
+          direction = tangent.cross(face.normal)
+          next if direction.length < 0.001
+          direction.normalize!
+          midpoint = Geom::Point3d.linear_combination(0.5, edge.start.position, 0.5, edge.end.position)
+          toward_reference = ref_center - midpoint
+          direction.reverse! if direction.dot(toward_reference) > 0
+          offsets[edge.start] << direction
+          offsets[edge.end] << direction
+        end
+        moved = {}
+        offsets.each do |vertex, vectors|
+          sum = Geom::Vector3d.new(0, 0, 0)
+          vectors.each { |vector| sum += vector }
+          next if sum.length < 0.001
+          sum.normalize!
+          moved[vertex] = vertex.position.offset(sum, distance)
+        end
+        edges.each do |edge|
+          a = moved[edge.start]
+          b = moved[edge.end]
+          next unless a && b && a.distance(b) > 0.001
+          shifted = target.definition.entities.add_line(a, b)
+          if shifted
+            shifted.layer = layer
+            shifted.set_attribute('TT_CONTACT', 'offset_of', edge.persistent_id)
+          end
+          edge.hidden = true
+          edge.layer = layer
+        end
+      end
+
       def execute
         unless @reference && @reference.valid?
           UI.messagebox('Hãy click chọn khối A làm khối chuẩn trước.')
@@ -207,6 +253,9 @@ module TranTuanNoiThat
             begin
               raise 'Khối B không còn hợp lệ.' unless target.valid?
               raise 'Chỉ hỗ trợ Group và Component.' unless target.respond_to?(:definition) && target.definition.respond_to?(:entities)
+              if target.is_a?(Sketchup::ComponentInstance) && target.definition.instances.length > 1
+                target.make_unique
+              end
               target_entities = target.definition.entities
               before = target_entities.grep(Sketchup::Edge).map(&:persistent_id)
               target_entities.intersect_with(
@@ -219,8 +268,8 @@ module TranTuanNoiThat
               after = target_entities.grep(Sketchup::Edge)
               fresh = after.reject { |edge| before.include?(edge.persistent_id) }
               raise 'Không tìm thấy giao tuyến hình học. Hai khối có thể chỉ chạm tiếp tuyến hoặc không giao nhau.' if fresh.empty?
+              offset_contact_edges(target, fresh, layer, @reference)
               fresh.each do |edge|
-                edge.layer = layer
                 edge.set_attribute('TT_CONTACT', 'created_by', 'TranTuanNoiThat')
                 edge.set_attribute('TT_CONTACT', 'reference_pid', @reference.persistent_id)
                 edge.set_attribute('TT_CONTACT', 'offset_mm', Contact.offset_mm)
