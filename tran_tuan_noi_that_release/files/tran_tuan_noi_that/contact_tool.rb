@@ -265,12 +265,15 @@ module TranTuanNoiThat
               end
               target_entities = target.definition.entities
               before = target_entities.grep(Sketchup::Edge).map(&:persistent_id)
+              reference_entities = @reference.definition.entities
+              reference_faces = reference_entities.grep(Sketchup::Face)
+              raise 'Khối A không có mặt hình học để tính tiếp diện.' if reference_faces.empty?
               target_entities.intersect_with(
                 false,
                 target.transformation,
-                target_entities,
+                reference_entities,
                 @reference.transformation,
-                @reference.definition.entities
+                reference_faces
               )
               after = target_entities.grep(Sketchup::Edge)
               fresh = after.reject { |edge| before.include?(edge.persistent_id) }
