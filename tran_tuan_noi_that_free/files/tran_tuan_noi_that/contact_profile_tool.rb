@@ -136,7 +136,7 @@ module TranTuanNoiThat
       end
       def status
         if @reference
-          Sketchup.status_text = "TẠO TIẾP DIỆN | A: #{@reference.name} | B đã chọn: #{@targets.length} | ENTER tự quét tấm tiếp giáp | TAB cài đặt | Click chọn lại | ESC hủy"
+          Sketchup.status_text = "TẠO TIẾP DIỆN | A: #{@reference.name} | B đã chọn: #{@targets.length} | ENTER tạo đúng đoạn cạnh tiếp xúc | TAB cài đặt | Click chọn lại | ESC hủy"
         else
           Sketchup.status_text = 'TẠO TIẾP DIỆN | Click chọn khối A làm chuẩn | TAB cài đặt'
         end
@@ -346,10 +346,10 @@ module TranTuanNoiThat
               rescue StandardError => intersection_error
                 puts "[TT ContactProfile intersect] #{intersection_error.class}: #{intersection_error.message}"
               end
-              fresh = entities.grep(Sketchup::Edge).reject { |e| before.include?(e.persistent_id) }
-              fresh = touching_face_edges(target, @reference, entities) if fresh.empty?
-              fresh = touching_edge_edges(target, @reference, entities) if fresh.empty?
-              raise 'Không tìm thấy mặt hoặc cạnh tiếp giáp với tấm chuẩn.' if fresh.empty?
+              # Ưu tiên đoạn cạnh trùng nhau thực tế; không lấy đường bao mặt
+              # hoặc các giao tuyến khác không phải cạnh tiếp xúc.
+              fresh = touching_edge_edges(target, @reference, entities)
+              raise 'Không tìm thấy đoạn cạnh nào của tấm này tiếp xúc với cạnh tấm chuẩn.' if fresh.empty?
               offset_edges(target, fresh, layer)
               target.name = "#{ContactProfile.prefix}#{target.name}" unless target.name.to_s.start_with?(ContactProfile.prefix)
               target.set_attribute('TT_CONTACT_PROFILE','reference_pid',@reference.persistent_id)
