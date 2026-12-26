@@ -12,7 +12,7 @@ module TranTuanNoiThat
 
     ext = SketchupExtension.new('TRẦN TUẤN NỘI THẤT', "#{runtime_folder}/bootstrap")
     ext.description = 'Bản thương mại TRẦN TUẤN: RSA theo MÃ MÁY; cảnh báo bản quyền không modal, có nút đóng và ESC.'
-    ext.version = '1.9.60'
+    ext.version = '1.9.61'
     ext.creator = 'TRẦN TUẤN'
     ext.copyright = '2026 TRẦN TUẤN'
     Sketchup.register_extension(ext, true)
