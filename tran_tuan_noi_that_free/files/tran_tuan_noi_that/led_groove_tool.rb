@@ -8,7 +8,7 @@ module TranTuanNoiThat
     @offset_front = 30.0
     @width = 10.0
     @cutter_diameter = 6.0
-    @name = 'ABF_RANH_LED'
+    @name = 'ABF_'
     @tag_name = 'HANEN'
     @preview = true
     @led_color = 'Trắng'
@@ -19,6 +19,16 @@ module TranTuanNoiThat
       # Không bắt buộc chọn Group trước: Tool tự lấy Group cha từ InstancePath
       # khi người dùng rê chuột lên Face của tấm.
       @owner = nil
+      # Nap lai lan luot toan bo thong so da luu tu cac lan su dung truoc.
+      @offset_side = Sketchup.read_default('TranTuanNoiThat_LED', 'offset_side', @offset_side).to_f
+      @offset_front = Sketchup.read_default('TranTuanNoiThat_LED', 'offset_front', @offset_front).to_f
+      @width = Sketchup.read_default('TranTuanNoiThat_LED', 'width', @width).to_f
+      @cutter_diameter = Sketchup.read_default('TranTuanNoiThat_LED', 'cutter_diameter', @cutter_diameter).to_f
+      @name = Sketchup.read_default('TranTuanNoiThat_LED', 'instance_name', @name).to_s
+      @tag_name = Sketchup.read_default('TranTuanNoiThat_LED', 'tag_name', @tag_name).to_s
+      @preview = Sketchup.read_default('TranTuanNoiThat_LED', 'preview', @preview) == true
+      @led_color = Sketchup.read_default('TranTuanNoiThat_LED', 'led_color', @led_color).to_s
+      @brightness = Sketchup.read_default('TranTuanNoiThat_LED', 'brightness', @brightness).to_i
       @settings = [@offset_side,@offset_front,@width,@cutter_diameter,@name,@tag_name,@preview ? 'Bật' : 'Tắt',@led_color,@brightness]
       labels = ['Cách 2 mép bên (mm):','Cách mép trước (mm):','Rộng rãnh LED (mm):','Đường kính dao CNC (mm) - bo 4 góc R=0.75*(D/2):','Tên Instance Group Cutting Line:','Layer / Tag (mặc định HANEN):','Mô phỏng LED:','Màu LED:','Cường độ sáng (%):']
       lists = ['', '', '', '', '', '', 'Bật|Tắt', 'Trắng|Vàng|Xanh dương|Đỏ|Xanh lá', '']
@@ -30,6 +40,18 @@ module TranTuanNoiThat
       @preview = a[6] == 'Bật'; @led_color = a[7]; @brightness = [[a[8].to_i,0].max,100].min
       raise 'Thông số khoảng cách, chiều rộng và đường kính dao phải lớn hơn 0.' if [@offset_side,@offset_front,@width,@cutter_diameter].any? { |v| v <= 0 }
       raise 'Tên Instance và Tag không được để trống.' if @name.empty? || @tag_name.empty?
+      # Luu ngay cac gia tri hop le vao SketchUp Preferences de lan sau tu nap lai.
+      {
+        'offset_side'=>@offset_side,
+        'offset_front'=>@offset_front,
+        'width'=>@width,
+        'cutter_diameter'=>@cutter_diameter,
+        'instance_name'=>@name,
+        'tag_name'=>@tag_name,
+        'preview'=>@preview,
+        'led_color'=>@led_color,
+        'brightness'=>@brightness
+      }.each { |key,value| Sketchup.write_default('TranTuanNoiThat_LED',key,value) }
       @ip = Sketchup::InputPoint.new
       @face = nil
       @edge = nil
