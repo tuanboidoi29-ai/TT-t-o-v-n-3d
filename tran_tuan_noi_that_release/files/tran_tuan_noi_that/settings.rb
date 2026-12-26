@@ -50,10 +50,11 @@ module TranTuanNoiThat
         raise 'Đường kính dao bo góc phải lớn hơn 0.' unless diameter.finite? && diameter > 0
 
         TranTuanNoiThat.save_setting('thickness', thickness)
+        TranTuanNoiThat::Contact.save_settings(data['contact_offset_mm'], data['contact_instance_prefix'], data['contact_layer_name']) if defined?(TranTuanNoiThat::Contact)
         TranTuanNoiThat::Round.set_tool_diameter(diameter) if defined?(TranTuanNoiThat::Round)
         TranTuanNoiThat.save_setting('auto_update', !!data['auto_update'])
         TranTuanNoiThat.save_setting('update_channel', data['channel'].to_s)
-        %w[board box drawer round grain layout_stats].each do |feature|
+        %w[board box drawer round grain layout_stats contact].each do |feature|
           TranTuanNoiThat.save_setting("feature_#{feature}", !!data["feature_#{feature}"])
         end
         TranTuanNoiThat.refresh_feature_commands
@@ -74,6 +75,9 @@ module TranTuanNoiThat
         version: TranTuanNoiThat.current_version,
         thickness: TranTuanNoiThat.setting('thickness', 18.0),
         round_tool_diameter: (defined?(TranTuanNoiThat::Round) ? TranTuanNoiThat::Round.tool_diameter : TranTuanNoiThat.setting('round_tool_diameter', 6.0)),
+        contact_offset_mm: TranTuanNoiThat.setting('contact_offset_mm', 0.1),
+        contact_instance_prefix: TranTuanNoiThat.setting('contact_instance_prefix', 'ABF_'),
+        contact_layer_name: TranTuanNoiThat.setting('contact_layer_name', 'HANEN'),
         auto_update: TranTuanNoiThat.setting('auto_update', true),
         channel: TranTuanNoiThat.setting('update_channel', 'stable'),
         feature_board: TranTuanNoiThat.feature_enabled?(:board),
@@ -81,7 +85,8 @@ module TranTuanNoiThat
         feature_drawer: TranTuanNoiThat.feature_enabled?(:drawer),
         feature_round: TranTuanNoiThat.feature_enabled?(:round),
         feature_grain: TranTuanNoiThat.feature_enabled?(:grain),
-        feature_layout_stats: TranTuanNoiThat.feature_enabled?(:layout_stats)
+        feature_layout_stats: TranTuanNoiThat.feature_enabled?(:layout_stats),
+        feature_contact: TranTuanNoiThat.feature_enabled?(:contact)
       }
       @dialog.execute_script("window.setSettings(#{JSON.generate(payload)})")
     end
