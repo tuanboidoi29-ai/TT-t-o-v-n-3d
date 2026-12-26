@@ -597,6 +597,47 @@ module TranTuanNoiThat
       true
     end
 
+    # Remove the retired LED groove tool from older live SketchUp sessions.
+    def cleanup_removed_led_groove
+      begin
+        if const_defined?(:LedGrooveTool, false)
+          runtime = const_get(:LedGrooveTool)
+          model = Sketchup.active_model
+          if model && model.respond_to?(:tools) && model.tools.respond_to?(:active_tool) &&
+             runtime.const_defined?(:Tool, false) &&
+             model.tools.active_tool.is_a?(runtime.const_get(:Tool))
+            model.select_tool(nil)
+          end
+          dialog = runtime.instance_variable_get(:@dialog) if runtime.respond_to?(:instance_variable_get)
+          dialog.close if dialog && dialog.respond_to?(:close)
+          remove_const(:LedGrooveTool)
+        end
+
+        [:@led_groove_cmd].each do |key|
+          cmd = instance_variable_get(key)
+          next unless cmd
+          begin
+            @toolbar.remove_item(cmd) if @toolbar && @toolbar.respond_to?(:remove_item)
+          rescue StandardError
+            nil
+          end
+          begin
+            @main_menu.remove_item(cmd) if @main_menu && @main_menu.respond_to?(:remove_item)
+          rescue StandardError
+            nil
+          end
+          remove_instance_variable(key) if instance_variable_defined?(key)
+        end
+
+        FileUtils.rm_f(File.join(ROOT, 'led_groove_tool.rb'))
+        FileUtils.rm_f(File.join(ROOT, 'icons', 'edge_banding.svg'))
+      rescue StandardError => error
+        puts "[TT cleanup LED groove] #{error.class}: #{error.message}"
+        return false
+      end
+      true
+    end
+
     def retire_removed_tools
       model = Sketchup.active_model
       if model && model.respond_to?(:tools) && model.tools.respond_to?(:active_tool)
