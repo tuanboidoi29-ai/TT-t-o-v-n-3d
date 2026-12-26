@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.710",
+  "version": "1.9.711",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.710: Sua loi kiem tra nham duong bao LED CNC bi ho; dung sai 0.1mm va kiem tra lien tuc cac canh theo chu trinh.",
+  "notes": "1.9.711: Them cai dat duong kinh dao CNC; bo tron 4 goc duong bao voi ban kinh R=D/2, tang ban kinh bo goc theo duong kinh dao.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "76a4124b79047a9392ddd125962c2521df64ab11181087f5a4dd923d90bac8bc"
+      "sha256": "f7026197de307df33f45c0bb0e569ed97010d81a278e10caa3ac8e38113ca5cf"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "0ab5d241280bc64aec3855e7fcccad2a19ff9cfe10e709ebd15a80d8d3932f9e"
+      "sha256": "095fca5961dd9a97595503d9d561234541812da2e26c802f3ab8bdae43bf0842"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "b2d8caa896af19a24a316b2f7869edf75584870b499b60df7f5e791ee1a3d94c"
+      "sha256": "4ffd019459f007d4b5121eeb2a2198f76cff947be4d458faf0fe6ec4e442dcc7"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.711",
+      "date": "2026-12-26",
+      "notes": "1.9.711: Them cai dat duong kinh dao CNC; bo tron 4 goc duong bao voi ban kinh R=D/2, tang ban kinh bo goc theo duong kinh dao."
+    },
     {
       "version": "1.9.710",
       "date": "2026-12-26",
