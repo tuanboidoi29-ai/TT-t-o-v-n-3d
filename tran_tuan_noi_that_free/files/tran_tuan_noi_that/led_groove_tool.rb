@@ -115,16 +115,17 @@ module TranTuanNoiThat
           picked_path=(ip.instance_path rescue nil)
           path_items=(picked_path.to_a rescue [])
         end
-        @last_instance_path=picked_path
+        @last_instance_path=Sketchup::InstancePath.new(path_items) unless path_items.empty?
         @last_path_items=path_items
+        path_transform=path_items.empty? ? Geom::Transformation.new : Sketchup::InstancePath.new(path_items).transformation
         owner_index=path_items.rindex { |item| item.is_a?(Sketchup::Group) || item.is_a?(Sketchup::ComponentInstance) }
         owner=owner_index ? path_items[owner_index] : nil
         LedGrooveTool.instance_variable_set(:@owner,owner)
         best_edge=nil
         best_distance=nil
         face.edges.each do |edge|
-          a=view.screen_coords(edge.start.position.transform(picked_path.transformation))
-          b=view.screen_coords(edge.end.position.transform(picked_path.transformation))
+          a=view.screen_coords(edge.start.position.transform(path_transform))
+          b=view.screen_coords(edge.end.position.transform(path_transform))
           dx=b.x-a.x; dy=b.y-a.y
           denom=dx*dx+dy*dy
           next if denom<0.001
@@ -136,7 +137,7 @@ module TranTuanNoiThat
             best_edge=edge
           end
         end
-        [face,best_edge,picked_path]
+        [face,best_edge,@last_instance_path]
       rescue StandardError
         [nil,nil,nil]
       end
