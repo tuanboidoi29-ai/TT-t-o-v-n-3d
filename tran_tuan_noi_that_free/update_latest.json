@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.712",
+  "version": "1.9.713",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.712: Face do nguoi dung click luon duoc xem la mat TOP gia cong CNC; luu huong mat TOP tren Group ABF_ ma khong thay doi thuoc tinh tam tham chieu.",
+  "notes": "1.9.713: Sua dieu kien kiem tra ban kinh dao CNC theo R=D/2; bo bo han che nua chieu dai canh gay bao loi qua som.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "b54b49091bf49515e545c59d8945b0b0bd8c5a788cdf9ba5ebf6a4e258d96e89"
+      "sha256": "53da5d513fd60e3d5fb7d970a9680987a95231ba33162d0b459ff7e5a7f5543c"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "7d2a179f1cc0e98bf48437f1a1db84d543f69330d74242be23617537b77b4d03"
+      "sha256": "c528be0607321a5d51ece4fbf10f4d634d3cec60f1abdef532f6a498122fbd1b"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "37854769f00e0b75a5f41efad0a29d7e3da62e92136b97a616255295f66486d2"
+      "sha256": "f7cdd4935c61ba81a7eb9ce76008ade83808cae030479078a5d804d09418e734"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.713",
+      "date": "2026-12-26",
+      "notes": "1.9.713: Sua dieu kien kiem tra ban kinh dao CNC theo R=D/2; bo bo han che nua chieu dai canh gay bao loi qua som."
+    },
     {
       "version": "1.9.712",
       "date": "2026-12-26",
