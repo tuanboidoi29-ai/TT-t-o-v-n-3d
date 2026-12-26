@@ -7,6 +7,7 @@ module TranTuanNoiThat
     @offset_side = 30.0
     @offset_front = 30.0
     @width = 10.0
+    @cutter_diameter = 6.0
     @name = 'ABF_RANH_LED'
     @tag_name = 'HANELED'
     @preview = true
@@ -18,16 +19,16 @@ module TranTuanNoiThat
       # Không bắt buộc chọn Group trước: Tool tự lấy Group cha từ InstancePath
       # khi người dùng rê chuột lên Face của tấm.
       @owner = nil
-      @settings = [@offset_side,@offset_front,@width,@name,@tag_name,@preview ? 'Bật' : 'Tắt',@led_color,@brightness]
-      labels = ['Cách 2 mép bên (mm):','Cách mép trước (mm):','Rộng rãnh LED (mm):','Tên Instance Group Cutting Line:','Layer / Tag:','Mô phỏng LED:','Màu LED:','Cường độ sáng (%):']
-      lists = ['', '', '', '', '', 'Bật|Tắt', 'Trắng|Vàng|Xanh dương|Đỏ|Xanh lá', '']
+      @settings = [@offset_side,@offset_front,@width,@cutter_diameter,@name,@tag_name,@preview ? 'Bật' : 'Tắt',@led_color,@brightness]
+      labels = ['Cách 2 mép bên (mm):','Cách mép trước (mm):','Rộng rãnh LED (mm):','Đường kính dao CNC (mm) - bo 4 góc R=D/2:','Tên Instance Group Cutting Line:','Layer / Tag:','Mô phỏng LED:','Màu LED:','Cường độ sáng (%):']
+      lists = ['', '', '', '', '', '', 'Bật|Tắt', 'Trắng|Vàng|Xanh dương|Đỏ|Xanh lá', '']
       a = UI.inputbox(labels,@settings,lists,'TẠO TIẾP DIỆN RÃNH LED')
       return unless a
-      @offset_side,@offset_front,@width = a[0].to_f,a[1].to_f,a[2].to_f
-      @name = a[3].to_s.strip; @name = "ABF_#{@name}" unless @name.start_with?('ABF_')
-      @tag_name = a[4].to_s.strip
-      @preview = a[5] == 'Bật'; @led_color = a[6]; @brightness = [[a[7].to_i,0].max,100].min
-      raise 'Thông số khoảng cách và chiều rộng phải lớn hơn 0.' if [@offset_side,@offset_front,@width].any? { |v| v <= 0 }
+      @offset_side,@offset_front,@width,@cutter_diameter = a[0].to_f,a[1].to_f,a[2].to_f,a[3].to_f
+      @name = a[4].to_s.strip; @name = 'ABF_' if @name.empty?; @name = "ABF_#{@name}" unless @name.start_with?('ABF_')
+      @tag_name = a[5].to_s.strip
+      @preview = a[6] == 'Bật'; @led_color = a[7]; @brightness = [[a[8].to_i,0].max,100].min
+      raise 'Thông số khoảng cách, chiều rộng và đường kính dao phải lớn hơn 0.' if [@offset_side,@offset_front,@width,@cutter_diameter].any? { |v| v <= 0 }
       raise 'Tên Instance và Tag không được để trống.' if @name.empty? || @tag_name.empty?
       @ip = Sketchup::InputPoint.new
       @face = nil
@@ -185,6 +186,49 @@ module TranTuanNoiThat
         result
       end
 
+      # Tao duong bao chu nhat bo 4 goc theo ban kinh dao R=D/2.
+      # Moi goc la mot cung 90 do duoc chia thanh cac doan thang CNC lien tuc.
+      def rounded_perimeter(points, radius)
+        raise 'Khong du 4 dinh de bo goc.' unless points && points.length==4
+        normal=tt_vec(0,0,0)
+        # Mat phang da duoc xac dinh boi cac canh; dung phap tuyen Face.
+        face=@face
+        normal=tt_vec(face.normal.x,face.normal.y,face.normal.z)
+        r=radius.to_f
+        corners=[]
+        4.times do |i|
+          prev=points[(i-1)%4]; cur=points[i]; nxt=points[(i+1)%4]
+          v1=tt_vec(prev.x-cur.x,prev.y-cur.y,prev.z-cur.z); v1.normalize!
+          v2=tt_vec(nxt.x-cur.x,nxt.y-cur.y,nxt.z-cur.z); v2.normalize!
+          l1=prev.distance(cur); l2=nxt.distance(cur)
+          raise 'Ban kinh dao qua lon so voi kich thuoc duong bao.' if r>=l1*0.5 || r>=l2*0.5
+          t1=tt_point(cur,tt_scale(v1,r))
+          t2=tt_point(cur,tt_scale(v2,r))
+          bis=tt_add(v1,v2)
+          raise 'Khong tinh duoc tam bo goc.' if bis.length<0.000001
+          bis.normalize!
+          # Tam cung nam tren phan giua goc trong.
+          denom=Math.sqrt([0.0,(1.0+tt_dot(v1,v2))*0.5].max)
+          raise 'Goc bo khong hop le.' if denom<0.000001
+          center=tt_point(cur,tt_scale(bis,r/denom))
+          corners << [center,t1,t2]
+        end
+        result=[]
+        corners.each do |center,p_start,p_end|
+          va=tt_vec(p_start.x-center.x,p_start.y-center.y,p_start.z-center.z)
+          vb=tt_vec(p_end.x-center.x,p_end.y-center.y,p_end.z-center.z)
+          a1=Math.atan2(tt_dot(tt_cross(normal,va),normal),tt_dot(va,vb)) rescue 0.0
+          # Goc cung nho nhat 90 do, noi suy theo truc phap tuyen.
+          steps=6
+          0.upto(steps) do |j|
+            t=j.to_f/steps
+            v=tt_add(tt_scale(va,1.0-t),tt_scale(vb,t))
+            v.normalize!
+            result << tt_point(center,tt_scale(v,r))
+          end
+        end
+        result
+      end
       def onMouseMove(_f,x,y,view)
         @hover_face,@hover_edge,@hover_point=detect_face_and_front_edge(view,x,y)
         @hover_transform=(@last_instance_path.transformation rescue Geom::Transformation.new)
@@ -310,8 +354,9 @@ module TranTuanNoiThat
           cnc_group.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           groove_edges=[]
           groove_sets.each do |points|
-            4.times do |idx|
-              edge=cnc_group.entities.add_line(points[idx],points[(idx+1)%4])
+            perimeter=rounded_perimeter(points,LedGrooveTool.instance_variable_get(:@cutter_diameter).mm)
+            perimeter.each_with_index do |point,idx|
+              edge=cnc_group.entities.add_line(point,perimeter[(idx+1)%perimeter.length])
               raise "Khong tao duoc Cutting Line canh #{idx+1}." unless edge && edge.valid?
               groove_edges << edge
             end
@@ -320,12 +365,11 @@ module TranTuanNoiThat
           # Kiem tra duong bao theo 4 dinh hinh hoc dau vao, dung dung sai
           # lon hon sai so so hoc cua SketchUp; khong dem dinh bang so sanh
           # endpoint tu Edge sau khi API snap toa do.
-          perimeter_points=groove_sets.first
+          perimeter_points=rounded_perimeter(groove_sets.first,LedGrooveTool.instance_variable_get(:@cutter_diameter).mm)
           tolerance=0.1.mm
-          raise 'Cutting Line phai co dung 4 dinh.' unless perimeter_points && perimeter_points.length==4
-          4.times do |idx|
-            p_start=perimeter_points[idx]
-            p_end=perimeter_points[(idx+1)%4]
+          raise 'Cutting Line khong du diem tao duong bao.' unless perimeter_points && perimeter_points.length>=8
+          perimeter_points.each_with_index do |p_start,idx|
+            p_end=perimeter_points[(idx+1)%perimeter_points.length]
             raise 'Cutting Line co canh dai bang 0.' if p_start.distance(p_end)<=tolerance
           end
           # Kiem tra cac dau mut Edge tao thanh chu trinh lien tuc.
@@ -357,6 +401,8 @@ module TranTuanNoiThat
           cnc_group.set_attribute('ABF','cutting-line-count',groove_edges.length)
           cnc_group.set_attribute('ABF','closed-perimeter',true)
           cnc_group.set_attribute('ABF','perimeter-loop-count',1)
+          cnc_group.set_attribute('ABF','cutter-diameter-mm',LedGrooveTool.instance_variable_get(:@cutter_diameter))
+          cnc_group.set_attribute('ABF','corner-radius-mm',LedGrooveTool.instance_variable_get(:@cutter_diameter).to_f/2.0)
           # Khong tao khoi solid cho mo phong LED trong model.
           # Group CNC chi chua 4 Cutting Line; preview LED se hien thi tren viewport,
           # tranh tao thanh mot thanh/khuc vat the 3D sai hinh dang.
