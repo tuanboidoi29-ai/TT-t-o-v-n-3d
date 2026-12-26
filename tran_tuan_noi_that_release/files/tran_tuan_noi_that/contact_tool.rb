@@ -204,7 +204,7 @@ module TranTuanNoiThat
           direction = tangent.cross(face.normal)
           next if direction.length < 0.001
           direction.normalize!
-          midpoint = Geom::Point3d.linear_combination(0.5, edge.start.position, 0.5, edge.end.position)
+          midpoint = edge.start.position.offset(edge.end.position - edge.start.position, 0.5)
           toward_reference = ref_center - midpoint
           direction.reverse! if direction.dot(toward_reference) > 0
           offsets[edge.start] << direction
@@ -225,7 +225,10 @@ module TranTuanNoiThat
           shifted = target.definition.entities.add_line(a, b)
           if shifted
             shifted.layer = layer
+            shifted.set_attribute('TT_CONTACT', 'created_by', 'TranTuanNoiThat')
+            shifted.set_attribute('TT_CONTACT', 'reference_pid', reference.persistent_id)
             shifted.set_attribute('TT_CONTACT', 'offset_of', edge.persistent_id)
+            shifted.set_attribute('TT_CONTACT', 'offset_mm', distance.to_mm)
           end
           edge.hidden = true
           edge.layer = layer
@@ -290,7 +293,7 @@ module TranTuanNoiThat
           else
             model.commit_operation
             model.selection.clear
-            model.selection.add(targets.select(&:valid?))
+            targets.select(&:valid?).each { |item| model.selection.add(item) }
             message = "Đã tạo đường tiếp diện cho #{success}/#{targets.length} khối B.\nTag/Layer: #{layer.name}\nPrefix: #{prefix}\nOFFSET cài đặt: #{Contact.offset_mm} mm."
             message += "\n\nKhối chưa xử lý:\n#{failures.join("\n")}" unless failures.empty?
             UI.messagebox(message)
