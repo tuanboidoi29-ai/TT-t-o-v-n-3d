@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.720",
+  "version": "1.9.721",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.720: Tích hợp công cụ TẠO TIẾP DIỆN vào đúng kênh miễn phí. Chọn A làm chuẩn, giữ SHIFT chọn nhiều khối B, ENTER tạo giao tuyến trên khối B; TAB mở cài đặt. OFFSET mặc định 0,1 mm, Instance prefix ABF_, Tags/Layer HANEN; lưu thông số trong SketchUp Preferences. Đồng bộ Bootstrap, Extension và manifest để Updater nhận phiên bản mới.",
+  "notes": "1.9.721: Sửa lỗi updater FREE giữ lại hằng URL cũ từ module đã nạp trước đó. Khi nạp lại, luôn xóa và đặt lại RAW/API manifest URL cố định về tran_tuan_noi_that_free/update_latest.json trên nhánh main; không thể trỏ nhầm sang kênh thương mại. Giữ nguyên công cụ TẠO TIẾP DIỆN 1.9.720.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
