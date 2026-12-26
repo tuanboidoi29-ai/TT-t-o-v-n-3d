@@ -272,13 +272,7 @@ module TranTuanNoiThat
         begin
           tag=model.layers['HANELED'] || model.layers.add('HANELED')
           tag.visible=true
-          # Face duoc nguoi dung chon chinh la mat gia cong CNC.
-          # Gan dau danh dau truc tiep tren Face de cac buoc xuat toolpath
-          # co the xac dinh dung mat tren/duoi, khong chi dua vao Group bao.
-          face.set_attribute('ABF','is-cnc-machining-face',true)
-          face.set_attribute('ABF','machining-face-role','LED_GROOVE')
-          face.set_attribute('ABF','machining-face-normal',face.normal.transform(face_to_owner).to_a)
-          face.set_attribute('ABF','machining-face-plane',face.plane)
+          # Khong thay doi bat ky attribute/material/tag nao cua Face tam tham chieu.
           # Tao Group con CNC trong Group tam tham chieu, theo cung cau truc
           # ABF_RANH cua cong cu tam day ranhlua. Duong nam dong phang voi Face.
           cnc_group=owner_entities.add_group
