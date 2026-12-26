@@ -290,7 +290,6 @@ module TranTuanNoiThat
         layout_stats_v110_layout_only_dim_dedupe
         settings
         model_export_tool
-        label_tool
         grain_board_auto
         updater
         don_dim_line
@@ -298,7 +297,6 @@ module TranTuanNoiThat
         path_draw_tool
         path_array_tool
         tam_day_tool
-        edge_banding_tool
         led_groove_tool
         contact_profile_tool
       ].each do |stem|
@@ -564,8 +562,39 @@ module TranTuanNoiThat
       true
     end
 
-    def cleanup_retired_edge_banding
-      # 1.9.645: Khôi phục DÁN CẠNH, không xóa module hoặc icon.
+    # Remove obsolete label and edge-banding features from existing installs.
+    # The edge_banding.svg icon is retained because TẠO RÃNH LED still uses it.
+    def cleanup_removed_label_edge_tools
+      begin
+        if const_defined?(:LabelTool, false)
+          runtime = const_get(:LabelTool)
+          dialog = runtime.instance_variable_get(:@dialog) if runtime.respond_to?(:instance_variable_get)
+          dialog.close if dialog && dialog.respond_to?(:close)
+          remove_const(:LabelTool)
+        end
+        remove_const(:EdgeBandingTool) if const_defined?(:EdgeBandingTool, false)
+        [:@label_tool_cmd, :@edge_banding_cmd].each do |key|
+          cmd = instance_variable_get(key)
+          next unless cmd
+          begin
+            @toolbar.remove_item(cmd) if @toolbar && @toolbar.respond_to?(:remove_item)
+          rescue StandardError
+            nil
+          end
+          begin
+            @main_menu.remove_item(cmd) if @main_menu && @main_menu.respond_to?(:remove_item)
+          rescue StandardError
+            nil
+          end
+          remove_instance_variable(key) if instance_variable_defined?(key)
+        end
+        FileUtils.rm_f(File.join(ROOT, 'label_tool.rb'))
+        FileUtils.rm_f(File.join(ROOT, 'edge_banding_tool.rb'))
+        FileUtils.rm_f(File.join(ROOT, 'icons', 'label.svg'))
+      rescue StandardError => error
+        puts "[TT cleanup label/edge tools] #{error.class}: #{error.message}"
+        return false
+      end
       true
     end
 
@@ -600,7 +629,7 @@ module TranTuanNoiThat
       cleanup_retired_vector_image_cnc
       cleanup_retired_cnc_profile
       cleanup_retired_cnc_ncstudio
-      cleanup_retired_edge_banding
+      cleanup_removed_label_edge_tools
       unless @ui_installed
         @ui_installed = true
         @main_menu = UI.menu('Extensions').add_submenu(NAME)
@@ -637,7 +666,6 @@ module TranTuanNoiThat
       install_path_draw_ui
       install_path_array_ui
       install_tam_day_ui
-      install_edge_banding_ui
       install_led_groove_ui
       install_tag_manager_ui
       install_wall_block_ui
@@ -648,7 +676,6 @@ module TranTuanNoiThat
       install_contact_profile_ui
       install_dimensions_ui
       install_model_export_ui
-      install_label_tool_ui
       install_phao_goc_l_ui
       refresh_feature_commands
       # Không tạo thư viện công cụ riêng; dùng trực tiếp Toolbar icon của SketchUp.
@@ -698,28 +725,6 @@ module TranTuanNoiThat
       false
     end
 
-    def install_edge_banding_ui
-      return false unless defined?(TranTuanNoiThat::EdgeBandingTool)
-      @edge_banding_cmd ||= command('DÁN CẠNH', 'edge_banding.svg', 'Quét cạnh hở · gán/bỏ nẹp · TAB thông số · R thống kê') { EdgeBandingTool.activate }
-      add_feature_command_once(@edge_banding_cmd, :edge_banding_menu_installed)
-      true
-    rescue StandardError => error
-      puts "[TT UI EdgeBanding] #{error.class}: #{error.message}"
-      false
-    end
-    def install_label_tool_ui
-      return false unless defined?(TranTuanNoiThat::LabelTool)
-      @label_tool_cmd ||= command(
-        'GẮN NHÃN',
-        'label.svg',
-        'Đặt tên đối tượng · chuẩn hóa Component thành Group riêng · tạo QR và in nhãn'
-      ) { LabelTool.show }
-      add_feature_command_once(@label_tool_cmd, :label_tool_menu_installed)
-      true
-    rescue StandardError => error
-      puts "[TT UI LabelTool] #{error.class}: #{error.message}"
-      false
-    end
 
     def retire_tiet_dien_ui
       model = Sketchup.active_model
@@ -1379,7 +1384,7 @@ module TranTuanNoiThat
       name = title.to_s.downcase
       return 'Thiết kế & tạo hình' if name.match?(/vẽ|box|cánh|cửa|ngăn kéo|bản lề|liên kết|bo cong|chia|khối|vách|tường|rượu/)
       return 'Đo đạc & kiểm tra' if name.match?(/đo|kiểm tra|thống kê|tìm tấm|độ dày|kích thước/)
-      return 'Vật liệu & hoàn thiện' if name.match?(/vân|màu|texture|dán cạnh|tem nhãn|tag|nhãn/)
+      return 'Vật liệu & hoàn thiện' if name.match?(/vân|màu|texture|tag/)
       return 'Bản vẽ & xuất file' if name.match?(/layout|xuất|pdf|model|báo giá|g-code|cnc/)
       return 'Quản lý & hệ thống' if name.match?(/cài đặt|cập nhật|đổi tên|quản lý|xóa face/)
       'Công cụ khác'
