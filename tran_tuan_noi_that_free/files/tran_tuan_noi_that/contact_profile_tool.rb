@@ -428,13 +428,19 @@ module TranTuanNoiThat
               before = entities.grep(Sketchup::Edge).map(&:persistent_id)
               ref_entities = @reference.definition.entities
               raise 'Khối A không có hình học.' if ref_entities.to_a.empty?
-              # Chỉ lấy hai dạng tiếp xúc hợp lệ:
-              # (1) cạnh-cạnh trùng nhau; (2) cạnh tấm đích nằm trên mặt tấm chuẩn.
-              # Không gọi intersect_with vì có thể phát sinh thêm giao tuyến không mong muốn.
+              # Tấm được click lần 1 luôn là A (tham chiếu), không phụ thuộc
+              # phương ngang/đứng. Tấm click lần 2 là B cần tạo biên dạng.
+              # Nhận diện các dạng tiếp xúc theo hình học thực:
+              # (1) cạnh-cạnh trùng nhau;
+              # (2) cạnh B nằm trên mặt A;
+              # (3) mặt B áp lên mặt A: lấy đường bao vùng chồng lấp
+              #     để tạo biên dạng tiếp xúc theo hình dạng thực của A.
+              # Không dùng intersect_with để tránh tạo giao tuyến ngoài ý muốn.
               fresh = touching_edge_edges(target, @reference, entities)
               fresh.concat(edge_on_face_edges(target, @reference))
-              fresh.uniq!
-              raise 'Không tìm thấy cạnh tiếp xúc cạnh-cạnh hoặc cạnh-mặt với tấm chuẩn.' if fresh.empty?
+              fresh.concat(touching_face_edges(target, @reference, entities))
+              fresh = fresh.compact.select { |edge| edge.valid? }.uniq
+              raise 'Không tìm thấy vùng tiếp xúc hình học giữa tấm B và tấm A tham chiếu.' if fresh.empty?
               offset_edges(target, fresh, layer)
               target.name = "#{ContactProfile.prefix}#{target.name}" unless target.name.to_s.start_with?(ContactProfile.prefix)
               target.set_attribute('TT_CONTACT_PROFILE','reference_pid',@reference.persistent_id)
