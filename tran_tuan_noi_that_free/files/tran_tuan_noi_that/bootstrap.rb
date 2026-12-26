@@ -297,7 +297,6 @@ module TranTuanNoiThat
         path_draw_tool
         path_array_tool
         tam_day_tool
-        led_groove_tool
         contact_profile_tool
       ].each do |stem|
         unless runtime_load(stem)
@@ -630,6 +629,7 @@ module TranTuanNoiThat
       cleanup_retired_cnc_profile
       cleanup_retired_cnc_ncstudio
       cleanup_removed_label_edge_tools
+      cleanup_removed_led_groove
       unless @ui_installed
         @ui_installed = true
         @main_menu = UI.menu('Extensions').add_submenu(NAME)
@@ -666,7 +666,6 @@ module TranTuanNoiThat
       install_path_draw_ui
       install_path_array_ui
       install_tam_day_ui
-      install_led_groove_ui
       install_tag_manager_ui
       install_wall_block_ui
       install_cad_walls_ui
@@ -712,17 +711,6 @@ module TranTuanNoiThat
         end
       end
       true
-    end
-
-
-    def install_led_groove_ui
-      return false unless defined?(TranTuanNoiThat::LedGrooveTool)
-      @led_groove_cmd ||= command('TẠO RÃNH LED', 'edge_banding.svg', 'Chọn Face và cạnh trước · đặt Cutting Line ABF_ · mô phỏng LED') { LedGrooveTool.activate }
-      add_feature_command_once(@led_groove_cmd, :led_groove_menu_installed)
-      true
-    rescue StandardError => error
-      puts "[TT UI LedGroove] #{error.class}: #{error.message}"
-      false
     end
 
 
