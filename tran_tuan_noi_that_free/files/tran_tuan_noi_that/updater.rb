@@ -12,8 +12,12 @@ require 'cgi'
 module TranTuanNoiThat
   module Updater
     extend self
-    RAW_MANIFEST_URL = 'https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/update_latest.json'.freeze unless const_defined?(:RAW_MANIFEST_URL, false)
-    API_MANIFEST_URL = 'https://api.github.com/repos/tuanboidoi29-ai/TT-t-o-v-n-3d/contents/tran_tuan_noi_that_free/update_latest.json?ref=main'.freeze unless const_defined?(:API_MANIFEST_URL, false)
+    # Fixed FREE update endpoints. Remove stale constants left by a previously loaded
+    # updater module so hot reload can never keep the commercial manifest URL.
+    remove_const(:RAW_MANIFEST_URL) if const_defined?(:RAW_MANIFEST_URL, false)
+    remove_const(:API_MANIFEST_URL) if const_defined?(:API_MANIFEST_URL, false)
+    RAW_MANIFEST_URL = 'https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/update_latest.json'.freeze
+    API_MANIFEST_URL = 'https://api.github.com/repos/tuanboidoi29-ai/TT-t-o-v-n-3d/contents/tran_tuan_noi_that_free/update_latest.json?ref=main'.freeze
     OPEN_TIMEOUT = 15 unless const_defined?(:OPEN_TIMEOUT, false)
     READ_TIMEOUT = 45 unless const_defined?(:READ_TIMEOUT, false)
 
