@@ -243,7 +243,7 @@ module TranTuanNoiThat
         # Ten Instance Group duong CNC LED co dinh theo quy uoc ABF.
         # Group nay duoc tao truc tiep trong Entities cua tam tham chieu,
         # nen nam ben trong Group/Component chua Face va duoc nhan dien ABF.
-        configured_instance_name='ABF_RLED'
+        configured_instance_name='ABF_'
         groove_sets=groove_geometries(face,@edge)
         raise 'Khong tao duoc duong CNC tren mat Face tham chieu.' unless groove_sets.length==1 && groove_sets[0].length==4
         # Chuyen diem tu Face-local sang he toa do cua Group tam tham chieu.
@@ -297,6 +297,11 @@ module TranTuanNoiThat
             end
           end
           raise "Khong tao du 4 canh Cutting Line." unless groove_edges.length==4
+          # Kiem tra 4 canh tao thanh mot duong bao kin, moi dinh co bac 2.
+          vertices=groove_edges.flat_map { |edge| [edge.start.position,edge.end.position] }
+          unique_vertices=[]
+          vertices.each { |pt| unique_vertices << pt unless unique_vertices.any? { |q| q.distance(pt) < 0.001.mm } }
+          raise 'Cutting Line phai la mot duong bao kin lien tuc.' unless unique_vertices.length==4 && vertices.length==8 && unique_vertices.all? { |pt| vertices.count { |q| q.distance(pt) < 0.001.mm }==2 }
           groove_edges.each do |edge|
             edge.layer=tag
             edge.set_attribute('ABF','layer-name','HANELED')
@@ -308,6 +313,8 @@ module TranTuanNoiThat
             edge.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           end
           cnc_group.set_attribute('ABF','cutting-line-count',groove_edges.length)
+          cnc_group.set_attribute('ABF','closed-perimeter',true)
+          cnc_group.set_attribute('ABF','perimeter-loop-count',1)
           # Khong tao khoi solid cho mo phong LED trong model.
           # Group CNC chi chua 4 Cutting Line; preview LED se hien thi tren viewport,
           # tranh tao thanh mot thanh/khuc vat the 3D sai hinh dang.
