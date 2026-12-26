@@ -73,6 +73,8 @@ jobs:
               tran_tuan_noi_that/settings.rb
               tran_tuan_noi_that/round_tool.rb
               tran_tuan_noi_that/contact_tool.rb
+              tran_tuan_noi_that/ui/settings.html
+              tran_tuan_noi_that/icons/contact.svg
             ]
             required.each { |p| raise "manifest missing #{p}" unless paths.include?(p) }
           end
@@ -102,7 +104,7 @@ jobs:
           raise 'multi-select B missing' unless contact.include?('@targets << item')
           raise 'enter action missing' unless contact.include?('elsif key == VK_RETURN')
           raise 'offset geometry missing' unless contact.include?('offset_contact_edges')
-          raise 'target geometry missing' unless contact.include?('target_entities.intersect_with')
+          raise 'target geometry missing' unless contact.include?('target_entities.intersect_with') && contact.include?('reference_faces')
           raise 'settings missing' unless contact.include?("'contact_offset_mm'")
           puts 'CONTACT TOOL SOURCE TEST OK'
           RUBY
