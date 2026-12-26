@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.723",
+  "version": "1.9.724",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.723: Gỡ hoàn toàn chức năng TẠO RÃNH LED khỏi runtime, menu, toolbar, manifest và gói cài đặt. Khi cập nhật sẽ dừng công cụ LED cũ đang hoạt động, xóa module và icon cũ còn sót. Tiếp tục giữ nguyên các chức năng khác.",
+  "notes": "1.9.724: Sửa TẠO TIẾP DIỆN để nhận diện cả hai mặt ván áp sát/đồng phẳng, không yêu cầu hai khối xuyên hoặc giao cắt. Giữ nguyên các chức năng khác.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
