@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.725",
+  "version": "1.9.726",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.725: TẠO TIẾP DIỆN đổi sang thao tác click một tấm chuẩn rồi tự quét các tấm tiếp giáp trong vùng làm việc; nhận diện tiếp xúc mặt và cạnh chung, không cần chọn từng tấm B. Giữ nguyên các chức năng khác.",
+  "notes": "1.9.726: TẠO TIẾP DIỆN chỉ tạo đường tại các đoạn cạnh thực sự trùng/tiếp xúc với cạnh tấm chuẩn; không tạo đường bao mặt hoặc giao tuyến khác. Tự quét các tấm tiếp giáp.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
