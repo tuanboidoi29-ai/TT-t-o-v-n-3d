@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.711",
+  "version": "1.9.712",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.711: Them cai dat duong kinh dao CNC; bo tron 4 goc duong bao voi ban kinh R=D/2, tang ban kinh bo goc theo duong kinh dao.",
+  "notes": "1.9.712: Face do nguoi dung click luon duoc xem la mat TOP gia cong CNC; luu huong mat TOP tren Group ABF_ ma khong thay doi thuoc tinh tam tham chieu.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "629d7ea0dd6176a08e9b48b6b786370c4f1c1c109ce6fa51a08bf7a0870ebe40"
+      "sha256": "f006ba555920628c4abbdc2d997a25682339a2230e5c538b0fe523f7884111cb"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "2ca1d7c5d7bb470ac208ee42a731dba5db2eeb234b7a760781a2e9b94cb70491"
+      "sha256": "9ff6678f3dc758a6afe908e13580164cd5a84ad81001b464fa4517ae47604466"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "b978fff9e59aa9ce49e33f43ef15ac5592c3083588df5ce09365b345d4dd82ad"
+      "sha256": "e6e974c0fafbbc6cfb5824ddd2779c770632db8057644e5d95e06ce83a748515"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.712",
+      "date": "2026-12-26",
+      "notes": "1.9.712: Face do nguoi dung click luon duoc xem la mat TOP gia cong CNC; luu huong mat TOP tren Group ABF_ ma khong thay doi thuoc tinh tam tham chieu."
+    },
     {
       "version": "1.9.711",
       "date": "2026-12-26",
