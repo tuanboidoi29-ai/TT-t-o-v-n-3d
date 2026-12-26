@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.705",
+  "version": "1.9.706",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.705: Tao Group ABF_RLED ben trong Entities cua Instance tam duoc hover; chuyen toa do Face-local sang panel-local bang InstancePath, khong them vao Definition sai he toa do.",
+  "notes": "1.9.706: Group Cutting Line Instance ABF_RLED; gan cac canh CNC vao Layer HANELED, giu Group CNC trong Group tam tham chieu.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "6cb014c80766d1967100e3d21bc78ed55525fd891831637754e8491c22fc6b0d"
+      "sha256": "ebb97c9bd8a87e4b207228e04c107925a275351cf43d93f47a4d701d21faba83"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "10d4a99f3347c599dbbacefc578926a3d6a293a34cc4c97b3173eb9f77b0e3ba"
+      "sha256": "569e499157f8fe8917f5b60c0f0882967a243126f1fc5e0742dc6c669c18821a"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "71064811594227396b8aa0dc9c5915821dbeb093b205469b2efeacf4151bccf8"
+      "sha256": "d9bc2c884906b055bed673b4ec2ee4ba541feae08eb85245bd4bec4454cce653"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.706",
+      "date": "2026-12-26",
+      "notes": "1.9.706: Group Cutting Line Instance ABF_RLED; gan cac canh CNC vao Layer HANELED, giu Group CNC trong Group tam tham chieu."
+    },
     {
       "version": "1.9.705",
       "date": "2026-12-25",
