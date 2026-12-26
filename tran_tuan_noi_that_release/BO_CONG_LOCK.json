@@ -1,13 +1,13 @@
 {
   "locked": false,
-  "round_version": "2.2.9",
-  "system_version": "1.9.43",
+  "round_version": "2.2.10",
+  "system_version": "1.9.61",
   "round_tool_path": "tran_tuan_noi_that_release/files/tran_tuan_noi_that/round_tool.rb",
-  "round_tool_blob_sha": "85ac8374f383d307c5b5f69aa8f40b66cd98014b",
+  "round_tool_blob_sha": "262cbad8e7101ecafecfdeb87a132e41d931d3ab",
   "round_smooth_fix_path": "tran_tuan_noi_that_release/files/tran_tuan_noi_that/round_smooth_fix.rb",
-  "round_smooth_fix_blob_sha": "14ea3a8001840859dfbb0667ce81e592af59ce8f",
+  "round_smooth_fix_blob_sha": "184d31868c2f08038db50bc654471a0c4d3e5c9c",
   "policy": "ĐÃ MỞ KHÓA theo yêu cầu TRẦN TUẤN ngày 2026-12-21. Cho phép tinh chỉnh và sửa lỗi Bo Cong Khối.",
-  "stable_behavior": "Giữ hiện đúng 2 đường biên đầu/cuối của mỗi cung bằng topology mặt thật; chỉ làm mịn/ẩn các đường chia ở giữa cung. Nếu không xác định đủ 2 biên thì Abort để tránh tạo hình lỗi.",
+  "stable_behavior": "Giữ hiện đúng 2 đường biên đầu/cuối của mỗi cung bằng topology mặt thật; chỉ làm mịn/ẩn các đường chia ở giữa cung. Bán kính cung bo được tính từ đường kính dao CNC: R_cung = D_dao × 0,375; thông số dao lưu trong Cài Đặt Chung và được khôi phục sau khi mở lại SketchUp.",
   "protected_from_future_updates": false,
-  "last_change": "Sửa chọn mặt tại đỉnh: chỉ chọn mặt lăng trụ có góc đủ điều kiện chứa bán kính hiện tại, tránh bắt nhầm mặt bên làm preview cung lệch/méo."
+  "last_change": "1.9.61 / Round 2.2.10: tự lưu đường kính dao CNC, tự tính R cung theo D × 0,375, đồng bộ với Cài Đặt Chung."
 }
