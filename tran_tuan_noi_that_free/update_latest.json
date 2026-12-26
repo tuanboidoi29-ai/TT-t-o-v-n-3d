@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.715",
+  "version": "1.9.716",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.715: Sua loi tao duong CNC bo goc: cho phep so Edge bang so diem perimeter da chia cung, kiem tra lien tuc va kin tren toan bo chu trinh.",
+  "notes": "1.9.716: LED CNC Group instance ABF_; Tag/Layer HANEN.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "22ade6b32d00477ed08d6d9150a7488349d14c891a0aa73c1d95d1f463474b84"
+      "sha256": "62dd1fbd683e0560ef7d41ceb11b26d030f9d7d56410bfc5c7bff7940125ae36"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "02950668eb588e58d5a3581eef69d41c1c3c06c44c3f43d0d3f0aa6d6f5559d7"
+      "sha256": "a03ac9cdb00b959168c60ce658b4d0ea59e2ee7d477778d67626847eea88b3dd"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "050034ad1ebf129c57d8a58ee712697c803c946f5b27d3fe91e58aa88510a302"
+      "sha256": "ba02b68151289904bee02ddf3b91b0de4dfdb27bf49fbff654b1a0acaadae1c5"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.716",
+      "date": "2026-12-26",
+      "notes": "1.9.716: LED CNC Group instance ABF_; Tag/Layer HANEN."
+    },
     {
       "version": "1.9.715",
       "date": "2026-12-26",
