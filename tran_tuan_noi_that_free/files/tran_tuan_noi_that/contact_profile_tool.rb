@@ -215,6 +215,7 @@ module TranTuanNoiThat
           sum.normalize!
           moved[vertex] = vertex.position.offset(sum, distance)
         end
+        shifted_edges = []
         edges.each do |edge|
           a = moved[edge.start]
           b = moved[edge.end]
@@ -223,8 +224,10 @@ module TranTuanNoiThat
           if shifted
             shifted.layer = layer
             shifted.set_attribute('TT_CONTACT_PROFILE','offset_of',edge.persistent_id)
+            shifted_edges << shifted
           end
         end
+        shifted_edges
       end
       # So sánh AABB trong hệ tọa độ thế giới, cho phép khe sai số nhỏ do số học hình học.
       def near_bounds?(a, b, tolerance = 0.5.mm)
@@ -441,7 +444,15 @@ module TranTuanNoiThat
               fresh.concat(touching_face_edges(target, @reference, entities))
               fresh = fresh.compact.select { |edge| edge.valid? }.uniq
               raise 'Không tìm thấy vùng tiếp xúc hình học giữa tấm B và tấm A tham chiếu.' if fresh.empty?
-              offset_edges(target, fresh, layer)
+              shifted = offset_edges(target, fresh, layer) || []
+              profile_edges = (fresh + shifted).compact.select { |edge| edge.valid? }.uniq
+              unless profile_edges.empty?
+                profile_group = entities.add_group(profile_edges)
+                profile_group.name = 'ABF_TIEP_DIEN'
+                profile_group.layer = layer
+                profile_group.set_attribute('TT_CONTACT_PROFILE', 'reference_pid', @reference.persistent_id)
+                profile_group.set_attribute('TT_CONTACT_PROFILE', 'profile_group', true)
+              end
               target.name = "#{ContactProfile.prefix}#{target.name}" unless target.name.to_s.start_with?(ContactProfile.prefix)
               target.set_attribute('TT_CONTACT_PROFILE','reference_pid',@reference.persistent_id)
               target.set_attribute('TT_CONTACT_PROFILE','offset_mm',ContactProfile.offset_mm)
