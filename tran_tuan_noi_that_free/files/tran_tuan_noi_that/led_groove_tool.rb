@@ -317,11 +317,33 @@ module TranTuanNoiThat
             end
           end
           raise "Khong tao du 4 canh Cutting Line." unless groove_edges.length==4
-          # Kiem tra 4 canh tao thanh mot duong bao kin, moi dinh co bac 2.
-          vertices=groove_edges.flat_map { |edge| [edge.start.position,edge.end.position] }
-          unique_vertices=[]
-          vertices.each { |pt| unique_vertices << pt unless unique_vertices.any? { |q| q.distance(pt) < 0.001.mm } }
-          raise 'Cutting Line phai la mot duong bao kin lien tuc.' unless unique_vertices.length==4 && vertices.length==8 && unique_vertices.all? { |pt| vertices.count { |q| q.distance(pt) < 0.001.mm }==2 }
+          # Kiem tra duong bao theo 4 dinh hinh hoc dau vao, dung dung sai
+          # lon hon sai so so hoc cua SketchUp; khong dem dinh bang so sanh
+          # endpoint tu Edge sau khi API snap toa do.
+          perimeter_points=groove_sets.first
+          tolerance=0.1.mm
+          raise 'Cutting Line phai co dung 4 dinh.' unless perimeter_points && perimeter_points.length==4
+          4.times do |idx|
+            p_start=perimeter_points[idx]
+            p_end=perimeter_points[(idx+1)%4]
+            raise 'Cutting Line co canh dai bang 0.' if p_start.distance(p_end)<=tolerance
+          end
+          # Kiem tra cac dau mut Edge tao thanh chu trinh lien tuc.
+          endpoints=groove_edges.map { |edge| [edge.start.position,edge.end.position] }
+          connected=4.times.all? do |idx|
+            current_end=endpoints[idx][1]
+            next_start=endpoints[(idx+1)%4][0]
+            current_end.distance(next_start)<=tolerance
+          end
+          unless connected
+            # Neu SketchUp dao chieu mot Edge khi tao, thu kiem tra chieu nguoc.
+            connected=4.times.all? do |idx|
+              current_end=endpoints[idx][1]
+              next_pair=endpoints[(idx+1)%4]
+              [next_pair[0],next_pair[1]].any? { |pt| current_end.distance(pt)<=tolerance }
+            end
+          end
+          raise 'Cutting Line phai la mot duong bao kin lien tuc.' unless connected
           groove_edges.each do |edge|
             edge.layer=tag
             edge.set_attribute('ABF','layer-name','HANELED')
