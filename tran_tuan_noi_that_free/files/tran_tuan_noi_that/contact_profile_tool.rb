@@ -427,7 +427,7 @@ module TranTuanNoiThat
               entities = target.definition.entities
               before = entities.grep(Sketchup::Edge).map(&:persistent_id)
               ref_entities = @reference.definition.entities
-              raise 'Khối A không có hình học.' if ref_entities.empty?
+              raise 'Khối A không có hình học.' if ref_entities.to_a.empty?
               # Chỉ lấy hai dạng tiếp xúc hợp lệ:
               # (1) cạnh-cạnh trùng nhau; (2) cạnh tấm đích nằm trên mặt tấm chuẩn.
               # Không gọi intersect_with vì có thể phát sinh thêm giao tuyến không mong muốn.
