@@ -122,21 +122,32 @@ module TranTuanNoiThat
       private
       def picked(view, x, y)
         ph = view.pick_helper
-        ph.do_pick(x,y)
+        ph.do_pick(x, y)
+
+        # path_at có thể trả về Array hoặc InstancePath tùy phiên bản SketchUp.
         ph.count.times do |i|
           picked_path = ph.path_at(i)
           next unless picked_path
-          # Ưu tiên instance nằm sâu nhất trong đường pick (đúng khối được click).
-          obj = picked_path.reverse.find do |e|
-            (e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance)) && e.valid?
+          path_items = picked_path.respond_to?(:to_a) ? picked_path.to_a : Array(picked_path)
+          obj = path_items.reverse.find do |entity|
+            (entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)) &&
+              entity.valid?
           end
           return obj if obj
         end
-        # Dự phòng cho trường hợp SketchUp chỉ trả về entity được pick tốt nhất.
+
+        # Fallback: dò tất cả đối tượng được pick, kể cả khi path_at không có.
+        if ph.respond_to?(:all_picked)
+          ph.all_picked.each do |entity|
+            return entity if (entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)) && entity.valid?
+          end
+        end
+
         best = ph.best_picked
         return best if (best.is_a?(Sketchup::Group) || best.is_a?(Sketchup::ComponentInstance)) && best.valid?
         nil
-      rescue StandardError
+      rescue StandardError => e
+        puts "[TT ContactProfile pick] #{e.class}: #{e.message}"
         nil
       end
       def status
