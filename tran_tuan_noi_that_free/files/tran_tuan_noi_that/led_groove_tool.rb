@@ -201,7 +201,10 @@ module TranTuanNoiThat
           v1=tt_vec(prev.x-cur.x,prev.y-cur.y,prev.z-cur.z); v1.normalize!
           v2=tt_vec(nxt.x-cur.x,nxt.y-cur.y,nxt.z-cur.z); v2.normalize!
           l1=prev.distance(cur); l2=nxt.distance(cur)
-          raise 'Ban kinh dao qua lon so voi kich thuoc duong bao.' if r>=l1*0.5 || r>=l2*0.5
+          # R dao = D/2. Moi goc dung nua duong tron (cung 90 do),
+          # khong duoc tu dong doi R thanh nua canh cua duong bao.
+          # Chi chan khi cung bo vuot qua chieu dai canh ke.
+          raise 'Ban kinh dao (D/2) vuot qua chieu dai canh duong bao.' if r>=l1 || r>=l2
           t1=tt_point(cur,tt_scale(v1,r))
           t2=tt_point(cur,tt_scale(v2,r))
           bis=tt_add(v1,v2)
