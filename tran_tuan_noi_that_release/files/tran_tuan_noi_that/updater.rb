@@ -245,7 +245,7 @@ module TranTuanNoiThat
       raise 'Chỉ cho phép cập nhật HTTPS.' unless uri.is_a?(URI::HTTPS)
 
       headers = {
-        'User-Agent' => 'TranTuanNoiThat-SketchUp/1.9.60',
+        'User-Agent' => 'TranTuanNoiThat-SketchUp/1.9.718',
         'Cache-Control' => 'no-cache, no-store, max-age=0',
         'Pragma' => 'no-cache'
       }
