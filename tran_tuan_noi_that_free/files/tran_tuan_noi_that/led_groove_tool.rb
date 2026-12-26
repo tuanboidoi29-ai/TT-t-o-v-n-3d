@@ -89,23 +89,42 @@ module TranTuanNoiThat
         false
       end
       def detect_face_and_front_edge(view,x,y)
-        ip=Sketchup::InputPoint.new
-        ip.pick(view,x,y)
-        return [nil,nil,nil] unless ip.valid? && ip.face
-        # Nhận diện trực tiếp Face dưới con trỏ, không yêu cầu chọn Group cha
-        # và không giới hạn Face phải thuộc Group được chọn trước đó.
-        face=ip.face
-        @last_instance_path=ip.instance_path rescue nil
-        path = (ip.instance_path.to_a rescue [])
-        owner = path.reverse.find { |item| item.is_a?(Sketchup::Group) || item.is_a?(Sketchup::ComponentInstance) }
-        # Cho phep Face nam truc tiep trong Model (khong Group) hoac trong
-        # Group/Component; khong chan thao tac khi instance_path khong co owner.
+        # Dung PickHelper.path_at de lay day du InstancePath cua Face,
+        # on dinh hon InputPoint#instance_path tren mot so ban SketchUp.
+        picker=view.pick_helper
+        picker.do_pick(x,y)
+        face=nil
+        path_items=[]
+        picked_path=nil
+        picker.count.times do |index|
+          candidate_path=picker.path_at(index)
+          next unless candidate_path
+          items=candidate_path.to_a
+          candidate_face=items.reverse.find { |item| item.is_a?(Sketchup::Face) }
+          next unless candidate_face && candidate_face.valid?
+          face=candidate_face
+          path_items=items
+          picked_path=candidate_path
+          break
+        end
+        unless face
+          ip=Sketchup::InputPoint.new
+          ip.pick(view,x,y)
+          return [nil,nil,nil] unless ip.valid? && ip.face
+          face=ip.face
+          picked_path=(ip.instance_path rescue nil)
+          path_items=(picked_path.to_a rescue [])
+        end
+        @last_instance_path=picked_path
+        @last_path_items=path_items
+        owner_index=path_items.rindex { |item| item.is_a?(Sketchup::Group) || item.is_a?(Sketchup::ComponentInstance) }
+        owner=owner_index ? path_items[owner_index] : nil
         LedGrooveTool.instance_variable_set(:@owner,owner)
         best_edge=nil
         best_distance=nil
         face.edges.each do |edge|
-          a=view.screen_coords(edge.start.position)
-          b=view.screen_coords(edge.end.position)
+          a=view.screen_coords(edge.start.position.transform(picked_path.transformation))
+          b=view.screen_coords(edge.end.position.transform(picked_path.transformation))
           dx=b.x-a.x; dy=b.y-a.y
           denom=dx*dx+dy*dy
           next if denom<0.001
@@ -117,7 +136,7 @@ module TranTuanNoiThat
             best_edge=edge
           end
         end
-        [face,best_edge,ip.position]
+        [face,best_edge,picked_path]
       rescue StandardError
         [nil,nil,nil]
       end
@@ -222,7 +241,7 @@ module TranTuanNoiThat
         # Face#parent trả về ComponentDefinition hoặc Model, KHÔNG phải
         # Sketchup::Entities. Lấy collection Entities từ đối tượng cha.
         face_parent = face.parent
-        path_items = (@last_instance_path.to_a rescue [])
+        path_items = (@last_path_items || [])
         owner_index = path_items.rindex { |item| item.is_a?(Sketchup::Group) || item.is_a?(Sketchup::ComponentInstance) }
         owner = owner_index ? path_items[owner_index] : nil
         raise 'Không xác định được Group tấm tham chiếu từ InstancePath.' unless owner && owner.valid?
