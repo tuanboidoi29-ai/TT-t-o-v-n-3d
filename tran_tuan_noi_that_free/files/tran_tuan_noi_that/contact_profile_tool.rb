@@ -404,6 +404,51 @@ module TranTuanNoiThat
         output
       end
 
+      # Tạo Group tiếp diện với toàn bộ line đồng phẳng cùng Face của tấm B.
+      def create_coplanar_profile_group(entities, source_edges, layer)
+        faces = entities.grep(Sketchup::Face)
+        raise 'Tấm B không có Face phẳng để đặt tiếp diện.' if faces.empty?
+        points = source_edges.flat_map { |edge| [edge.start.position, edge.end.position] }
+        candidates = faces.map do |face|
+          a,b,c,d = face.plane
+          len = Math.sqrt(a*a+b*b+c*c)
+          next if len < 1.0e-9
+          distances = points.map { |p| (a*p.x+b*p.y+c*p.z+d) / len }
+          # Ưu tiên Face có nhiều điểm gần mặt phẳng nhất, sau đó tổng khoảng cách nhỏ.
+          near = distances.count { |v| v.abs <= 1.0.mm }
+          [face, near, distances.map(&:abs).sum / distances.length]
+        end.compact
+        face = candidates.max_by { |item| [item[1], -item[2]] }&.first
+        raise 'Không xác định được Face gia công của tấm B.' unless face
+        a,b,c,d = face.plane
+        len = Math.sqrt(a*a+b*b+c*c)
+        normal = Geom::Vector3d.new(a/len,b/len,c/len)
+        origin = face.vertices.first.position
+        group = entities.add_group
+        group.name = 'ABF_TIEP_DIEN'
+        group.layer = layer
+        made = 0
+        source_edges.each do |edge|
+          [ [edge.start.position, edge.end.position] ].each do |pair|
+            projected = pair.map do |point|
+              signed = (a*point.x+b*point.y+c*point.z+d) / len
+              point.offset(normal.reverse, signed)
+            end
+            next if projected[0].distance(projected[1]) <= 0.001
+            line = group.entities.add_line(projected[0], projected[1])
+            if line
+              line.layer = layer
+              made += 1
+            end
+          end
+        end
+        if made.zero?
+          group.erase!
+          raise 'Không tạo được đường tiếp diện trên Face của tấm B.'
+        end
+        group
+      end
+
       def create_profiles
         unless @reference && @reference.valid?
           UI.messagebox('Hãy chọn khối A làm chuẩn.')
@@ -447,9 +492,9 @@ module TranTuanNoiThat
               shifted = offset_edges(target, fresh, layer) || []
               profile_edges = (fresh + shifted).compact.select { |edge| edge.valid? }.uniq
               unless profile_edges.empty?
-                profile_group = entities.add_group(profile_edges)
-                profile_group.name = 'ABF_TIEP_DIEN'
-                profile_group.layer = layer
+                # Chọn Face của tấm B phù hợp nhất với các cạnh tiếp diện,
+                # chiếu điểm lên mặt phẳng Face rồi tạo hình học mới trong Group con.
+                profile_group = create_coplanar_profile_group(entities, profile_edges, layer)
                 profile_group.set_attribute('TT_CONTACT_PROFILE', 'reference_pid', @reference.persistent_id)
                 profile_group.set_attribute('TT_CONTACT_PROFILE', 'profile_group', true)
               end
