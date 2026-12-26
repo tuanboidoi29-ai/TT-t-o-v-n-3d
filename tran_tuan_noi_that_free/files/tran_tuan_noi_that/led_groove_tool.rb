@@ -8,7 +8,7 @@ module TranTuanNoiThat
     @offset_front = 30.0
     @width = 10.0
     @name = 'ABF_RANH_LED'
-    @tag_name = 'RANH LED'
+    @tag_name = 'HANELED'
     @preview = true
     @led_color = 'Trắng'
     @brightness = 80
@@ -270,7 +270,7 @@ module TranTuanNoiThat
         groove_sets=groove_sets.map { |set| set.map { |point| point.transform(face_to_owner) } }
         model.start_operation('Tạo rãnh LED',true)
         begin
-          tag=model.layers[LedGrooveTool.instance_variable_get(:@tag_name)] || model.layers.add(LedGrooveTool.instance_variable_get(:@tag_name))
+          tag=model.layers['HANELED'] || model.layers.add('HANELED')
           tag.visible=true
           # Face duoc nguoi dung chon chinh la mat gia cong CNC.
           # Gan dau danh dau truc tiep tren Face de cac buoc xuat toolpath
@@ -284,6 +284,7 @@ module TranTuanNoiThat
           cnc_group=owner_entities.add_group
           cnc_group.name=configured_instance_name
           cnc_group.layer=model.layers[0]
+          cnc_group.set_attribute('ABF','cutting-layer','HANELED')
           cnc_group.set_attribute('ABF','is-led-groove',true)
           cnc_group.set_attribute('ABF','is-cutting-line-group',true)
           cnc_group.set_attribute('ABF','instance-name',configured_instance_name)
@@ -304,6 +305,7 @@ module TranTuanNoiThat
           raise "Khong tao du 4 canh Cutting Line." unless groove_edges.length==4
           groove_edges.each do |edge|
             edge.layer=tag
+            edge.set_attribute('ABF','layer-name','HANELED')
             edge.set_attribute('ABF','coplanar-with-reference-face',true)
             edge.set_attribute('ABF','object-name',configured_instance_name)
             edge.set_attribute('ABF','instance-name',configured_instance_name)
