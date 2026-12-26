@@ -194,6 +194,93 @@ module TranTuanNoiThat
           end
         end
       end
+      # Tạo đường tiếp diện cho hai mặt phẳng áp sát nhau (không xuyên/giao nhau).
+      # Thuật toán chiếu hai mặt đồng phẳng về mặt phẳng 2D rồi lấy vùng giao.
+      def touching_face_edges(target, reference, entities)
+        tolerance = 0.5.mm
+        target_tr = target.transformation
+        ref_tr = reference.transformation
+        inverse = target_tr.inverse
+        created = []
+        target_faces = target.definition.entities.grep(Sketchup::Face)
+        ref_faces = reference.definition.entities.grep(Sketchup::Face)
+
+        target_faces.each do |tf|
+          tp = tf.outer_loop.vertices.map { |v| v.position.transform(target_tr) }
+          next if tp.length < 3
+          normal = tf.normal.transform(target_tr)
+          next if normal.length < 0.0001
+          normal.normalize!
+          origin = tp.first
+          axis_x = tp[1] - origin
+          next if axis_x.length < 0.0001
+          axis_x.normalize!
+          axis_y = normal.cross(axis_x)
+          next if axis_y.length < 0.0001
+          axis_y.normalize!
+          target_2d = tp.map { |p| [((p-origin).dot(axis_x)), ((p-origin).dot(axis_y))] }
+
+          ref_faces.each do |rf|
+            rp = rf.outer_loop.vertices.map { |v| v.position.transform(ref_tr) }
+            next if rp.length < 3
+            rn = rf.normal.transform(ref_tr)
+            next if rn.length < 0.0001
+            rn.normalize!
+            next if normal.dot(rn).abs < 0.999
+            next if rp.any? { |p| (p-origin).dot(normal).abs > tolerance }
+
+            ref_2d = rp.map { |p| [((p-origin).dot(axis_x)), ((p-origin).dot(axis_y))] }
+            clipped = clip_contact_polygon(target_2d, ref_2d)
+            next if clipped.length < 3
+            clipped.each_with_index do |a, i|
+              b = clipped[(i+1) % clipped.length]
+              next if Math.sqrt((a[0]-b[0])**2 + (a[1]-b[1])**2) < 0.01.mm
+              wa = origin.offset(axis_x, a[0]).offset(axis_y, a[1])
+              wb = origin.offset(axis_x, b[0]).offset(axis_y, b[1])
+              la = wa.transform(inverse)
+              lb = wb.transform(inverse)
+              edge = entities.add_line(la, lb)
+              created << edge if edge && edge.valid?
+            end
+          end
+        end
+        created.uniq
+      end
+
+      # Sutherland-Hodgman; phù hợp với mặt ván phẳng dạng lồi (chữ nhật/đa giác lồi).
+      def clip_contact_polygon(subject, clipper)
+        return [] if subject.length < 3 || clipper.length < 3
+        area = clipper.each_with_index.sum { |p, i| q=clipper[(i+1)%clipper.length]; p[0]*q[1]-q[0]*p[1] }
+        sign = area >= 0 ? 1.0 : -1.0
+        output = subject
+        clipper.each_with_index do |a, i|
+          b = clipper[(i+1) % clipper.length]
+          input = output
+          output = []
+          break if input.empty?
+          inside = lambda { |p| sign * ((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])) >= -0.01.mm }
+          intersection = lambda do |p, q|
+            dx1=q[0]-p[0]; dy1=q[1]-p[1]
+            dx2=b[0]-a[0]; dy2=b[1]-a[1]
+            den=dx1*dy2-dy1*dx2
+            next p if den.abs < 1.0e-9
+            t=((a[0]-p[0])*dy2-(a[1]-p[1])*dx2)/den
+            [p[0]+t*dx1,p[1]+t*dy1]
+          end
+          previous = input[-1]
+          input.each do |current|
+            if inside.call(current)
+              output << intersection.call(previous,current) unless inside.call(previous)
+              output << current
+            elsif inside.call(previous)
+              output << intersection.call(previous,current)
+            end
+            previous = current
+          end
+        end
+        output
+      end
+
       def create_profiles
         unless @reference && @reference.valid?
           UI.messagebox('Hãy chọn khối A làm chuẩn.')
@@ -217,9 +304,14 @@ module TranTuanNoiThat
               before = entities.grep(Sketchup::Edge).map(&:persistent_id)
               ref_entities = @reference.definition.entities
               raise 'Khối A không có hình học.' if ref_entities.empty?
-              entities.intersect_with(false, target.transformation, entities, @reference.transformation, false, ref_entities)
+              begin
+                entities.intersect_with(false, target.transformation, entities, @reference.transformation, false, ref_entities)
+              rescue StandardError => intersection_error
+                puts "[TT ContactProfile intersect] #{intersection_error.class}: #{intersection_error.message}"
+              end
               fresh = entities.grep(Sketchup::Edge).reject { |e| before.include?(e.persistent_id) }
-              raise 'Không tìm thấy giao tuyến giữa khối A và B.' if fresh.empty?
+              fresh = touching_face_edges(target, @reference, entities) if fresh.empty?
+              raise 'Không tìm thấy mặt tiếp xúc. Hãy kiểm tra hai khối A và B có mặt phẳng áp sát nhau không.' if fresh.empty?
               offset_edges(target, fresh, layer)
               target.name = "#{ContactProfile.prefix}#{target.name}" unless target.name.to_s.start_with?(ContactProfile.prefix)
               target.set_attribute('TT_CONTACT_PROFILE','reference_pid',@reference.persistent_id)
