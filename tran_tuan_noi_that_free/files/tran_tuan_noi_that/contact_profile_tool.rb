@@ -254,6 +254,49 @@ module TranTuanNoiThat
         created.uniq
       end
 
+      # Nhận diện cạnh của tấm đích nằm trên mặt của tấm chuẩn (tiếp xúc cạnh-mặt).
+      # Ví dụ: cạnh đáy tấm đứng nằm trên mặt trên của tấm ngang.
+      def edge_on_face_edges(target, reference)
+        tolerance = 0.5.mm
+        inverse = reference.transformation.inverse
+        target_tr = target.transformation
+        target_edges = target.definition.entities.grep(Sketchup::Edge)
+        ref_faces = reference.definition.entities.grep(Sketchup::Face)
+        result = []
+
+        target_edges.each do |edge|
+          p0_world = edge.start.position.transform(target_tr)
+          p1_world = edge.end.position.transform(target_tr)
+          ref_faces.each do |face|
+            plane = face.plane
+            a, b, c, d = plane
+            normal_length = Math.sqrt(a*a + b*b + c*c)
+            next if normal_length < 1.0e-9
+
+            p0 = p0_world.transform(inverse)
+            p1 = p1_world.transform(inverse)
+            dist0 = (a*p0.x + b*p0.y + c*p0.z + d).abs / normal_length
+            dist1 = (a*p1.x + b*p1.y + c*p1.z + d).abs / normal_length
+            next if dist0 > tolerance || dist1 > tolerance
+
+            # Cả hai đầu mút phải nằm trong hoặc trên biên mặt chuẩn.
+            # Như vậy không lấy cạnh chỉ cắt xuyên qua mặt.
+            inside0 = face.classify_point(p0)
+            inside1 = face.classify_point(p1)
+            accepted = [
+              Sketchup::Face::PointInside,
+              Sketchup::Face::PointOnEdge,
+              Sketchup::Face::PointOnVertex
+            ]
+            next unless accepted.include?(inside0) && accepted.include?(inside1)
+
+            result << edge
+            break
+          end
+        end
+        result.uniq
+      end
+
       # Tạo đường tiếp diện cho hai mặt phẳng áp sát nhau (không xuyên/giao nhau).
       # Thuật toán chiếu hai mặt đồng phẳng về mặt phẳng 2D rồi lấy vùng giao.
       def touching_face_edges(target, reference, entities)
@@ -368,15 +411,13 @@ module TranTuanNoiThat
               before = entities.grep(Sketchup::Edge).map(&:persistent_id)
               ref_entities = @reference.definition.entities
               raise 'Khối A không có hình học.' if ref_entities.empty?
-              begin
-                entities.intersect_with(false, target.transformation, entities, @reference.transformation, false, ref_entities)
-              rescue StandardError => intersection_error
-                puts "[TT ContactProfile intersect] #{intersection_error.class}: #{intersection_error.message}"
-              end
-              # Ưu tiên đoạn cạnh trùng nhau thực tế; không lấy đường bao mặt
-              # hoặc các giao tuyến khác không phải cạnh tiếp xúc.
+              # Chỉ lấy hai dạng tiếp xúc hợp lệ:
+              # (1) cạnh-cạnh trùng nhau; (2) cạnh tấm đích nằm trên mặt tấm chuẩn.
+              # Không gọi intersect_with vì có thể phát sinh thêm giao tuyến không mong muốn.
               fresh = touching_edge_edges(target, @reference, entities)
-              raise 'Không tìm thấy đoạn cạnh nào của tấm này tiếp xúc với cạnh tấm chuẩn.' if fresh.empty?
+              fresh.concat(edge_on_face_edges(target, @reference))
+              fresh.uniq!
+              raise 'Không tìm thấy cạnh tiếp xúc cạnh-cạnh hoặc cạnh-mặt với tấm chuẩn.' if fresh.empty?
               offset_edges(target, fresh, layer)
               target.name = "#{ContactProfile.prefix}#{target.name}" unless target.name.to_s.start_with?(ContactProfile.prefix)
               target.set_attribute('TT_CONTACT_PROFILE','reference_pid',@reference.persistent_id)
