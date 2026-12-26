@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.61",
+  "version": "1.9.718",
   "box_version": "1.1.1",
   "round_version": "2.2.10",
   "stretch_mode_version": "0.9.2",
@@ -15,7 +15,7 @@
   "official_rbe_encrypted": false,
   "customer_package": "TRANTUAN-NOIITHAT-KHACH.rbz",
   "admin_package": "TRANTUAN-NOIITHAT-ADM.rbz",
-  "notes": "Bản 1.9.61 bổ sung thông số đường kính dao bo góc CNC được lưu bền vững trong Cài Đặt Chung. Công thức R cung = D dao × 0,375 (bằng 3/4 bán kính dao); thay đổi D cập nhật R ngay, thông số đã lưu được giữ nguyên khi mở lại SketchUp. Các chức năng khác giữ nguyên.",
+  "notes": "Bản 1.9.718: đồng bộ số phiên bản hệ thống để khớp bản cập nhật hiện tại. Giữ nguyên tính năng bo góc CNC: R cung = D dao × 0,375; thông số đường kính dao được lưu trong Cài Đặt Chung và giữ nguyên sau khi mở lại SketchUp.",
   "rbz_url": "",
   "locked_features": {
     "box": "1.1.1",
