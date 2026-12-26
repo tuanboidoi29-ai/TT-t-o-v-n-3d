@@ -102,9 +102,26 @@ module TranTuanNoiThat
           UI.beep
           return
         end
-        @reference = item
-        @targets = []
-        status
+
+        # Click lần 1: chọn tấm chuẩn A.
+        # Click lần 2: chọn tấm tiếp giáp để xác nhận và tạo ngay
+        # cho toàn bộ các tấm tiếp giáp quanh tấm chuẩn.
+        unless @reference && @reference.valid?
+          @reference = item
+          @targets = []
+          status
+          view.invalidate
+          return
+        end
+
+        if item == @reference
+          UI.beep
+          Sketchup.status_text = 'Đã chọn tấm chuẩn A. Hãy click lần 2 vào một tấm tiếp giáp để tạo ngay.'
+          return
+        end
+
+        @hover = item
+        create_profiles
         view.invalidate
       end
       def draw(view)
