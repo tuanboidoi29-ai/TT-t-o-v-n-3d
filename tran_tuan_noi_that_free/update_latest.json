@@ -569,12 +569,12 @@
     {
       "path": "tran_tuan_noi_that/contact_profile_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/contact_profile_tool.rb",
-      "sha256": ""
+      "sha256": "d52f51c29bb95207655045bb38c81f5455fb9baca7c225e5ba36935168424043"
     },
     {
       "path": "tran_tuan_noi_that/icons/contact_profile.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/contact_profile.svg",
-      "sha256": ""
+      "sha256": "b6389fc1aacbeda3b8b9c5b125c4990519a4846f4ef69cdf238e6c245704c061"
     }
   ],
   "stretch_mode_version": "1.0.1",
