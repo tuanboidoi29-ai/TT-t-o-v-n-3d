@@ -67,6 +67,7 @@ module TranTuanNoiThat
       def initialize
         @reference = nil
         @hover = nil
+        @targets = []
       end
       def activate; status; end
       def onKeyDown(key, _repeat, _flags, view)
@@ -102,9 +103,7 @@ module TranTuanNoiThat
           return
         end
         @reference = item
-        status
-        view.invalidate
-        return
+        @targets = []
         status
         view.invalidate
       end
@@ -125,18 +124,24 @@ module TranTuanNoiThat
         ph = view.pick_helper
         ph.do_pick(x,y)
         ph.count.times do |i|
-          path = ph.path_at(i)
-          next unless path
-          obj = path.reverse.find { |e| (e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance)) && e.valid? }
+          picked_path = ph.path_at(i)
+          next unless picked_path
+          # Ưu tiên instance nằm sâu nhất trong đường pick (đúng khối được click).
+          obj = picked_path.reverse.find do |e|
+            (e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance)) && e.valid?
+          end
           return obj if obj
         end
+        # Dự phòng cho trường hợp SketchUp chỉ trả về entity được pick tốt nhất.
+        best = ph.best_picked
+        return best if (best.is_a?(Sketchup::Group) || best.is_a?(Sketchup::ComponentInstance)) && best.valid?
         nil
       rescue StandardError
         nil
       end
       def status
         if @reference
-          Sketchup.status_text = "TẠO TIẾP DIỆN | A: #{@reference.name} | B đã chọn: #{@targets.length} | ENTER tạo đúng đoạn cạnh tiếp xúc | TAB cài đặt | Click chọn lại | ESC hủy"
+          Sketchup.status_text = "TẠO TIẾP DIỆN | Đã chọn tấm chuẩn: #{@reference.name} | ENTER tự quét tấm tiếp giáp và tạo cạnh tiếp xúc | TAB cài đặt | Click chọn lại | ESC hủy"
         else
           Sketchup.status_text = 'TẠO TIẾP DIỆN | Click chọn khối A làm chuẩn | TAB cài đặt'
         end
