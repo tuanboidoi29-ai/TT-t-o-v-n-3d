@@ -371,31 +371,20 @@ module TranTuanNoiThat
               groove_edges << edge
             end
           end
-          raise "Khong tao du 4 canh Cutting Line." unless groove_edges.length==4
-          # Kiem tra duong bao theo 4 dinh hinh hoc dau vao, dung dung sai
-          # lon hon sai so so hoc cua SketchUp; khong dem dinh bang so sanh
-          # endpoint tu Edge sau khi API snap toa do.
+          # Duong bao bo goc co nhieu doan thang noi tiep (khong con chi 4 Edge).
+          # So Edge phai bang so diem tren perimeter, va moi dinh co bac dung 2.
           perimeter_points=rounded_perimeter(groove_sets.first,(LedGrooveTool.instance_variable_get(:@cutter_diameter).to_f * 0.375).mm)
           tolerance=0.1.mm
           raise 'Cutting Line khong du diem tao duong bao.' unless perimeter_points && perimeter_points.length>=8
+          raise 'Khong tao du duong Cutting Line bo goc.' unless groove_edges.length==perimeter_points.length
           perimeter_points.each_with_index do |p_start,idx|
             p_end=perimeter_points[(idx+1)%perimeter_points.length]
             raise 'Cutting Line co canh dai bang 0.' if p_start.distance(p_end)<=tolerance
           end
-          # Kiem tra cac dau mut Edge tao thanh chu trinh lien tuc.
-          endpoints=groove_edges.map { |edge| [edge.start.position,edge.end.position] }
-          connected=4.times.all? do |idx|
-            current_end=endpoints[idx][1]
-            next_start=endpoints[(idx+1)%4][0]
-            current_end.distance(next_start)<=tolerance
-          end
-          unless connected
-            # Neu SketchUp dao chieu mot Edge khi tao, thu kiem tra chieu nguoc.
-            connected=4.times.all? do |idx|
-              current_end=endpoints[idx][1]
-              next_pair=endpoints[(idx+1)%4]
-              [next_pair[0],next_pair[1]].any? { |pt| current_end.distance(pt)<=tolerance }
-            end
+          # Kiem tra tung cap Edge lien tiep va diem cuoi noi lai diem dau.
+          connected=groove_edges.each_with_index.all? do |edge,idx|
+            next_edge=groove_edges[(idx+1)%groove_edges.length]
+            edge.end.position.distance(next_edge.start.position)<=tolerance
           end
           raise 'Cutting Line phai la mot duong bao kin lien tuc.' unless connected
           groove_edges.each do |edge|
@@ -409,6 +398,7 @@ module TranTuanNoiThat
             edge.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           end
           cnc_group.set_attribute('ABF','cutting-line-count',groove_edges.length)
+          cnc_group.set_attribute('ABF','perimeter-vertex-count',perimeter_points.length)
           cnc_group.set_attribute('ABF','closed-perimeter',true)
           cnc_group.set_attribute('ABF','perimeter-loop-count',1)
           cnc_group.set_attribute('ABF','cutter-diameter-mm',LedGrooveTool.instance_variable_get(:@cutter_diameter))
