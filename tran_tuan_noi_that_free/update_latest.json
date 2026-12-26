@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.722",
+  "version": "1.9.723",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.722: Làm sạch hệ thống FREE. Gỡ hoàn toàn chức năng GẮN NHÃN và DÁN CẠNH khỏi runtime, menu, toolbar, manifest và file cài đặt; tự dọn file cũ ở các bản đã cài khi cập nhật. Giữ nguyên các chức năng khác và giữ icon edge_banding.svg vì vẫn được TẠO RÃNH LED sử dụng. Đã loại bỏ các mục menu/toolbar cũ và tự dọn file còn sót lại từ bản cài trước.",
+  "notes": "1.9.723: Gỡ hoàn toàn chức năng TẠO RÃNH LED khỏi runtime, menu, toolbar, manifest và gói cài đặt. Khi cập nhật sẽ dừng công cụ LED cũ đang hoạt động, xóa module và icon cũ còn sót. Tiếp tục giữ nguyên các chức năng khác.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -542,16 +542,6 @@
       "sha256": "5451a1959bfe7a631812458a3f62decd16664b3a7529d8fae58847156e7d6044"
     },
     {
-      "path": "tran_tuan_noi_that/icons/edge_banding.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/edge_banding.svg",
-      "sha256": "bc6bff81b15c8ee303fa28161604417b19d0212532c7e63a45beca6015dac8d3"
-    },
-    {
-      "path": "tran_tuan_noi_that/led_groove_tool.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "336c8333841dc3b097af8a14d7fef81f29552ba4dd304ca4ed5743d9cab4d26a"
-    },
-    {
       "path": "tran_tuan_noi_that/contact_profile_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/contact_profile_tool.rb",
       "sha256": "d52f51c29bb95207655045bb38c81f5455fb9baca7c225e5ba36935168424043"
@@ -604,7 +594,9 @@
     "tran_tuan_noi_that/icons/panel_ready.svg",
     "tran_tuan_noi_that/label_tool.rb",
     "tran_tuan_noi_that/icons/label.svg",
-    "tran_tuan_noi_that/edge_banding_tool.rb"
+    "tran_tuan_noi_that/edge_banding_tool.rb",
+    "tran_tuan_noi_that/led_groove_tool.rb",
+    "tran_tuan_noi_that/icons/edge_banding.svg"
   ],
   "release_notes": [
     {
