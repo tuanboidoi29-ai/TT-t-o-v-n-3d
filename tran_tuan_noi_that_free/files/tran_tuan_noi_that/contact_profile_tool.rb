@@ -111,7 +111,18 @@ module TranTuanNoiThat
         return unless @hover && @hover.valid?
         view.drawing_color = (@hover == @reference ? Sketchup::Color.new(255,145,40) : Sketchup::Color.new(40,180,255))
         view.line_width = 3
-        view.draw_bounds(@hover.bounds)
+        view.line_stipple = ''
+        bounds = @hover.bounds
+        corners = 8.times.map { |i| bounds.corner(i) }
+        # SketchUp::View không có draw_bounds; vẽ 12 cạnh của bounding box.
+        lines = [
+          0,1, 1,3, 3,2, 2,0,
+          4,5, 5,7, 7,6, 6,4,
+          0,4, 1,5, 2,6, 3,7
+        ]
+        lines.each_slice(2) { |a,b| view.draw(GL_LINES, [corners[a], corners[b]]) }
+      rescue StandardError => e
+        puts "[TT ContactProfile draw] #{e.class}: #{e.message}"
       end
       def onCancel(_reason, view)
         @reference = nil
