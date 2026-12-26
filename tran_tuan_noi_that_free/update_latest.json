@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.721",
+  "version": "1.9.722",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.721: Sửa lỗi updater FREE giữ lại hằng URL cũ từ module đã nạp trước đó. Khi nạp lại, luôn xóa và đặt lại RAW/API manifest URL cố định về tran_tuan_noi_that_free/update_latest.json trên nhánh main; không thể trỏ nhầm sang kênh thương mại. Giữ nguyên công cụ TẠO TIẾP DIỆN 1.9.720.",
+  "notes": "1.9.722: Làm sạch hệ thống FREE. Gỡ hoàn toàn chức năng GẮN NHÃN và DÁN CẠNH khỏi runtime, menu, toolbar, manifest và file cài đặt; tự dọn file cũ ở các bản đã cài khi cập nhật. Giữ nguyên các chức năng khác và giữ icon edge_banding.svg vì vẫn được TẠO RÃNH LED sử dụng.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -472,16 +472,6 @@
       "sha256": "7a528df07e562e8ebd58afd6bd8b634420875dcc4f7ecb04dc5a2a13914f3182"
     },
     {
-      "path": "tran_tuan_noi_that/label_tool.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/label_tool.rb",
-      "sha256": "6f4af8b0fd17d4497c65bc394f8d1f839e46dc4292b1fab4846d147538ca6b20"
-    },
-    {
-      "path": "tran_tuan_noi_that/icons/label.svg",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/label.svg",
-      "sha256": "9d458c601891bd68e5a673f4d0c8c54575d93bea52fc7c2dcc9ffa3c282a6c8d"
-    },
-    {
       "path": "tran_tuan_noi_that/board_check_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/board_check_tool.rb",
       "sha256": "490e0b29945fd784094b64479d4a39c176109ed5295da6e7591e1f0db68db24a"
@@ -552,11 +542,6 @@
       "sha256": "5451a1959bfe7a631812458a3f62decd16664b3a7529d8fae58847156e7d6044"
     },
     {
-      "path": "tran_tuan_noi_that/edge_banding_tool.rb",
-      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/edge_banding_tool.rb",
-      "sha256": "396747ed1c0141c61d31a4ad1c1abb543f1d51361efb9f89346926d54b92bc31"
-    },
-    {
       "path": "tran_tuan_noi_that/icons/edge_banding.svg",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/edge_banding.svg",
       "sha256": "bc6bff81b15c8ee303fa28161604417b19d0212532c7e63a45beca6015dac8d3"
@@ -616,7 +601,10 @@
     "tran_tuan_noi_that/auto_cnc_tool.rb",
     "tran_tuan_noi_that/icons/auto_cnc.svg",
     "tran_tuan_noi_that/panel_ready_tool.rb",
-    "tran_tuan_noi_that/icons/panel_ready.svg"
+    "tran_tuan_noi_that/icons/panel_ready.svg",
+    "tran_tuan_noi_that/label_tool.rb",
+    "tran_tuan_noi_that/icons/label.svg",
+    "tran_tuan_noi_that/edge_banding_tool.rb"
   ],
   "release_notes": [
     {
