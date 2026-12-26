@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.708",
+  "version": "1.9.709",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.708: Group duong CNC co Instance chinh xac ABF_; 4 canh duoc kiem tra tao mot duong bao kin lien tuc trong Group, Layer HANELED.",
+  "notes": "1.9.709: Sua loi khong nhan dien duoc Group tam tham chieu tu InstancePath bang PickHelper.path_at; tao InstancePath chuan de tim dung owner va tinh transform. Giữ Instance CNC ABF_, Layer HANELED, duong bao kin.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "436004e9470d3898fd5171d0f8f1f85afcbdbfe31adfd0b202848c84ee44b208"
+      "sha256": "9f1709d41b7d634f2b2df1619d2166d0cc853be9cc38101b270f0ed742edd83f"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "8150f0a96cb44d20cf7c14659a59599bf3ba9b90939d43467750f432eb1af683"
+      "sha256": "ef83787a9b65a26c58c148df4c7ab30e60b214764a766b1973463af75e93a3c1"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "ac05e06cb3c77ceb362ce37040bed322d904164782b2e8f4aa21960288541624"
+      "sha256": "cc4699aaa52c446d83121c57703a01f06bc3974ca13def4856b2926890145252"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.709",
+      "date": "2026-12-26",
+      "notes": "1.9.709: Sua loi khong nhan dien duoc Group tam tham chieu tu InstancePath bang PickHelper.path_at; tao InstancePath chuan de tim dung owner va tinh transform. Giữ Instance CNC ABF_, Layer HANELED, duong bao kin."
+    },
     {
       "version": "1.9.708",
       "date": "2026-12-26",
