@@ -1,7 +1,6 @@
 # encoding: UTF-8
 module TranTuanNoiThat
-  # Nạp file không hard-code đuôi .rb để bản phát hành chính thức có thể
-  # được SketchUp mã hóa thành .rbe mà vẫn nạp được.
+  # Nạp file không hard-code .rb để bản phát hành mã hóa vẫn nạp được.
   tt_runtime_load = lambda do |stem|
     base = File.join(ROOT, stem.to_s)
     next false unless %w[.rbe .rbs .rb].any? { |ext| File.file?(base + ext) }
@@ -12,19 +11,14 @@ module TranTuanNoiThat
     false
   end
 
-  # Grain load order giữ nguyên.
   tt_runtime_load.call('grain_standard_2440_fix')
   tt_runtime_load.call('grain_reload_v351_fix')
   tt_runtime_load.call('grain_production_v350')
   tt_runtime_load.call('grain_production_v350_hotfix')
   tt_runtime_load.call('grain_reload_v351_fix')
-
-  # License 2.0.2: RSA theo MÃ MÁY + cảnh báo không modal, đóng được bằng X/ESC.
   tt_runtime_load.call('license_rsa_offline_v200')
   tt_runtime_load.call('license_rsa_offline_v201_patch')
   tt_runtime_load.call('license_rsa_offline_v202_patch')
-
-  # Layout load order giữ nguyên.
   tt_runtime_load.call('layout_stats_v040_compat')
   tt_runtime_load.call('layout_stats_v040_patch')
   tt_runtime_load.call('layout_stats_v040_compat')
@@ -35,10 +29,11 @@ module TranTuanNoiThat
   tt_runtime_load.call('layout_stats_v081_cut_offset_fix')
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.60'.freeze
+  VERSION = '1.9.61'.freeze
 
   module Settings
     extend self
+
     def show
       if @dialog && @dialog.visible?
         @dialog.bring_to_front
@@ -50,15 +45,19 @@ module TranTuanNoiThat
       @dialog.add_action_callback('save') do |_ctx, json|
         data = JSON.parse(json)
         thickness = data['thickness'].to_f
-        raise 'Độ dày phải lớn hơn 0.' unless thickness > 0
+        raise 'Độ dày phải lớn hơn 0.' unless thickness.finite? && thickness > 0
+        diameter = data['round_tool_diameter'].to_f
+        raise 'Đường kính dao bo góc phải lớn hơn 0.' unless diameter.finite? && diameter > 0
+
         TranTuanNoiThat.save_setting('thickness', thickness)
+        TranTuanNoiThat::Round.set_tool_diameter(diameter) if defined?(TranTuanNoiThat::Round)
         TranTuanNoiThat.save_setting('auto_update', !!data['auto_update'])
         TranTuanNoiThat.save_setting('update_channel', data['channel'].to_s)
         %w[board box drawer round grain layout_stats].each do |feature|
           TranTuanNoiThat.save_setting("feature_#{feature}", !!data["feature_#{feature}"])
         end
         TranTuanNoiThat.refresh_feature_commands
-        notify('Đã lưu và áp dụng bật/tắt tính năng.', 'ok')
+        notify('Đã lưu và áp dụng cài đặt. Đường kính dao và R cung đã cập nhật.', 'ok')
       rescue StandardError => error
         notify(error.message, 'error')
       end
@@ -74,6 +73,7 @@ module TranTuanNoiThat
       payload = {
         version: TranTuanNoiThat.current_version,
         thickness: TranTuanNoiThat.setting('thickness', 18.0),
+        round_tool_diameter: (defined?(TranTuanNoiThat::Round) ? TranTuanNoiThat::Round.tool_diameter : TranTuanNoiThat.setting('round_tool_diameter', 6.0)),
         auto_update: TranTuanNoiThat.setting('auto_update', true),
         channel: TranTuanNoiThat.setting('update_channel', 'stable'),
         feature_board: TranTuanNoiThat.feature_enabled?(:board),
