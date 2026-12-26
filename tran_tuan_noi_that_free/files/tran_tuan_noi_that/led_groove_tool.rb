@@ -9,7 +9,7 @@ module TranTuanNoiThat
     @width = 10.0
     @cutter_diameter = 6.0
     @name = 'ABF_RANH_LED'
-    @tag_name = 'HANELED'
+    @tag_name = 'HANEN'
     @preview = true
     @led_color = 'Trắng'
     @brightness = 80
@@ -20,7 +20,7 @@ module TranTuanNoiThat
       # khi người dùng rê chuột lên Face của tấm.
       @owner = nil
       @settings = [@offset_side,@offset_front,@width,@cutter_diameter,@name,@tag_name,@preview ? 'Bật' : 'Tắt',@led_color,@brightness]
-      labels = ['Cách 2 mép bên (mm):','Cách mép trước (mm):','Rộng rãnh LED (mm):','Đường kính dao CNC (mm) - bo 4 góc R=0.75*(D/2):','Tên Instance Group Cutting Line:','Layer / Tag:','Mô phỏng LED:','Màu LED:','Cường độ sáng (%):']
+      labels = ['Cách 2 mép bên (mm):','Cách mép trước (mm):','Rộng rãnh LED (mm):','Đường kính dao CNC (mm) - bo 4 góc R=0.75*(D/2):','Tên Instance Group Cutting Line:','Layer / Tag (mặc định HANEN):','Mô phỏng LED:','Màu LED:','Cường độ sáng (%):']
       lists = ['', '', '', '', '', '', 'Bật|Tắt', 'Trắng|Vàng|Xanh dương|Đỏ|Xanh lá', '']
       a = UI.inputbox(labels,@settings,lists,'TẠO TIẾP DIỆN RÃNH LED')
       return unless a
@@ -337,7 +337,7 @@ module TranTuanNoiThat
         groove_sets=groove_sets.map { |set| set.map { |point| point.transform(face_to_owner) } }
         model.start_operation('Tạo rãnh LED',true)
         begin
-          tag=model.layers['HANELED'] || model.layers.add('HANELED')
+          tag=model.layers['HANEN'] || model.layers.add('HANEN')
           tag.visible=true
           # Khong thay doi bat ky attribute/material/tag nao cua Face tam tham chieu.
           # Tao Group con CNC trong Group tam tham chieu, theo cung cau truc
@@ -345,7 +345,7 @@ module TranTuanNoiThat
           cnc_group=owner_entities.add_group
           cnc_group.name=configured_instance_name
           cnc_group.layer=model.layers[0]
-          cnc_group.set_attribute('ABF','cutting-layer','HANELED')
+          cnc_group.set_attribute('ABF','cutting-layer','HANEN')
           cnc_group.set_attribute('ABF','is-led-groove',true)
           cnc_group.set_attribute('ABF','is-cutting-line-group',true)
           cnc_group.set_attribute('ABF','instance-name',configured_instance_name)
@@ -389,7 +389,7 @@ module TranTuanNoiThat
           raise 'Cutting Line phai la mot duong bao kin lien tuc.' unless connected
           groove_edges.each do |edge|
             edge.layer=tag
-            edge.set_attribute('ABF','layer-name','HANELED')
+            edge.set_attribute('ABF','layer-name','HANEN')
             edge.set_attribute('ABF','coplanar-with-reference-face',true)
             edge.set_attribute('ABF','object-name',configured_instance_name)
             edge.set_attribute('ABF','instance-name',configured_instance_name)
