@@ -1,6 +1,6 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.718",
+  "version": "1.9.719",
   "box_version": "1.1.1",
   "round_version": "2.2.10",
   "stretch_mode_version": "0.9.2",
@@ -15,7 +15,7 @@
   "official_rbe_encrypted": false,
   "customer_package": "TRANTUAN-NOIITHAT-KHACH.rbz",
   "admin_package": "TRANTUAN-NOIITHAT-ADM.rbz",
-  "notes": "Bản 1.9.718: đồng bộ số phiên bản hệ thống để khớp bản cập nhật hiện tại. Giữ nguyên tính năng bo góc CNC: R cung = D dao × 0,375; thông số đường kính dao được lưu trong Cài Đặt Chung và giữ nguyên sau khi mở lại SketchUp.",
+  "notes": "Bản 1.9.719 bổ sung công cụ TẠO TIẾP DIỆN: click chọn khối A làm chuẩn, giữ SHIFT chọn nhiều khối B, ENTER tạo đường giao tuyến trên các khối B. Đường biên dạng được gộp vào hình học khối B; có OFFSET mở rộng, Instance prefix ABF_ và Tags/Layer HANEN tùy chỉnh trong Cài Đặt HTML. Giữ nguyên các tính năng trước đó.",
   "rbz_url": "",
   "locked_features": {
     "box": "1.1.1",
@@ -72,6 +72,11 @@
     {
       "path": "tran_tuan_noi_that/round_smooth_fix.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/round_smooth_fix.rb",
+      "sha256": ""
+    },
+    {
+      "path": "tran_tuan_noi_that/contact_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/files/tran_tuan_noi_that/contact_tool.rb",
       "sha256": ""
     }
   ]
