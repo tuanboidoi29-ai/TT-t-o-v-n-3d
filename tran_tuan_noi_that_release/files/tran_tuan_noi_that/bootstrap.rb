@@ -58,7 +58,8 @@ module TranTuanNoiThat
         'Bo Cong Khối' => :round,
         'Co Giãn Khối MODE' => :stretch_mode,
         'Xoay Vân Ván' => :grain,
-        'Xuất Layout + Thống Kê Ván' => :layout_stats
+        'Xuất Layout + Thống Kê Ván' => :layout_stats,
+        'Tạo Tiếp Diện' => :contact
       }
       @toolbar.each do |item|
         next unless item.is_a?(UI::Command)
@@ -72,7 +73,7 @@ module TranTuanNoiThat
 
     def reload_runtime
       %w[
-        board_tool box_tool drawer_tool round_tool stretch_mode_tool
+        board_tool box_tool drawer_tool round_tool stretch_mode_tool contact_tool
         grain_tool grain_material_fix grain_align_fix grain_standard_2440_fix
         grain_reload_v351_fix layout_stats_tool layout_stats_v030_patch
         layout_stats_v040_compat layout_stats_v040_patch layout_stats_v040_compat
@@ -106,6 +107,7 @@ module TranTuanNoiThat
       install_stretch_mode_ui
       install_grain_ui
       install_layout_stats_ui
+      install_contact_ui
       refresh_feature_commands
       @toolbar.restore if @toolbar
       @toolbar.show if @toolbar
@@ -179,6 +181,16 @@ module TranTuanNoiThat
       true
     rescue StandardError => error
       puts "[TT UI LayoutStats] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_contact_ui
+      return false unless defined?(TranTuanNoiThat::Contact)
+      @contact_cmd ||= command('Tạo Tiếp Diện', 'contact.svg', 'Chọn khối A làm chuẩn; SHIFT chọn nhiều khối B; ENTER tạo đường tiếp diện.', :contact) { Contact.activate }
+      add_feature_command_once(@contact_cmd, :contact_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI Contact] #{error.class}: #{error.message}"
       false
     end
 
