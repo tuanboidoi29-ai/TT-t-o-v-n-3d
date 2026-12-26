@@ -20,7 +20,7 @@ module TranTuanNoiThat
       # khi người dùng rê chuột lên Face của tấm.
       @owner = nil
       @settings = [@offset_side,@offset_front,@width,@cutter_diameter,@name,@tag_name,@preview ? 'Bật' : 'Tắt',@led_color,@brightness]
-      labels = ['Cách 2 mép bên (mm):','Cách mép trước (mm):','Rộng rãnh LED (mm):','Đường kính dao CNC (mm) - bo 4 góc R=D/2:','Tên Instance Group Cutting Line:','Layer / Tag:','Mô phỏng LED:','Màu LED:','Cường độ sáng (%):']
+      labels = ['Cách 2 mép bên (mm):','Cách mép trước (mm):','Rộng rãnh LED (mm):','Đường kính dao CNC (mm) - bo 4 góc R=0.75*(D/2):','Tên Instance Group Cutting Line:','Layer / Tag:','Mô phỏng LED:','Màu LED:','Cường độ sáng (%):']
       lists = ['', '', '', '', '', '', 'Bật|Tắt', 'Trắng|Vàng|Xanh dương|Đỏ|Xanh lá', '']
       a = UI.inputbox(labels,@settings,lists,'TẠO TIẾP DIỆN RÃNH LED')
       return unless a
@@ -364,7 +364,7 @@ module TranTuanNoiThat
           cnc_group.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
           groove_edges=[]
           groove_sets.each do |points|
-            perimeter=rounded_perimeter(points,LedGrooveTool.instance_variable_get(:@cutter_diameter).mm)
+            perimeter=rounded_perimeter(points,(LedGrooveTool.instance_variable_get(:@cutter_diameter).to_f * 0.375).mm)
             perimeter.each_with_index do |point,idx|
               edge=cnc_group.entities.add_line(point,perimeter[(idx+1)%perimeter.length])
               raise "Khong tao duoc Cutting Line canh #{idx+1}." unless edge && edge.valid?
@@ -375,7 +375,7 @@ module TranTuanNoiThat
           # Kiem tra duong bao theo 4 dinh hinh hoc dau vao, dung dung sai
           # lon hon sai so so hoc cua SketchUp; khong dem dinh bang so sanh
           # endpoint tu Edge sau khi API snap toa do.
-          perimeter_points=rounded_perimeter(groove_sets.first,LedGrooveTool.instance_variable_get(:@cutter_diameter).mm)
+          perimeter_points=rounded_perimeter(groove_sets.first,(LedGrooveTool.instance_variable_get(:@cutter_diameter).to_f * 0.375).mm)
           tolerance=0.1.mm
           raise 'Cutting Line khong du diem tao duong bao.' unless perimeter_points && perimeter_points.length>=8
           perimeter_points.each_with_index do |p_start,idx|
@@ -412,7 +412,7 @@ module TranTuanNoiThat
           cnc_group.set_attribute('ABF','closed-perimeter',true)
           cnc_group.set_attribute('ABF','perimeter-loop-count',1)
           cnc_group.set_attribute('ABF','cutter-diameter-mm',LedGrooveTool.instance_variable_get(:@cutter_diameter))
-          cnc_group.set_attribute('ABF','corner-radius-mm',LedGrooveTool.instance_variable_get(:@cutter_diameter).to_f/2.0)
+          cnc_group.set_attribute('ABF','corner-radius-mm',LedGrooveTool.instance_variable_get(:@cutter_diameter).to_f*0.375)
           # Khong tao khoi solid cho mo phong LED trong model.
           # Group CNC chi chua 4 Cutting Line; preview LED se hien thi tren viewport,
           # tranh tao thanh mot thanh/khuc vat the 3D sai hinh dang.
