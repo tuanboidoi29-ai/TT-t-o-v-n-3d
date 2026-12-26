@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.724",
+  "version": "1.9.725",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.724: Sửa TẠO TIẾP DIỆN để nhận diện cả hai mặt ván áp sát/đồng phẳng, không yêu cầu hai khối xuyên hoặc giao cắt. Giữ nguyên các chức năng khác.",
+  "notes": "1.9.725: TẠO TIẾP DIỆN đổi sang thao tác click một tấm chuẩn rồi tự quét các tấm tiếp giáp trong vùng làm việc; nhận diện tiếp xúc mặt và cạnh chung, không cần chọn từng tấm B. Giữ nguyên các chức năng khác.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
