@@ -16,7 +16,7 @@ module TranTuanNoiThat
   LOCKED_FEATURE_BASELINES = {}.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.717'.freeze
+  VERSION = '1.9.720'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -300,6 +300,7 @@ module TranTuanNoiThat
         tam_day_tool
         edge_banding_tool
         led_groove_tool
+        contact_profile_tool
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -644,6 +645,7 @@ module TranTuanNoiThat
       install_don_dim_line_ui
       install_divide_boards_ui
       install_layout_stats_ui
+      install_contact_profile_ui
       install_dimensions_ui
       install_model_export_ui
       install_label_tool_ui
@@ -1205,6 +1207,20 @@ module TranTuanNoiThat
       true
     rescue StandardError => error
       puts "[TT UI LayoutStats] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_contact_profile_ui
+      return false unless defined?(TranTuanNoiThat::ContactProfile)
+      @contact_profile_cmd ||= command(
+        'Tạo Tiếp Diện',
+        'contact_profile.svg',
+        'Click chọn khối A; giữ SHIFT chọn nhiều khối B; ENTER tạo đường tiếp diện; TAB cài đặt.',
+      ) { ContactProfile.activate }
+      add_feature_command_once(@contact_profile_cmd, :contact_profile_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI ContactProfile] #{error.class}: #{error.message}"
       false
     end
 
