@@ -4,7 +4,7 @@
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.722: Làm sạch hệ thống FREE. Gỡ hoàn toàn chức năng GẮN NHÃN và DÁN CẠNH khỏi runtime, menu, toolbar, manifest và file cài đặt; tự dọn file cũ ở các bản đã cài khi cập nhật. Giữ nguyên các chức năng khác và giữ icon edge_banding.svg vì vẫn được TẠO RÃNH LED sử dụng.",
+  "notes": "1.9.722: Làm sạch hệ thống FREE. Gỡ hoàn toàn chức năng GẮN NHÃN và DÁN CẠNH khỏi runtime, menu, toolbar, manifest và file cài đặt; tự dọn file cũ ở các bản đã cài khi cập nhật. Giữ nguyên các chức năng khác và giữ icon edge_banding.svg vì vẫn được TẠO RÃNH LED sử dụng. Đã loại bỏ các mục menu/toolbar cũ và tự dọn file còn sót lại từ bản cài trước.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
