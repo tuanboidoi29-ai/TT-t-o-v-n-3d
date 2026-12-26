@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.714",
+  "version": "1.9.715",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.714: Ban kinh bo 4 goc duong bao LED CNC dat bang 3/4 ban kinh dao (R=0.375D).",
+  "notes": "1.9.715: Sua loi tao duong CNC bo goc: cho phep so Edge bang so diem perimeter da chia cung, kiem tra lien tuc va kin tren toan bo chu trinh.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "4c47b004f0bb02062a5dcc89221f87ccc563ad11ad2d1268ee5b8108244e5fe3"
+      "sha256": "63bc7308382a95c182564a147acce686846082ce3b916998cbb746ba765250ab"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "61b94fdedc9f72deb7b8a7da97b85225deb1969b7db316041a56dd1833755ce2"
+      "sha256": "b094a9929be7cc7d32a0c670315daa903f1aae3750bbe62b2cc56dbdddd69bec"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "422610faf41bbf10e6ca90ad5f9c23e5135f90c0f9515a1bb93006ebbbb765b1"
+      "sha256": "eee143af841c14262bd9ff39acffef9b58a4d9eac09c9c958a8089cd7c4ef364"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.715",
+      "date": "2026-12-26",
+      "notes": "1.9.715: Sua loi tao duong CNC bo goc: cho phep so Edge bang so diem perimeter da chia cung, kiem tra lien tuc va kin tren toan bo chu trinh."
+    },
     {
       "version": "1.9.714",
       "date": "2026-12-26",
