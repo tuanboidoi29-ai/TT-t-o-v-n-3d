@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.717",
+  "version": "1.9.720",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.717: Tu dong luu va nap lai toan bo thong so cong cu ranh LED trong SketchUp Preferences.",
+  "notes": "1.9.720: Tích hợp công cụ TẠO TIẾP DIỆN vào đúng kênh miễn phí. Chọn A làm chuẩn, giữ SHIFT chọn nhiều khối B, ENTER tạo giao tuyến trên khối B; TAB mở cài đặt. OFFSET mặc định 0,1 mm, Instance prefix ABF_, Tags/Layer HANEN; lưu thông số trong SketchUp Preferences. Đồng bộ Bootstrap, Extension và manifest để Updater nhận phiên bản mới.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -565,6 +565,16 @@
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
       "sha256": "336c8333841dc3b097af8a14d7fef81f29552ba4dd304ca4ed5743d9cab4d26a"
+    },
+    {
+      "path": "tran_tuan_noi_that/contact_profile_tool.rb",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/contact_profile_tool.rb",
+      "sha256": ""
+    },
+    {
+      "path": "tran_tuan_noi_that/icons/contact_profile.svg",
+      "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/icons/contact_profile.svg",
+      "sha256": ""
     }
   ],
   "stretch_mode_version": "1.0.1",
