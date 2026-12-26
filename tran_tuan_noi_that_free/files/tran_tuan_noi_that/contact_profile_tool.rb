@@ -61,23 +61,16 @@ module TranTuanNoiThat
       Sketchup.active_model.select_tool(Tool.new)
     end
     class Tool
-      VK_SHIFT = 16
       VK_TAB = 9
       VK_RETURN = 13
       VK_ESCAPE = 27
       def initialize
         @reference = nil
-        @targets = []
-        @shift = false
         @hover = nil
       end
       def activate; status; end
       def onKeyDown(key, _repeat, _flags, view)
         case key
-        when VK_SHIFT
-          @shift = true
-          status
-          true
         when VK_TAB
           ContactProfile.settings
           true
@@ -87,7 +80,6 @@ module TranTuanNoiThat
           true
         when VK_ESCAPE
           @reference = nil
-          @targets.clear
           status
           view.invalidate
           true
@@ -96,7 +88,6 @@ module TranTuanNoiThat
         end
       end
       def onKeyUp(key, _repeat, _flags, _view)
-        @shift = false if key == VK_SHIFT
         status
       end
       def onMouseMove(_flags, x, y, view)
@@ -110,13 +101,10 @@ module TranTuanNoiThat
           UI.beep
           return
         end
-        if @reference.nil?
-          @reference = item
-        elsif @shift
-          @targets << item unless item == @reference || @targets.include?(item)
-        else
-          UI.beep
-        end
+        @reference = item
+        status
+        view.invalidate
+        return
         status
         view.invalidate
       end
@@ -148,7 +136,7 @@ module TranTuanNoiThat
       end
       def status
         if @reference
-          Sketchup.status_text = "TẠO TIẾP DIỆN | A: #{@reference.name} | B đã chọn: #{@targets.length} | SHIFT+Click chọn B | ENTER tạo | TAB cài đặt | ESC hủy"
+          Sketchup.status_text = "TẠO TIẾP DIỆN | A: #{@reference.name} | B đã chọn: #{@targets.length} | ENTER tự quét tấm tiếp giáp | TAB cài đặt | Click chọn lại | ESC hủy"
         else
           Sketchup.status_text = 'TẠO TIẾP DIỆN | Click chọn khối A làm chuẩn | TAB cài đặt'
         end
@@ -194,6 +182,51 @@ module TranTuanNoiThat
           end
         end
       end
+      # So sánh AABB trong hệ tọa độ thế giới, cho phép khe sai số nhỏ do số học hình học.
+      def near_bounds?(a, b, tolerance = 0.5.mm)
+        aa = a.bounds
+        bb = b.bounds
+        3.times.all? do |axis|
+          aa.max[axis] + tolerance >= bb.min[axis] &&
+            bb.max[axis] + tolerance >= aa.min[axis]
+        end
+      end
+
+      # Tìm đoạn cạnh trùng nhau giữa hai tấm, kể cả khi hai mặt phẳng vuông góc.
+      def touching_edge_edges(target, reference, entities)
+        tol = 0.5.mm
+        inv = target.transformation.inverse
+        created = []
+        a_edges = target.definition.entities.grep(Sketchup::Edge)
+        b_edges = reference.definition.entities.grep(Sketchup::Edge)
+        a_edges.each do |ae|
+          a0 = ae.start.position.transform(target.transformation)
+          a1 = ae.end.position.transform(target.transformation)
+          av = a1 - a0
+          next if av.length < 0.01.mm
+          av.normalize!
+          b_edges.each do |be|
+            b0 = be.start.position.transform(reference.transformation)
+            b1 = be.end.position.transform(reference.transformation)
+            bv = b1 - b0
+            next if bv.length < 0.01.mm
+            bv.normalize!
+            next if av.cross(bv).length > 0.001
+            next if (b0-a0).cross(av).length > tol || (b1-a0).cross(av).length > tol
+            t0 = (b0-a0).dot(av)
+            t1 = (b1-a0).dot(av)
+            lo = [0.0, [t0,t1].min].max
+            hi = [a0.distance(a1), [t0,t1].max].min
+            next if hi-lo < 0.1.mm
+            p0 = a0.offset(av, lo).transform(inv)
+            p1 = a0.offset(av, hi).transform(inv)
+            edge = entities.add_line(p0,p1)
+            created << edge if edge && edge.valid?
+          end
+        end
+        created.uniq
+      end
+
       # Tạo đường tiếp diện cho hai mặt phẳng áp sát nhau (không xuyên/giao nhau).
       # Thuật toán chiếu hai mặt đồng phẳng về mặt phẳng 2D rồi lấy vùng giao.
       def touching_face_edges(target, reference, entities)
@@ -286,12 +319,16 @@ module TranTuanNoiThat
           UI.messagebox('Hãy chọn khối A làm chuẩn.')
           return
         end
-        targets = @targets.select { |x| x && x.valid? && x != @reference }
+        model = Sketchup.active_model
+        scope = model.active_entities
+        targets = scope.to_a.select do |obj|
+          (obj.is_a?(Sketchup::Group) || obj.is_a?(Sketchup::ComponentInstance)) &&
+            obj.valid? && obj != @reference && near_bounds?(@reference, obj)
+        end
         if targets.empty?
-          UI.messagebox('Giữ SHIFT và click chọn ít nhất một khối B tiếp xúc với A.')
+          UI.messagebox('Không tìm thấy tấm nào ở gần tấm chuẩn trong vùng làm việc hiện tại.')
           return
         end
-        model = Sketchup.active_model
         layer = model.layers[ContactProfile.tag_name] || model.layers.add(ContactProfile.tag_name)
         success = 0
         errors = []
@@ -311,7 +348,8 @@ module TranTuanNoiThat
               end
               fresh = entities.grep(Sketchup::Edge).reject { |e| before.include?(e.persistent_id) }
               fresh = touching_face_edges(target, @reference, entities) if fresh.empty?
-              raise 'Không tìm thấy mặt tiếp xúc. Hãy kiểm tra hai khối A và B có mặt phẳng áp sát nhau không.' if fresh.empty?
+              fresh = touching_edge_edges(target, @reference, entities) if fresh.empty?
+              raise 'Không tìm thấy mặt hoặc cạnh tiếp giáp với tấm chuẩn.' if fresh.empty?
               offset_edges(target, fresh, layer)
               target.name = "#{ContactProfile.prefix}#{target.name}" unless target.name.to_s.start_with?(ContactProfile.prefix)
               target.set_attribute('TT_CONTACT_PROFILE','reference_pid',@reference.persistent_id)
@@ -329,7 +367,7 @@ module TranTuanNoiThat
             model.commit_operation
             model.selection.clear
             targets.each { |x| model.selection.add(x) if x.valid? }
-            UI.messagebox("Đã tạo tiếp diện cho #{success}/#{targets.length} khối B.\nTag: #{layer.name}\nOFFSET: #{ContactProfile.offset_mm} mm." + (errors.empty? ? '' : "\n\nLỗi:\n#{errors.join("\n")}"))
+            UI.messagebox("Đã tạo tiếp diện cho #{success}/#{targets.length} tấm tiếp giáp.\nTag: #{layer.name}\nOFFSET: #{ContactProfile.offset_mm} mm." + (errors.empty? ? '' : "\n\nLỗi:\n#{errors.join("\n")}"))
             @reference = nil
             @targets.clear
             status
