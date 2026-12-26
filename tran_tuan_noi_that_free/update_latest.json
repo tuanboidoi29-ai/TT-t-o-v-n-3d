@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.706",
+  "version": "1.9.707",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.706: Group Cutting Line Instance ABF_RLED; gan cac canh CNC vao Layer HANELED, giu Group CNC trong Group tam tham chieu.",
+  "notes": "1.9.707: Khong sua bat ky thuoc tinh nao cua tam tham chieu/Face; chi tao Group ABF_RLED va gan Layer HANELED cho duong Cutting Line CNC.",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "7a11a374c3ae0bcbdad6297ad91aac4181067b5d07fea00a232fd929eadf8b6c"
+      "sha256": "dfa26046af6102ce752644535b516f0949cf8cde0e5cf6fc417064d116ae568a"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "16d83133c9055abafb5816f1a05634ca44c104edc124275388ebde922e7e1f51"
+      "sha256": "6a4eb6440d0fa7af20238a5bf0e0c9d779ba4153e3b40e495b4d40d9f275806c"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "7a590577076d3eb1a5dad71246c06b9f455e55b7566b143220a38aa6f7306c9e"
+      "sha256": "d73059fbc93e9f69446df0a2513cffc3a9f663e3f6e450af56822fdc384cf074"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.707",
+      "date": "2026-12-26",
+      "notes": "1.9.707: Khong sua bat ky thuoc tinh nao cua tam tham chieu/Face; chi tao Group ABF_RLED va gan Layer HANELED cho duong Cutting Line CNC."
+    },
     {
       "version": "1.9.706",
       "date": "2026-12-26",
