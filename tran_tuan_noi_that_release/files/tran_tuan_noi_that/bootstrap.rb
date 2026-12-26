@@ -11,7 +11,7 @@ module TranTuanNoiThat
   NAME = 'TRẦN TUẤN NỘI THẤT'.freeze unless const_defined?(:NAME, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.60'.freeze
+  VERSION = '1.9.61'.freeze
 
   remove_const(:MANIFEST_URL) if const_defined?(:MANIFEST_URL, false)
   MANIFEST_URL = 'https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_release/update_latest.json'.freeze
@@ -38,7 +38,6 @@ module TranTuanNoiThat
       proc { feature_enabled?(feature) ? MF_ENABLED : MF_GRAYED }
     end
 
-    # Không hard-code .rb: Sketchup.load sẽ tìm .rb/.rbe/.rbs theo runtime.
     def runtime_load(stem)
       clean = stem.to_s.sub(/\.(?:rb|rbe|rbs)\z/i, '')
       base = File.join(ROOT, clean)
@@ -72,34 +71,14 @@ module TranTuanNoiThat
     end
 
     def reload_runtime
-      # Một giấy phép RSA Offline theo Mã máy mở toàn bộ hệ thống.
-      # License V2.0.2 dùng cảnh báo inline, không modal gây kẹt focus.
       %w[
-        board_tool
-        box_tool
-        drawer_tool
-        round_tool
-        stretch_mode_tool
-        grain_tool
-        grain_material_fix
-        grain_align_fix
-        grain_standard_2440_fix
-        grain_reload_v351_fix
-        layout_stats_tool
-        layout_stats_v030_patch
-        layout_stats_v040_compat
-        layout_stats_v040_patch
-        layout_stats_v040_compat
-        settings
-        updater
+        board_tool box_tool drawer_tool round_tool stretch_mode_tool
+        grain_tool grain_material_fix grain_align_fix grain_standard_2440_fix
+        grain_reload_v351_fix layout_stats_tool layout_stats_v030_patch
+        layout_stats_v040_compat layout_stats_v040_patch layout_stats_v040_compat
+        settings updater
       ].each { |stem| runtime_load(stem) }
-
-      %w[
-        round_smooth_fix
-        stretch_detail_fix
-        stretch_auto_scan_fix
-        stretch_auto_scope_fix
-      ].each { |stem| runtime_load(stem) }
+      %w[round_smooth_fix stretch_detail_fix stretch_auto_scan_fix stretch_auto_scope_fix].each { |stem| runtime_load(stem) }
       true
     rescue StandardError => error
       UI.messagebox("Không thể nạp lại hệ thống:\n#{error.message}")
@@ -120,7 +99,6 @@ module TranTuanNoiThat
           @toolbar.add_item(cmd)
         end
       end
-
       install_license_ui
       install_box_ui
       install_drawer_ui
@@ -136,11 +114,7 @@ module TranTuanNoiThat
 
     def install_license_ui
       return false unless defined?(TranTuanNoiThat::License)
-      @license_cmd ||= command(
-        'Bản Quyền',
-        'license.svg',
-        '1 mã RSA theo Mã máy mở toàn bộ hệ thống · cảnh báo không modal · ESC/ĐÓNG để thoát.'
-      ) { License.show_dialog }
+      @license_cmd ||= command('Bản Quyền', 'license.svg', '1 mã RSA theo Mã máy mở toàn bộ hệ thống · cảnh báo không modal · ESC/ĐÓNG để thoát.') { License.show_dialog }
       add_feature_command_once(@license_cmd, :license_menu_installed)
       true
     rescue StandardError => error
@@ -167,7 +141,7 @@ module TranTuanNoiThat
     def install_round_ui
       return false unless defined?(TranTuanNoiThat::Round)
       @round_ui_installed = true
-      @round_cmd ||= command('Bo Cong Khối', 'bo_cong.svg', 'Bo cung lồi/lõm; giữ 2 biên đầu/cuối', :round) { Round.activate }
+      @round_cmd ||= command('Bo Cong Khối', 'bo_cong.svg', 'Bo cung lồi/lõm; bán kính tự tính theo đường kính dao', :round) { Round.activate }
       add_feature_command_once(@round_cmd, :round_menu_installed)
       true
     rescue StandardError => error
@@ -189,12 +163,7 @@ module TranTuanNoiThat
     def install_grain_ui
       return false unless defined?(TranTuanNoiThat::Grain)
       @grain_ui_installed = true
-      @grain_cmd ||= command(
-        'Xoay Vân Ván',
-        'grain.svg',
-        'Preview quét trước khi áp dụng · rule chi tiết · khổ theo vật liệu · UV đúng tỷ lệ · nạp nóng an toàn.',
-        :grain
-      ) { Grain.activate }
+      @grain_cmd ||= command('Xoay Vân Ván', 'grain.svg', 'Preview quét trước khi áp dụng · rule chi tiết · khổ theo vật liệu · UV đúng tỷ lệ · nạp nóng an toàn.', :grain) { Grain.activate }
       add_feature_command_once(@grain_cmd, :grain_menu_installed)
       true
     rescue StandardError => error
@@ -205,12 +174,7 @@ module TranTuanNoiThat
     def install_layout_stats_ui
       return false unless defined?(TranTuanNoiThat::LayoutStats)
       @layout_stats_ui_installed = true
-      @layout_stats_cmd ||= command(
-        'Xuất Layout + Thống Kê Ván',
-        'layout_stats.svg',
-        'Xuất LayOut/PDF kỹ thuật + thống kê ván.',
-        :layout_stats
-      ) { LayoutStats.show }
+      @layout_stats_cmd ||= command('Xuất Layout + Thống Kê Ván', 'layout_stats.svg', 'Xuất LayOut/PDF kỹ thuật + thống kê ván.', :layout_stats) { LayoutStats.show }
       add_feature_command_once(@layout_stats_cmd, :layout_stats_menu_installed)
       true
     rescue StandardError => error
@@ -229,9 +193,7 @@ module TranTuanNoiThat
         (@main_menu || UI.menu('Extensions')).add_item(cmd)
         instance_variable_set("@#{menu_flag}", true)
       end
-      if @toolbar && !toolbar_has_command?(@toolbar, cmd.tooltip)
-        @toolbar.add_item(cmd)
-      end
+      @toolbar.add_item(cmd) if @toolbar && !toolbar_has_command?(@toolbar, cmd.tooltip)
       @toolbar.show if @toolbar
     end
 
@@ -271,7 +233,6 @@ module TranTuanNoiThat
       install_ui
       return if @startup_check_scheduled
       @startup_check_scheduled = true
-      # RSA Offline không gọi server. Chỉ giữ kiểm tra cập nhật hệ thống.
       UI.start_timer(3.0, false) { Updater.check(false) if setting('auto_update', true) }
     end
   end
