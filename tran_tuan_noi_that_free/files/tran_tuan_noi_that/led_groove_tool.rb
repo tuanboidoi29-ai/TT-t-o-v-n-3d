@@ -347,8 +347,15 @@ module TranTuanNoiThat
           cnc_group.set_attribute('ABF','is-cutting-line-group',true)
           cnc_group.set_attribute('ABF','instance-name',configured_instance_name)
           cnc_group.set_attribute('ABF','coplanar-with-reference-face',true)
-          cnc_group.set_attribute('ABF','machining-face','ABF_SELECTED_CNC_FACE')
-          cnc_group.set_attribute('ABF','machining-face-role','LED_GROOVE')
+          # Face ma nguoi dung click la mat TOP gia cong cua lan tao CNC nay,
+          # bat ke huong hinh hoc cua Face trong mo hinh. Chi ghi metadata tren
+          # Group CNC; tuyet doi khong sua Face hay thuoc tinh Group tam.
+          top_normal=face.normal.transform(face_to_owner)
+          top_normal.normalize!
+          cnc_group.set_attribute('ABF','machining-face','TOP')
+          cnc_group.set_attribute('ABF','machining-face-role','TOP')
+          cnc_group.set_attribute('ABF','top-face-selected-by-user',true)
+          cnc_group.set_attribute('ABF','top-face-normal-owner',top_normal.to_a)
           cnc_group.set_attribute('ABF','reference-face-persistent-id',face.persistent_id)
           cnc_group.set_attribute('ABF','toolpath_type','LED_GROOVE')
           cnc_group.set_attribute('ABF','led-width-mm',LedGrooveTool.instance_variable_get(:@width))
