@@ -1,10 +1,10 @@
 {
   "name": "TRẦN TUẤN NỘI THẤT",
-  "version": "1.9.713",
+  "version": "1.9.714",
   "edition": "no_license",
   "license_required": false,
   "channel": "stable",
-  "notes": "1.9.713: Sua dieu kien kiem tra ban kinh dao CNC theo R=D/2; bo bo han che nua chieu dai canh gay bao loi qua som.",
+  "notes": "1.9.714: Ban kinh bo 4 goc duong bao LED CNC dat bang 3/4 ban kinh dao (R=0.375D).",
   "files": [
     {
       "path": "tran_tuan_noi_that/bao_gia_tool.rb",
@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "88f30e683c279534b170047a7408ca9974a884f9677f3d7d4c0dcf36fb7fa23e"
+      "sha256": "f001e89815c4f5d95b6a2cb1cb4941872cc1a625b3be819af71fb47014f51019"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "2b2f95709c62fe2f112f7d100ec19f725cb7fbcdb33a4f42cf13864009b61e38"
+      "sha256": "318b5ee55e22903bc176cd8ac941a8bfaa6c2ba9bdd3fac7388f72f209069d5d"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "b56aa24adfd052152ce6d6f3d0bb798a5975a5cf89dca34b09804ef5bd3deab0"
+      "sha256": "59136f105ac2eb074709c643fdde63ecf80571a9e8e116520908abebdae1bcb1"
     }
   ],
   "stretch_mode_version": "1.0.1",
@@ -900,6 +900,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.9.714",
+      "date": "2026-12-26",
+      "notes": "1.9.714: Ban kinh bo 4 goc duong bao LED CNC dat bang 3/4 ban kinh dao (R=0.375D)."
+    },
     {
       "version": "1.9.713",
       "date": "2026-12-26",
