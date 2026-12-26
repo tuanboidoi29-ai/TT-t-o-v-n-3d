@@ -19,7 +19,7 @@
     {
       "path": "tran_tuan_noi_that/bootstrap.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/bootstrap.rb",
-      "sha256": "53da5d513fd60e3d5fb7d970a9680987a95231ba33162d0b459ff7e5a7f5543c"
+      "sha256": "88f30e683c279534b170047a7408ca9974a884f9677f3d7d4c0dcf36fb7fa23e"
     },
     {
       "path": "tran_tuan_noi_that/box_tool.rb",
@@ -309,7 +309,7 @@
     {
       "path": "TranTuanNoiThat.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/TranTuanNoiThat.rb",
-      "sha256": "c528be0607321a5d51ece4fbf10f4d634d3cec60f1abdef532f6a498122fbd1b"
+      "sha256": "2b2f95709c62fe2f112f7d100ec19f725cb7fbcdb33a4f42cf13864009b61e38"
     },
     {
       "path": "TT_TranTuan_UpdateLoader.rb",
@@ -564,7 +564,7 @@
     {
       "path": "tran_tuan_noi_that/led_groove_tool.rb",
       "url": "https://raw.githubusercontent.com/tuanboidoi29-ai/TT-t-o-v-n-3d/main/tran_tuan_noi_that_free/files/tran_tuan_noi_that/led_groove_tool.rb",
-      "sha256": "f7cdd4935c61ba81a7eb9ce76008ade83808cae030479078a5d804d09418e734"
+      "sha256": "37854769f00e0b75a5f41efad0a29d7e3da62e92136b97a616255295f66486d2"
     }
   ],
   "stretch_mode_version": "1.0.1",
