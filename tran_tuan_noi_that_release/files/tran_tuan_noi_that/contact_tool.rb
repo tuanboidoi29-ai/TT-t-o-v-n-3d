@@ -83,6 +83,7 @@ module TranTuanNoiThat
 
     class Tool
       VK_SHIFT = 16
+      VK_TAB = 9
       VK_RETURN = 13
       VK_ESCAPE = 27
 
@@ -98,7 +99,10 @@ module TranTuanNoiThat
       end
 
       def onKeyDown(key, _repeat, _flags, view)
-        if key == VK_SHIFT
+        if key == VK_TAB
+          Contact.show_settings
+          return true
+        elsif key == VK_SHIFT
           @shift_down = true
           update_status
           return true
@@ -176,7 +180,7 @@ module TranTuanNoiThat
         if @reference.nil?
           Sketchup.status_text = 'TẠO TIẾP DIỆN | Click chọn khối A làm khối chuẩn.'
         else
-          Sketchup.status_text = "TẠO TIẾP DIỆN | A: #{@reference.name} | Đã chọn #{@targets.length} khối B | Giữ SHIFT để chọn nhiều | ENTER tạo | ESC xóa chọn."
+          Sketchup.status_text = "TẠO TIẾP DIỆN | A: #{@reference.name} | Đã chọn #{@targets.length} khối B | Giữ SHIFT để chọn nhiều | ENTER tạo | TAB cài đặt | ESC xóa chọn."
         end
       end
 
