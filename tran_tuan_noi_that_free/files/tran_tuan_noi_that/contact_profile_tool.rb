@@ -427,6 +427,15 @@ module TranTuanNoiThat
         group = entities.add_group
         group.name = 'ABF_TD'
         group.layer = layer
+        # Đánh dấu trực tiếp Face gia công để các module ABF nhận diện đúng mặt.
+        face.set_attribute('TT_ABF', 'has_contact_profile', true)
+        face.set_attribute('TT_ABF', 'profile_instance', 'ABF_TD')
+        face.set_attribute('TT_ABF', 'profile_layer', 'ABF_TD')
+        face.set_attribute('TT_ABF', 'profile_group_pid', group.persistent_id)
+        group.set_attribute('TT_ABF', 'target_face_pid', face.persistent_id)
+        group.set_attribute('TT_ABF', 'target_face_entity_id', face.entityID)
+        group.set_attribute('TT_ABF', 'profile_instance', 'ABF_TD')
+        group.set_attribute('TT_ABF', 'profile_layer', 'ABF_TD')
         made = 0
         source_edges.each do |edge|
           [ [edge.start.position, edge.end.position] ].each do |pair|
@@ -443,6 +452,7 @@ module TranTuanNoiThat
           end
         end
         if made.zero?
+          face.delete_attribute('TT_ABF')
           group.erase!
           raise 'Không tạo được đường tiếp diện trên Face của tấm B.'
         end
