@@ -425,16 +425,16 @@ module TranTuanNoiThat
         normal = Geom::Vector3d.new(a/len,b/len,c/len)
         origin = face.vertices.first.position
         group = entities.add_group
-        group.name = 'ABF_TD'
+        group.name = 'ABF_'
         group.layer = layer
         # Đánh dấu trực tiếp Face gia công để các module ABF nhận diện đúng mặt.
         face.set_attribute('TT_ABF', 'has_contact_profile', true)
-        face.set_attribute('TT_ABF', 'profile_instance', 'ABF_TD')
+        face.set_attribute('TT_ABF', 'profile_instance', 'ABF_')
         face.set_attribute('TT_ABF', 'profile_layer', 'ABF_TD')
         face.set_attribute('TT_ABF', 'profile_group_pid', group.persistent_id)
         group.set_attribute('TT_ABF', 'target_face_pid', face.persistent_id)
         group.set_attribute('TT_ABF', 'target_face_entity_id', face.entityID)
-        group.set_attribute('TT_ABF', 'profile_instance', 'ABF_TD')
+        group.set_attribute('TT_ABF', 'profile_instance', 'ABF_')
         group.set_attribute('TT_ABF', 'profile_layer', 'ABF_TD')
         made = 0
         source_edges.each do |edge|
