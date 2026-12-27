@@ -8,8 +8,8 @@ module TranTuanNoiThat
       v.finite? && v >= 0 ? v : 0.1
     end
     def prefix
-      v = Sketchup.read_default('TRẦN TUẤN NỘI THẤT', 'contact_profile_prefix', 'ABF_').to_s.strip
-      v.empty? ? 'ABF_' : v
+      v = Sketchup.read_default('TRẦN TUẤN NỘI THẤT', 'contact_profile_prefix', 'ABF_TD').to_s.strip
+      v.empty? ? 'ABF_TD' : v
     end
     def tag_name
       v = Sketchup.read_default('TRẦN TUẤN NỘI THẤT', 'contact_profile_tag', 'HANEN').to_s.strip
@@ -20,7 +20,7 @@ module TranTuanNoiThat
       raise 'OFFSET phải là số không âm.' unless offset.finite? && offset >= 0
       name_prefix = name_prefix.to_s.strip
       tag = tag.to_s.strip
-      raise 'Instance ABF_ không được để trống.' if name_prefix.empty?
+      raise 'Instance ABF_TD không được để trống.' if name_prefix.empty?
       raise 'Tên Tag/Layer không được để trống.' if tag.empty?
       Sketchup.write_default('TRẦN TUẤN NỘI THẤT', 'contact_profile_offset_mm', offset)
       Sketchup.write_default('TRẦN TUẤN NỘI THẤT', 'contact_profile_prefix', name_prefix)
@@ -40,7 +40,7 @@ module TranTuanNoiThat
         button{margin-top:20px;width:100%;padding:11px;background:#ea580c;color:white;border:0;border-radius:7px;font-weight:bold}#msg{margin-top:12px}
         </style><body><h2>TẠO TIẾP DIỆN</h2>
         <label>OFFSET BIÊN DẠNG (mm)</label><input id="offset" type="number" min="0" step="0.1" value="#{offset_mm}">
-        <label>INSTANCE ABF_</label><input id="prefix" value="#{CGI.escapeHTML(prefix)}">
+        <label>INSTANCE GROUP TIẾP DIỆN</label><input id="prefix" value="#{CGI.escapeHTML(prefix)}">
         <label>TAGS / LAYER</label><input id="tag" value="#{CGI.escapeHTML(tag_name)}">
         <button onclick="sketchup.save(JSON.stringify({offset:offset.value,prefix:prefix.value,tag:tag.value}))">LƯU CÀI ĐẶT</button><div id="msg"></div>
         <script>function notice(m,ok){msg.textContent=m;msg.style.color=ok?'#86efac':'#fca5a5'}</script>
@@ -425,16 +425,16 @@ module TranTuanNoiThat
         normal = Geom::Vector3d.new(a/len,b/len,c/len)
         origin = face.vertices.first.position
         group = entities.add_group
-        group.name = 'ABF_'
+        group.name = 'ABF_TD'
         group.layer = layer
         # Đánh dấu trực tiếp Face gia công để các module ABF nhận diện đúng mặt.
         face.set_attribute('TT_ABF', 'has_contact_profile', true)
-        face.set_attribute('TT_ABF', 'profile_instance', 'ABF_')
+        face.set_attribute('TT_ABF', 'profile_instance', 'ABF_TD')
         face.set_attribute('TT_ABF', 'profile_layer', 'ABF_TD')
         face.set_attribute('TT_ABF', 'profile_group_pid', group.persistent_id)
         group.set_attribute('TT_ABF', 'target_face_pid', face.persistent_id)
         group.set_attribute('TT_ABF', 'target_face_entity_id', face.entityID)
-        group.set_attribute('TT_ABF', 'profile_instance', 'ABF_')
+        group.set_attribute('TT_ABF', 'profile_instance', 'ABF_TD')
         group.set_attribute('TT_ABF', 'profile_layer', 'ABF_TD')
         made = 0
         source_edges.each do |edge|
