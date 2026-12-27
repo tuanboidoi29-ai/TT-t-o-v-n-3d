@@ -418,38 +418,45 @@ module TranTuanNoiThat
           near = distances.count { |v| v.abs <= 1.0.mm }
           [face, near, distances.map(&:abs).sum / distances.length]
         end.compact
-        face = candidates.max_by { |item| [item[1], -item[2]] }&.first
-        raise 'Không xác định được Face gia công của tấm B.' unless face
+        face = candidates.select { |item| item[1] >= 2 }
+                         .max_by { |item| [item[1], -item[2]] }&.first
+        raise 'Không xác định được Face gia công của tấm B để đặt đường tiếp diện đồng phẳng.' unless face
         a,b,c,d = face.plane
         len = Math.sqrt(a*a+b*b+c*c)
+        raise 'Face gia công không hợp lệ.' if len < 1.0e-9
         normal = Geom::Vector3d.new(a/len,b/len,c/len)
-        origin = face.vertices.first.position
         group = entities.add_group
         group.name = 'ABF_TD'
         group.layer = layer
-        # Đánh dấu trực tiếp Face gia công để các module ABF nhận diện đúng mặt.
-        face.set_attribute('TT_ABF', 'has_contact_profile', true)
-        face.set_attribute('TT_ABF', 'profile_instance', 'ABF_TD')
-        face.set_attribute('TT_ABF', 'profile_layer', 'ABF_TD')
-        face.set_attribute('TT_ABF', 'profile_group_pid', group.persistent_id)
-        group.set_attribute('TT_ABF', 'target_face_pid', face.persistent_id)
-        group.set_attribute('TT_ABF', 'target_face_entity_id', face.entityID)
-        group.set_attribute('TT_ABF', 'profile_instance', 'ABF_TD')
-        group.set_attribute('TT_ABF', 'profile_layer', 'ABF_TD')
         made = 0
         source_edges.each do |edge|
-          [ [edge.start.position, edge.end.position] ].each do |pair|
-            projected = pair.map do |point|
-              signed = (a*point.x+b*point.y+c*point.z+d) / len
-              point.offset(normal.reverse, signed)
-            end
-            next if projected[0].distance(projected[1]) <= 0.001
-            line = group.entities.add_line(projected[0], projected[1])
-            if line
-              line.layer = layer
-              made += 1
-            end
+          pair = [edge.start.position, edge.end.position]
+          projected = pair.map do |point|
+            signed = (a*point.x+b*point.y+c*point.z+d) / len
+            point.offset(normal.reverse, signed)
           end
+          next if projected[0].distance(projected[1]) <= 0.001
+          # Kiểm tra lại: hai đầu mút đường mới phải nằm trên đúng mặt phẳng Face.
+          coplanar = projected.all? do |point|
+            ((a*point.x+b*point.y+c*point.z+d) / len).abs <= 0.001.mm
+          end
+          next unless coplanar
+          line = group.entities.add_line(projected[0], projected[1])
+          if line
+            line.layer = layer
+            made += 1
+          end
+        end
+        # Chỉ đánh dấu Face sau khi đã tạo được ít nhất một đường đồng phẳng.
+        if made > 0
+          face.set_attribute('TT_ABF', 'has_contact_profile', true)
+          face.set_attribute('TT_ABF', 'profile_instance', 'ABF_TD')
+          face.set_attribute('TT_ABF', 'profile_layer', 'ABF_TD')
+          face.set_attribute('TT_ABF', 'profile_group_pid', group.persistent_id)
+          group.set_attribute('TT_ABF', 'target_face_pid', face.persistent_id)
+          group.set_attribute('TT_ABF', 'target_face_entity_id', face.entityID)
+          group.set_attribute('TT_ABF', 'profile_instance', 'ABF_TD')
+          group.set_attribute('TT_ABF', 'profile_layer', 'ABF_TD')
         end
         if made.zero?
           face.delete_attribute('TT_ABF')
