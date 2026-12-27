@@ -663,10 +663,13 @@ module TranTuanNoiThat
 
     # Công cụ rà chuột thời gian thực: nhận diện Face và Group/Component cha
     # bằng PickHelper, không sửa hình học nguồn.
-    # Tangent-chain BFS: lan truyền qua cạnh soft/smooth hoặc mặt kề có
-    # góc pháp tuyến < 25 độ; không vượt qua cạnh sắc.
+    # ABF contact-face unfold: khi Face được đánh dấu TT_ABF, cho phép
+    # nối qua các mặt kề có góc gập đến 90 độ để không bỏ rơi mặt gia công
+    # ở phía bên kia đường tiếp diện. Với tấm thường vẫn giữ ngưỡng 25 độ.
     def tangent_chain(seed_face, instance_path = [])
       return [] unless seed_face && seed_face.valid?
+      abf_contact = seed_face.get_attribute('TT_ABF', 'has_contact_profile', false) == true
+      angle_limit = abf_contact ? 90.0 : 25.0
       queue = [seed_face]
       visited = {}
       result = []
@@ -684,7 +687,7 @@ module TranTuanNoiThat
             soft = (edge.respond_to?(:soft?) && edge.soft?) ||
                    (edge.respond_to?(:smooth?) && edge.smooth?)
             angle = face.normal.angle_between(neighbor.normal) * 180.0 / Math::PI
-            queue << neighbor if soft || angle < 25.0
+            queue << neighbor if soft || angle <= angle_limit
           rescue StandardError
             next
           end
