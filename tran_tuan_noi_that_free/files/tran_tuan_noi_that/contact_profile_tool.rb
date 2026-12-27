@@ -498,7 +498,8 @@ module TranTuanNoiThat
                 profile_group.set_attribute('TT_CONTACT_PROFILE', 'reference_pid', @reference.persistent_id)
                 profile_group.set_attribute('TT_CONTACT_PROFILE', 'profile_group', true)
               end
-              target.name = "#{ContactProfile.prefix}#{target.name}" unless target.name.to_s.start_with?(ContactProfile.prefix)
+              # Giữ nguyên tên Group/Component gốc của tấm B.
+              # Thông tin tiếp diện được lưu bằng Attribute, không đổi target.name.
               target.set_attribute('TT_CONTACT_PROFILE','reference_pid',@reference.persistent_id)
               target.set_attribute('TT_CONTACT_PROFILE','offset_mm',ContactProfile.offset_mm)
               target.set_attribute('TT_CONTACT_PROFILE','tag',layer.name)
