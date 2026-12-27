@@ -446,6 +446,13 @@ module TranTuanNoiThat
           group.erase!
           raise 'Không tạo được đường tiếp diện trên Face của tấm B.'
         end
+
+        # Xóa các cạnh tiếp diện rời đã được sao chép vào Group con.
+        # Không xóa cạnh đang thuộc Face của tấm B để bảo toàn topology tấm.
+        source_edges.each do |edge|
+          next unless edge.valid?
+          edge.erase! if edge.faces.empty?
+        end
         group
       end
 
