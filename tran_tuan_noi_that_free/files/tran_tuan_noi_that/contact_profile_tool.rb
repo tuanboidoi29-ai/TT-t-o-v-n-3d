@@ -425,7 +425,7 @@ module TranTuanNoiThat
         normal = Geom::Vector3d.new(a/len,b/len,c/len)
         origin = face.vertices.first.position
         group = entities.add_group
-        group.name = 'ABF_TIEP_DIEN'
+        group.name = 'ABF_TD'
         group.layer = layer
         made = 0
         source_edges.each do |edge|
@@ -471,7 +471,7 @@ module TranTuanNoiThat
           UI.messagebox('Không tìm thấy tấm nào ở gần tấm chuẩn trong vùng làm việc hiện tại.')
           return
         end
-        layer = model.layers[ContactProfile.tag_name] || model.layers.add(ContactProfile.tag_name)
+        layer = model.layers['ABF_TD'] || model.layers.add('ABF_TD')
         success = 0
         errors = []
         model.start_operation('TẠO TIẾP DIỆN', true)
