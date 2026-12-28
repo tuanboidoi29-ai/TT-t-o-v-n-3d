@@ -222,11 +222,19 @@ module TranTuanNoiThat
       def activate
         Sketchup.set_status_text('ONCLICK: rê chuột để nhận diện đối tượng trong nhóm · click để mở/đóng · ESC thoát')
       end
+      def picked_instance(ph)
+        path = ph.path_at(0) if ph.respond_to?(:path_at)
+        Array(path).reverse.find do |item|
+          item.is_a?(Sketchup::Group) || item.is_a?(Sketchup::ComponentInstance)
+        end
+      rescue StandardError
+        item = ph.best_picked
+        item if item.is_a?(Sketchup::Group) || item.is_a?(Sketchup::ComponentInstance)
+      end
       def onMouseMove(_flags, x, y, view)
         ph = view.pick_helper
         ph.do_pick(x,y)
-        @hover = ph.best_picked
-        @hover = nil unless @hover.is_a?(Sketchup::Group) || @hover.is_a?(Sketchup::ComponentInstance)
+        @hover = picked_instance(ph)
         view.invalidate
       rescue StandardError
         @hover = nil
@@ -241,8 +249,7 @@ module TranTuanNoiThat
       def onLButtonDown(_flags, x, y, view)
         ph = view.pick_helper
         ph.do_pick(x,y)
-        entity = ph.best_picked
-        entity = @hover unless entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
+        entity = picked_instance(ph) || @hover
         TranTuanNoiThat::OnClick.toggle_for(entity)
       end
       def onCancel(_reason, _view)
