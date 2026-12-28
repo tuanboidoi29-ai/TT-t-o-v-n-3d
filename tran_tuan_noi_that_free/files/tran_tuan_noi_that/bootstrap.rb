@@ -16,7 +16,7 @@ module TranTuanNoiThat
   LOCKED_FEATURE_BASELINES = {}.freeze unless const_defined?(:LOCKED_FEATURE_BASELINES, false)
 
   remove_const(:VERSION) if const_defined?(:VERSION, false)
-  VERSION = '1.9.726'.freeze
+  VERSION = '1.9.727'.freeze
 
   class << self
     def setting(key, default = nil)
@@ -297,6 +297,7 @@ module TranTuanNoiThat
         path_draw_tool
         path_array_tool
         tam_day_tool
+        onclick_tool
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -688,6 +689,7 @@ module TranTuanNoiThat
       install_box_ui
       install_drawer_ui
       install_door_standard_ui
+      install_onclick_ui
       install_rename_ui
       install_tam_pro_ui
       install_bao_gia_ui
@@ -813,6 +815,26 @@ module TranTuanNoiThat
       true
     rescue StandardError => error
       puts "[TT UI DoorStandard] #{error.class}: #{error.message}"
+      false
+    end
+
+    def install_onclick_ui
+      return false unless defined?(TranTuanNoiThat::OnClick)
+      @onclick_cmd ||= command(
+        'ONCLICK - Chuyển Động Liên Kết',
+        'onclick.svg',
+        'Chọn từ 2 Group/Component trở lên để cài đặt liên kết; sau đó click đối tượng để mở/đóng đồng bộ'
+      ) { OnClick.activate }
+      add_feature_command_once(@onclick_cmd, :onclick_menu_installed)
+      @onclick_settings_cmd ||= command(
+        'Cài Đặt ONCLICK - Liên Kết',
+        'onclick.svg',
+        'Chọn ít nhất 2 Group/Component rồi thiết lập chuyển động riêng cho từng đối tượng'
+      ) { OnClick.configure }
+      add_feature_command_once(@onclick_settings_cmd, :onclick_settings_menu_installed)
+      true
+    rescue StandardError => error
+      puts "[TT UI ONCLICK] #{error.class}: #{error.message}"
       false
     end
 
