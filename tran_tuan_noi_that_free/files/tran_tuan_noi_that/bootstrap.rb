@@ -297,7 +297,6 @@ module TranTuanNoiThat
         path_draw_tool
         path_array_tool
         tam_day_tool
-        contact_profile_tool
       ].each do |stem|
         unless runtime_load(stem)
           (@runtime_load_errors ||= []) << @last_runtime_error.to_s
@@ -1244,19 +1243,6 @@ module TranTuanNoiThat
       false
     end
 
-    def install_contact_profile_ui
-      return false unless defined?(TranTuanNoiThat::ContactProfile)
-      @contact_profile_cmd ||= command(
-        'Tạo Tiếp Diện',
-        'contact_profile.svg',
-        'Click chọn khối A; giữ SHIFT chọn nhiều khối B; ENTER tạo đường tiếp diện; TAB cài đặt.',
-      ) { ContactProfile.activate }
-      add_feature_command_once(@contact_profile_cmd, :contact_profile_menu_installed)
-      true
-    rescue StandardError => error
-      puts "[TT UI ContactProfile] #{error.class}: #{error.message}"
-      false
-    end
 
     def add_feature_command(cmd)
       (@main_menu || UI.menu('Extensions')).add_item(cmd)
